@@ -754,7 +754,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /268 tests/);
+  assert.match(readme, /269 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -970,6 +970,16 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   assert.match(web, /medal-edge/);
   assert.match(web, /Fecha no registrada/);
   assert.match(web, /onPointerMove/);
+  // La ventana en grande cabe entera en el móvil y es bellissima:
+  // en la web va en portal sobre <body> (dentro de la página el
+  // contenedor animado anclaba el fixed a la página y la medalla
+  // quedaba tapada por la barra de pestañas, con el cierre fuera);
+  // en iOS el tamaño sale de la pantalla útil, con halo del esmalte.
+  assert.match(web, /createPortal\(/);
+  assert.match(web, /document\.body/);
+  assert.match(medalViews, /GeometryReader/);
+  assert.match(medalViews, /medalSize = min\(248, geo\.size\.width - 72, geo\.size\.height \* 0\.40\)/);
+  assert.match(medalViews, /MEDALLA CONSEGUIDA/);
   const state = read("ios/HSTQuest/AppState.swift");
   assert.match(state, /stampMedals\(in: &quest\)/);
   assert.match(state, /backfillMedals\(\)/);

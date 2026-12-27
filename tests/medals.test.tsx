@@ -78,6 +78,48 @@ describe("MedalsGrid", () => {
     expect(css).toMatch(/\.medal-engraved\{[^}]*text-shadow:0 1px 0/);
   });
 
+  test("la ventana en grande va en portal y cabe entera en el móvil", async () => {
+    // Stefano, desde su iPhone: «al darle click la ventana es muy
+    // grande y el botón para cerrar está fuera de pantalla». La
+    // causa: dentro de la página, el contenedor animado (.fade-in)
+    // anclaba el position:fixed a la página entera y la medalla
+    // quedaba abajo, tapada por la barra de pestañas. En portal
+    // sobre <body> la ventana es la pantalla, bellissima: halo del
+    // esmalte, cierre de cristal en el área segura y todo dentro
+    // sin scroll, también en pantallas bajas.
+    const user = userEvent.setup();
+    const { container } = render(
+      <div className="fade-in">
+        <MedalsGrid medals={medals()} />
+      </div>
+    );
+    await user.click(screen.getByRole("button", { name: /Primera misión, conseguida/ }));
+    const dialog = screen.getByRole("dialog", { name: "Primera misión" });
+    expect(dialog.parentElement).toBe(document.body);
+    expect(container.contains(dialog)).toBe(false);
+    expect(dialog.querySelector(".medal-halo")).toBeTruthy();
+    expect(dialog.querySelector(".medal-eyebrow")?.textContent).toContain(
+      "Medalla conseguida"
+    );
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dar la vuelta" })).toBeTruthy();
+    // Sin scroll de fondo mientras está abierta.
+    expect(document.body.style.overflow).toBe("hidden");
+    const css = readFileSync("src/styles.css", "utf8");
+    // Pantalla completa real, por encima de la barra de pestañas
+    // (nav z-index 50) y respetando las áreas seguras.
+    expect(css).toMatch(/\.medal-overlay\{[^}]*position:fixed;inset:0;height:100dvh;z-index:120/);
+    expect(css).toMatch(/\.medal-overlay\{[^}]*overflow:hidden/);
+    expect(css).toMatch(/\.medal-overlay\{[^}]*padding:calc\(var\(--safe-t\) \+ 20px\) 24px calc\(var\(--safe-b\) \+ 20px\)/);
+    expect(css).toMatch(/\.medal-close\{[^}]*top:calc\(var\(--safe-t\) \+ 16px\)/);
+    // La medalla escala con el ancho y el alto: nunca desborda.
+    expect(css).toMatch(/\.medal-scene\{[^}]*width:min\(252px,66vw,38dvh\);aspect-ratio:1/);
+    expect(css).toMatch(/\.medal-face svg,\.medal-edge svg\{width:100%;height:100%/);
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+  });
+
   test("canto liso de grosor fino: capas entre anverso y reverso, sin estrías", async () => {
     // Stefano: «Canto liso pero la mitad de ancha». La medalla no
     // debe verse plana al girarla de canto, en ninguna de las doce.

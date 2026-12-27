@@ -319,10 +319,10 @@ struct MedalDetailView: View {
 
     /// Una capa del canto: la silueta de la medalla desplazada
     /// según el giro, para que de canto se vea el grosor.
-    private func edgeLayer(_ z: CGFloat) -> some View {
+    private func edgeLayer(_ z: CGFloat, size: CGFloat) -> some View {
         medalShape(design.shape)
             .fill(edgeGradient)
-            .frame(width: 246, height: 246)
+            .frame(width: size - 2, height: size - 2)
             .brightness(-0.10 + 0.14 * abs(sinAngle))
             .rotation3DEffect(
                 .degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.55
@@ -330,8 +330,8 @@ struct MedalDetailView: View {
             .offset(x: CGFloat(sinAngle) * z)
     }
 
-    private var frontFace: some View {
-        MedalBadgeView(medal: medal, size: 248, glossShift: CGFloat(sinAngle) * 0.11)
+    private func frontFace(size: CGFloat) -> some View {
+        MedalBadgeView(medal: medal, size: size, glossShift: CGFloat(sinAngle) * 0.11)
             .brightness(-0.18 * (1 - max(0, cosAngle)))
             .rotation3DEffect(
                 .degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.55
@@ -339,8 +339,8 @@ struct MedalDetailView: View {
             .offset(x: CGFloat(sinAngle) * Self.halfThickness)
     }
 
-    private var backFace: some View {
-        medalBack
+    private func backFace(size: CGFloat) -> some View {
+        medalBack(size: size)
             .brightness(-0.18 * (1 - max(0, -cosAngle)))
             .rotation3DEffect(
                 .degrees(angle + 180), axis: (x: 0, y: 1, z: 0),
@@ -350,9 +350,19 @@ struct MedalDetailView: View {
     }
 
     var body: some View {
-        ZStack {
-            AmbientBackground()
-            VStack(spacing: 10) {
+        GeometryReader { geo in
+            // La medalla manda, pero todo cabe sin scroll en
+            // cualquier iPhone: tamaño según ancho y alto útiles.
+            let medalSize = min(248, geo.size.width - 72, geo.size.height * 0.40)
+            ZStack {
+                AmbientBackground()
+                // Halo del color del esmalte tras la medalla.
+                Circle()
+                    .fill(design.enamel[1].opacity(0.34))
+                    .frame(width: medalSize * 1.7, height: medalSize * 1.7)
+                    .blur(radius: 52)
+                    .offset(y: -geo.size.height * 0.06)
+                VStack(spacing: 10) {
                 HStack {
                     Spacer()
                     Button { dismiss() } label: {
@@ -362,17 +372,20 @@ struct MedalDetailView: View {
                     .accessibilityLabel("Cerrar")
                 }
                 Spacer()
+                Text("MEDALLA CONSEGUIDA")
+                    .font(.caption.weight(.heavy)).tracking(4)
+                    .foregroundStyle(Color.hstAccent)
                 ZStack {
                     ForEach(Self.edgeOffsets, id: \.self) { z in
-                        edgeLayer(z)
+                        edgeLayer(z, size: medalSize)
                     }
                     if showingBack {
-                        backFace
+                        backFace(size: medalSize)
                     } else {
-                        frontFace
+                        frontFace(size: medalSize)
                     }
                 }
-                .frame(width: 260, height: 260)
+                .frame(width: medalSize + 12, height: medalSize + 12)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture()
@@ -407,15 +420,16 @@ struct MedalDetailView: View {
                 Text("Arrastra la medalla para girarla.")
                     .font(.footnote).foregroundStyle(Color.hstPrimary(0.55))
                 Spacer()
+                }
+                .padding(20)
             }
-            .padding(20)
         }
         .presentationDragIndicator(.visible)
     }
 
     /// Reverso gris metálico con las letras grabadas (hundidas:
     /// luz abajo, sombra arriba).
-    private var medalBack: some View {
+    private func medalBack(size: CGFloat) -> some View {
         let shape = medalShape(design.shape)
         return ZStack {
             shape.fill(
@@ -443,9 +457,9 @@ struct MedalDetailView: View {
             }
             .foregroundStyle(Color(red: 0.36, green: 0.39, blue: 0.45))
             .shadow(color: .white.opacity(0.75), radius: 0, y: 1)
-            .padding(38)
+            .padding(size * 0.15)
         }
-        .frame(width: 248, height: 248)
+        .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
     }
 }

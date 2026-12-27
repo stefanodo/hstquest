@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Medal, MedalId } from "../lib/hst";
 
 /*
@@ -10,7 +11,11 @@ import type { Medal, MedalId } from "../lib/hst";
  * gris metálico con el nombre y la fecha grabados. La medalla
  * tiene grosor fino con canto liso metálico (sin estrías), la
  * mitad del primer intento grueso, para que al girarla de canto
- * no se vea plana; el brillo se mueve con el giro.
+ * no se vea plana; el brillo se mueve con el giro. La ventana en
+ * grande se monta en un portal sobre <body>: dentro de la página,
+ * el contenedor animado (.fade-in) convertía su position:fixed en
+ * relativo a la página entera y la medalla quedaba abajo, tapada
+ * por la barra de pestañas, con el cierre fuera de pantalla.
  */
 
 type Shape = "circle" | "shield" | "hexagon";
@@ -282,12 +287,36 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
   const frontBrightness = 0.74 + 0.36 * Math.max(0, Math.cos(rad));
   const backBrightness = 0.74 + 0.36 * Math.max(0, -Math.cos(rad));
   const edgeBrightness = 0.82 + 0.28 * Math.abs(Math.sin(rad));
+  const design = DESIGNS[medal.id];
 
-  return (
-    <div className="medal-overlay" role="dialog" aria-modal="true" aria-label={medal.name}>
+  /* Sin scroll de fondo mientras la medalla está en grande, y
+     Escape también cierra. */
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="medal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={medal.name}
+      style={{ "--medal-glow": design.enamel[1] } as React.CSSProperties}
+    >
+      <div className="medal-halo" aria-hidden="true" />
       <button type="button" className="medal-close" aria-label="Cerrar" onClick={onClose}>
         ×
       </button>
+      <p className="medal-eyebrow">Medalla conseguida</p>
       <div
         className="medal-scene"
         data-testid="medal-scene"
@@ -369,7 +398,8 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
         {showingBack ? "Ver el anverso" : "Dar la vuelta"}
       </button>
       <p className="tiny">Arrastra la medalla para girarla.</p>
-    </div>
+    </div>,
+    document.body
   );
 }
 

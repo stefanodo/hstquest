@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 268 tests con umbrales de
+Docker, despliegue continuo y una suite de 269 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -90,7 +90,12 @@ sueltas:
   La fecha se registra al ganarla (`medals` en el estado, permanente
   entre ciclos); una medalla ya ganada antes del registro se muestra
   sin fecha, nunca se inventa. Soft y hard reset borran medallas y
-  tonelaje con el resto del progreso.
+  tonelaje con el resto del progreso. La ventana de la medalla en
+  grande cabe entera en la pantalla del móvil sin scroll —medalla,
+  nombre, «Dar la vuelta» y cierre de cristal en el área segura,
+  por encima de la barra de pestañas— con halo del color de su
+  esmalte; en la web se monta en un portal sobre `<body>` para que
+  ningún contenedor animado la ancle a la página.
 - **Fotos de progreso de cuerpo completo**: al completar cada sesión, la
   celebración ofrece tomar la foto de esa sesión (omisible y sustituible);
   el detalle de una sesión ya completada en el Mapa ofrece lo mismo, para
@@ -136,7 +141,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 268 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 269 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -379,7 +384,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (268 tests) |
+| `npm test` | Suite completa de Vitest (269 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -388,7 +393,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 268 tests
+npm test           # 269 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -520,7 +525,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                268 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                269 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)

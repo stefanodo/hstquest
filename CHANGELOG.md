@@ -9,6 +9,23 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **La ventana de la medalla en grande cabe entera en el móvil**
+  (`develop`): en el Preview web desde el iPhone la ventana
+  desbordaba —medalla abajo, tapada por la barra de pestañas y la
+  de Safari, y el cierre fuera de pantalla— porque dentro de la
+  página el contenedor animado (`.fade-in`) anclaba su
+  `position:fixed` a la página entera. Ahora se monta en un
+  portal sobre `<body>`, a pantalla completa real (`100dvh`) y
+  por encima de la barra de pestañas, con todo dentro sin scroll
+  y respetando las áreas seguras; la medalla escala con el ancho
+  y el alto. Y bellissima: halo del color de su esmalte, cierre
+  y «Dar la vuelta» de cristal, entrada con resorte y eyebrow
+  «Medalla conseguida»; en iOS, tamaño según la pantalla útil y
+  el mismo halo. Verificado renderizado en 390×844 y 390×640.
+  Suite web en **269 tests**.
+
 ### Añadido
 
 - **Medallas 3D rotables con reverso grabado, en iOS y en la web**
@@ -33,7 +50,7 @@ correcciones, respectivamente.
   la silueta entre anverso y reverso, sin estrías y con la mitad
   del grosor del primer intento, brillo que se mueve con el giro
   y reverso gris con la forma de cada medalla. Suite web en
-  **268 tests**.
+  **269 tests**.
 
 - **Soft reset y hard reset en Ajustes, en iOS y en la web**
   (`develop`): hacía falta reiniciar hasta el bloque 1, prístino,
