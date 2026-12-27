@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 162 tests con umbrales de
+Docker, despliegue continuo y una suite de 192 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -67,6 +67,13 @@ sueltas:
   calculado desde las sesiones y registros reales.
 - **Héroe**: nivel, medallas, historial y registro manual de peso corporal
   con su curva; foto del héroe propia o la de tu cuenta de Google.
+- **Fotos de progreso de cuerpo completo**: al completar cada sesión, la
+  celebración ofrece tomar la foto de esa sesión (omisible y sustituible).
+  En Héroe se montan en un carrusel deslizable en orden cronológico con su
+  etiqueta de ciclo, bloque, sesión y fecha; clic para ampliar en visor con
+  anterior/siguiente y borrado, y sección **antes y después** con la
+  primera y la última foto del ciclo al finalizarlo. Privadas por cuenta,
+  con el mismo flujo securizado que la foto del héroe.
 - **Regeneración y continuidad**: cuenta atrás del descanso y arranque del
   ciclo siguiente con los máximos incrementados, conservando progreso, XP y
   medallas. Reiniciar de cero es una acción separada y explícita.
@@ -85,9 +92,9 @@ sueltas:
 | Backend | Node + Express + TypeScript, REST con **DTOs validados con Zod 4** |
 | Contrato API | **Swagger / OpenAPI 3** generado desde los DTOs; tipos del frontend generados con **openapi-typescript** |
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
-| Foto del héroe | Recorte y compresión en el navegador; validación por **magic bytes** y re-codificación a WebP 512×512 sin EXIF con **sharp** |
+| Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 162 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 192 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -128,6 +135,7 @@ los componentes que leen observables se envuelven en `observer`.
 | `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
 | `QuestStore` | Estado de la aventura y sincronización con el servidor (debounce 350 ms) | `computed`: sesiones, bloques, nivel, racha, medallas, misión actual, % del ciclo |
 | `UiStore` | Tema, gráfico del widget, hoja de sesión, celebración | `autorun`: persiste preferencias en `localStorage`, aplica el tema, sincroniza entre pestañas |
+| `ProgressPhotosStore` | Fotos de progreso por sesión, carga perezosa compartida | `sorted` cronológico, `photoFor(ciclo, sesión)` |
 | `ToastStore` | Notificaciones flotantes (Radix Toast solo pinta) | — |
 | `RootStore` | Raíz: crea las stores y las conecta por callbacks (guardado → toast, 401 → cerrar sesión) | `logout()` coordinado |
 
@@ -207,8 +215,10 @@ sin romper la API ni Swagger.
 - **La foto nunca se guarda tal cual.** El cliente recorta y comprime; el
   servidor no se fía de extensión ni de Content-Type (magic bytes), limita
   tamaño y megapíxeles, y re-codifica con sharp descartando EXIF y GPS. Lo
-  almacenado es siempre un WebP 512×512 generado por el servidor, privado
-  por cuenta y sin URL pública.
+  almacenado es siempre un WebP generado por el servidor, privado por
+  cuenta y sin URL pública: 512×512 cuadrado para el héroe y encajado en
+  1080×1440 sin recortar para las fotos de progreso de cuerpo completo
+  (una por hueco ciclo+sesión, sustituible, con tope de 200 por cuenta).
 - **Caché explícita.** HTML y rutas SPA revalidan siempre (al recargar entra
   la versión nueva); los assets con hash son inmutables un año.
 - **Todo cambio crea sus tests.** Regla del proyecto, aplicada en el mismo
@@ -232,6 +242,10 @@ sin romper la API ni Swagger.
 | POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
 | GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
 | DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
+| GET | `/api/progress-photos` | Cookie | Fotos de progreso de la cuenta, en orden cronológico |
+| POST | `/api/progress-photos` | Cookie | Subir la foto de una sesión (multipart `photo` + `cycle`/`block`/`session`; sustituye el hueco) |
+| GET | `/api/progress-photos/:id` | Cookie | Foto de progreso (solo su dueño, sin URL pública) |
+| DELETE | `/api/progress-photos/:id` | Cookie | Borrar una foto de progreso |
 
 Errores siempre con el mismo formato y el código HTTP correcto:
 
@@ -316,14 +330,14 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (162 tests) |
+| `npm test` | Suite completa de Vitest (192 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 
 ## Tests y cobertura
 
 ```bash
-npm test           # 162 tests
+npm test           # 192 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -333,17 +347,20 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**90,09 % de líneas y 93,17 % de funciones** en el conjunto medido; la lógica
-pura del método (`src/lib/hst.ts`) está al **100 % de líneas y funciones**,
-las stores MobX al 99,38 % / 98,57 % y los hooks al 96,87 % / 96 %.
+**92,76 % de líneas y 95,33 % de funciones** en el conjunto medido; la lógica
+pura del método (`src/lib/hst.ts`) y la de fotos de progreso
+(`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
+stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
 `vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
 
 La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
 regeneración), API/DTO/auth/Swagger con errores uniformes, repositorio Blob,
 stores MobX (estado inicial, acciones, `computed`, reacciones), hooks con
 `renderHook`, rutas protegidas y lazy loading, menú según ruta, hoja de
-sesión, foto del héroe en cliente (recorte) y servidor (magic bytes, sharp,
-límites), login de Google (pintado del botón, FedCM, aviso de error),
+sesión, foto del héroe y fotos de progreso en cliente (recorte, carrusel,
+visor, antes/después) y servidor (magic bytes, sharp, límites, hueco
+ciclo+sesión, sustitución y borrado), login de Google (pintado del botón,
+FedCM, aviso de error),
 `.gitignore`, versión del release y flujo de ramas documentado. Los bugs
 reales encontrados en producción
 —botón de Google que no se pintaba, popup bloqueado en escritorio, arrays
@@ -365,9 +382,12 @@ de regresión.
   Sesión JWT HS256 en cookie `httpOnly`.
 - **Subida de foto endurecida**: sesión obligatoria, límite multipart,
   magic bytes, tope de megapíxeles, re-codificación sin EXIF/GPS y
-  almacenamiento privado por cuenta sin URL pública.
-- **Datos por cuenta**: estado y foto viven en un store Blob privado, un JSON
-  por usuario; nadie accede a los datos de otra cuenta.
+  almacenamiento privado por cuenta sin URL pública. Aplica igual a la foto
+  del héroe y a las fotos de progreso de cuerpo completo (estas últimas con
+  tope de 200 por cuenta y borrado individual; reiniciar la quest las borra
+  todas).
+- **Datos por cuenta**: estado y fotos viven en un store Blob privado, un
+  JSON por usuario; nadie accede a los datos de otra cuenta.
 
 ## Despliegue
 
@@ -425,28 +445,30 @@ Flujo tipo GitFlow adaptado a despliegue continuo; detalle completo en
 
 ```
 src/                  Frontend React + TypeScript
-  stores/             MobX: RootStore + AuthStore, QuestStore, UiStore, ToastStore, contexto useStores
+  stores/             MobX: RootStore + AuthStore, QuestStore, ProgressPhotosStore, UiStore, ToastStore
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
-                      NegativesSwitch, RegenCard, Toasts, Icons
+                      NegativesSwitch, ProgressPhotos, RegenCard, Toasts, Icons
   pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
   routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada al 100 %)
   lib/avatar-crop.ts  Matemáticas del recorte cuadrado de la foto (puras y testeadas)
+  lib/progress-photos.ts  Orden, etiquetas y antes/después de las fotos de progreso (puras)
   lib/version.ts      Versión del release inyectada desde package.json
 server/               Backend Express + TypeScript
   dtos.ts             DTOs Zod: fuente de verdad de la API
   openapi.ts          Especificación OpenAPI generada desde los DTOs + Swagger UI
   auth.ts             Sesión JWT, verificación Google, middleware de rutas securizadas
   avatar.ts           Foto del héroe: magic bytes, límites y re-codificación sharp sin EXIF
+  progress-photo.ts   Foto de progreso: mismo patrón, WebP encajado en 1080×1440 sin recortar
   repository.ts       Repositorio intercambiable (Vercel Blob / archivo / memoria; Postgres sin tocar endpoints)
   errors.ts           Errores uniformes { error: { code, message } }
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                162 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
-                      foto del héroe, login Google, .gitignore y versión
+tests/                192 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+                      foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 CHANGELOG.md          Historial de versiones (Keep a Changelog + SemVer)

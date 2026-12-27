@@ -9,6 +9,27 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- Fotos de progreso de cuerpo completo: al completar cada sesión, la
+  celebración ofrece tomar/subir la foto de esa sesión (omisible y
+  sustituible si ya existe), asociada a ciclo, bloque y sesión con su
+  fecha. En la página Héroe, carrusel deslizable en orden cronológico con
+  etiqueta por foto, visor a pantalla completa al hacer clic
+  (anterior/siguiente, contador y borrado) y sección antes y después con
+  la primera y la última foto del ciclo al finalizarlo, con estado vacío
+  honesto mientras el ciclo sigue en curso. Backend con endpoints
+  `GET/POST /api/progress-photos` y `GET/DELETE /api/progress-photos/:id`
+  (DTOs Zod, Swagger/OpenAPI y tipos del frontend regenerados), mismo
+  patrón securizado que la foto del héroe: selector móvil
+  `accept="image/*"` sin `capture`, compresión en cliente a 1080×1440,
+  magic bytes, re-codificación sharp a WebP sin EXIF/GPS, almacenamiento
+  privado por cuenta en Vercel Blob (archivo en Docker) sin URL pública,
+  tope de 200 fotos por cuenta y borrado al reiniciar la quest. Nueva
+  store MobX `ProgressPhotosStore` y lógica pura testeada; suite en
+  192 tests con cobertura 92,76 % líneas / 95,33 % funciones. Verificado
+  en móvil 390×844 (carrusel, visor, antes/después y celebración).
+
 ### Cambiado
 
 - Repositorio público de escaparate profesional: la sección de licencia del

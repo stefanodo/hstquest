@@ -2,6 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useState } from "react";
 import { LineChart } from "../components/ActivityWidget";
 import { HeroAvatar } from "../components/HeroAvatar";
+import { ProgressPhotosSection } from "../components/ProgressPhotos";
 import { IconMedal } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { fmt } from "../lib/hst";
@@ -68,6 +69,12 @@ export const HeroePage = observer(function HeroePage() {
             </div>
           ))}
         </div>
+        <ProgressPhotosSection
+          cycle={state.profile.cycle}
+          cycleFinished={
+            state.phase === "regen" || completedCount >= quest.sessions.length
+          }
+        />
         <div className="block-head">
           <h2>Peso corporal</h2>
           <span className="tag">Manual</span>

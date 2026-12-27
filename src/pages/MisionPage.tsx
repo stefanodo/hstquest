@@ -34,6 +34,7 @@ export const MisionPage = observer(function MisionPage() {
       if (!result) return;
       ui.showCelebrate({
         xp: result.xp,
+        photo: { cycle: state.profile.cycle, block: current.block, session: current.idx },
         title: result.isBoss ? "Jefe derrotado" : "Misión completada",
         msg: result.isLast
           ? `Ciclo terminado. Empieza la regeneración: ${state.profile.decond} días de descanso total.`

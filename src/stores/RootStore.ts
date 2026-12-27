@@ -1,4 +1,5 @@
 import { AuthStore } from "./AuthStore";
+import { ProgressPhotosStore } from "./ProgressPhotosStore";
 import { QuestStore } from "./QuestStore";
 import { ToastStore } from "./ToastStore";
 import { UiStore } from "./UiStore";
@@ -8,6 +9,7 @@ import { UiStore } from "./UiStore";
  *
  * - auth:  sesión, configuración de acceso (Google/demo), usuario.
  * - quest: estado de la aventura, derivados computed y sincronización.
+ * - progress: fotos de progreso de cuerpo completo por sesión.
  * - ui:    pestaña, tema, gráfico, hoja de sesión y celebración.
  * - toast: notificaciones flotantes.
  *
@@ -18,12 +20,14 @@ export class RootStore {
   readonly toast = new ToastStore();
   readonly ui = new UiStore();
   readonly auth = new AuthStore();
+  readonly progress = new ProgressPhotosStore();
   readonly quest = new QuestStore({
     onSaved: (msg) => this.toast.push("ok", msg),
     onSaveError: (msg) => this.toast.push("err", msg),
     onSessionExpired: () => {
       this.auth.expireSession();
       this.quest.clear();
+      this.progress.clear();
       this.toast.push("err", "Tu sesión ha caducado. Entra otra vez.");
     },
   });
@@ -32,6 +36,7 @@ export class RootStore {
   async logout(): Promise<void> {
     await this.auth.logout();
     this.quest.clear();
+    this.progress.clear();
     this.ui.setTab("mapa");
     this.ui.closeSheet();
     this.ui.hideCelebrate();

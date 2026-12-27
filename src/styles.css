@@ -210,3 +210,26 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .crop-frame img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .crop-zoom{display:flex;align-items:center;gap:14px;max-width:320px;margin:12px auto 0}
 @media (prefers-reduced-motion:reduce){.hero-avatar-btn{transition:none}}
+
+/* Fotos de progreso de cuerpo completo */
+.progress-photo-cta{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 16px}
+.progress-photo-thumb{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:1px solid rgba(255,176,32,.55);box-shadow:var(--shadow)}
+.progress-card{overflow:hidden}
+.progress-carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:-2px -2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.progress-carousel::-webkit-scrollbar{display:none}
+.progress-figure{margin:0;flex:0 0 auto;scroll-snap-align:start;width:min(168px,52vw)}
+.progress-photo-open{appearance:none;border:0;padding:0;background:transparent;cursor:pointer;display:block;width:100%;border-radius:20px}
+.progress-photo-open img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;border:1px solid var(--stroke);box-shadow:var(--shadow)}
+.progress-photo-open:active{transform:scale(.98)}
+.progress-figure figcaption{margin-top:8px;display:flex;flex-direction:column;gap:1px}
+.progress-figure figcaption b{font-size:14px}
+.progress-figure figcaption span{font-size:12px;color:var(--muted);line-height:1.35}
+.progress-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.progress-compare .progress-figure{width:100%}
+.progress-compare.single{grid-template-columns:minmax(0,220px);justify-content:center}
+.progress-viewer-back{z-index:80}
+.progress-viewer{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:81;width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;outline:none;animation:pop .35s cubic-bezier(.22,1.4,.36,1)}
+.progress-viewer-img{display:block;width:100%;max-height:62dvh;object-fit:contain;border-radius:20px;border:1px solid var(--stroke);background:rgba(127,135,165,.14)}
+.progress-viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.progress-viewer-bar .chip:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.progress-viewer{animation:none}.progress-photo-open:active{transform:none}}

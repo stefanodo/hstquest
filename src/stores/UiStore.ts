@@ -43,7 +43,13 @@ export class UiStore {
   theme: ThemePref = readPref<ThemePref>(THEME_KEY, ["auto", "light", "dark"], "auto");
   chart: ChartKind = readPref<ChartKind>(CHART_KEY, ["semana", "ciclo", "peso"], "semana");
   sheetSessionIdx: number | null = null;
-  celebrate: { xp: number; title: string; msg: string } | null = null;
+  celebrate: {
+    xp: number;
+    title: string;
+    msg: string;
+    /** Hueco de la foto de progreso de la sesión recién completada. */
+    photo?: { cycle: number; block: number; session: number };
+  } | null = null;
 
   private disposers: (() => void)[] = [];
 
@@ -91,7 +97,7 @@ export class UiStore {
     this.sheetSessionIdx = null;
   }
 
-  showCelebrate(celebrate: { xp: number; title: string; msg: string }): void {
+  showCelebrate(celebrate: NonNullable<UiStore["celebrate"]>): void {
     this.celebrate = celebrate;
   }
 

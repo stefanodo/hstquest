@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import type { AvatarDto, QuestStateDto, UserDto } from "./dtos.js";
+import type { AvatarDto, ProgressPhotoDto, QuestStateDto, UserDto } from "./dtos.js";
 
 /**
  * Capa de repositorio. En Vercel: Blob privado si el store está conectado
@@ -11,6 +11,12 @@ import type { AvatarDto, QuestStateDto, UserDto } from "./dtos.js";
 /** Foto del héroe guardada: bytes ya optimizados + metadatos. */
 export interface StoredAvatar {
   meta: AvatarDto;
+  data: Buffer;
+}
+
+/** Foto de progreso guardada: bytes ya optimizados + metadatos. */
+export interface StoredProgressPhoto {
+  meta: ProgressPhotoDto;
   data: Buffer;
 }
 
@@ -25,6 +31,15 @@ export interface Repository {
   getAvatar(userId: string): Promise<StoredAvatar | null>;
   saveAvatar(userId: string, avatar: StoredAvatar): Promise<AvatarDto>;
   deleteAvatar(userId: string): Promise<void>;
+  /** Metadatos de las fotos de progreso de la cuenta, sin bytes. */
+  listProgressPhotos(userId: string): Promise<ProgressPhotoDto[]>;
+  getProgressPhoto(userId: string, id: string): Promise<StoredProgressPhoto | null>;
+  /** Guarda o sustituye la foto de un hueco ciclo+sesión. */
+  saveProgressPhoto(userId: string, photo: StoredProgressPhoto): Promise<ProgressPhotoDto>;
+  /** Borra una foto; false si no existía. */
+  deleteProgressPhoto(userId: string, id: string): Promise<boolean>;
+  /** Borra todas las fotos de progreso (al reiniciar la quest). */
+  deleteAllProgressPhotos(userId: string): Promise<void>;
 }
 
 interface DbShape {
@@ -32,10 +47,12 @@ interface DbShape {
   states: Record<string, QuestStateDto>;
   /** Foto por cuenta en base64 (memoria/archivo; en Blob va binaria). */
   avatars: Record<string, { meta: AvatarDto; data: string }>;
+  /** Fotos de progreso por cuenta y hueco, en base64 (memoria/archivo). */
+  progressPhotos: Record<string, Record<string, { meta: ProgressPhotoDto; data: string }>>;
 }
 
 export class MemoryRepository implements Repository {
-  protected db: DbShape = { users: {}, states: {}, avatars: {} };
+  protected db: DbShape = { users: {}, states: {}, avatars: {}, progressPhotos: {} };
 
   async getUser(id: string) {
     return this.db.users[id] ?? null;
@@ -73,6 +90,30 @@ export class MemoryRepository implements Repository {
     delete this.db.avatars[userId];
     this.persist();
   }
+  async listProgressPhotos(userId: string) {
+    return Object.values(this.db.progressPhotos[userId] ?? {}).map((r) => r.meta);
+  }
+  async getProgressPhoto(userId: string, id: string) {
+    const rec = this.db.progressPhotos[userId]?.[id];
+    return rec ? { meta: rec.meta, data: Buffer.from(rec.data, "base64") } : null;
+  }
+  async saveProgressPhoto(userId: string, photo: StoredProgressPhoto) {
+    const byId = (this.db.progressPhotos[userId] ??= {});
+    byId[photo.meta.id] = { meta: photo.meta, data: photo.data.toString("base64") };
+    this.persist();
+    return photo.meta;
+  }
+  async deleteProgressPhoto(userId: string, id: string) {
+    const byId = this.db.progressPhotos[userId];
+    if (!byId?.[id]) return false;
+    delete byId[id];
+    this.persist();
+    return true;
+  }
+  async deleteAllProgressPhotos(userId: string) {
+    delete this.db.progressPhotos[userId];
+    this.persist();
+  }
   protected persist(): void {
     /* memoria: nada que persistir */
   }
@@ -84,9 +125,14 @@ export class FileRepository extends MemoryRepository {
     if (existsSync(file)) {
       try {
         const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<DbShape>;
-        this.db = { users: parsed.users ?? {}, states: parsed.states ?? {}, avatars: parsed.avatars ?? {} };
+        this.db = {
+          users: parsed.users ?? {},
+          states: parsed.states ?? {},
+          avatars: parsed.avatars ?? {},
+          progressPhotos: parsed.progressPhotos ?? {},
+        };
       } catch {
-        this.db = { users: {}, states: {}, avatars: {} };
+        this.db = { users: {}, states: {}, avatars: {}, progressPhotos: {} };
       }
     }
   }
@@ -184,6 +230,14 @@ export class BlobRepository implements Repository {
   private avatarMetaPath(userId: string) {
     return `hst-quest/avatars/${this.safe(userId)}.json`;
   }
+  // Fotos de progreso: índice de metadatos por cuenta + un WebP privado
+  // por hueco. El id ya viene saneado (c<ciclo>-s<sesión>).
+  private progressIndexPath(userId: string) {
+    return `hst-quest/progress/${this.safe(userId)}/index.json`;
+  }
+  private progressPhotoPath(userId: string, id: string) {
+    return `hst-quest/progress/${this.safe(userId)}/${id}.webp`;
+  }
   private async read<T>(pathname: string): Promise<T | null> {
     const raw = await this.client.get(pathname);
     if (raw === null) return null;
@@ -228,5 +282,42 @@ export class BlobRepository implements Repository {
   async deleteAvatar(userId: string) {
     await this.client.del(this.avatarPath(userId));
     await this.client.del(this.avatarMetaPath(userId));
+  }
+  async listProgressPhotos(userId: string) {
+    return (await this.read<ProgressPhotoDto[]>(this.progressIndexPath(userId))) ?? [];
+  }
+  async getProgressPhoto(userId: string, id: string) {
+    const meta = (await this.listProgressPhotos(userId)).find((m) => m.id === id);
+    if (!meta) return null;
+    const data = await this.client.getBytes(this.progressPhotoPath(userId, id));
+    return data ? { meta, data } : null;
+  }
+  async saveProgressPhoto(userId: string, photo: StoredProgressPhoto) {
+    await this.client.putBytes(
+      this.progressPhotoPath(userId, photo.meta.id),
+      photo.data,
+      photo.meta.contentType
+    );
+    const index = (await this.listProgressPhotos(userId)).filter((m) => m.id !== photo.meta.id);
+    index.push(photo.meta);
+    await this.client.put(this.progressIndexPath(userId), JSON.stringify(index));
+    return photo.meta;
+  }
+  async deleteProgressPhoto(userId: string, id: string) {
+    const index = await this.listProgressPhotos(userId);
+    if (!index.some((m) => m.id === id)) return false;
+    await this.client.del(this.progressPhotoPath(userId, id));
+    await this.client.put(
+      this.progressIndexPath(userId),
+      JSON.stringify(index.filter((m) => m.id !== id))
+    );
+    return true;
+  }
+  async deleteAllProgressPhotos(userId: string) {
+    const index = await this.listProgressPhotos(userId);
+    for (const meta of index) {
+      await this.client.del(this.progressPhotoPath(userId, meta.id));
+    }
+    await this.client.del(this.progressIndexPath(userId));
   }
 }

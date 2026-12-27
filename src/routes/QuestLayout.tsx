@@ -1,8 +1,13 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { observer } from "mobx-react-lite";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { NavigationMenu } from "../components/NavigationMenu";
+// Lazy: el botón de foto de progreso solo se descarga al celebrar
+// una sesión (o al visitar Héroe, que comparte el chunk).
+const ProgressPhotoButton = lazy(() =>
+  import("../components/ProgressPhotos").then((m) => ({ default: m.ProgressPhotoButton }))
+);
 import { fmt, kgFor } from "../lib/hst";
 import { SetupPage } from "../pages/SetupPage";
 import { useStores } from "../stores/context";
@@ -121,6 +126,11 @@ export const QuestLayout = observer(function QuestLayout() {
                 </Dialog.Title>
                 <div className="xp-big num">+{celebrate.xp} XP</div>
                 <p>{celebrate.msg}</p>
+                {celebrate.photo && (
+                  <Suspense fallback={null}>
+                    <ProgressPhotoButton slot={celebrate.photo} />
+                  </Suspense>
+                )}
                 <Dialog.Close asChild>
                   <button type="button" className="btn">Seguir la aventura</button>
                 </Dialog.Close>
