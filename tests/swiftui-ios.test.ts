@@ -93,3 +93,18 @@ test("el README documenta SwiftUI, cuenta gratuita y Sign in with Apple", () => 
   assert.match(readme, /Liquid Glass del sistema/);
   assert.doesNotMatch(readme, /Capacitor/);
 });
+
+test("el proyecto es iOS, no macOS: SDKROOT iphoneos y destino compatible con iOS 27.4", () => {
+  const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+  // Sin SDKROOT, Xcode trata el target como app de Mac («My Mac») y el
+  // iPhone aparece como destino incompatible.
+  assert.equal(pbx.match(/SDKROOT = iphoneos;/g)?.length, 2);
+  assert.match(pbx, /SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";/);
+  assert.doesNotMatch(pbx, /SDKROOT = macosx/);
+  // Deployment target 26.0 (Liquid Glass) <= iOS 27.4 del dispositivo.
+  const targets = [...pbx.matchAll(/IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);/g)].map((m) => Number(m[1]));
+  assert.ok(targets.length >= 2);
+  assert.ok(targets.every((v) => v <= 27.4));
+  const scheme = read("ios/HSTQuest.xcodeproj/xcshareddata/xcschemes/HSTQuest.xcscheme");
+  assert.match(scheme, /BlueprintName = "HSTQuest"/);
+});

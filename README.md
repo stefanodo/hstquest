@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 209 tests con umbrales de
+Docker, despliegue continuo y una suite de 210 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -103,7 +103,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 209 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 210 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -345,7 +345,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (209 tests) |
+| `npm test` | Suite completa de Vitest (210 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera el icono iOS desde `resources/icon.svg` |
@@ -354,7 +354,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 209 tests
+npm test           # 210 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -486,7 +486,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                209 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                210 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -533,7 +533,14 @@ Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
 ### Probarla en un iPhone con cuenta gratuita (sin pagar todavía)
 
 Requisitos: un Mac con Xcode 26 o posterior (la app usa Liquid Glass
-de iOS 26) y una cuenta de Apple gratuita (Personal Team).
+de iOS 26) y una cuenta de Apple gratuita (Personal Team). El
+deployment target es iOS 26.0, así que se instala en iOS 26 y
+posteriores (p. ej. 27.4). Si Xcode marca el iPhone como incompatible,
+comprueba que el destino no sea «My Mac» —el proyecto declara
+`SDKROOT = iphoneos` y trae scheme compartido— y que tu Xcode soporta
+la versión de iOS del dispositivo: si el iPhone va por delante de
+Xcode, actualiza Xcode o descarga la plataforma iOS en
+Settings → Components.
 
 ```bash
 git clone https://github.com/stefanodo/hstquest.git

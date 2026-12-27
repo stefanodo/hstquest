@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- Proyecto iOS: faltaba `SDKROOT = iphoneos`, así que Xcode trataba el
+  target como app de Mac («My Mac») y el iPhone salía como destino
+  incompatible. Declaradas las plataformas `iphoneos iphonesimulator`
+  y añadido scheme compartido. El deployment target sigue en iOS 26.0
+  (Liquid Glass del sistema), instalable en iOS 27.4.
+
+
 ### Añadido
 
 - **App iOS SwiftUI nativa** en `develop` (`ios/HSTQuest.xcodeproj`):
@@ -20,7 +29,7 @@ correcciones, respectivamente.
   Sign in with Apple exige la cuenta de pago de Apple incluso para
   probarlo, así que el entitlement no va todavía. Sin conflicto con
   Vercel: `ios/` y `resources/` quedan fuera del despliegue web y de
-  Docker. Suite web en **209 tests**, más los tests Swift de lógica.
+  Docker. Suite web en **210 tests**, más los tests Swift de lógica.
 
 ## [1.1.0] - 2026-12-27
 
