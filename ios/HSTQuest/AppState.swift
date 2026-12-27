@@ -374,14 +374,19 @@ final class AppState {
         }
     }
 
-    func uploadAvatar(imageData: Data) async {
+    /// Devuelve si la foto quedó guardada: el diálogo de encuadre
+    /// se cierra solo con éxito y conserva el encuadre si falla.
+    @discardableResult
+    func uploadAvatar(imageData: Data) async -> Bool {
         do {
             let url = try await api.uploadAvatar(imageData: imageData)
             user?.avatarUrl = url
+            return true
         } catch is CancellationError {
-            return
+            return false
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 

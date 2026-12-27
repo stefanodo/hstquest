@@ -9,6 +9,7 @@ struct HeroeView: View {
     @Environment(AppState.self) private var app
     @State private var weightText = ""
     @State private var photoItem: PhotosPickerItem?
+    @State private var cropImage: AvatarCropImage?
     @State private var uploadingPhoto = false
     @State private var chartAnimated = false
     @State private var viewerIndex: Int?
@@ -36,6 +37,9 @@ struct HeroeView: View {
                     .padding(.bottom, 24)
                 }
             }
+            .sheet(item: $cropImage) { crop in
+                AvatarCropView(image: crop.image)
+            }
             .fullScreenCover(item: Binding(
                 get: { viewerIndex.map { ViewerSelection(index: $0) } },
                 set: { viewerIndex = $0?.index }
@@ -52,9 +56,7 @@ struct HeroeView: View {
         // Título y estado se calculan aquí y la clausura solo
         // captura valores simples.
         let hasOwnPhoto = app.user?.avatarUrl != nil
-        let photoButtonTitle = uploadingPhoto
-            ? "Subiendo…"
-            : hasOwnPhoto ? "Cambiar foto" : "Añadir foto"
+        let photoButtonTitle = hasOwnPhoto ? "Cambiar foto" : "Añadir foto"
         return GlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 18) {
@@ -108,14 +110,15 @@ struct HeroeView: View {
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {
-                uploadingPhoto = true
+                // Como en la web: elegir la foto abre el diálogo
+                // «Encuadra tu foto» y solo se sube el recorte
+                // cuadrado confirmado, nunca el original.
                 if let data = try? await item.loadTransferable(type: Data.self),
-                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1024, maxBytes: 4_500_000) {
-                    await app.uploadAvatar(imageData: jpeg)
+                   let image = ImagePipeline.downsampledImage(data: data, maxPixelSize: 2048) {
+                    cropImage = AvatarCropImage(image: image)
                 } else {
                     app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
                 }
-                uploadingPhoto = false
                 photoItem = nil
             }
         }

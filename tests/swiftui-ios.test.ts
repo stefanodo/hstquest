@@ -352,7 +352,7 @@ test("optimización iOS: imágenes con caché, listas perezosas y guardado coale
   // La reducción antes de subir vive en el flujo de foto compartido
   // y en la foto de perfil de Héroe.
   assert.match(read("ios/HSTQuest/Views/ProgressPhotoFlow.swift"), /ImagePipeline\.jpegData/);
-  assert.match(read("ios/HSTQuest/Views/HeroeView.swift"), /ImagePipeline\.jpegData/);
+  assert.match(read("ios/HSTQuest/Views/AvatarCropView.swift"), /ImagePipeline\.croppedAvatarJPEG/);
   for (const view of ["MapaView", "MisionView", "HeroeView", "AjustesView"]) {
     assert.match(read(`ios/HSTQuest/Views/${view}.swift`), /LazyVStack/, view);
   }
@@ -452,7 +452,7 @@ test("subidas de foto por debajo del límite del servidor, sin 413", () => {
   assert.match(remote, /for scale in \[1\.0, 0\.75, 0\.5, 0\.35\]/);
   assert.match(remote, /for quality in \[0\.82, 0\.70, 0\.55, 0\.40\]/);
   assert.match(remote, /if jpeg\.count <= maxBytes \{ return jpeg \}/);
-  assert.match(read("ios/HSTQuest/Views/HeroeView.swift"), /maxBytes: 4_500_000/);
+  assert.match(read("ios/HSTQuest/Views/RemoteImage.swift"), /let output: CGFloat = 512/);
   assert.match(read("ios/HSTQuest/Views/ProgressPhotoFlow.swift"), /maxBytes: 7_500_000/);
   const api = read("ios/HSTQuest/Services/APIClient.swift");
   assert.match(api, /status == 413/);
@@ -689,4 +689,36 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
   assert.match(glass, /\.glassEffect\(\.regular, in: \.capsule\)/);
+});
+
+test("encuadre de foto de perfil en iOS como en la web", () => {
+  // Pendiente exacto de la paridad que Stefano pidió cerrar: en la
+  // web, al subir la foto de perfil abre el diálogo «Encuadra tu
+  // foto» con recorte cuadrado, arrastre y zoom; en iOS se subía
+  // directa. Ahora elegir la foto presenta la hoja nativa con el
+  // mismo título y texto, arrastre, pinza y slider de zoom 1–3, y
+  // solo se sube el recorte renderizado a 512×512, nunca el
+  // original. Si la subida falla, el error se queda dentro del
+  // diálogo y el encuadre se conserva.
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /\.sheet\(item: \$cropImage\) \{ crop in\s*AvatarCropView\(image: crop\.image\)/);
+  assert.match(heroe, /cropImage = AvatarCropImage\(image: image\)/);
+  assert.doesNotMatch(heroe, /await app\.uploadAvatar/);
+  const crop = read("ios/HSTQuest/Views/AvatarCropView.swift");
+  assert.match(crop, /navigationTitle\("Encuadra tu foto"\)/);
+  assert.match(crop, /Arrastra para mover y acerca con el zoom\. Se guarda en cuadrado, optimizada\./);
+  assert.match(crop, /DragGesture\(\)/);
+  assert.match(crop, /MagnifyGesture\(\)/);
+  assert.match(crop, /Slider\(value: \$zoom, in: 1\.\.\.3\)/);
+  assert.match(crop, /Text\(busy \? "Subiendo…" : "Usar esta foto"\)/);
+  assert.match(crop, /Text\("Cancelar"\)/);
+  assert.match(crop, /\.buttonStyle\(\.glassProminent\)/);
+  assert.match(crop, /if await app\.uploadAvatar\(imageData: jpeg\) \{\s*dismiss\(\)/);
+  const pipeline = read("ios/HSTQuest/Views/RemoteImage.swift");
+  assert.match(pipeline, /static func cropRect\(/);
+  assert.match(pipeline, /let size = min\(imageWidth, imageHeight\) \/ z/);
+  assert.match(pipeline, /static func croppedAvatarJPEG\(/);
+  assert.match(pipeline, /let output: CGFloat = 512/);
+  const state = read("ios/HSTQuest/AppState.swift");
+  assert.match(state, /func uploadAvatar\(imageData: Data\) async -> Bool/);
 });

@@ -29,6 +29,15 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Diálogo «Encuadra tu foto» en iOS** (`develop`): era el
+  pendiente exacto de la paridad con la web. Al elegir la foto de
+  perfil en Héroe ya no se sube directa: abre la hoja nativa con el
+  mismo título y texto de la web, recorte cuadrado con arrastre
+  para mover, pinza y slider de zoom 1–3 sobre Liquid Glass, y
+  solo se sube el recorte renderizado a 512×512 comprimido; el
+  original nunca sale del iPhone y el servidor vuelve a validar.
+  Cancelar no sube nada y, si la subida falla, el error se queda
+  dentro del diálogo conservando el encuadre.
 - **Marcado de series fiable y espera en el propio botón**
   (`develop`): al tocar «Hecha», a veces la serie se deseleccionaba
   sola hasta estabilizarse. Era la confirmación del servidor: la
@@ -43,7 +52,7 @@ correcciones, respectivamente.
   —ProgressView del sistema y «Guardando…» sobre Liquid Glass, con
   spring y check que rebota al confirmarse— hasta quedarse Hecha;
   un indicador «Guardando…» discreto cubre el resto de guardados
-  sin bloquear toques. Suite web en **241 tests**.
+  sin bloquear toques. Suite web en **242 tests**.
 - **Guardado iOS que se cancelaba a sí mismo, apariencia local y
   aviso de concurrencia** (`develop`): al marcar una serie como
   Hecha o cambiar de oscuro a claro saltaba «Algo no salió: Sin

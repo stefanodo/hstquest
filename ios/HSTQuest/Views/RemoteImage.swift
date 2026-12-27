@@ -103,6 +103,52 @@ enum ImagePipeline {
         return UIImage(cgImage: cgImage)
     }
 
+    /// Rectángulo cuadrado a recortar según zoom y desplazamiento,
+    /// espejo de `cropRect` de la web: zoom 1 es el cuadrado más
+    /// grande que cabe y el desplazamiento va en [-1, 1] saturado.
+    nonisolated static func cropRect(
+        imageWidth: CGFloat, imageHeight: CGFloat,
+        zoom: CGFloat, offsetX: CGFloat, offsetY: CGFloat
+    ) -> CGRect {
+        let z = min(4, max(1, zoom))
+        let size = min(imageWidth, imageHeight) / z
+        let clamp = { (value: CGFloat) in min(1, max(-1, value)) }
+        let maxX = imageWidth - size
+        let maxY = imageHeight - size
+        return CGRect(
+            x: (maxX / 2) * (1 + clamp(offsetX)),
+            y: (maxY / 2) * (1 + clamp(offsetY)),
+            width: size, height: size
+        )
+    }
+
+    /// Recorte cuadrado de la foto de perfil renderizado a 512×512
+    /// y comprimido, como la web: el original nunca sale del iPhone
+    /// y el servidor vuelve a validar y re-codificar a WebP.
+    nonisolated static func croppedAvatarJPEG(
+        image: UIImage, zoom: CGFloat, offsetX: CGFloat, offsetY: CGFloat
+    ) -> Data? {
+        let pixelWidth = image.size.width * image.scale
+        let pixelHeight = image.size.height * image.scale
+        guard pixelWidth > 0, pixelHeight > 0 else { return nil }
+        let rect = cropRect(
+            imageWidth: pixelWidth, imageHeight: pixelHeight,
+            zoom: zoom, offsetX: offsetX, offsetY: offsetY
+        )
+        let output: CGFloat = 512
+        let scale = output / rect.width
+        let renderer = UIGraphicsImageRenderer(
+            size: CGSize(width: output, height: output)
+        )
+        let cropped = renderer.image { _ in
+            image.draw(in: CGRect(
+                x: -rect.minX * scale, y: -rect.minY * scale,
+                width: pixelWidth * scale, height: pixelHeight * scale
+            ))
+        }
+        return cropped.jpegData(compressionQuality: 0.85)
+    }
+
     /// JPEG listo para subir, reducido a `maxPixelSize` de lado mayor
     /// y garantizado por debajo de `maxBytes`: si aun reducido pesa
     /// demasiado, baja calidad y tamaño por pasos hasta caber, igual
