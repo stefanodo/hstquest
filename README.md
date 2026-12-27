@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 218 tests con umbrales de
+Docker, despliegue continuo y una suite de 242 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -103,7 +103,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 218 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 242 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -346,7 +346,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (218 tests) |
+| `npm test` | Suite completa de Vitest (242 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera la capa SVG del icono iOS desde `resources/icon.svg` |
@@ -355,7 +355,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 218 tests
+npm test           # 242 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -365,7 +365,7 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**92,69 % de líneas y 95,29 % de funciones** en el conjunto medido; la lógica
+**92,72 % de líneas y 95,36 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
 stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
@@ -487,7 +487,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                218 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                242 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -513,7 +513,10 @@ fotográfico con la primera foto fija y peso corporal con curva,
 registro e historial; Ajustes con cuenta, ciclo y ejercicios con sus
 máximos 15RM/10RM/5RM. La foto de perfil sigue la precedencia de la
 web: foto subida propia (`/api/avatar`, con la sesión), foto de Google
-e iniciales.
+e iniciales, y al subirla abre el mismo diálogo **«Encuadra tu foto»**
+que la web: recorte cuadrado con arrastre para mover, pinza y slider
+de zoom 1–3, renderizado a 512×512 comprimido antes de subir (el
+original nunca sale del iPhone).
 
 Consume la **misma API de Vercel** que la web
 (`https://hst-quest.vercel.app`) con modelos Swift que espejan los DTO
@@ -699,6 +702,17 @@ Rendimiento: imágenes remotas con caché en memoria y decodificación
 reducida con ImageIO al tamaño pintado, subidas reducidas antes de
 enviar, listas perezosas, arranque en paralelo y guardado coalescido
 al marcar series.
+
+Marcado fiable: tocar «Hecha» marca la serie al instante y no se
+desmarca sola. Cada cambio local sube una revisión, un solo PUT viaja
+en vuelo (los demás guardados se encolan, nunca llegan al servidor
+fuera de orden) y la confirmación del servidor solo se aplica si
+nadie tocó nada desde que salió la petición; con cambios más nuevos
+la respuesta vieja se descarta y manda lo local. La espera se ve en
+el propio botón de la serie —ProgressView del sistema y «Guardando…»
+sobre Liquid Glass— hasta quedarse Hecha, y un indicador
+«Guardando…» discreto cubre el resto de guardados sin bloquear
+toques.
 
 
 ## Roadmap

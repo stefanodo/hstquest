@@ -685,6 +685,10 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const content = read("ios/HSTQuest/ContentView.swift");
   assert.match(content, /if app\.isSaving \{\s*SavingPill\(\)/);
   assert.match(content, /\.allowsHitTesting\(false\)/);
+  const readme = read("README.md");
+  assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
+  assert.match(readme, /un solo PUT viaja\s*en vuelo/);
+  assert.match(readme, /242 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -721,4 +725,7 @@ test("encuadre de foto de perfil en iOS como en la web", () => {
   assert.match(pipeline, /let output: CGFloat = 512/);
   const state = read("ios/HSTQuest/AppState.swift");
   assert.match(state, /func uploadAvatar\(imageData: Data\) async -> Bool/);
+  const readme = read("README.md");
+  assert.match(readme, /diálogo \*\*«Encuadra tu foto»\*\*/);
+  assert.match(readme, /recorte cuadrado con arrastre para mover, pinza y slider/);
 });
