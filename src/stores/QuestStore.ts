@@ -6,6 +6,7 @@ import {
   nextCycleExercises,
   normalizeChecks,
   sessionsOf,
+  softResetState,
   streakWeeksFrom,
   xpForSession,
   type Block,
@@ -37,9 +38,11 @@ export interface QuestStoreDeps {
 export class QuestStore {
   state: QuestState | null = null;
   saving = false;
+  resetting = false;
 
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private pendingToast: string | undefined;
+  private savePromise: Promise<void> | null = null;
 
   constructor(private deps: QuestStoreDeps = {}) {
     makeAutoObservable(this);
@@ -99,6 +102,9 @@ export class QuestStore {
 
   /** Sustituye el estado y programa la sincronización con el servidor. */
   apply(next: QuestState, toastMsg?: string): void {
+    // Durante un reinicio no se aceptan cambios: un guardado tardío
+    // podría resucitar el progreso que se está borrando.
+    if (this.resetting) return;
     this.state = next;
     this.pendingToast = toastMsg;
     if (this.saveTimer) clearTimeout(this.saveTimer);
@@ -107,6 +113,17 @@ export class QuestStore {
 
   /** Envía ya el estado pendiente (también lo usan los tests). */
   async flush(): Promise<void> {
+    if (this.savePromise) return this.savePromise;
+    if (!this.state) return;
+    this.savePromise = this.doFlush();
+    try {
+      await this.savePromise;
+    } finally {
+      this.savePromise = null;
+    }
+  }
+
+  private async doFlush(): Promise<void> {
     if (!this.state) return;
     const raw = toJS(this.state);
     // Nunca se envía un null donde el DTO espera boolean.
@@ -137,11 +154,72 @@ export class QuestStore {
     }
   }
 
-  async reset(): Promise<void> {
-    await api.deleteState();
+  /**
+   * Antes de reiniciar se cancela el guardado coalescido y se espera
+   * al PUT que ya viaje: si confirmara después del reinicio,
+   * resucitaría en el servidor el progreso borrado.
+   */
+  private async prepareReset(): Promise<boolean> {
+    if (this.resetting) return false;
+    this.resetting = true;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    this.pendingToast = undefined;
+    try {
+      await this.savePromise;
+    } catch {
+      // flush ya avisa del fallo; el reinicio sigue con el estado
+      // que haya en memoria (o ninguno si la sesión caducó).
+    }
+    return true;
+  }
+
+  private finishReset(): void {
     runInAction(() => {
-      this.state = null;
+      this.resetting = false;
+      this.saving = false;
     });
+  }
+
+  /**
+   * Soft reset: bloque 1 prístino conservando configuración,
+   * ejercicios y máximos. El estado limpio se guarda con el mismo
+   * PUT de siempre; las fotos de progreso las borra RootStore.
+   */
+  async softReset(now = new Date()): Promise<QuestState | null> {
+    if (!(await this.prepareReset())) return null;
+    try {
+      if (!this.state) return null;
+      const next = softResetState(toJS(this.state), now);
+      const { state: saved } = await api.saveState(next);
+      runInAction(() => {
+        this.state = saved ?? next;
+      });
+      return this.state;
+    } finally {
+      this.finishReset();
+    }
+  }
+
+  /**
+   * Hard reset: día 0. El servidor borra estado y fotos de
+   * progreso; la cuenta vuelve a la configuración inicial.
+   */
+  async hardReset(): Promise<void> {
+    if (!(await this.prepareReset())) return;
+    try {
+      await api.deleteState();
+      runInAction(() => {
+        this.state = null;
+      });
+    } finally {
+      this.finishReset();
+    }
+  }
+
+  /** Compatibilidad: el reinicio histórico era el hard reset. */
+  async reset(): Promise<void> {
+    return this.hardReset();
   }
 
   clear(): void {

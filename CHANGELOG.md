@@ -9,6 +9,28 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Soft reset y hard reset en Ajustes, en iOS y en la web**
+  (`develop`): hacía falta reiniciar hasta el bloque 1, prístino,
+  sin perder los ejercicios guardados. **Soft reset** conserva
+  héroe, configuración del ciclo, ejercicios con series y máximos
+  exactos, apariencia y foto de perfil, y borra sesiones y series
+  marcadas, XP, nivel, medallas, racha, peso corporal e historial
+  y fotos de progreso (lista autoritativa del servidor, también
+  las subidas desde otro dispositivo; si alguna foto falla, el
+  aviso dice que repetir el soft reset termina el borrado).
+  **Hard reset** es el día 0: borra también ejercicios, máximos y
+  configuración y vuelve a la configuración inicial, conservando
+  cuenta y foto de perfil. Misma lógica pura en ambas plataformas
+  (`softResetState` / `HSTLogic.softReset`), mismas confirmaciones
+  con qué se conserva y qué se pierde, y ningún guardado en vuelo
+  resucita el progreso borrado: antes de reiniciar se cancela el
+  coalescido y se espera al PUT que ya viaje. Sin endpoint nuevo:
+  el soft reset usa el PUT y el borrado de fotos de siempre, así
+  la app iOS lo tiene contra la API actual sin esperar release.
+  Suite web en **251 tests**.
+
 ### Mejorado
 
 - **Anillos de Actividad en tiempo real por serie, en iOS y en la

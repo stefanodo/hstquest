@@ -213,6 +213,50 @@ export function nextCycleExercises(exercises: Exercise[] | null | undefined): Ex
   return (exercises || []).map(bumpExercise);
 }
 
+export interface SoftResettableState {
+  profile: Profile;
+  exercises: Exercise[];
+  progress: {
+    current: number;
+    completed: CompletedMap;
+    // El DTO admite nulls de clientes antiguos; el soft reset los
+    // descarta igualmente al vaciar los checks.
+    checks: Record<string, Record<string, (boolean | null)[]>>;
+  };
+  xp: number;
+  weightLogs: { date: string; kg: number }[];
+  phase: "training" | "regen";
+  regenStart: string | null;
+  theme: "auto" | "light" | "dark";
+  createdAt: string;
+}
+
+/**
+ * Soft reset: vuelta prístina al bloque 1 sin perder la configuración.
+ * Conserva héroe, variante, negativas, días de regeneración,
+ * ejercicios con series y máximos exactos y apariencia. Limpia todo
+ * el progreso: ciclo a 1, sesiones y series, XP (y con él nivel,
+ * medallas y racha, que se derivan), peso corporal e historial y
+ * fase de regeneración. Las fotos de progreso se borran aparte en
+ * el servidor, porque no viven en este estado. No muta el original.
+ */
+export function softResetState<T extends SoftResettableState>(
+  state: T,
+  now: Date = new Date()
+): T {
+  return {
+    ...state,
+    profile: { ...state.profile, cycle: 1 },
+    exercises: state.exercises.map((exercise) => ({ ...exercise })),
+    progress: { current: 0, completed: {}, checks: {} },
+    xp: 0,
+    weightLogs: [],
+    phase: "training",
+    regenStart: null,
+    createdAt: now.toISOString(),
+  };
+}
+
 export interface ExerciseDraft {
   id?: string;
   name: string;

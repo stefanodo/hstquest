@@ -110,6 +110,44 @@ struct HSTLogicTests {
         #expect(done.cycleFraction == 2.0 / 18)
     }
 
+    @Test func softResetVuelvePristinoAlBloque1ConservandoMaximos() {
+        let exercises = [
+            Exercise(id: "b", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5),
+            Exercise(id: "s", name: "Sentadilla", group: "lower", sets: 3, rm15: 60, rm10: 75, rm5: 90),
+        ]
+        let quest = QuestState(
+            profile: Profile(name: "Stefano", variant: "short", negatives: true, decond: 10, cycle: 4),
+            exercises: exercises,
+            progress: Progress(
+                current: 17,
+                completed: ["0": CompletedSession(date: "2026-12-20T10:00:00.000Z", xp: 100)],
+                checks: ["17": ["b": [true, true]]]
+            ),
+            xp: 2750,
+            weightLogs: [WeightLog(date: "2026-12-20T10:00:00.000Z", kg: 78.5)],
+            phase: "regen", regenStart: "2026-12-25T10:00:00.000Z",
+            theme: "dark", createdAt: "2026-01-01T10:00:00.000Z"
+        )
+        let now = HSTLogic.parseDate("2026-12-27T20:38:00.000Z")!
+        let next = HSTLogic.softReset(quest: quest, now: now)
+        #expect(next.profile.name == "Stefano")
+        #expect(next.profile.variant == "short")
+        #expect(next.profile.negatives)
+        #expect(next.profile.decond == 10)
+        #expect(next.profile.cycle == 1)
+        #expect(next.exercises == exercises)
+        #expect(next.theme == "dark")
+        #expect(next.progress.current == 0)
+        #expect(next.progress.completed.isEmpty)
+        #expect(next.progress.checks.isEmpty)
+        #expect(next.xp == 0)
+        #expect(next.weightLogs.isEmpty)
+        #expect(next.phase == "training")
+        #expect(next.regenStart == nil)
+        #expect(HSTLogic.medals(profile: next.profile, completed: next.progress.completed, streak: 0)
+            .allSatisfy { !$0.got })
+    }
+
     @Test func medallasRachaYFormatoComoEnLaWeb() {
         #expect(HSTLogic.fmt(42.5) == "42,5")
         #expect(HSTLogic.fmt(42) == "42")

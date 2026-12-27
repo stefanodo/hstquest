@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 247 tests con umbrales de
+Docker, despliegue continuo y una suite de 251 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -89,7 +89,17 @@ sueltas:
   con el mismo flujo securizado que la foto del héroe.
 - **Regeneración y continuidad**: cuenta atrás del descanso y arranque del
   ciclo siguiente con los máximos incrementados, conservando progreso, XP y
-  medallas. Reiniciar de cero es una acción separada y explícita.
+  medallas.
+- **Soft reset y hard reset** en Ajustes, en web e iOS, con confirmación
+  que dice qué se conserva y qué se pierde. **Soft reset**: vuelta prístina
+  al bloque 1 (ciclo 1, sesión 1) conservando héroe, configuración del
+  ciclo, ejercicios con series y máximos exactos, apariencia y foto de
+  perfil; borra sesiones y series marcadas, XP, nivel, medallas, racha,
+  peso corporal e historial y fotos de progreso. **Hard reset**: día 0,
+  borra también ejercicios, máximos y configuración y vuelve a la
+  configuración inicial; la cuenta y la foto de perfil se conservan.
+  Ningún guardado en vuelo puede resucitar el progreso borrado: antes de
+  reiniciar se cancela el coalescido y se espera al que ya viaje.
 - **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
   especulares, fondo ambiental, navegación flotante, cajas alineadas a un
   mismo margen y modos claro y oscuro.
@@ -107,7 +117,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 247 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 251 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -251,7 +261,7 @@ sin romper la API ni Swagger.
 | GET | `/api/auth/me` | Cookie | Usuario de la sesión |
 | GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
 | PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
-| DELETE | `/api/state` | Cookie | Reiniciar la quest |
+| DELETE | `/api/state` | Cookie | Hard reset: borra estado y fotos de progreso |
 | POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
 | GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
 | DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
@@ -350,7 +360,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (247 tests) |
+| `npm test` | Suite completa de Vitest (251 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -359,7 +369,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 247 tests
+npm test           # 251 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -369,10 +379,10 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**92,85 % de líneas y 95,45 % de funciones** en el conjunto medido; la lógica
+**93,20 % de líneas y 95,32 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
-stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
+stores MobX al 99,20 % / 97,93 % y los hooks al 96,87 % / 96 %.
 `vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
 
 La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
@@ -406,8 +416,8 @@ de regresión.
   magic bytes, tope de megapíxeles, re-codificación sin EXIF/GPS y
   almacenamiento privado por cuenta sin URL pública. Aplica igual a la foto
   del héroe y a las fotos de progreso de cuerpo completo (estas últimas con
-  tope de 200 por cuenta y borrado individual; reiniciar la quest las borra
-  todas).
+  tope de 200 por cuenta y borrado individual; el soft reset y el hard
+  reset las borran todas).
 - **Datos por cuenta**: estado y fotos viven en un store Blob privado, un
   JSON por usuario; nadie accede a los datos de otra cuenta.
 
@@ -491,7 +501,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                247 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                251 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -517,7 +527,8 @@ completar solo con todas las series hechas; Héroe
 con foto grande, nivel y XP, estadísticas, medallas, archivo
 fotográfico con la primera foto fija y peso corporal con curva,
 registro e historial; Ajustes con cuenta, ciclo y ejercicios con sus
-máximos 15RM/10RM/5RM. La foto de perfil sigue la precedencia de la
+máximos 15RM/10RM/5RM y soft reset al bloque 1 / hard reset a día 0
+con las mismas confirmaciones que la web. La foto de perfil sigue la precedencia de la
 web: foto subida propia (`/api/avatar`, con la sesión), foto de Google
 e iniciales, y al subirla abre el mismo diálogo **«Encuadra tu foto»**
 que la web: recorte cuadrado con arrastre para mover, pinza y slider

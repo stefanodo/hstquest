@@ -29,6 +29,12 @@ final class AppState {
     var pendingSetKeys: Set<String> = []
     private var pendingSetRevisions: [String: Int] = [:]
     var errorMessage: String?
+    /// Confirmación visible de acciones que no se ven al instante
+    /// (soft/hard reset): alerta «Hecho» en ContentView.
+    var noticeMessage: String?
+    /// Reinicio en curso: bloquea cambios y guardados para que un
+    /// PUT tardío no resucite el progreso que se está borrando.
+    var isResetting = false
     /// Preferencia de apariencia de este iPhone, aplicada al instante
     /// desde Ajustes y persistida en local (UserDefaults), como la
     /// preferencia local de la web. Manda sobre la guardada en la
@@ -180,7 +186,7 @@ final class AppState {
     }
 
     func toggleSet(session: Int, exerciseId: String, setIndex: Int, sets: Int) async {
-        guard var quest else { return }
+        guard !isResetting, var quest else { return }
         let key = String(session)
         var perExercise = quest.progress.checks[key] ?? [:]
         var checks = perExercise[exerciseId] ?? Array(repeating: false, count: sets)
@@ -251,7 +257,7 @@ final class AppState {
     func completeCurrentSession() async
         -> (xp: Int, isBoss: Bool, isLast: Bool, session: HSTLogic.Session,
             health: HealthKitManager.WriteResult)? {
-        guard var quest, let session = currentSession else { return nil }
+        guard !isResetting, var quest, let session = currentSession else { return nil }
         quest.progress.completed[String(session.idx)] = CompletedSession(
             date: ISO8601DateFormatter().string(from: Date()),
             xp: HSTLogic.xp(for: session)
@@ -283,6 +289,7 @@ final class AppState {
         name: String, variant: String, negatives: Bool, decond: Int,
         exercises: [Exercise]
     ) async {
+        guard !isResetting else { return }
         quest = QuestState(
             profile: Profile(
                 name: name.trimmingCharacters(in: .whitespaces).isEmpty
@@ -303,7 +310,7 @@ final class AppState {
     /// Ciclo siguiente tras regenerar: +2,5 kg tren superior, +5 kg
     /// tren inferior, conservando héroe, XP, peso e historial.
     func startNextCycle() async {
-        guard var quest else { return }
+        guard !isResetting, var quest else { return }
         quest.exercises = quest.exercises.map { exercise in
             var next = exercise
             let bump = exercise.group == "upper" ? 2.5 : 5.0
@@ -321,24 +328,105 @@ final class AppState {
         await save()
     }
 
-    func resetQuest() async {
-        // Un guardado coalescido pendiente resucitaría la aventura
-        // en el servidor justo después de borrarla.
+    /// Antes de reiniciar se cancela el guardado coalescido y se
+    /// espera al PUT que ya viaje: si confirmara después del
+    /// reinicio, resucitaría en el servidor el progreso borrado.
+    /// Mientras tanto isResetting bloquea cambios y guardados.
+    private func prepareReset() async -> Bool {
+        guard !isResetting else { return false }
+        isResetting = true
         pendingSave?.cancel()
         pendingSave = nil
-        isSaving = false
+        pendingSaveReportsFailure = false
+        saveQueued = false
+        queuedSaveReportsFailure = false
         pendingSetKeys = []
         pendingSetRevisions = [:]
         markLocalChange()
+        while saveInFlight {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        isSaving = false
+        return true
+    }
+
+    private func finishReset() {
+        isResetting = false
+        isSaving = false
+    }
+
+    /// Soft reset: bloque 1 prístino conservando héroe,
+    /// configuración, ejercicios y máximos, apariencia y foto de
+    /// perfil. El estado limpio se guarda con el mismo PUT de
+    /// siempre y las fotos de progreso se borran en el servidor
+    /// (lista autoritativa: puede haber fotos de otro dispositivo)
+    /// y en memoria. Si alguna foto no se borra, el progreso ya
+    /// está reiniciado y el aviso dice que repetir el soft reset
+    /// termina el borrado.
+    @discardableResult
+    func softResetQuest() async -> Bool {
+        guard await prepareReset() else { return false }
+        defer { finishReset() }
+        guard let current = quest else { return false }
+        do {
+            let next = HSTLogic.softReset(quest: current)
+            let confirmed = try await api.saveState(next)
+            quest = confirmed ?? next
+            applyLocalThemeToQuest()
+            markLocalChange()
+            var remaining = try await api.progressPhotos()
+            photos = remaining
+            var failures = 0
+            for photo in remaining {
+                do {
+                    try await api.deleteProgressPhoto(id: photo.id)
+                    remaining.removeAll { $0.id == photo.id }
+                    photos = remaining
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    failures += 1
+                }
+            }
+            if failures > 0 {
+                errorMessage = "El progreso se reinició, pero \(failures) foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas."
+                return false
+            }
+            noticeMessage = "Soft reset hecho: bloque 1 prístino, con tus ejercicios y máximos."
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Hard reset: día 0. El servidor borra estado —también
+    /// ejercicios, máximos y configuración— y fotos de progreso;
+    /// la cuenta y la foto de perfil se conservan y la app vuelve
+    /// a la configuración inicial.
+    @discardableResult
+    func hardResetQuest() async -> Bool {
+        guard await prepareReset() else { return false }
+        defer { finishReset() }
         do {
             try await api.deleteState()
             quest = nil
             photos = []
+            noticeMessage = "Hard reset hecho. Día 0: a configurar de nuevo."
+            return true
         } catch is CancellationError {
-            return
+            return false
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
+    }
+
+    /// Compatibilidad: el reinicio histórico era el hard reset.
+    func resetQuest() async {
+        await hardResetQuest()
     }
 
     /// Devuelve si la foto quedó guardada: quien llama (celebración,
@@ -407,7 +495,7 @@ final class AppState {
         name: String, variant: String, negatives: Bool, decond: Int,
         theme: String, exercises: [Exercise]
     ) async {
-        guard var quest else { return }
+        guard !isResetting, var quest else { return }
         let structureChanged = variant != quest.profile.variant
             || negatives != quest.profile.negatives
         quest.profile.name = name.trimmingCharacters(in: .whitespaces).isEmpty
@@ -431,7 +519,7 @@ final class AppState {
 
     @discardableResult
     func addWeight(kg: Double) async -> HealthKitManager.WriteResult {
-        guard var quest, kg > 0 else { return .notConnected }
+        guard !isResetting, var quest, kg > 0 else { return .notConnected }
         quest.weightLogs.append(WeightLog(
             date: ISO8601DateFormatter().string(from: Date()), kg: kg
         ))
@@ -454,6 +542,12 @@ final class AppState {
     /// puede desmarcar la serie; lo local manda y su guardado ya
     /// está coalescido o encolado detrás de este.
     private func save(silentOnFailure: Bool = false) async {
+        // Durante un reinicio ningún guardado sale: resucitaría el
+        // progreso borrado. El reinicio usa la API directamente.
+        guard !isResetting else {
+            isSaving = false
+            return
+        }
         let reportsFailure = !silentOnFailure || pendingSaveReportsFailure
         pendingSave?.cancel()
         pendingSave = nil

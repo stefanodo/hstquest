@@ -25,7 +25,12 @@ struct AjustesView: View {
     @State private var theme = "auto"
     @State private var drafts: [ExerciseDraft] = []
     @State private var saving = false
-    @State private var confirmReset = false
+    private enum ResetConfirmation {
+        case soft
+        case hard
+    }
+
+    @State private var resetConfirmation: ResetConfirmation?
 
     var body: some View {
         NavigationStack {
@@ -309,28 +314,77 @@ struct AjustesView: View {
 
     private var resetCard: some View {
         GlassCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Empezar de cero").font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text("Borra ejercicios, sesiones, XP, medallas, peso corporal y fotos de progreso de tu cuenta. No hay vuelta atrás.")
-                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
-                Button(role: .destructive) {
-                    confirmReset = true
-                } label: {
-                    Text("Reiniciar HST Quest").font(.headline.weight(.bold))
-                        .frame(maxWidth: .infinity).padding(.vertical, 4)
-                }
-                .buttonStyle(.glass)
-                .controlSize(.large)
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Reiniciar la aventura")
+                    .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+                softResetSection
+                hardResetSection
             }
         }
+        // Un solo diálogo para ambos reinicios: encadenar dos
+        // confirmationDialog sobre la misma vista puede tapar uno.
         .confirmationDialog(
-            "¿Reiniciar HST Quest y borrar todo tu progreso de la cuenta?",
-            isPresented: $confirmReset, titleVisibility: .visible
+            resetConfirmationTitle,
+            isPresented: Binding(
+                get: { resetConfirmation != nil },
+                set: { if !$0 { resetConfirmation = nil } }
+            ),
+            titleVisibility: .visible
         ) {
-            Button("Reiniciar HST Quest", role: .destructive) {
-                Task { await app.resetQuest() }
+            if resetConfirmation == .hard {
+                Button("Hard reset a día 0", role: .destructive) {
+                    Task { await app.hardResetQuest() }
+                }
+            } else {
+                Button("Soft reset al bloque 1", role: .destructive) {
+                    Task { await app.softResetQuest() }
+                }
             }
-            Button("Cancelar", role: .cancel) {}
+            Button("Cancelar", role: .cancel) { resetConfirmation = nil }
+        }
+    }
+
+    private var resetConfirmationTitle: String {
+        resetConfirmation == .hard
+            ? "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración, sesiones, XP, medallas, peso e historial y fotos de progreso. Volverás a la configuración inicial. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás."
+            : "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos, la apariencia y tu foto de perfil. Se borran sesiones, XP, nivel, medallas, racha, peso e historial y fotos de progreso. No hay vuelta atrás."
+    }
+
+    private var softResetSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Soft reset · volver al bloque 1")
+                .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+            Text("Conserva tu héroe, la configuración del ciclo, tus ejercicios con sus series y máximos, la apariencia y tu foto de perfil. Borra sesiones y series marcadas, XP, nivel, medallas, racha, peso corporal e historial y las fotos de progreso. Empiezas el ciclo 1, sesión 1, prístino. No hay vuelta atrás.")
+                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+            Button {
+                resetConfirmation = .soft
+            } label: {
+                Text(app.isResetting ? "Reiniciando…" : "Soft reset al bloque 1")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .disabled(app.isResetting)
+        }
+    }
+
+    private var hardResetSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Hard reset · día 0")
+                .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+            Text("Borra todo lo anterior y también tus ejercicios, máximos y la configuración del ciclo: vuelves a la configuración inicial, como el primer día. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás.")
+                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+            Button(role: .destructive) {
+                resetConfirmation = .hard
+            } label: {
+                Text(app.isResetting ? "Reiniciando…" : "Hard reset a día 0")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .disabled(app.isResetting)
         }
     }
 

@@ -74,6 +74,36 @@ export class ProgressPhotosStore {
     this.photos = this.photos.filter((p) => p.id !== id);
   }
 
+  /**
+   * Borra todas las fotos de progreso en el servidor (soft reset).
+   * Primero trae la lista autoritativa: puede haber fotos subidas
+   * desde otro dispositivo que esta store aún no ha cargado. Si
+   * alguna falla, las ya borradas salen de la lista y el error dice
+   * que repitiendo el soft reset se termina el borrado.
+   */
+  async deleteAll(): Promise<void> {
+    const { photos } = await api.listProgressPhotos();
+    runInAction(() => {
+      this.photos = photos;
+      this.loaded = true;
+      this.loadError = null;
+    });
+    let failures = 0;
+    for (const photo of photos) {
+      try {
+        await api.deleteProgressPhoto(photo.id);
+        runInAction(() => this.remove(photo.id));
+      } catch {
+        failures++;
+      }
+    }
+    if (failures > 0) {
+      throw new Error(
+        `El progreso se reinició, pero ${failures} foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas.`
+      );
+    }
+  }
+
   clear(): void {
     this.photos = [];
     this.loaded = false;

@@ -20,14 +20,32 @@ export const AjustesPage = observer(function AjustesPage() {
   const state = quest.state!;
   /* Borrador del formulario: estado local efímero (useState). */
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [resetting, setResetting] = useState<"soft" | "hard" | null>(null);
 
-  const onReset = async () => {
+  const onSoftReset = async () => {
+    setResetting("soft");
     try {
-      await root.resetQuest();
+      await root.softResetQuest();
       setDraft(null);
-      toast("ok", "Quest reiniciada. A configurar de nuevo.");
+      toast("ok", "Soft reset hecho: bloque 1 prístino, con tus ejercicios y máximos.");
+      navigate("/mapa");
+      window.scrollTo(0, 0);
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "No se pudo reiniciar");
+      toast("err", e instanceof Error ? e.message : "No se pudo hacer el soft reset");
+    } finally {
+      setResetting(null);
+    }
+  };
+  const onHardReset = async () => {
+    setResetting("hard");
+    try {
+      await root.hardResetQuest();
+      setDraft(null);
+      toast("ok", "Hard reset hecho. Día 0: a configurar de nuevo.");
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : "No se pudo hacer el hard reset");
+    } finally {
+      setResetting(null);
     }
   };
   const onLogout = async () => {
@@ -125,17 +143,57 @@ export const AjustesPage = observer(function AjustesPage() {
             <IconCheck size={20} /> Guardar cambios
           </button>
           <section className="glass card" style={{ margin: 0 }}>
-            <h3>Empezar de cero</h3>
-            <p className="small">Borra ejercicios, sesiones, XP, medallas, peso corporal y fotos de progreso de tu cuenta. No hay vuelta atrás.</p>
-            <button
-              type="button"
-              className="btn danger"
-              onClick={() => {
-                if (confirm("¿Reiniciar HST Quest y borrar todo tu progreso de la cuenta?")) onReset();
-              }}
-            >
-              Reiniciar HST Quest
-            </button>
+            <h3>Reiniciar la aventura</h3>
+            <div className="stack">
+              <div>
+                <p className="small" style={{ marginTop: 0 }}>
+                  <b>Soft reset · volver al bloque 1.</b> Conserva tu héroe, la
+                  configuración del ciclo, tus ejercicios con sus series y máximos,
+                  la apariencia y tu foto de perfil. Borra sesiones y series
+                  marcadas, XP, nivel, medallas, racha, peso corporal e historial
+                  y las fotos de progreso. Empiezas el ciclo 1, sesión 1, prístino.
+                  No hay vuelta atrás.
+                </p>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  disabled={resetting !== null}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos, la apariencia y tu foto de perfil. Se borran sesiones, XP, nivel, medallas, racha, peso e historial y fotos de progreso. No hay vuelta atrás."
+                      )
+                    )
+                      onSoftReset();
+                  }}
+                >
+                  {resetting === "soft" ? "Reiniciando…" : "Soft reset al bloque 1"}
+                </button>
+              </div>
+              <div>
+                <p className="small" style={{ marginTop: 0 }}>
+                  <b>Hard reset · día 0.</b> Borra todo lo anterior y también tus
+                  ejercicios, máximos y la configuración del ciclo: vuelves a la
+                  configuración inicial, como el primer día. Tu cuenta y tu foto
+                  de perfil se conservan. No hay vuelta atrás.
+                </p>
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={resetting !== null}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración, sesiones, XP, medallas, peso e historial y fotos de progreso. Volverás a la configuración inicial. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás."
+                      )
+                    )
+                      onHardReset();
+                  }}
+                >
+                  {resetting === "hard" ? "Reiniciando…" : "Hard reset a día 0"}
+                </button>
+              </div>
+            </div>
           </section>
           <p className="tiny" style={{ textAlign: "center" }}>
             HST Quest v{APP_VERSION} · Tu progreso vive en el servidor, asociado a tu cuenta. API documentada en /api/docs.

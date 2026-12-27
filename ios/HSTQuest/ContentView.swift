@@ -48,10 +48,18 @@ struct ContentView: View {
                 : app.effectiveTheme == "dark" ? .dark : nil
         )
         .task { await app.bootstrap() }
-        .alert("Algo no salió", isPresented: .constant(app.errorMessage != nil)) {
-            Button("Vale") { app.errorMessage = nil }
+        // Una sola alerta para error y confirmación: encadenar dos
+        // .alert sobre la misma vista puede tapar una con otra.
+        .alert(
+            app.errorMessage == nil ? "Hecho" : "Algo no salió",
+            isPresented: .constant(app.errorMessage != nil || app.noticeMessage != nil)
+        ) {
+            Button("Vale") {
+                app.errorMessage = nil
+                app.noticeMessage = nil
+            }
         } message: {
-            Text(app.errorMessage ?? "")
+            Text(app.errorMessage ?? app.noticeMessage ?? "")
         }
     }
 }

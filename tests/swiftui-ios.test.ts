@@ -339,7 +339,7 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   assert.match(api, /uploadProgressPhoto/);
   assert.match(api, /deleteProgressPhoto/);
   const appState = read("ios/HSTQuest/AppState.swift");
-  for (const fn of ["createQuest", "startNextCycle", "resetQuest", "uploadProgressPhoto", "deleteProgressPhoto"]) {
+  for (const fn of ["createQuest", "startNextCycle", "softResetQuest", "hardResetQuest", "uploadProgressPhoto", "deleteProgressPhoto"]) {
     assert.match(appState, new RegExp(`func ${fn}`));
   }
   const mapa = read("ios/HSTQuest/Views/MapaView.swift");
@@ -354,7 +354,8 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   assert.match(heroe, /PhotoViewerView/);
   assert.match(heroe, /Exportar historial CSV/);
   const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
-  assert.match(ajustes, /Reiniciar HST Quest/);
+  assert.match(ajustes, /Soft reset al bloque 1/);
+  assert.match(ajustes, /Hard reset a día 0/);
   assert.match(ajustes, /Ejercicio propio/);
   assert.match(ajustes, /Quitar ejercicio/);
   // Gráficos animados estilo Fitness: anillos y barras con spring.
@@ -752,7 +753,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /247 tests/);
+  assert.match(readme, /251 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -874,4 +875,58 @@ test("anillos de Actividad en tiempo real por serie, en iOS y en la web", () => 
   assert.match(swiftTests, /anillosDeActividadPorSerieSinCompletar/);
   const readme = read("README.md");
   assert.match(readme, /cada serie marcada\s*mueve los anillos al instante/);
+});
+
+test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {
+  // Stefano: reinicio prístino al bloque 1 sin perder los ejercicios
+  // guardados (soft reset) y borrado total a día 0 (hard reset).
+  // Misma lógica y mismas confirmaciones en ambas plataformas: qué
+  // se conserva y qué se pierde, sin letra pequeña.
+  const logic = read("src/lib/hst.ts");
+  assert.match(logic, /export function softResetState</);
+  assert.match(logic, /profile: \{ \.\.\.state\.profile, cycle: 1 \}/);
+  assert.match(logic, /progress: \{ current: 0, completed: \{\}, checks: \{\} \}/);
+  const swiftLogic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(swiftLogic, /static func softReset\(quest: QuestState/);
+  assert.match(swiftLogic, /next\.profile\.cycle = 1/);
+  const web = read("src/pages/AjustesPage.tsx");
+  for (const text of [
+    "Soft reset · volver al bloque 1",
+    "Hard reset · día 0",
+    "Soft reset al bloque 1",
+    "Hard reset a día 0",
+    "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos",
+    "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración",
+    "root.softResetQuest()",
+    "root.hardResetQuest()",
+  ]) {
+    assert.match(web, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  for (const text of [
+    "Soft reset · volver al bloque 1",
+    "Hard reset · día 0",
+    "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos",
+    "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración",
+    "await app.softResetQuest()",
+    "await app.hardResetQuest()",
+  ]) {
+    assert.match(ajustes, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  const state = read("ios/HSTQuest/AppState.swift");
+  assert.match(state, /func softResetQuest\(\) async -> Bool/);
+  assert.match(state, /func hardResetQuest\(\) async -> Bool/);
+  assert.match(state, /HSTLogic\.softReset\(quest: current\)/);
+  // Ningún guardado tardío resucita el progreso borrado.
+  assert.match(state, /while saveInFlight \{/);
+  assert.match(state, /guard !isResetting else \{/);
+  const questStore = read("src/stores/QuestStore.ts");
+  assert.match(questStore, /async softReset\(/);
+  assert.match(questStore, /async hardReset\(/);
+  assert.match(questStore, /await this\.savePromise;/);
+  const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
+  assert.match(swiftTests, /softResetVuelvePristinoAlBloque1ConservandoMaximos/);
+  const readme = read("README.md");
+  assert.match(readme, /\*\*Soft reset\*\*/);
+  assert.match(readme, /\*\*Hard reset\*\*/);
 });

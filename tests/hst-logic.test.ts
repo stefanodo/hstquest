@@ -271,6 +271,42 @@ test("tras dos reinicios la subida se acumula", () => {
   assert.equal(twice[1].rm15, 70);
 });
 
+test("softResetState vuelve prístino al bloque 1 conservando configuración y máximos", () => {
+  const state = {
+    profile: { name: "Stefano", variant: "short" as const, negatives: true, decond: 10, cycle: 4 },
+    exercises: [bench, squat],
+    progress: {
+      current: 17,
+      completed: { 0: { date: "2026-12-20T10:00:00.000Z", xp: 100 } },
+      checks: { 17: { b: [true, true] } },
+    },
+    xp: 2750,
+    weightLogs: [{ date: "2026-12-20T10:00:00.000Z", kg: 78.5 }],
+    phase: "regen",
+    regenStart: "2026-12-25T10:00:00.000Z",
+    theme: "dark" as const,
+    createdAt: "2026-01-01T10:00:00.000Z",
+  };
+  const next = HST.softResetState(state, new Date("2026-12-27T20:38:00.000Z"));
+  // Conserva héroe, configuración, ejercicios/máximos y apariencia.
+  assert.deepEqual(next.profile, { ...state.profile, cycle: 1 });
+  assert.deepEqual(next.exercises, state.exercises);
+  assert.notEqual(next.exercises[0], bench);
+  assert.equal(next.theme, "dark");
+  // Limpia progreso, XP/nivel/medallas/racha derivados, peso e historial.
+  assert.deepEqual(next.progress, { current: 0, completed: {}, checks: {} });
+  assert.equal(next.xp, 0);
+  assert.equal(HST.levelOf(next.xp).level, 1);
+  assert.ok(HST.medalsFor(next.profile, next.progress.completed, 0).every((m) => !m.got));
+  assert.deepEqual(next.weightLogs, []);
+  assert.equal(next.phase, "training");
+  assert.equal(next.regenStart, null);
+  assert.equal(next.createdAt, "2026-12-27T20:38:00.000Z");
+  // No muta el estado original.
+  assert.equal(state.profile.cycle, 4);
+  assert.equal(state.xp, 2750);
+});
+
 /* ---------- Normalización de ejercicios del borrador ---------- */
 
 test("normalizeExercises convierte kilos a número y recorta el nombre", () => {

@@ -222,6 +222,24 @@ enum HSTLogic {
         ]
     }
 
+    /// Soft reset (espejo de softResetState en la web): vuelta
+    /// prístina al bloque 1 conservando héroe, configuración,
+    /// ejercicios con series y máximos exactos y apariencia.
+    /// Limpia ciclo, sesiones y series, XP (nivel, medallas y
+    /// racha se derivan), peso e historial y regeneración. Las
+    /// fotos de progreso se borran aparte en el servidor.
+    static func softReset(quest: QuestState, now: Date = Date()) -> QuestState {
+        var next = quest
+        next.profile.cycle = 1
+        next.progress = Progress(current: 0, completed: [:], checks: [:])
+        next.xp = 0
+        next.weightLogs = []
+        next.phase = "training"
+        next.regenStart = nil
+        next.createdAt = ISO8601DateFormatter().string(from: now)
+        return next
+    }
+
     /// Estado de la regeneración: días restantes y % transcurrido.
     static func regenStatus(regenStart: String?, decond: Int, now: Date = Date())
         -> (total: Int, left: Int, pct: Double, done: Bool)? {
