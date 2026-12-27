@@ -165,13 +165,15 @@ function PhotoFigure({
   photo,
   caption,
   onOpen,
+  pinned = false,
 }: {
   photo: ProgressPhoto;
   caption: string;
   onOpen: () => void;
+  pinned?: boolean;
 }) {
   return (
-    <figure className="progress-figure">
+    <figure className={`progress-figure${pinned ? " progress-first" : ""}`}>
       <button
         type="button"
         className="progress-photo-open"
@@ -272,12 +274,16 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
             </div>
           </div>
         ) : (
-          <div className="progress-carousel" aria-label="Carrusel de fotos de progreso">
-            {photos.map((photo) => (
+          <div
+            className="progress-carousel"
+            aria-label="Carrusel de fotos de progreso, primera foto fija"
+          >
+            {photos.map((photo, i) => (
               <PhotoFigure
                 key={photo.id}
                 photo={photo}
-                caption={`Sesión ${photo.session + 1}`}
+                caption={i === 0 ? `Primera · Sesión ${photo.session + 1}` : `Sesión ${photo.session + 1}`}
+                pinned={i === 0}
                 onOpen={() => openPhoto(photo)}
               />
             ))}

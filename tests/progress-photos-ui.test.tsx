@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -91,7 +92,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
 
   test("carrusel en orden con etiquetas de ciclo/sesión/fecha", () => {
     renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
-    expect(screen.getByLabelText("Carrusel de fotos de progreso")).toBeTruthy();
+    expect(screen.getByLabelText(/Carrusel de fotos de progreso/)).toBeTruthy();
     expect(screen.getAllByText(/Ciclo 1 · Bloque 1 · Sesión 1/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Ciclo 1 · Bloque 3 · Sesión 18/).length).toBeGreaterThan(0);
     expect(screen.getByText("2 fotos")).toBeTruthy();
@@ -145,14 +146,33 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
     ).toBeTruthy();
     expect(screen.getByText(/mantener un archivo fotográfico de progreso/)).toBeTruthy();
     expect(document.querySelector(".progress-empty-frame")).toBeTruthy();
-    expect(screen.queryByLabelText("Carrusel de fotos de progreso")).toBeNull();
+    expect(screen.queryByLabelText(/Carrusel de fotos de progreso/)).toBeNull();
     expect(screen.getByText(/Al terminar el ciclo 1, aquí verás la primera y la última/)).toBeTruthy();
     expect(screen.getByText("0 fotos")).toBeTruthy();
   });
 
+  test("primera foto fija al inicio y el resto desplazable, visor al tocar ambas", async () => {
+    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    const figures = document.querySelectorAll(".progress-carousel .progress-figure");
+    expect(figures).toHaveLength(2);
+    expect(figures[0].classList.contains("progress-first")).toBe(true);
+    expect(figures[1].classList.contains("progress-first")).toBe(false);
+    expect(screen.getByText(/Primera · Sesión 1/)).toBeTruthy();
+    const css = readFileSync("src/styles.css", "utf8");
+    expect(css).toMatch(/\.progress-first\{position:sticky;left:2px/);
+    const openers = screen.getAllByRole("button", { name: /Ampliar foto de progreso/ });
+    await userEvent.click(openers[0]);
+    expect(await screen.findByAltText(/Foto de progreso ampliada/)).toBeTruthy();
+    expect(screen.getByText("1 / 2")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(screen.queryByAltText(/Foto de progreso ampliada/)).toBeNull());
+    await userEvent.click(screen.getAllByRole("button", { name: /Ampliar foto de progreso/ })[1]);
+    expect(await screen.findByText("2 / 2")).toBeTruthy();
+  });
+
   test("con fotos: se ve el carrusel y no el texto del estado vacío", () => {
     renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
-    expect(screen.getByLabelText("Carrusel de fotos de progreso")).toBeTruthy();
+    expect(screen.getByLabelText(/Carrusel de fotos de progreso/)).toBeTruthy();
     expect(screen.queryByText("Tu archivo fotográfico empieza aquí")).toBeNull();
     expect(screen.queryByText(/Al finalizar tu sesión podrás agregar/)).toBeNull();
   });

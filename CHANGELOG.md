@@ -17,6 +17,10 @@ correcciones, respectivamente.
   de fin de sesión y mantener un archivo fotográfico de progreso. El
   antes y después sin fotos se acorta para no duplicar el mensaje. Tests
   del estado vacío y de su ausencia con fotos; suite en 200 tests.
+- Carrusel de fotos de progreso con la primera foto fija al inicio
+  (sticky) y las siguientes desplazándose junto a ella, para comparar
+  fácilmente contra la primera; el visor al tocar sigue funcionando en
+  todas. Test de primera fija/resto desplazable; suite en 201 tests.
 
 ### Añadido
 
