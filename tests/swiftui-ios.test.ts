@@ -151,10 +151,12 @@ test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.
   assert.match(auth, /guard let clientId = candidates\.first\(where: \{ Self\.isRealClientId\(\$0\) \}\) else/);
   assert.doesNotMatch(auth, /clientID: clientId!/);
   assert.doesNotMatch(auth, /serverClientID: serverClientId!/);
-  // Orientaciones: app iPhone en vertical a pantalla completa, sin el
-  // aviso «all interface orientations must be supported».
+  // Orientaciones: app iPhone en vertical, sin el aviso «all
+  // interface orientations must be supported» (era por la multitarea
+  // de iPad; con TARGETED_DEVICE_FAMILY = 1 no aplica) y sin
+  // UIRequiresFullScreen, deprecado desde iOS 26.
   const plist = read("ios/HSTQuest/Info.plist");
-  assert.match(plist, /<key>UIRequiresFullScreen<\/key>\s*<true\/>/);
+  assert.doesNotMatch(plist, /UIRequiresFullScreen/);
   assert.match(plist, /UIInterfaceOrientationPortrait/);
   assert.doesNotMatch(plist, /UIInterfaceOrientationLandscape/);
   const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
@@ -168,6 +170,15 @@ test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.
   // Mac elige su Personal Team (paso exacto en el README).
   assert.match(pbx, /DEVELOPMENT_TEAM = "";/);
   assert.match(read("README.md"), /Signing for/);
+  // Error real en el Mac de Stefano (27 dic 2026): «Value of type
+  // 'Int' has no member 'data'» en APIClient. El parámetro session:
+  // Int de uploadProgressPhoto sombreaba la URLSession del cliente.
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /imageData: Data, cycle: Int, block: Int, sessionIndex: Int/);
+  assert.doesNotMatch(api, /block: Int, session: Int/);
+  assert.match(api, /\("session", sessionIndex\)/);
+  const appState = read("ios/HSTQuest/AppState.swift");
+  assert.match(appState, /sessionIndex: session\.idx/);
 });
 
 test("guardado iOS completo: regenStart siempre presente, null si no hay regeneración", () => {

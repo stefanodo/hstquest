@@ -144,8 +144,11 @@ struct APIClient {
 
     /// Sube la foto de progreso de una sesión (multipart, campo
     /// «photo» + cycle/block/session), mismo endpoint que la web.
+    // El parámetro se llama sessionIndex, no session: `session` es la
+    // URLSession del cliente y el entero la sombreaba, rompiendo
+    // session.data(for:) («Int has no member 'data'» en Xcode).
     func uploadProgressPhoto(
-        imageData: Data, cycle: Int, block: Int, session: Int
+        imageData: Data, cycle: Int, block: Int, sessionIndex: Int
     ) async throws -> ProgressPhoto {
         struct Response: Decodable { var photo: ProgressPhoto }
         let boundary = "hstquest-\(UUID().uuidString)"
@@ -156,7 +159,7 @@ struct APIClient {
             forHTTPHeaderField: "Content-Type"
         )
         var body = Data()
-        for (name, value) in [("cycle", cycle), ("block", block), ("session", session)] {
+        for (name, value) in [("cycle", cycle), ("block", block), ("session", sessionIndex)] {
             body.append(Data("--\(boundary)\r\n".utf8))
             body.append(Data("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n".utf8))
             body.append(Data("\(value)\r\n".utf8))

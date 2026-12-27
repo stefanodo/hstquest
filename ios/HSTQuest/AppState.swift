@@ -180,7 +180,7 @@ final class AppState {
         do {
             let photo = try await api.uploadProgressPhoto(
                 imageData: imageData, cycle: quest.profile.cycle,
-                block: session.block, session: session.idx
+                block: session.block, sessionIndex: session.idx
             )
             photos = (photos.filter { $0.id != photo.id } + [photo])
                 .sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }

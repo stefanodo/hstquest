@@ -30,6 +30,18 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Compilación iOS limpia tras la paridad** (`develop`): error
+  «Value of type 'Int' has no member 'data'» en `APIClient` —el
+  parámetro `session: Int` de `uploadProgressPhoto` sombreaba la
+  `URLSession` del cliente; ahora se llama `sessionIndex`— y aviso
+  de `UIRequiresFullScreen` deprecado desde iOS 26, retirado de
+  `Info.plist` sin reintroducir el aviso de orientaciones (app
+  iPhone en vertical, `TARGETED_DEVICE_FAMILY = 1`). El aviso de
+  firma sin equipo se resuelve eligiendo el Personal Team en cada
+  Mac, también tras un pull si se deselecciona.
+
+### Corregido
+
 - **Guardado iOS y paridad visual con la web** (`develop`): al tocar
   «Hecha» o completar la sesión saltaba «regenStart: Invalid input:
   expected string, received undefined», porque la codificación
