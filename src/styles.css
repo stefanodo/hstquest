@@ -194,3 +194,19 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .radix-sheet{position:fixed;left:0;right:0;margin-inline:auto;bottom:0;z-index:61;outline:none}
 .radix-celebrate{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:71;width:min(420px,calc(100% - 40px));text-align:center;padding:34px 24px;outline:none;overflow:hidden}
 .toast[data-state="closed"]{opacity:0;transition:opacity .25s}
+
+/* Foto del héroe */
+.avatar-img{border-radius:50%;object-fit:cover;border:1px solid var(--stroke);display:block}
+.hero-avatar{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 18px;text-align:center}
+.hero-avatar-frame{position:relative;width:104px;height:104px}
+.hero-avatar-frame .avatar-img,.hero-avatar-frame .avatar-fallback{box-shadow:var(--shadow);border:2px solid rgba(255,176,32,.55)}
+.hero-avatar-btn{position:absolute;right:-4px;bottom:-4px;width:38px;height:38px;border-radius:50%;border:1px solid var(--stroke);background:var(--grad);color:#231300;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(255,122,0,.4)}
+.hero-avatar-btn svg{width:19px;height:19px}
+.hero-avatar-btn:active{transform:scale(.95)} .hero-avatar-btn:disabled{opacity:.5;cursor:not-allowed}
+.hero-avatar-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hero-avatar-note{margin:0;max-width:340px}
+.crop-frame{position:relative;width:min(320px,100%);aspect-ratio:1;margin:14px auto 4px;border-radius:24px;overflow:hidden;border:1px solid rgba(255,176,32,.55);box-shadow:var(--shadow);touch-action:none;cursor:grab;background:rgba(127,135,165,.18)}
+.crop-frame:active{cursor:grabbing}
+.crop-frame img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop-zoom{display:flex;align-items:center;gap:14px;max-width:320px;margin:12px auto 0}
+@media (prefers-reduced-motion:reduce){.hero-avatar-btn{transition:none}}

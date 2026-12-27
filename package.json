@@ -29,15 +29,18 @@
     "express": "^4.21.2",
     "mobx": "^7.1.9",
     "mobx-react-lite": "^5.1.4",
+    "multer": "^2.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router": "^8.5.5",
+    "sharp": "^0.35.6",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/express": "^4.17.21",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

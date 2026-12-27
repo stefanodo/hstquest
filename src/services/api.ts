@@ -32,9 +32,12 @@ export class ApiClientError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
+    const isForm = typeof FormData !== "undefined" && init?.body instanceof FormData;
     res = await fetch(path, {
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      // Con FormData el navegador pone el Content-Type multipart con su
+      // boundary; forzarlo a JSON rompería la subida.
+      headers: isForm ? undefined : { "Content-Type": "application/json" },
       ...init,
     });
   } catch {
@@ -69,4 +72,12 @@ export const api = {
       body: JSON.stringify(state satisfies JsonBody<"/api/state", "put">),
     }),
   deleteState: () => request<JsonResponse<"/api/state", "delete">>("/api/state", { method: "DELETE" }),
+  /** Sube la foto del héroe ya recortada/comprimida en el navegador. */
+  uploadAvatar: (blob: Blob) => {
+    const form = new FormData();
+    form.append("avatar", blob, "avatar.webp");
+    return request<JsonResponse<"/api/avatar", "post">>("/api/avatar", { method: "POST", body: form });
+  },
+  deleteAvatar: () =>
+    request<JsonResponse<"/api/avatar", "delete">>("/api/avatar", { method: "DELETE" }),
 };

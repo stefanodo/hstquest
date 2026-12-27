@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useState } from "react";
 import { LineChart } from "../components/ActivityWidget";
+import { HeroAvatar } from "../components/HeroAvatar";
 import { IconMedal } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { fmt } from "../lib/hst";
@@ -39,6 +40,7 @@ export const HeroePage = observer(function HeroePage() {
       <>
         <p className="eyebrow">Héroe</p>
         <h1>{state.profile.name}</h1>
+        <HeroAvatar name={state.profile.name} />
         <section className="glass card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <h2>Nivel {lvl.level}</h2>

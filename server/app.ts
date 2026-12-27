@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import express, { type NextFunction, type Request, type Response } from "express";
+import multer from "multer";
+import { AVATAR_MAX_BYTES, processAvatarUpload } from "./avatar.js";
 import {
   clearSessionCookie,
   demoEnabled,
@@ -8,7 +10,14 @@ import {
   setSessionCookie,
   verifyGoogleCredential,
 } from "./auth.js";
-import { DemoLoginDto, GoogleLoginDto, QuestStateDto, type AuthConfigDto, type UserDto } from "./dtos.js";
+import {
+  DemoLoginDto,
+  GoogleLoginDto,
+  QuestStateDto,
+  type AuthConfigDto,
+  type AvatarDto,
+  type UserDto,
+} from "./dtos.js";
 import { ApiError, errorHandler, notFound, unauthorized } from "./errors.js";
 import { openApiDocument, swaggerUiHtml } from "./openapi.js";
 import { createRepository, type Repository } from "./repository.js";
@@ -31,6 +40,38 @@ export function createApp(repo: Repository = createRepository()): express.Expres
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "1mb" }));
+
+  /** URL versionada de la foto: al cambiarla, el navegador no sirve la vieja. */
+  const avatarUrl = (meta: AvatarDto | null): string | null =>
+    meta ? `/api/avatar?v=${Date.parse(meta.updatedAt)}` : null;
+
+  /** Usuario de respuesta con la foto del héroe resuelta desde el repo. */
+  const withAvatar = async (user: UserDto): Promise<UserDto> => ({
+    ...user,
+    avatarUrl: avatarUrl(await repo.getAvatarMeta(user.id)),
+  });
+
+  /*
+   * Subida de la foto: multipart en memoria con límite duro de tamaño.
+   * El nombre y el tipo declarados por el cliente se ignoran; la
+   * validación real (magic bytes + re-codificación) vive en avatar.ts.
+   */
+  const uploadAvatar = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: AVATAR_MAX_BYTES, files: 1 },
+  }).single("avatar");
+
+  const avatarUpload: express.RequestHandler = (req, res, next) => {
+    uploadAvatar(req, res, (err: unknown) => {
+      if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+        return next(new ApiError(413, "AVATAR_TOO_LARGE", "La foto supera el tamaño máximo de 5 MB"));
+      }
+      if (err) {
+        return next(new ApiError(400, "AVATAR_UPLOAD_ERROR", "No se pudo leer la foto subida"));
+      }
+      next();
+    });
+  };
 
   const api = express.Router();
 
@@ -58,7 +99,7 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       const user = await verifyGoogleCredential(dto.credential);
       await repo.upsertUser(user);
       setSessionCookie(res, user);
-      res.json({ user });
+      res.json({ user: await withAvatar(user) });
     })
   );
 
@@ -71,10 +112,11 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       const dto = DemoLoginDto.parse(req.body);
       // Identidad demo estable por nombre: mismo nombre, misma cuenta demo.
       const id = "demo:" + createHash("sha256").update(dto.name.toLowerCase()).digest("hex").slice(0, 24);
-      const user: UserDto = { id, name: dto.name, email: null, picture: null, provider: "demo" };
+      const user: UserDto = { id, name: dto.name, email: null, picture: null, avatarUrl: null, provider: "demo" };
       await repo.upsertUser(user);
       setSessionCookie(res, user);
-      res.json({ user });
+      // La foto también funciona en demo: misma cuenta, misma foto.
+      res.json({ user: await withAvatar(user) });
     })
   );
 
@@ -90,8 +132,15 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       const s = req.session!;
       const user =
         (await repo.getUser(s.sub)) ??
-        ({ id: s.sub, name: s.name, email: s.email, picture: s.picture, provider: s.provider } as UserDto);
-      res.json({ user });
+        ({
+          id: s.sub,
+          name: s.name,
+          email: s.email,
+          picture: s.picture,
+          avatarUrl: null,
+          provider: s.provider,
+        } as UserDto);
+      res.json({ user: await withAvatar(user) });
     })
   );
 
@@ -122,6 +171,60 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     wrap(async (req, res) => {
       await repo.deleteState(req.session!.sub);
       res.json({ ok: true });
+    })
+  );
+
+  /* ---------- Foto del héroe (subida securizada y optimizada) ---------- */
+
+  api.post(
+    "/avatar",
+    requireAuth,
+    avatarUpload,
+    wrap(async (req, res) => {
+      if (!req.file) {
+        throw new ApiError(400, "AVATAR_MISSING", "Falta la foto: envíala en el campo «avatar»");
+      }
+      const processed = await processAvatarUpload(req.file.buffer);
+      const meta: AvatarDto = {
+        url: "",
+        contentType: processed.contentType,
+        width: processed.width,
+        height: processed.height,
+        size: processed.size,
+        updatedAt: new Date().toISOString(),
+      };
+      meta.url = avatarUrl(meta)!;
+      const saved = await repo.saveAvatar(req.session!.sub, { meta, data: processed.data });
+      res.json({ avatar: saved });
+    })
+  );
+
+  api.get(
+    "/avatar",
+    requireAuth,
+    wrap(async (req, res) => {
+      // Solo su dueño autenticado: la foto no tiene URL pública.
+      const avatar = await repo.getAvatar(req.session!.sub);
+      if (!avatar) throw notFound("Aún no has subido una foto");
+      const etag = `"${createHash("sha256").update(avatar.data).digest("hex").slice(0, 32)}"`;
+      res.setHeader("ETag", etag);
+      res.setHeader("Cache-Control", "private, max-age=86400");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Disposition", "inline");
+      if (req.headers["if-none-match"] === etag) {
+        res.status(304).end();
+        return;
+      }
+      res.type(avatar.meta.contentType).send(avatar.data);
+    })
+  );
+
+  api.delete(
+    "/avatar",
+    requireAuth,
+    wrap(async (req, res) => {
+      await repo.deleteAvatar(req.session!.sub);
+      res.json({ ok: true, avatar: null });
     })
   );
 

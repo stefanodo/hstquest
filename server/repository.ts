@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import type { QuestStateDto, UserDto } from "./dtos.js";
+import type { AvatarDto, QuestStateDto, UserDto } from "./dtos.js";
 
 /**
  * Capa de repositorio. En Vercel: Blob privado si el store está conectado
@@ -8,21 +8,34 @@ import type { QuestStateDto, UserDto } from "./dtos.js";
  * definido. Sin nada: memoria (demo/local). La interfaz permite cambiar
  * a Postgres sin tocar los endpoints.
  */
+/** Foto del héroe guardada: bytes ya optimizados + metadatos. */
+export interface StoredAvatar {
+  meta: AvatarDto;
+  data: Buffer;
+}
+
 export interface Repository {
   getUser(id: string): Promise<UserDto | null>;
   upsertUser(user: UserDto): Promise<UserDto>;
   getState(userId: string): Promise<QuestStateDto | null>;
   saveState(userId: string, state: QuestStateDto): Promise<QuestStateDto>;
   deleteState(userId: string): Promise<void>;
+  /** Metadatos de la foto del héroe (sin bytes), null si no hay foto. */
+  getAvatarMeta(userId: string): Promise<AvatarDto | null>;
+  getAvatar(userId: string): Promise<StoredAvatar | null>;
+  saveAvatar(userId: string, avatar: StoredAvatar): Promise<AvatarDto>;
+  deleteAvatar(userId: string): Promise<void>;
 }
 
 interface DbShape {
   users: Record<string, UserDto>;
   states: Record<string, QuestStateDto>;
+  /** Foto por cuenta en base64 (memoria/archivo; en Blob va binaria). */
+  avatars: Record<string, { meta: AvatarDto; data: string }>;
 }
 
 export class MemoryRepository implements Repository {
-  protected db: DbShape = { users: {}, states: {} };
+  protected db: DbShape = { users: {}, states: {}, avatars: {} };
 
   async getUser(id: string) {
     return this.db.users[id] ?? null;
@@ -44,6 +57,22 @@ export class MemoryRepository implements Repository {
     delete this.db.states[userId];
     this.persist();
   }
+  async getAvatarMeta(userId: string) {
+    return this.db.avatars[userId]?.meta ?? null;
+  }
+  async getAvatar(userId: string) {
+    const rec = this.db.avatars[userId];
+    return rec ? { meta: rec.meta, data: Buffer.from(rec.data, "base64") } : null;
+  }
+  async saveAvatar(userId: string, avatar: StoredAvatar) {
+    this.db.avatars[userId] = { meta: avatar.meta, data: avatar.data.toString("base64") };
+    this.persist();
+    return avatar.meta;
+  }
+  async deleteAvatar(userId: string) {
+    delete this.db.avatars[userId];
+    this.persist();
+  }
   protected persist(): void {
     /* memoria: nada que persistir */
   }
@@ -54,9 +83,10 @@ export class FileRepository extends MemoryRepository {
     super();
     if (existsSync(file)) {
       try {
-        this.db = JSON.parse(readFileSync(file, "utf8")) as DbShape;
+        const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<DbShape>;
+        this.db = { users: parsed.users ?? {}, states: parsed.states ?? {}, avatars: parsed.avatars ?? {} };
       } catch {
-        this.db = { users: {}, states: {} };
+        this.db = { users: {}, states: {}, avatars: {} };
       }
     }
   }
@@ -88,6 +118,9 @@ export interface BlobClient {
   get(pathname: string): Promise<string | null>;
   put(pathname: string, body: string): Promise<void>;
   del(pathname: string): Promise<void>;
+  /** Bytes binarios (foto del héroe), siempre en el store privado. */
+  getBytes(pathname: string): Promise<Buffer | null>;
+  putBytes(pathname: string, body: Buffer, contentType: string): Promise<void>;
 }
 
 export const vercelBlobClient: BlobClient = {
@@ -111,6 +144,22 @@ export const vercelBlobClient: BlobClient = {
     const { del } = await import("@vercel/blob");
     await del(pathname);
   },
+  async getBytes(pathname) {
+    const { get } = await import("@vercel/blob");
+    const result = await get(pathname, { access: "private", useCache: false });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    return Buffer.from(await new Response(result.stream).arrayBuffer());
+  },
+  async putBytes(pathname, body, contentType) {
+    const { put } = await import("@vercel/blob");
+    await put(pathname, body, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType,
+      cacheControlMaxAge: 60,
+    });
+  },
 };
 
 export class BlobRepository implements Repository {
@@ -126,6 +175,14 @@ export class BlobRepository implements Repository {
   }
   private statePath(userId: string) {
     return `hst-quest/states/${this.safe(userId)}.json`;
+  }
+  // Nombre generado por el servidor, nunca el del archivo del usuario:
+  // una foto por cuenta, siempre la misma ruta privada.
+  private avatarPath(userId: string) {
+    return `hst-quest/avatars/${this.safe(userId)}.webp`;
+  }
+  private avatarMetaPath(userId: string) {
+    return `hst-quest/avatars/${this.safe(userId)}.json`;
   }
   private async read<T>(pathname: string): Promise<T | null> {
     const raw = await this.client.get(pathname);
@@ -153,5 +210,23 @@ export class BlobRepository implements Repository {
   }
   async deleteState(userId: string) {
     await this.client.del(this.statePath(userId));
+  }
+  async getAvatarMeta(userId: string) {
+    return this.read<AvatarDto>(this.avatarMetaPath(userId));
+  }
+  async getAvatar(userId: string) {
+    const meta = await this.getAvatarMeta(userId);
+    if (!meta) return null;
+    const data = await this.client.getBytes(this.avatarPath(userId));
+    return data ? { meta, data } : null;
+  }
+  async saveAvatar(userId: string, avatar: StoredAvatar) {
+    await this.client.putBytes(this.avatarPath(userId), avatar.data, avatar.meta.contentType);
+    await this.client.put(this.avatarMetaPath(userId), JSON.stringify(avatar.meta));
+    return avatar.meta;
+  }
+  async deleteAvatar(userId: string) {
+    await this.client.del(this.avatarPath(userId));
+    await this.client.del(this.avatarMetaPath(userId));
   }
 }

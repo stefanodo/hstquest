@@ -9,6 +9,7 @@ import type { QuestStateDto, UserDto } from "../server/dtos.js";
 
 class FakeBlob implements BlobClient {
   store = new Map<string, string>();
+  bytes = new Map<string, Buffer>();
   async get(pathname: string) {
     return this.store.get(pathname) ?? null;
   }
@@ -17,10 +18,24 @@ class FakeBlob implements BlobClient {
   }
   async del(pathname: string) {
     this.store.delete(pathname);
+    this.bytes.delete(pathname);
+  }
+  async getBytes(pathname: string) {
+    return this.bytes.get(pathname) ?? null;
+  }
+  async putBytes(pathname: string, body: Buffer) {
+    this.bytes.set(pathname, body);
   }
 }
 
-const user: UserDto = { id: "demo:stefano", name: "Stefano", email: null, picture: null, provider: "demo" };
+const user: UserDto = {
+  id: "demo:stefano",
+  name: "Stefano",
+  email: null,
+  picture: null,
+  avatarUrl: null,
+  provider: "demo",
+};
 const state = { profile: { heroName: "Stefano" } } as unknown as QuestStateDto;
 
 describe("BlobRepository", () => {

@@ -58,6 +58,11 @@ export class AuthStore {
     this.user = user;
   }
 
+  /** Foto del héroe subida/quitada: actualiza la URL versionada. */
+  setAvatarUrl(avatarUrl: string | null): void {
+    if (this.user) this.user = { ...this.user, avatarUrl };
+  }
+
   async loginDemo(name: string): Promise<User> {
     const { user } = await api.loginDemo(name);
     runInAction(() => {

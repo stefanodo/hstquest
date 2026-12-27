@@ -1,5 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { ActivityWidget } from "../components/ActivityWidget";
+import { AvatarImage } from "../components/HeroAvatar";
 import { IconCheck } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { useStores } from "../stores/context";
@@ -15,7 +16,8 @@ export const MapaPage = observer(function MapaPage() {
   return (
       <>
         <div className="hero-head">
-          <div>
+          <AvatarImage name={state.profile.name} size={56} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <p className="eyebrow">Ciclo {state.profile.cycle} · HST Quest</p>
             <h1>{state.profile.name}</h1>
             <p className="small" style={{ margin: 0 }}>

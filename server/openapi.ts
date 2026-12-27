@@ -1,6 +1,6 @@
 import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { DemoLoginDto, GoogleLoginDto, QuestStateDto } from "./dtos.js";
+import { AvatarDto, DemoLoginDto, GoogleLoginDto, QuestStateDto } from "./dtos.js";
 
 /*
  * Especificación OpenAPI generada desde los mismos DTOs Zod que validan
@@ -27,6 +27,7 @@ const UserDto = registry.register(
     name: z.string(),
     email: z.string().nullable(),
     picture: z.string().nullable(),
+    avatarUrl: z.string().nullable(),
     provider: z.enum(["google", "demo"]),
   })
 );
@@ -39,6 +40,7 @@ const AuthConfigDto = registry.register(
   })
 );
 
+registry.register("Avatar", AvatarDto);
 registry.register("GoogleLogin", GoogleLoginDto);
 registry.register("DemoLogin", DemoLoginDto);
 registry.register("QuestState", QuestStateDto);
@@ -153,6 +155,64 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Estado borrado", ...json(z.object({ ok: z.boolean() })) },
+    401: errors[401],
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/avatar",
+  tags: ["Héroe"],
+  summary:
+    "Subir la foto del héroe (multipart, campo «avatar»). Se valida por magic bytes (JPEG/PNG/WebP, máx. 5 MB), se re-codifica a WebP 512×512 sin EXIF y se guarda en privado por cuenta; funciona igual en demo y con Google",
+  security: secured,
+  request: {
+    body: {
+      content: {
+        "multipart/form-data": {
+          schema: z.object({
+            avatar: z.string().openapi({ type: "string", format: "binary" }),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: { description: "Foto optimizada y guardada", ...json(z.object({ avatar: AvatarDto })) },
+    400: { description: "Falta la foto o la imagen no es válida", ...json(ErrorDto) },
+    401: errors[401],
+    413: { description: "Foto demasiado grande (máx. 5 MB / 40 MP)", ...json(ErrorDto) },
+    415: { description: "Formato no admitido (solo JPEG, PNG o WebP reales)", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/avatar",
+  tags: ["Héroe"],
+  summary: "Foto del héroe de la cuenta (solo su dueño autenticado; sin URL pública)",
+  security: secured,
+  responses: {
+    200: {
+      description: "Imagen WebP 512×512",
+      content: { "image/webp": { schema: z.string().openapi({ type: "string", format: "binary" }) } },
+    },
+    401: errors[401],
+    404: { description: "Aún no hay foto subida", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/api/avatar",
+  tags: ["Héroe"],
+  summary: "Quitar la foto del héroe",
+  security: secured,
+  responses: {
+    200: {
+      description: "Foto borrada",
+      ...json(z.object({ ok: z.boolean(), avatar: AvatarDto.nullable() })),
+    },
     401: errors[401],
   },
 });

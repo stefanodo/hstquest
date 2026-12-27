@@ -68,9 +68,26 @@ export interface UserDto {
   id: string;
   name: string;
   email: string | null;
+  /** Foto de Google (solo cuentas Google); la foto del héroe manda. */
   picture: string | null;
+  /**
+   * URL de la foto del héroe subida por el usuario
+   * (/api/avatar?v=<versión>, solo para su dueño autenticado) o null.
+   */
+  avatarUrl: string | null;
   provider: "google" | "demo";
 }
+
+/** Metadatos de la foto del héroe ya optimizada y guardada. */
+export const AvatarDto = z.object({
+  url: z.string(),
+  contentType: z.literal("image/webp"),
+  width: z.number().int(),
+  height: z.number().int(),
+  size: z.number().int(),
+  updatedAt: z.string().datetime(),
+});
+export type AvatarDto = z.infer<typeof AvatarDto>;
 
 export interface AuthConfigDto {
   googleClientId: string | null;

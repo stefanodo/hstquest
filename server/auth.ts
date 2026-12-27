@@ -163,6 +163,7 @@ export async function verifyGoogleCredential(credential: string): Promise<UserDt
     name: claims.name || claims.email || "Héroe",
     email: claims.email ?? null,
     picture: claims.picture ?? null,
+    avatarUrl: null, // se rellena al responder, desde el repositorio
     provider: "google",
   };
 }

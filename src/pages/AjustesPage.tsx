@@ -2,6 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { DraftForm, type Draft } from "../components/DraftForm";
+import { AvatarImage } from "../components/HeroAvatar";
 import { uid } from "../components/ExerciseEditor";
 import { IconCheck } from "../components/Icons";
 import { useToast } from "../components/Toasts";
@@ -50,11 +51,7 @@ export const AjustesPage = observer(function AjustesPage() {
         <h1>Tu ciclo</h1>
         <section className="glass card">
           <div className="account-row">
-            {user.picture ? (
-              <img src={user.picture} alt="" referrerPolicy="no-referrer" />
-            ) : (
-              <div className="avatar-fallback">{user.name.slice(0, 1).toUpperCase()}</div>
-            )}
+            <AvatarImage name={user.name} size={44} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <b>{user.name}</b>
               <p className="small" style={{ margin: 0 }}>

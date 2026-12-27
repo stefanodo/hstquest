@@ -25,6 +25,9 @@ export const IconTrash = () => (
 export const IconMedal = () => (
   <svg {...base}><circle cx="12" cy="15" r="6" /><path d="M8.5 10 5 3h5l2 4 2-4h5l-3.5 7" /></svg>
 );
+export const IconCamera = () => (
+  <svg {...base}><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" /><circle cx="12" cy="14" r="3.5" /></svg>
+);
 export const IconCheck = ({ size = 24 }: { size?: number }) => (
   <svg {...base} width={size} height={size} strokeWidth={3}><path d="M4 12.5 9.5 18 20 6" /></svg>
 );

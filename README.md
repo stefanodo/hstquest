@@ -20,7 +20,8 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 119 tests, cobertura medida con umbrales ≥80% |
+| Foto del héroe | Subida securizada y optimizada: recorte cuadrado y compresión en el navegador, validación por **magic bytes** y re-codificación a **WebP 512×512 sin EXIF** con **sharp** en el servidor, guardada en privado por cuenta |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 140 tests, cobertura medida con umbrales ≥80% |
 | Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
@@ -30,21 +31,23 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 src/                  Frontend React + TypeScript
   stores/             MobX: RootStore + AuthStore, QuestStore, UiStore, ToastStore, contexto useStores
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
-  components/         ActivityWidget, DraftForm, ExerciseEditor, NavigationMenu, NegativesSwitch, RegenCard, Toasts, Icons
+  components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu, NegativesSwitch, RegenCard, Toasts, Icons
   pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
   routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada)
+  lib/avatar-crop.ts  Matemáticas del recorte cuadrado de la foto (puras y testeadas)
 server/               Backend Express + TypeScript
   dtos.ts             DTOs Zod: fuente de verdad de la API
   openapi.ts          Especificación OpenAPI generada desde los DTOs + Swagger UI
   auth.ts             Sesión JWT, verificación Google, middleware de rutas securizadas
+  avatar.ts           Foto del héroe: magic bytes, límites y re-codificación sharp sin EXIF
   repository.ts       Repositorio intercambiable (Vercel Blob / archivo / memoria; Postgres sin tocar endpoints)
   errors.ts           Errores uniformes { error: { code, message } }
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6) + foto del héroe servidor (11) + foto del héroe cliente (10)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
@@ -130,6 +133,9 @@ Si cambias un DTO en el backend, ejecuta `npm run generate:api` y el frontend qu
 | GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
 | PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
 | DELETE | `/api/state` | Cookie | Reiniciar la quest |
+| POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
+| GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
+| DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
 
 Errores siempre con el mismo formato y código HTTP correcto:
 
@@ -139,6 +145,42 @@ Errores siempre con el mismo formato y código HTTP correcto:
 
 El cliente muestra esos errores (y los éxitos) como **notificaciones flotantes** (toasts Radix).
 Sin sesión, la app solo muestra la página de login y la API responde `401 UNAUTHORIZED`.
+
+### Foto del héroe: subida securizada y optimizada
+
+Como en las apps profesionales, en la página **Héroe** (y visible también en la cabecera
+del Mapa y en la fila de cuenta de Ajustes):
+
+**Precedencia de la foto mostrada:**
+
+1. **Foto propia** subida por el usuario: manda siempre.
+2. **Foto de perfil de Google**: al hacer login con Google, el claim `picture` del ID
+   token se guarda en el perfil y es la foto por defecto al conectar la cuenta.
+3. **Placeholder con iniciales**: en demo sin foto, o si Google no trae foto.
+
+Quitar la foto propia **restaura la de Google**, no el placeholder. El flujo funciona
+igual en modo demo (foto por cuenta demo) que con Google.
+
+**En el móvil**, el selector permite elegir de **Archivos**, de la **fototeca** o hacer
+una foto con la **cámara**: es un `input[type=file]` con `accept="image/*"` y **sin**
+atributo `capture`, para que la hoja nativa de iOS/Android ofrezca las tres opciones.
+
+**Flujo de subida securizado:**
+
+1. **Cliente:** recorte cuadrado con arrastre y zoom (diálogo Radix) y compresión en el
+   navegador a 512×512 (WebP, o JPEG si el navegador no codifica WebP). El original
+   gigante nunca sale del dispositivo. Estados de carga y errores con toast.
+2. **Servidor:** endpoint autenticado (`401` sin sesión), multipart con límite de
+   5 MB, validación del formato real por **magic bytes** (JPEG/PNG/WebP; no se fía de
+   la extensión ni del Content-Type), límite de 40 MP anti bomba de descompresión y
+   lado mínimo de 64 px.
+3. **Re-codificación con sharp:** auto-orienta desde el EXIF y lo descarta (sin GPS ni
+   metadatos), recorta a cuadrado 512×512 y emite WebP calidad 82. Lo guardado nunca
+   es el archivo original del usuario.
+4. **Almacenamiento privado por cuenta:** nombre generado por el servidor
+   (`hst-quest/avatars/<cuenta>.webp` + metadatos JSON en el Blob privado; base64 en
+   el archivo JSON de Docker). La foto se sirve solo a su dueño autenticado en
+   `GET /api/avatar` (ETag, `Cache-Control: private`, `nosniff`), nunca con URL pública.
 
 ## Desarrollo local
 
@@ -166,14 +208,14 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 119 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas
+npm test           # 140 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas + foto del héroe
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 
 Cobertura medida con Vitest (v8): lógica (`src/lib/hst.ts`) **100% de líneas y 100% de
 funciones**; stores MobX (`src/stores/`) **99,38% de líneas y 98,55% de funciones**; hooks
 (`src/hooks/`) **96,87% de líneas y 96% de funciones**. Conjunto medido (lógica + stores +
-hooks + backend): **90,23% de líneas y 93,29% de funciones**, por encima del 80% exigido;
+hooks + backend): **90,09% de líneas y 93,17% de funciones**, por encima del 80% exigido;
 `vitest.config.ts` fija umbrales de 80% en líneas y funciones y la suite falla si se baja
 de ahí. Cada store tiene sus tests dedicados (estado inicial, acciones, `computed` y
 reacciones `autorun`), cada hook los suyos con `renderHook` de Testing Library, y las
