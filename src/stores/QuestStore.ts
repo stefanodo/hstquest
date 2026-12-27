@@ -5,9 +5,11 @@ import {
   medalsFor,
   nextCycleExercises,
   normalizeChecks,
+  recordMedals,
   sessionsOf,
   softResetState,
   streakWeeksFrom,
+  tonnageForSession,
   xpForSession,
   type Block,
   type Medal,
@@ -33,6 +35,22 @@ export interface QuestStoreDeps {
   onSaved?: (toastMsg: string) => void;
   onSaveError?: (message: string) => void;
   onSessionExpired?: () => void;
+  /** Fotos de progreso actuales (medalla Archivo vivo). */
+  photoCount?: () => number;
+}
+
+/**
+ * Estado tal como puede llegar de clientes o servidores antiguos:
+ * sin registro de medallas ni estadísticas. Se completa con los
+ * defectos del DTO sin inventar fechas ni tonelaje.
+ */
+export function normalizeQuestState(state: QuestState): QuestState {
+  return {
+    ...state,
+    medals: state.medals ?? {},
+    stats: state.stats ?? { tonnageKg: 0 },
+    progress: { ...state.progress, checks: normalizeChecks(state.progress.checks) },
+  };
 }
 
 export class QuestStore {
@@ -75,7 +93,48 @@ export class QuestStore {
   }
 
   get medals(): Medal[] {
-    return this.state ? medalsFor(this.state.profile, this.state.progress.completed, this.streak) : [];
+    if (!this.state) return [];
+    return medalsFor(this.state.profile, this.state.progress.completed, this.streak, {
+      xp: this.state.xp,
+      photoCount: this.deps.photoCount?.() ?? 0,
+      tonnageKg: this.state.stats?.tonnageKg ?? 0,
+      earned: this.state.medals ?? {},
+    });
+  }
+
+  /**
+   * Registra en el estado las medallas ya cumplidas que aún no
+   * tienen registro. Al cargar (`backfill`) se registran sin fecha:
+   * ya estaban ganadas y no se inventa cuándo. Tras una acción del
+   * usuario se sellan con la fecha de hoy. Devuelve el estado con
+   * el registro al día (el mismo si no había nada nuevo).
+   */
+  private withMedalsRecorded(state: QuestState, earnedAt: string | null): QuestState {
+    const normalized = normalizeQuestState(state);
+    const medals = medalsFor(
+      normalized.profile,
+      normalized.progress.completed,
+      streakWeeksFrom(normalized.progress.completed),
+      {
+        xp: normalized.xp,
+        photoCount: this.deps.photoCount?.() ?? 0,
+        tonnageKg: normalized.stats.tonnageKg,
+        earned: normalized.medals,
+      }
+    );
+    const recorded = recordMedals(medals, normalized.medals, earnedAt);
+    return recorded === normalized.medals ? normalized : { ...normalized, medals: recorded };
+  }
+
+  /**
+   * Reevalúa las medallas sin cambiar el progreso: tras cargar las
+   * fotos (relleno sin fecha) o subir una (sello con fecha). Solo
+   * guarda si el registro cambió.
+   */
+  syncMedals(earnedAt: string | null): void {
+    if (!this.state || this.resetting) return;
+    const next = this.withMedalsRecorded(toJS(this.state), earnedAt);
+    if (next.medals !== this.state.medals) this.apply(next);
   }
 
   get currentSession(): Session | null {
@@ -93,10 +152,10 @@ export class QuestStore {
     const { state } = await api.getState();
     runInAction(() => {
       // Estados guardados por clientes antiguos pueden traer nulls en los
-      // checks; se recuperan como series no hechas, sin romper la carga.
-      this.state = state
-        ? { ...state, progress: { ...state.progress, checks: normalizeChecks(state.progress.checks) } }
-        : state;
+      // checks y no traer medallas ni estadísticas; se recuperan con
+      // los defectos del DTO, sin romper la carga. Las medallas ya
+      // ganadas se registran sin fecha: no se inventa cuándo se ganaron.
+      this.state = state ? this.withMedalsRecorded(state, null) : state;
     });
   }
 
@@ -105,7 +164,9 @@ export class QuestStore {
     // Durante un reinicio no se aceptan cambios: un guardado tardío
     // podría resucitar el progreso que se está borrando.
     if (this.resetting) return;
-    this.state = next;
+    // Toda acción que cumple una medalla la sella con su fecha en
+    // el mismo guardado: completar, subir de ciclo o de nivel.
+    this.state = this.withMedalsRecorded(next, new Date().toISOString());
     this.pendingToast = toastMsg;
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => void this.flush(), 350);
@@ -127,10 +188,7 @@ export class QuestStore {
     if (!this.state) return;
     const raw = toJS(this.state);
     // Nunca se envía un null donde el DTO espera boolean.
-    const snapshot: QuestState = {
-      ...raw,
-      progress: { ...raw.progress, checks: normalizeChecks(raw.progress.checks) },
-    };
+    const snapshot: QuestState = normalizeQuestState(raw);
     const toastMsg = this.pendingToast;
     this.pendingToast = undefined;
     runInAction(() => {
@@ -190,10 +248,10 @@ export class QuestStore {
     if (!(await this.prepareReset())) return null;
     try {
       if (!this.state) return null;
-      const next = softResetState(toJS(this.state), now);
+      const next = softResetState(normalizeQuestState(toJS(this.state)), now);
       const { state: saved } = await api.saveState(next);
       runInAction(() => {
-        this.state = saved ?? next;
+        this.state = saved ? normalizeQuestState(saved) : next;
       });
       return this.state;
     } finally {
@@ -260,6 +318,12 @@ export class QuestStore {
     this.apply({
       ...toJS(state),
       xp: state.xp + xp,
+      // Tonelaje de por vida: series × repeticiones × kilos de la
+      // sesión, acumulado entre ciclos para su medalla.
+      stats: {
+        tonnageKg:
+          (state.stats?.tonnageKg ?? 0) + tonnageForSession(toJS(state.exercises), current),
+      },
       phase: isLast ? "regen" : "training",
       regenStart: isLast ? now.toISOString() : state.regenStart,
       progress: {

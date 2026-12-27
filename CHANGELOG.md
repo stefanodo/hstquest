@@ -11,6 +11,25 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Medallas 3D rotables con reverso grabado, en iOS y en la web**
+  (`develop`): doce medallas de esmalte y metal estilo premios de
+  Fitness en rejilla de tres por fila en Héroe —las seis históricas
+  (Primera misión, Cazajefes, Escalera perfecta, En racha, Ciclo
+  completo, Renacido) y seis nuevas (Semana perfecta, Negativas
+  superadas, Tonelaje con 10.000 kg acumulados entre ciclos,
+  Archivo vivo con 6 fotos de progreso, Nivel 10 y Veterano con 3
+  ciclos completados)—, cada una con su forma y su esmalte. Sin
+  conseguir, solo el contorno gris; al ganarla se enciende. Al
+  tocar una ganada se abre en grande y se gira con el dedo (3D
+  real en iOS, giro 3D en la web): el reverso es gris metálico
+  con el nombre y la fecha grabados. El estado registra cuándo se
+  gana cada medalla (`medals`, permanente entre ciclos) y el
+  tonelaje acumulado (`stats.tonnageKg`), ambos opcionales en el
+  DTO para estados y clientes antiguos; una medalla ya ganada
+  antes del registro se anota sin fecha, nunca se inventa. Soft y
+  hard reset los borran con el progreso. Suite web en **267
+  tests**.
+
 - **Soft reset y hard reset en Ajustes, en iOS y en la web**
   (`develop`): hacía falta reiniciar hasta el bloque 1, prístino,
   sin perder los ejercicios guardados. **Soft reset** conserva

@@ -397,6 +397,21 @@ export interface paths {
                                 theme: "auto" | "light" | "dark";
                                 /** Format: date-time */
                                 createdAt: string;
+                                /** @default {} */
+                                medals: {
+                                    [key: string]: {
+                                        /** Format: date-time */
+                                        earnedAt: string | null;
+                                    };
+                                };
+                                /**
+                                 * @default {
+                                 *       "tonnageKg": 0
+                                 *     }
+                                 */
+                                stats: {
+                                    tonnageKg: number;
+                                };
                             } | null;
                         };
                     };
@@ -470,6 +485,21 @@ export interface paths {
                         theme: "auto" | "light" | "dark";
                         /** Format: date-time */
                         createdAt: string;
+                        /** @default {} */
+                        medals?: {
+                            [key: string]: {
+                                /** Format: date-time */
+                                earnedAt: string | null;
+                            };
+                        };
+                        /**
+                         * @default {
+                         *       "tonnageKg": 0
+                         *     }
+                         */
+                        stats?: {
+                            tonnageKg: number;
+                        };
                     };
                 };
             };
@@ -529,6 +559,21 @@ export interface paths {
                                 theme: "auto" | "light" | "dark";
                                 /** Format: date-time */
                                 createdAt: string;
+                                /** @default {} */
+                                medals: {
+                                    [key: string]: {
+                                        /** Format: date-time */
+                                        earnedAt: string | null;
+                                    };
+                                };
+                                /**
+                                 * @default {
+                                 *       "tonnageKg": 0
+                                 *     }
+                                 */
+                                stats: {
+                                    tonnageKg: number;
+                                };
                             };
                         };
                     };
@@ -1111,6 +1156,21 @@ export interface components {
             theme: "auto" | "light" | "dark";
             /** Format: date-time */
             createdAt: string;
+            /** @default {} */
+            medals: {
+                [key: string]: {
+                    /** Format: date-time */
+                    earnedAt: string | null;
+                };
+            };
+            /**
+             * @default {
+             *       "tonnageKg": 0
+             *     }
+             */
+            stats: {
+                tonnageKg: number;
+            };
         };
         ProgressPhoto: {
             id: string;

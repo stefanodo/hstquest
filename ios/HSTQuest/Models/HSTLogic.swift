@@ -198,28 +198,86 @@ enum HSTLogic {
     }
 
     struct Medal: Equatable, Identifiable {
+        var id: String
         var name: String
         var desc: String
         var got: Bool
-        var id: String { name }
+        /// Fecha ISO en que se ganó, o nil si no se conoce.
+        var earnedAt: String?
     }
 
-    /// Medallas del héroe (espejo de medalsFor en la web).
-    static func medals(profile: Profile, completed: [String: CompletedSession], streak: Int) -> [Medal] {
+    static let tonnageMedalKg = 10_000.0
+    static let photoMedalCount = 6
+
+    /// Kilos movidos en una sesión: series × repeticiones × kilos.
+    static func tonnage(exercises: [Exercise], session: Session) -> Double {
+        exercises.reduce(0) {
+            $0 + Double(max(0, $1.sets) * session.reps) * kg(for: $1, session: session)
+        }
+    }
+
+    /// Las doce medallas del héroe (espejo de medalsFor en la web).
+    /// Una medalla registrada cuenta como ganada para siempre entre
+    /// ciclos, con su fecha; sin fecha si ya estaba ganada antes
+    /// del registro.
+    static func medals(
+        profile: Profile, completed: [String: CompletedSession], streak: Int,
+        xp: Int = 0, photoCount: Int = 0, tonnageKg: Double = 0,
+        earned: [String: MedalRecord] = [:]
+    ) -> [Medal] {
         let all = sessions(profile: profile)
         let done = completed.count
         let bosses = all.filter { $0.isBoss && completed[String($0.idx)] != nil }.count
         let fullBlock = blocks(profile: profile).indices.contains { block in
             all.filter { $0.block == block }.allSatisfy { completed[String($0.idx)] != nil }
         }
-        return [
-            Medal(name: "Primera misión", desc: "Completa tu primera sesión", got: done >= 1),
-            Medal(name: "Cazajefes", desc: "Derrota a tu primer jefe RM", got: bosses >= 1),
-            Medal(name: "Escalera perfecta", desc: "Completa un bloque entero de 6 sesiones", got: fullBlock),
-            Medal(name: "En racha", desc: "Entrena 3 semanas seguidas", got: streak >= 3),
-            Medal(name: "Ciclo completo", desc: "Termina todas las sesiones del ciclo", got: done >= all.count),
-            Medal(name: "Renacido", desc: "Empieza un segundo ciclo tras regenerar", got: profile.cycle >= 2),
+        var perWeek: [Date: Int] = [:]
+        for entry in completed.values {
+            if let date = parseDate(entry.date) {
+                perWeek[weekStart(date), default: 0] += 1
+            }
+        }
+        let negativesBlock = blocks(profile: profile).firstIndex { $0.negatives }
+        let negativesDone = negativesBlock.map { block in
+            all.filter { $0.block == block }.allSatisfy { completed[String($0.idx)] != nil }
+        } ?? false
+        let defs: [(id: String, name: String, desc: String, condition: Bool)] = [
+            ("primera-mision", "Primera misión", "Completa tu primera sesión", done >= 1),
+            ("cazajefes", "Cazajefes", "Derrota a tu primer jefe RM", bosses >= 1),
+            ("escalera-perfecta", "Escalera perfecta", "Completa un bloque entero de 6 sesiones", fullBlock),
+            ("en-racha", "En racha", "Entrena 3 semanas seguidas", streak >= 3),
+            ("ciclo-completo", "Ciclo completo", "Termina todas las sesiones del ciclo",
+             !all.isEmpty && done >= all.count),
+            ("renacido", "Renacido", "Empieza un segundo ciclo tras regenerar", profile.cycle >= 2),
+            ("semana-perfecta", "Semana perfecta", "3 sesiones en una semana",
+             perWeek.values.contains { $0 >= 3 }),
+            ("negativas-superadas", "Negativas superadas", "Cierra el bloque excéntrico", negativesDone),
+            ("tonelaje", "Tonelaje", "10.000 kg movidos", tonnageKg >= tonnageMedalKg),
+            ("archivo-vivo", "Archivo vivo", "6 fotos de progreso", photoCount >= photoMedalCount),
+            ("nivel-10", "Nivel 10", "Alcanza el nivel 10", level(xp: xp).level >= 10),
+            ("veterano", "Veterano", "3 ciclos completados",
+             profile.cycle >= 4 || (profile.cycle == 3 && !all.isEmpty && done >= all.count)),
         ]
+        return defs.map { def in
+            Medal(
+                id: def.id, name: def.name, desc: def.desc,
+                got: def.condition || earned[def.id] != nil,
+                earnedAt: earned[def.id]?.earnedAt
+            )
+        }
+    }
+
+    /// Registra las medallas cumplidas aún sin registro, con la
+    /// fecha dada; con nil es el relleno al cargar un estado
+    /// antiguo, sin inventar cuándo se ganaron (espejo web).
+    static func recordMedals(
+        _ medals: [Medal], earned: [String: MedalRecord], earnedAt: String?
+    ) -> [String: MedalRecord] {
+        var next = earned
+        for medal in medals where medal.got && next[medal.id] == nil {
+            next[medal.id] = MedalRecord(earnedAt: earnedAt)
+        }
+        return next
     }
 
     /// Soft reset (espejo de softResetState en la web): vuelta
@@ -237,6 +295,9 @@ enum HSTLogic {
         next.phase = "training"
         next.regenStart = nil
         next.createdAt = ISO8601DateFormatter().string(from: now)
+        // Medallas y tonelaje son progreso: el soft reset los borra.
+        next.medals = [:]
+        next.stats = QuestStats()
         return next
     }
 

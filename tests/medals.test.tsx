@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, test } from "vitest";
+import { MedalsGrid, medalDateLabel } from "../src/components/Medals.js";
+import { medalsFor } from "../src/lib/hst.js";
+
+/*
+ * Tests de las medallas 3D: rejilla estilo Fitness con las doce,
+ * contorno gris en las que faltan, esmalte en las ganadas y, al
+ * tocar una ganada, giro con reverso gris metálico y nombre y
+ * fecha grabados (sin inventar la fecha si no se conoce).
+ */
+
+const profile = { name: "Stefano", variant: "full" as const, negatives: false, decond: 12, cycle: 1 };
+
+function medals() {
+  return medalsFor(
+    profile,
+    { 0: { date: "2026-12-21T10:00:00.000Z", xp: 100 } },
+    0,
+    { earned: { "primera-mision": { earnedAt: "2026-12-21T10:00:00.000Z" } } }
+  );
+}
+
+afterEach(() => cleanup());
+
+describe("MedalsGrid", () => {
+  test("pinta las doce: ganada tocable, resto solo contorno", () => {
+    const { container } = render(<MedalsGrid medals={medals()} />);
+    expect(container.querySelectorAll(".medal")).toHaveLength(12);
+    expect(container.querySelectorAll(".medal-badge.locked")).toHaveLength(11);
+    expect(
+      screen.getByRole("button", { name: /Primera misión, conseguida/ })
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Cazajefes/ })).toBeNull();
+    expect(screen.getByText("Semana perfecta")).toBeTruthy();
+    expect(screen.getByText("Veterano")).toBeTruthy();
+  });
+
+  test("al tocarla se abre en grande y el reverso graba nombre y fecha", async () => {
+    const user = userEvent.setup();
+    render(<MedalsGrid medals={medals()} />);
+    await user.click(screen.getByRole("button", { name: /Primera misión, conseguida/ }));
+    expect(screen.getByRole("dialog", { name: "Primera misión" })).toBeTruthy();
+    expect(screen.getByTestId("medal-scene")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Dar la vuelta" }));
+    // Reverso gris metálico con las letras grabadas.
+    const back = document.querySelector(".medal-back");
+    expect(back?.textContent).toContain("HST QUEST");
+    expect(back?.textContent).toContain("Primera misión");
+    expect(back?.textContent).toContain("21 de diciembre de 2026");
+    await user.click(screen.getByRole("button", { name: "Ver el anverso" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("medalla ganada sin fecha registrada no inventa ninguna", async () => {
+    const user = userEvent.setup();
+    const sinFecha = medalsFor(profile, {}, 0, {
+      earned: { renacido: { earnedAt: null } },
+    });
+    render(<MedalsGrid medals={sinFecha} />);
+    await user.click(screen.getByRole("button", { name: /Renacido, conseguida/ }));
+    await user.click(screen.getByRole("button", { name: "Dar la vuelta" }));
+    expect(document.querySelector(".medal-back")?.textContent).toContain(
+      "Fecha no registrada"
+    );
+    expect(medalDateLabel(null)).toBe("Fecha no registrada");
+  });
+
+  test("el reverso es gris metálico con grabado en el CSS", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+    expect(css).toMatch(/\.medals\{display:grid;grid-template-columns:repeat\(3,1fr\)/);
+    expect(css).toMatch(/\.medal-coin\{[^}]*transform-style:preserve-3d/);
+    expect(css).toMatch(/\.medal-back\{transform:rotateY\(180deg\)/);
+    expect(css).toMatch(/\.medal-engraved\{[^}]*text-shadow:0 1px 0/);
+  });
+});

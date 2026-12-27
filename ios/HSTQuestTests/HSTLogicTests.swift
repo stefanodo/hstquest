@@ -126,7 +126,9 @@ struct HSTLogicTests {
             xp: 2750,
             weightLogs: [WeightLog(date: "2026-12-20T10:00:00.000Z", kg: 78.5)],
             phase: "regen", regenStart: "2026-12-25T10:00:00.000Z",
-            theme: "dark", createdAt: "2026-01-01T10:00:00.000Z"
+            theme: "dark", createdAt: "2026-01-01T10:00:00.000Z",
+            medals: ["primera-mision": MedalRecord(earnedAt: "2026-12-20T10:00:00.000Z")],
+            stats: QuestStats(tonnageKg: 12345)
         )
         let now = HSTLogic.parseDate("2026-12-27T20:38:00.000Z")!
         let next = HSTLogic.softReset(quest: quest, now: now)
@@ -146,6 +148,8 @@ struct HSTLogicTests {
         #expect(next.regenStart == nil)
         #expect(HSTLogic.medals(profile: next.profile, completed: next.progress.completed, streak: 0)
             .allSatisfy { !$0.got })
+        #expect(next.medals.isEmpty)
+        #expect(next.stats.tonnageKg == 0)
     }
 
     @Test func medallasRachaYFormatoComoEnLaWeb() {
@@ -159,7 +163,7 @@ struct HSTLogicTests {
         #expect(HSTLogic.streakWeeks(completed: completed, now: now) == 2)
         #expect(HSTLogic.sessionsThisWeek(completed: completed, now: now) == 1)
         let medals = HSTLogic.medals(profile: profile(), completed: completed, streak: 2)
-        #expect(medals.count == 6)
+        #expect(medals.count == 12)
         #expect(medals[0].got)
         #expect(!medals[1].got)
         let regen = HSTLogic.regenStatus(
@@ -167,6 +171,77 @@ struct HSTLogicTests {
         )
         #expect(regen?.left == 10)
         #expect(regen?.done == false)
+    }
+
+    @Test func doceMedallasConCondicionesNuevasComoEnLaWeb() {
+        let semana = [
+            "0": CompletedSession(date: "2026-12-21T10:00:00.000Z", xp: 100),
+            "1": CompletedSession(date: "2026-12-23T10:00:00.000Z", xp: 100),
+            "2": CompletedSession(date: "2026-12-25T10:00:00.000Z", xp: 100),
+        ]
+        func got(_ medals: [HSTLogic.Medal], _ id: String) -> Bool {
+            medals.first { $0.id == id }?.got ?? false
+        }
+        let medals = HSTLogic.medals(
+            profile: profile(), completed: semana, streak: 0,
+            xp: 0, photoCount: 6, tonnageKg: 10_000
+        )
+        #expect(medals.map(\.name) == [
+            "Primera misión", "Cazajefes", "Escalera perfecta", "En racha",
+            "Ciclo completo", "Renacido", "Semana perfecta",
+            "Negativas superadas", "Tonelaje", "Archivo vivo", "Nivel 10",
+            "Veterano",
+        ])
+        #expect(got(medals, "semana-perfecta"))
+        #expect(got(medals, "tonelaje"))
+        #expect(got(medals, "archivo-vivo"))
+        #expect(!got(medals, "negativas-superadas"))
+        #expect(!got(medals, "nivel-10"))
+        var veterano = profile()
+        veterano.cycle = 4
+        #expect(got(HSTLogic.medals(profile: veterano, completed: [:], streak: 0), "veterano"))
+        // Tonelaje de la sesión 1: banca 2×15×28 + sentadilla 2×15×42.
+        let exercises = [
+            Exercise(id: "b", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5),
+            Exercise(id: "s", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90),
+        ]
+        let session = HSTLogic.sessions(profile: profile())[0]
+        #expect(HSTLogic.tonnage(exercises: exercises, session: session) == 2100)
+    }
+
+    @Test func medallaRegistradaEsPermanenteYFechaNoSeInventa() {
+        let earned = ["primera-mision": MedalRecord(earnedAt: "2026-12-21T10:00:00.000Z")]
+        var cycle2 = profile()
+        cycle2.cycle = 2
+        let medals = HSTLogic.medals(
+            profile: cycle2, completed: [:], streak: 0, earned: earned
+        )
+        let primera = medals.first { $0.id == "primera-mision" }
+        #expect(primera?.got == true)
+        #expect(primera?.earnedAt == "2026-12-21T10:00:00.000Z")
+        // Sello con fecha y relleno sin fecha, espejo de recordMedals.
+        let fresh = HSTLogic.medals(
+            profile: profile(),
+            completed: ["0": CompletedSession(date: "2026-12-21T10:00:00.000Z", xp: 100)],
+            streak: 0
+        )
+        #expect(HSTLogic.recordMedals(fresh, earned: [:], earnedAt: "2026-12-27T20:48:00.000Z")
+            == ["primera-mision": MedalRecord(earnedAt: "2026-12-27T20:48:00.000Z")])
+        #expect(HSTLogic.recordMedals(fresh, earned: [:], earnedAt: nil)
+            == ["primera-mision": MedalRecord(earnedAt: nil)])
+    }
+
+    @Test func estadoAntiguoSinMedallasNiStatsDecodificaConDefectos() throws {
+        let json = """
+        {"profile":{"name":"Héroe","variant":"full","negatives":false,"decond":12,"cycle":1},
+         "exercises":[{"id":"s","name":"Sentadilla","group":"lower","sets":2,"rm15":60,"rm10":75,"rm5":90}],
+         "progress":{"current":0,"completed":{},"checks":{}},
+         "xp":0,"weightLogs":[],"phase":"training","regenStart":null,
+         "theme":"dark","createdAt":"2026-12-27T10:00:00.000Z"}
+        """
+        let state = try JSONDecoder().decode(QuestState.self, from: Data(json.utf8))
+        #expect(state.medals.isEmpty)
+        #expect(state.stats.tonnageKg == 0)
     }
 }
 

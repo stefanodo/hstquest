@@ -286,6 +286,8 @@ test("softResetState vuelve prístino al bloque 1 conservando configuración y m
     regenStart: "2026-12-25T10:00:00.000Z",
     theme: "dark" as const,
     createdAt: "2026-01-01T10:00:00.000Z",
+    medals: { "primera-mision": { earnedAt: "2026-12-20T10:00:00.000Z" } },
+    stats: { tonnageKg: 12345 },
   };
   const next = HST.softResetState(state, new Date("2026-12-27T20:38:00.000Z"));
   // Conserva héroe, configuración, ejercicios/máximos y apariencia.
@@ -298,6 +300,9 @@ test("softResetState vuelve prístino al bloque 1 conservando configuración y m
   assert.equal(next.xp, 0);
   assert.equal(HST.levelOf(next.xp).level, 1);
   assert.ok(HST.medalsFor(next.profile, next.progress.completed, 0).every((m) => !m.got));
+  // El registro de medallas y el tonelaje también se borran.
+  assert.deepEqual(next.medals, {});
+  assert.deepEqual(next.stats, { tonnageKg: 0 });
   assert.deepEqual(next.weightLogs, []);
   assert.equal(next.phase, "training");
   assert.equal(next.regenStart, null);
@@ -396,7 +401,7 @@ const got = (medals, name) => medals.find((m) => m.name === name).got;
 
 test("sin sesiones no hay ninguna medalla", () => {
   const medals = HST.medalsFor(full, {}, 0);
-  assert.equal(medals.length, 6);
+  assert.equal(medals.length, 12);
   assert.ok(medals.every((m) => !m.got));
 });
 
@@ -423,6 +428,84 @@ test("medallas de racha, ciclo completo y segundo ciclo", () => {
 test("el ciclo completo con negativas exige las 24 sesiones", () => {
   assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(18), 0), "Ciclo completo"), false);
   assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(24), 0), "Ciclo completo"), true);
+});
+
+test("las doce medallas: nombres y orden aprobados", () => {
+  assert.deepEqual(
+    HST.medalsFor(full, {}, 0).map((m) => m.name),
+    [
+      "Primera misión", "Cazajefes", "Escalera perfecta", "En racha",
+      "Ciclo completo", "Renacido", "Semana perfecta",
+      "Negativas superadas", "Tonelaje", "Archivo vivo", "Nivel 10",
+      "Veterano",
+    ]
+  );
+});
+
+test("Semana perfecta: 3 sesiones en la misma semana", () => {
+  const semana = {
+    0: { date: "2026-12-21T10:00:00.000Z", xp: 100 },
+    1: { date: "2026-12-23T10:00:00.000Z", xp: 100 },
+    2: { date: "2026-12-25T10:00:00.000Z", xp: 100 },
+  };
+  assert.equal(got(HST.medalsFor(full, semana, 0), "Semana perfecta"), true);
+  const repartidas = {
+    0: { date: "2026-12-21T10:00:00.000Z", xp: 100 },
+    1: { date: "2026-12-28T10:00:00.000Z", xp: 100 },
+    2: { date: "2027-01-04T10:00:00.000Z", xp: 100 },
+  };
+  assert.equal(got(HST.medalsFor(full, repartidas, 0), "Semana perfecta"), false);
+});
+
+test("Negativas superadas exige cerrar el bloque excéntrico", () => {
+  assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(23), 0), "Negativas superadas"), false);
+  assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(24), 0), "Negativas superadas"), true);
+  // Sin negativas en el ciclo no hay bloque que cerrar.
+  assert.equal(got(HST.medalsFor(full, completedUpTo(18), 0), "Negativas superadas"), false);
+});
+
+test("Tonelaje, Archivo vivo y Nivel 10 miran el contexto", () => {
+  assert.equal(got(HST.medalsFor(full, {}, 0, { tonnageKg: 9_999 }), "Tonelaje"), false);
+  assert.equal(got(HST.medalsFor(full, {}, 0, { tonnageKg: 10_000 }), "Tonelaje"), true);
+  assert.equal(got(HST.medalsFor(full, {}, 0, { photoCount: 5 }), "Archivo vivo"), false);
+  assert.equal(got(HST.medalsFor(full, {}, 0, { photoCount: 6 }), "Archivo vivo"), true);
+  // XP justo para el nivel 10 según levelOf.
+  let xp10 = 0;
+  while (HST.levelOf(xp10).level < 10) xp10 += 100;
+  assert.equal(got(HST.medalsFor(full, {}, 0, { xp: xp10 - 100 }), "Nivel 10"), false);
+  assert.equal(got(HST.medalsFor(full, {}, 0, { xp: xp10 }), "Nivel 10"), true);
+});
+
+test("Veterano: 3 ciclos completados", () => {
+  assert.equal(got(HST.medalsFor({ ...full, cycle: 3 }, completedUpTo(17), 0), "Veterano"), false);
+  assert.equal(got(HST.medalsFor({ ...full, cycle: 3 }, completedUpTo(18), 0), "Veterano"), true);
+  assert.equal(got(HST.medalsFor({ ...full, cycle: 4 }, {}, 0), "Veterano"), true);
+});
+
+test("tonnageForSession suma series × repeticiones × kilos", () => {
+  const session = HST.sessionsOf(full)[0]; // 15 reps al 70%
+  // Banca 2×15×28 kg + sentadilla 2×15×42 kg = 840 + 1260.
+  assert.equal(HST.tonnageForSession([bench, squat], session), 2100);
+});
+
+test("una medalla registrada es permanente y conserva su fecha", () => {
+  const earned = { "primera-mision": { earnedAt: "2026-12-21T10:00:00.000Z" } };
+  const medals = HST.medalsFor({ ...full, cycle: 2 }, {}, 0, { earned });
+  const primera = medals.find((m) => m.id === "primera-mision");
+  assert.equal(primera.got, true);
+  assert.equal(primera.earnedAt, "2026-12-21T10:00:00.000Z");
+});
+
+test("recordMedals sella con fecha y rellena sin inventarla", () => {
+  const medals = HST.medalsFor(full, completedUpTo(1), 0);
+  const stamped = HST.recordMedals(medals, {}, "2026-12-27T20:48:00.000Z");
+  assert.deepEqual(stamped, {
+    "primera-mision": { earnedAt: "2026-12-27T20:48:00.000Z" },
+  });
+  const backfilled = HST.recordMedals(medals, {}, null);
+  assert.deepEqual(backfilled, { "primera-mision": { earnedAt: null } });
+  // Sin nada nuevo devuelve el mismo registro (sin guardado extra).
+  assert.equal(HST.recordMedals(medals, stamped, "2027-01-01T00:00:00.000Z"), stamped);
 });
 
 /* ---------- Anillos de Actividad en tiempo real ---------- */

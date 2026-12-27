@@ -362,6 +362,39 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "medals": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "earnedAt": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "earnedAt"
+              ]
+            },
+            "default": {}
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "tonnageKg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            },
+            "default": {
+              "tonnageKg": 0
+            },
+            "required": [
+              "tonnageKg"
+            ]
           }
         },
         "required": [
@@ -960,6 +993,39 @@
                         "createdAt": {
                           "type": "string",
                           "format": "date-time"
+                        },
+                        "medals": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "earnedAt": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "earnedAt"
+                            ]
+                          },
+                          "default": {}
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "tonnageKg": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "default": {
+                            "tonnageKg": 0
+                          },
+                          "required": [
+                            "tonnageKg"
+                          ]
                         }
                       },
                       "required": [
@@ -1204,6 +1270,39 @@
                   "createdAt": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "medals": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "earnedAt": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "earnedAt"
+                      ]
+                    },
+                    "default": {}
+                  },
+                  "stats": {
+                    "type": "object",
+                    "properties": {
+                      "tonnageKg": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      }
+                    },
+                    "default": {
+                      "tonnageKg": 0
+                    },
+                    "required": [
+                      "tonnageKg"
+                    ]
                   }
                 },
                 "required": [
@@ -1426,6 +1525,39 @@
                         "createdAt": {
                           "type": "string",
                           "format": "date-time"
+                        },
+                        "medals": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "earnedAt": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "earnedAt"
+                            ]
+                          },
+                          "default": {}
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "tonnageKg": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "default": {
+                            "tonnageKg": 0
+                          },
+                          "required": [
+                            "tonnageKg"
+                          ]
                         }
                       },
                       "required": [

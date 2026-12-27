@@ -63,6 +63,18 @@ struct WeightLog: Codable, Equatable, Identifiable {
     var id: String { date }
 }
 
+/// Medalla ganada: fecha ISO o nil si ya estaba ganada antes de
+/// que existiera el registro (se muestra sin fecha, nunca se
+/// inventa una). Espejo del DTO `medals`.
+struct MedalRecord: Codable, Equatable {
+    var earnedAt: String?
+}
+
+/// Estadísticas de por vida entre ciclos (tonelaje acumulado).
+struct QuestStats: Codable, Equatable {
+    var tonnageKg: Double = 0
+}
+
 struct QuestState: Codable, Equatable {
     var profile: Profile
     var exercises: [Exercise]
@@ -73,9 +85,55 @@ struct QuestState: Codable, Equatable {
     var regenStart: String?
     var theme: String
     var createdAt: String
+    /// Registro permanente de medallas por id; vacío en estados
+    /// anteriores a las medallas 3D.
+    var medals: [String: MedalRecord] = [:]
+    var stats: QuestStats = QuestStats()
 
     private enum CodingKeys: String, CodingKey {
         case profile, exercises, progress, xp, weightLogs, phase, regenStart, theme, createdAt
+        case medals, stats
+    }
+
+    init(
+        profile: Profile, exercises: [Exercise], progress: Progress,
+        xp: Int, weightLogs: [WeightLog], phase: String,
+        regenStart: String?, theme: String, createdAt: String,
+        medals: [String: MedalRecord] = [:], stats: QuestStats = QuestStats()
+    ) {
+        self.profile = profile
+        self.exercises = exercises
+        self.progress = progress
+        self.xp = xp
+        self.weightLogs = weightLogs
+        self.phase = phase
+        self.regenStart = regenStart
+        self.theme = theme
+        self.createdAt = createdAt
+        self.medals = medals
+        self.stats = stats
+    }
+
+    /// Estados y servidores anteriores no traen `medals` ni
+    /// `stats`: se decodifican con su defecto vacío en vez de
+    /// fallar, igual que el DTO los acepta opcionales.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        profile = try container.decode(Profile.self, forKey: .profile)
+        exercises = try container.decode([Exercise].self, forKey: .exercises)
+        progress = try container.decode(Progress.self, forKey: .progress)
+        xp = try container.decode(Int.self, forKey: .xp)
+        weightLogs = try container.decode([WeightLog].self, forKey: .weightLogs)
+        phase = try container.decode(String.self, forKey: .phase)
+        regenStart = try container.decodeIfPresent(String.self, forKey: .regenStart)
+        theme = try container.decode(String.self, forKey: .theme)
+        createdAt = try container.decode(String.self, forKey: .createdAt)
+        medals = try container.decodeIfPresent(
+            [String: MedalRecord].self, forKey: .medals
+        ) ?? [:]
+        stats = try container.decodeIfPresent(
+            QuestStats.self, forKey: .stats
+        ) ?? QuestStats()
     }
 
     /// Contrato completo con el DTO (server/dtos.ts): `regenStart` es
@@ -94,6 +152,8 @@ struct QuestState: Codable, Equatable {
         try container.encode(regenStart, forKey: .regenStart)
         try container.encode(theme, forKey: .theme)
         try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(medals, forKey: .medals)
+        try container.encode(stats, forKey: .stats)
     }
 }
 

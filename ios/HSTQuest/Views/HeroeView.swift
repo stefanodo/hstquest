@@ -13,6 +13,7 @@ struct HeroeView: View {
     @State private var uploadingPhoto = false
     @State private var chartAnimated = false
     @State private var viewerIndex: Int?
+    @State private var selectedMedal: HSTLogic.Medal?
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,9 @@ struct HeroeView: View {
             }
             .sheet(item: $cropImage) { crop in
                 AvatarCropView(image: crop.image)
+            }
+            .sheet(item: $selectedMedal) { medal in
+                MedalDetailView(medal: medal)
             }
             .fullScreenCover(item: Binding(
                 get: { viewerIndex.map { ViewerSelection(index: $0) } },
@@ -162,6 +166,9 @@ struct HeroeView: View {
         }
     }
 
+    /// Rejilla estilo Fitness: tres por fila, esmalte encendido en
+    /// las ganadas y solo contorno en las que faltan. Tocar una
+    /// ganada la abre en grande para girarla en 3D.
     private var medalsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHead(
@@ -169,38 +176,37 @@ struct HeroeView: View {
                 tag: "\(app.medals.filter { $0.got }.count) / \(app.medals.count)"
             )
             LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
-                spacing: 12
+                columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+                spacing: 22
             ) {
                 ForEach(app.medals) { medal in
-                    VStack(alignment: .leading, spacing: 8) {
-                        ZStack {
-                            Circle().fill(medal.got
-                                ? AnyShapeStyle(LinearGradient(
-                                    colors: [.orange, .pink],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing
-                                ))
-                                : AnyShapeStyle(Color.hstPrimary(0.12)))
-                            Image(systemName: "medal.fill")
-                                .foregroundStyle(medal.got ? .white : Color.hstPrimary(0.45))
+                    if medal.got {
+                        Button { selectedMedal = medal } label: {
+                            medalCell(medal)
                         }
-                        .frame(width: 44, height: 44)
-                        Text(medal.name)
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(medal.got ? .white : Color.hstPrimary(0.55))
-                        Text(medal.desc)
-                            .font(.caption)
-                            .foregroundStyle(Color.hstPrimary(medal.got ? 0.72 : 0.45))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(medal.name), conseguida. Toca para girarla")
+                    } else {
+                        medalCell(medal)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .glassEffect(
-                        medal.got ? .regular.tint(.orange.opacity(0.30)) : .regular,
-                        in: .rect(cornerRadius: 24)
-                    )
                 }
             }
         }
+    }
+
+    private func medalCell(_ medal: HSTLogic.Medal) -> some View {
+        VStack(spacing: 3) {
+            MedalBadgeView(medal: medal, size: 88)
+            Text(medal.name)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(medal.got ? Color.hstPrimary : Color.hstPrimary(0.45))
+                .multilineTextAlignment(.center)
+            Text(medal.desc)
+                .font(.caption)
+                .foregroundStyle(Color.hstPrimary(medal.got ? 0.68 : 0.42))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder

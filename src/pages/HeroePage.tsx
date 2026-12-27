@@ -3,7 +3,7 @@ import { useState } from "react";
 import { LineChart } from "../components/ActivityWidget";
 import { HeroAvatar } from "../components/HeroAvatar";
 import { ProgressPhotosSection } from "../components/ProgressPhotos";
-import { IconMedal } from "../components/Icons";
+import { MedalsGrid } from "../components/Medals";
 import { useToast } from "../components/Toasts";
 import { fmt } from "../lib/hst";
 import { useStores } from "../stores/context";
@@ -60,15 +60,7 @@ export const HeroePage = observer(function HeroePage() {
           <h2>Medallas</h2>
           <span className="tag">{medals.filter((m) => m.got).length} / {medals.length}</span>
         </div>
-        <div className="medals">
-          {medals.map((m) => (
-            <div key={m.name} className={`glass medal${m.got ? " got" : ""}`}>
-              <div className="disc"><IconMedal /></div>
-              <b>{m.name}</b>
-              <span>{m.desc}</span>
-            </div>
-          ))}
-        </div>
+        <MedalsGrid medals={medals} />
         <ProgressPhotosSection />
         <div className="block-head">
           <h2>Peso corporal</h2>

@@ -102,7 +102,40 @@ final class AppState {
     }
     var medals: [HSTLogic.Medal] {
         guard let quest else { return [] }
-        return HSTLogic.medals(profile: quest.profile, completed: quest.progress.completed, streak: streak)
+        return HSTLogic.medals(
+            profile: quest.profile, completed: quest.progress.completed, streak: streak,
+            xp: quest.xp, photoCount: photos.count,
+            tonnageKg: quest.stats.tonnageKg, earned: quest.medals
+        )
+    }
+
+    /// Sella con la fecha de hoy las medallas que la acción recién
+    /// hecha acaba de cumplir (completar, subir de ciclo, sexta
+    /// foto). Las ya registradas conservan su fecha.
+    private func stampMedals(in quest: inout QuestState) {
+        let current = HSTLogic.medals(
+            profile: quest.profile, completed: quest.progress.completed,
+            streak: HSTLogic.streakWeeks(completed: quest.progress.completed),
+            xp: quest.xp, photoCount: photos.count,
+            tonnageKg: quest.stats.tonnageKg, earned: quest.medals
+        )
+        quest.medals = HSTLogic.recordMedals(
+            current, earned: quest.medals,
+            earnedAt: ISO8601DateFormatter().string(from: Date())
+        )
+    }
+
+    /// Al cargar, las medallas ya ganadas antes del registro se
+    /// anotan sin fecha: no se inventa cuándo se ganaron. Si el
+    /// registro cambió, la copia viaja en silencio.
+    private func backfillMedals() {
+        guard var quest else { return }
+        let recorded = HSTLogic.recordMedals(medals, earned: quest.medals, earnedAt: nil)
+        guard recorded != quest.medals else { return }
+        quest.medals = recorded
+        self.quest = quest
+        markLocalChange()
+        scheduleSave(silentOnFailure: true)
     }
 
     func bootstrap() async {
@@ -120,6 +153,7 @@ final class AppState {
             quest = try await questTask
             applyLocalThemeToQuest()
             photos = (await photosTask) ?? []
+            backfillMedals()
             // Sin pedir permiso: solo lee si ya estaba conectado.
             await health.refreshLatestWeight()
         } catch {
@@ -137,6 +171,7 @@ final class AppState {
         quest = try await questTask
         applyLocalThemeToQuest()
         photos = (await photosTask) ?? []
+        backfillMedals()
     }
 
     /// Acceso con Google nativo: hoja del SDK oficial, ID token al
@@ -263,11 +298,14 @@ final class AppState {
             xp: HSTLogic.xp(for: session)
         )
         quest.xp += HSTLogic.xp(for: session)
+        // Tonelaje de por vida entre ciclos para su medalla.
+        quest.stats.tonnageKg += HSTLogic.tonnage(exercises: quest.exercises, session: session)
         quest.progress.current = min(session.idx + 1, sessions.count)
         if quest.progress.current >= sessions.count {
             quest.phase = "regen"
             quest.regenStart = ISO8601DateFormatter().string(from: Date())
         }
+        stampMedals(in: &quest)
         self.quest = quest
         markLocalChange()
         await save()
@@ -323,6 +361,7 @@ final class AppState {
         quest.phase = "training"
         quest.regenStart = nil
         quest.progress = Progress(current: 0, completed: [:], checks: [:])
+        stampMedals(in: &quest)
         self.quest = quest
         markLocalChange()
         await save()
@@ -442,6 +481,16 @@ final class AppState {
             )
             photos = (photos.filter { $0.id != photo.id } + [photo])
                 .sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
+            // La sexta foto sella Archivo vivo con la fecha de hoy.
+            if var quest {
+                let before = quest.medals
+                stampMedals(in: &quest)
+                if quest.medals != before {
+                    self.quest = quest
+                    markLocalChange()
+                    scheduleSave(silentOnFailure: true)
+                }
+            }
             return true
         } catch is CancellationError {
             return false
@@ -576,7 +625,17 @@ final class AppState {
                 if localRevision == revisionAtStart {
                     // Nadie tocó nada durante el vuelo: la
                     // confirmación del servidor es el estado bueno.
-                    quest = confirmed ?? snapshot
+                    var next = confirmed ?? snapshot
+                    // Un servidor anterior a las medallas 3D descarta
+                    // `medals`/`stats` al guardar: no se pierde el
+                    // registro local por su confirmación.
+                    if next.medals.isEmpty && !snapshot.medals.isEmpty {
+                        next.medals = snapshot.medals
+                    }
+                    if next.stats.tonnageKg == 0 && snapshot.stats.tonnageKg > 0 {
+                        next.stats = snapshot.stats
+                    }
+                    quest = next
                     applyLocalThemeToQuest()
                 }
                 // Con cambios más nuevos, la respuesta vieja se

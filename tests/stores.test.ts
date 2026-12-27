@@ -30,6 +30,8 @@ function questState(patch: Partial<QuestState> = {}): QuestState {
     regenStart: null,
     theme: "auto",
     createdAt: "2026-12-27T00:00:00.000Z",
+    medals: {},
+    stats: { tonnageKg: 0 },
     ...patch,
   };
 }
@@ -216,7 +218,58 @@ describe("QuestStore", () => {
     expect(quest.blocks).toHaveLength(4);
     expect(quest.level.level).toBe(2);
     expect(quest.currentSession?.idx).toBe(0);
-    expect(quest.medals).toHaveLength(6);
+    expect(quest.medals).toHaveLength(12);
+  });
+
+  test("load de un estado antiguo registra las medallas ya ganadas sin fecha", async () => {
+    const legacy = questState({
+      progress: {
+        current: 1,
+        completed: { 0: { date: "2026-12-21T10:00:00.000Z", xp: 100 } },
+        checks: {},
+      },
+    }) as Partial<QuestState>;
+    delete legacy.medals;
+    delete legacy.stats;
+    mockFetch(() => ({ status: 200, body: { state: legacy } }));
+    const quest = new QuestStore();
+    await quest.load();
+    // Sin inventar fecha: ganada antes del registro.
+    expect(quest.state?.medals).toEqual({ "primera-mision": { earnedAt: null } });
+    expect(quest.state?.stats).toEqual({ tonnageKg: 0 });
+    const primera = quest.medals.find((m) => m.id === "primera-mision");
+    expect(primera?.got).toBe(true);
+    expect(primera?.earnedAt).toBeNull();
+  });
+
+  test("completar sella la medalla con fecha y suma el tonelaje", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    const earnedAt = quest.state?.medals["primera-mision"]?.earnedAt;
+    expect(earnedAt).toBeTruthy();
+    expect(new Date(earnedAt as string).getTime()).not.toBeNaN();
+    // Sentadilla 2×15×42 + banca 2×15×28 = 2100 kg en la sesión 1.
+    expect(quest.state?.stats.tonnageKg).toBe(2100);
+    quest.clear();
+  });
+
+  test("syncMedals sella Archivo vivo al llegar la sexta foto", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    let photos = 5;
+    const quest = new QuestStore({ photoCount: () => photos });
+    quest.state = questState();
+    quest.syncMedals("2026-12-27T20:48:00.000Z");
+    expect(quest.state?.medals["archivo-vivo"]).toBeUndefined();
+    photos = 6;
+    quest.syncMedals("2026-12-27T20:48:00.000Z");
+    expect(quest.state?.medals["archivo-vivo"]).toEqual({
+      earnedAt: "2026-12-27T20:48:00.000Z",
+    });
+    quest.clear();
   });
 
   test("toggleSet marca y desmarca series de la misión actual", () => {

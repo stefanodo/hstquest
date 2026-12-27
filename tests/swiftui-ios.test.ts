@@ -285,7 +285,8 @@ test("paridad visual con la web: actividad, medallas, peso y jefes RM", () => {
   assert.match(mapa, /Racha de/);
   const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
   assert.match(heroe, /SectionHead\(\s*title: "Medallas"/);
-  assert.match(heroe, /medal\.fill/);
+  assert.match(heroe, /MedalBadgeView\(medal: medal/);
+  assert.match(heroe, /MedalDetailView\(medal: medal\)/);
   assert.match(heroe, /StatTile\(value:.*Sesiones/);
   assert.match(heroe, /Archivo fotográfico/);
   assert.match(heroe, /Primera · Sesión/);
@@ -753,7 +754,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /251 tests/);
+  assert.match(readme, /267 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -828,14 +829,15 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
     crop,
     /\.presentationDetents\(\[\.large\]\)\s*\.presentationDragIndicator\(\.visible\)/,
   );
-  // Ninguna hoja sin asa: tres hojas, tres asas.
-  const views = ["MapaView", "MisionView", "HeroeView", "AvatarCropView"]
+  // Ninguna hoja sin asa: cuatro hojas, cuatro asas (la cuarta es
+  // la medalla en grande, en MedalViews).
+  const views = ["MapaView", "MisionView", "HeroeView", "AvatarCropView", "MedalViews"]
     .map((name) => read(`ios/HSTQuest/Views/${name}.swift`))
     .join("\n");
-  assert.equal(views.match(/\.sheet\(/g)?.length, 3);
+  assert.equal(views.match(/\.sheet\(/g)?.length, 4);
   assert.equal(
     views.match(/\.presentationDragIndicator\(\.visible\)/g)?.length,
-    3,
+    4,
   );
   const readme = read("README.md");
   assert.match(readme, /\*\*asa de arrastre del sistema\*\*/);
@@ -929,4 +931,39 @@ test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {
   const readme = read("README.md");
   assert.match(readme, /\*\*Soft reset\*\*/);
   assert.match(readme, /\*\*Hard reset\*\*/);
+});
+
+test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web", () => {
+  // Stefano aprobó las doce medallas de esmalte y metal estilo
+  // Fitness y precisó: al dar vuelta, reverso gris metálico con
+  // las letras grabadas y la fecha en que se consiguió.
+  const logic = read("src/lib/hst.ts");
+  for (const name of [
+    "Primera misión", "Cazajefes", "Escalera perfecta", "En racha",
+    "Ciclo completo", "Renacido", "Semana perfecta",
+    "Negativas superadas", "Tonelaje", "Archivo vivo", "Nivel 10",
+    "Veterano",
+  ]) {
+    assert.match(logic, new RegExp(name));
+    assert.match(read("ios/HSTQuest/Models/HSTLogic.swift"), new RegExp(name));
+  }
+  // Registro con fecha; sin fecha si ya estaba ganada (no se inventa).
+  assert.match(logic, /recordMedals/);
+  assert.match(read("server/dtos.ts"), /medals: z/);
+  assert.match(read("server/dtos.ts"), /tonnageKg/);
+  const medalViews = read("ios/HSTQuest/Views/MedalViews.swift");
+  assert.match(medalViews, /rotation3DEffect/);
+  assert.match(medalViews, /DragGesture\(\)/);
+  assert.match(medalViews, /HST QUEST/);
+  assert.match(medalViews, /Fecha no registrada/);
+  assert.match(medalViews, /presentationDragIndicator\(\.visible\)/);
+  const web = read("src/components/Medals.tsx");
+  assert.match(web, /medal-back/);
+  assert.match(web, /Fecha no registrada/);
+  assert.match(web, /onPointerMove/);
+  const state = read("ios/HSTQuest/AppState.swift");
+  assert.match(state, /stampMedals\(in: &quest\)/);
+  assert.match(state, /backfillMedals\(\)/);
+  const readme = read("README.md");
+  assert.match(readme, /\*\*Medallas 3D\*\*/);
 });

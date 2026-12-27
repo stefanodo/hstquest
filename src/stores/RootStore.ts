@@ -24,6 +24,7 @@ export class RootStore {
   readonly quest = new QuestStore({
     onSaved: (msg) => this.toast.push("ok", msg),
     onSaveError: (msg) => this.toast.push("err", msg),
+    photoCount: () => this.progress.photos.length,
     onSessionExpired: () => {
       this.auth.expireSession();
       this.quest.clear();
@@ -31,6 +32,13 @@ export class RootStore {
       this.toast.push("err", "Tu sesión ha caducado. Entra otra vez.");
     },
   });
+
+  constructor() {
+    // Archivo vivo depende de las fotos: al cargarlas se registra
+    // sin fecha si ya estaba ganada; al subir la sexta se sella hoy.
+    this.progress.onLoaded = () => this.quest.syncMedals(null);
+    this.progress.onUpsert = () => this.quest.syncMedals(new Date().toISOString());
+  }
 
   /**
    * Soft reset: vuelta prístina al bloque 1 conservando héroe,

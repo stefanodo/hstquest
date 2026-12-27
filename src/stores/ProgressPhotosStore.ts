@@ -14,6 +14,11 @@ import { api } from "../services/api";
  * reutiliza; subir o borrar actualiza la lista sin recargar.
  */
 export class ProgressPhotosStore {
+  /** Tras cargar del servidor: medallas ya ganadas, sin fecha. */
+  onLoaded?: () => void;
+  /** Tras subir una foto: puede sellar Archivo vivo con fecha. */
+  onUpsert?: () => void;
+
   photos: ProgressPhoto[] = [];
   loading = false;
   loaded = false;
@@ -48,6 +53,7 @@ export class ProgressPhotosStore {
           this.photos = photos;
           this.loaded = true;
         });
+        this.onLoaded?.();
       } catch (e) {
         runInAction(() => {
           this.loadError =
@@ -67,6 +73,7 @@ export class ProgressPhotosStore {
   upsert(photo: ProgressPhoto): void {
     this.photos = [...this.photos.filter((p) => p.id !== photo.id), photo];
     this.loaded = true;
+    this.onUpsert?.();
   }
 
   /** Quita una foto de la lista tras borrarla en el servidor. */
