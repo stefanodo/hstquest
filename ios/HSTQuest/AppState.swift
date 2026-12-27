@@ -26,6 +26,17 @@ final class AppState {
     var levelInfo: (level: Int, into: Int, need: Int) {
         HSTLogic.level(xp: quest?.xp ?? 0)
     }
+    /// Foto de perfil con la precedencia de la web: subida propia
+    /// (/api/avatar, con la sesión) o foto de Google; si no hay,
+    /// AvatarView cae a las iniciales.
+    var avatarURL: URL? { api.assetURL(user?.avatarPath) }
+    var streak: Int {
+        HSTLogic.streakWeeks(completed: quest?.progress.completed ?? [:])
+    }
+    var medals: [HSTLogic.Medal] {
+        guard let quest else { return [] }
+        return HSTLogic.medals(profile: quest.profile, completed: quest.progress.completed, streak: streak)
+    }
 
     func bootstrap() async {
         loading = true
@@ -89,6 +100,15 @@ final class AppState {
             quest.phase = "regen"
             quest.regenStart = ISO8601DateFormatter().string(from: Date())
         }
+        self.quest = quest
+        await save()
+    }
+
+    func addWeight(kg: Double) async {
+        guard var quest, kg > 0 else { return }
+        quest.weightLogs.append(WeightLog(
+            date: ISO8601DateFormatter().string(from: Date()), kg: kg
+        ))
         self.quest = quest
         await save()
     }

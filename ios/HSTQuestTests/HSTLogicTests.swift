@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import HSTQuest
 
@@ -38,5 +39,61 @@ struct HSTLogicTests {
         #expect(HSTLogic.xp(for: sessions[5]) == 250)
         #expect(HSTLogic.level(xp: 0).level == 1)
         #expect(HSTLogic.level(xp: 300).level == 2)
+    }
+
+    @Test func estadoSeCodificaCompletoConRegenStartNulo() throws {
+        // Error real en el iPhone de Stefano: al completar la sesión,
+        // «regenStart: Invalid input: expected string, received
+        // undefined». La codificación sintetizada omitía el opcional
+        // nil; el DTO exige la clave con null, como la envía la web.
+        let state = QuestState(
+            profile: profile(),
+            exercises: [Exercise(id: "s", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90)],
+            progress: Progress(current: 1, completed: [:], checks: [:]),
+            xp: 100, weightLogs: [], phase: "training", regenStart: nil,
+            theme: "dark", createdAt: "2026-12-27T10:00:00.000Z"
+        )
+        let json = String(decoding: try JSONEncoder().encode(state), as: UTF8.self)
+        #expect(json.contains("\"regenStart\":null"))
+        for key in ["profile", "exercises", "progress", "xp", "weightLogs", "phase", "theme", "createdAt"] {
+            #expect(json.contains("\"\(key)\""))
+        }
+    }
+
+    @Test func fotoDePerfilConPrecedenciaDeLaWeb() {
+        let own = User(
+            id: "1", name: "Stefano Dell'Olio", email: nil,
+            picture: "https://google.example/foto.jpg",
+            avatarUrl: "/api/avatar?v=1", provider: "google"
+        )
+        #expect(own.avatarPath == "/api/avatar?v=1")
+        var googleOnly = own
+        googleOnly.avatarUrl = nil
+        #expect(googleOnly.avatarPath == "https://google.example/foto.jpg")
+        var none = googleOnly
+        none.picture = nil
+        #expect(none.avatarPath == nil)
+        #expect(none.initials == "SD")
+    }
+
+    @Test func medallasRachaYFormatoComoEnLaWeb() {
+        #expect(HSTLogic.fmt(42.5) == "42,5")
+        #expect(HSTLogic.fmt(42) == "42")
+        let now = HSTLogic.parseDate("2026-12-27T12:00:00.000Z")!
+        let completed = [
+            "0": CompletedSession(date: "2026-12-21T10:00:00.000Z", xp: 100),
+            "1": CompletedSession(date: "2026-12-27T10:00:00.000Z", xp: 100),
+        ]
+        #expect(HSTLogic.streakWeeks(completed: completed, now: now) == 2)
+        #expect(HSTLogic.sessionsThisWeek(completed: completed, now: now) == 1)
+        let medals = HSTLogic.medals(profile: profile(), completed: completed, streak: 2)
+        #expect(medals.count == 6)
+        #expect(medals[0].got)
+        #expect(!medals[1].got)
+        let regen = HSTLogic.regenStatus(
+            regenStart: "2026-12-25T12:00:00.000Z", decond: 12, now: now
+        )
+        #expect(regen?.left == 10)
+        #expect(regen?.done == false)
     }
 }

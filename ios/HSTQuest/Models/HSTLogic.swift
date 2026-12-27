@@ -76,4 +76,86 @@ enum HSTLogic {
         }
         return (level, xp - acc, need)
     }
+
+    /// Formato español con coma decimal: 62.5 -> "62,5" (espejo de fmt).
+    static func fmt(_ n: Double) -> String {
+        let rounded = (n * 10).rounded() / 10
+        if rounded == rounded.rounded() { return String(Int(rounded)) }
+        return String(format: "%.1f", rounded).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func parseDate(_ iso: String) -> Date? {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = fractional.date(from: iso) { return date }
+        return ISO8601DateFormatter().date(from: iso)
+    }
+
+    /// Lunes de la semana de una fecha (espejo de weekKey).
+    static func weekStart(_ date: Date, calendar: Calendar = .current) -> Date {
+        let day = calendar.startOfDay(for: date)
+        let weekday = calendar.component(.weekday, from: day) // 1 = domingo
+        let sinceMonday = (weekday + 5) % 7
+        return calendar.date(byAdding: .day, value: -sinceMonday, to: day) ?? day
+    }
+
+    /// Racha de semanas seguidas con al menos una sesión (espejo web).
+    static func streakWeeks(completed: [String: CompletedSession], now: Date = Date()) -> Int {
+        let weeks = Set(completed.values.compactMap { parseDate($0.date).map { weekStart($0) } })
+        var cursor = weekStart(now)
+        if !weeks.contains(cursor) {
+            cursor = Calendar.current.date(byAdding: .day, value: -7, to: cursor) ?? cursor
+        }
+        var streak = 0
+        while weeks.contains(cursor) {
+            streak += 1
+            guard let previous = Calendar.current.date(byAdding: .day, value: -7, to: cursor) else { break }
+            cursor = previous
+        }
+        return streak
+    }
+
+    static func sessionsThisWeek(completed: [String: CompletedSession], now: Date = Date()) -> Int {
+        let monday = weekStart(now)
+        return completed.values.filter { entry in
+            guard let date = parseDate(entry.date) else { return false }
+            return weekStart(date) == monday
+        }.count
+    }
+
+    struct Medal: Equatable, Identifiable {
+        var name: String
+        var desc: String
+        var got: Bool
+        var id: String { name }
+    }
+
+    /// Medallas del héroe (espejo de medalsFor en la web).
+    static func medals(profile: Profile, completed: [String: CompletedSession], streak: Int) -> [Medal] {
+        let all = sessions(profile: profile)
+        let done = completed.count
+        let bosses = all.filter { $0.isBoss && completed[String($0.idx)] != nil }.count
+        let fullBlock = blocks(profile: profile).indices.contains { block in
+            all.filter { $0.block == block }.allSatisfy { completed[String($0.idx)] != nil }
+        }
+        return [
+            Medal(name: "Primera misión", desc: "Completa tu primera sesión", got: done >= 1),
+            Medal(name: "Cazajefes", desc: "Derrota a tu primer jefe RM", got: bosses >= 1),
+            Medal(name: "Escalera perfecta", desc: "Completa un bloque entero de 6 sesiones", got: fullBlock),
+            Medal(name: "En racha", desc: "Entrena 3 semanas seguidas", got: streak >= 3),
+            Medal(name: "Ciclo completo", desc: "Termina todas las sesiones del ciclo", got: done >= all.count),
+            Medal(name: "Renacido", desc: "Empieza un segundo ciclo tras regenerar", got: profile.cycle >= 2),
+        ]
+    }
+
+    /// Estado de la regeneración: días restantes y % transcurrido.
+    static func regenStatus(regenStart: String?, decond: Int, now: Date = Date())
+        -> (total: Int, left: Int, pct: Double, done: Bool)? {
+        guard let regenStart, let start = parseDate(regenStart) else { return nil }
+        let total = min(14, max(9, decond))
+        let end = start.addingTimeInterval(Double(total) * 86_400)
+        let left = max(0, min(total, Int(ceil(end.timeIntervalSince(now) / 86_400))))
+        let pct = min(1, max(0, 1 - end.timeIntervalSince(now) / (Double(total) * 86_400)))
+        return (total, left, pct, left == 0)
+    }
 }

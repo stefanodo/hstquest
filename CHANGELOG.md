@@ -9,6 +9,24 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Guardado iOS y paridad visual con la web** (`develop`): al tocar
+  «Hecha» o completar la sesión saltaba «regenStart: Invalid input:
+  expected string, received undefined», porque la codificación
+  sintetizada de Swift omitía el opcional nil y el DTO exige la clave
+  `string | null`; `QuestState` ahora se codifica completo, con
+  `regenStart: null` cuando no hay regeneración, igual que la web.
+  Foto de perfil recuperada con la precedencia de la web (subida
+  propia, Google, iniciales) en Mapa, Héroe y Ajustes, y pantallas a
+  la altura de la web: widget Actividad con anillos y gráfico
+  Semana · Ciclo · Peso, sendero con jefes RM, Misión con progreso de
+  series y completar solo con todas hechas, Héroe con nivel/XP,
+  estadísticas, medallas, archivo fotográfico con la primera foto fija
+  y peso con curva, registro e historial, y Ajustes con ciclo y
+  ejercicios con máximos. Sin cambios de backend: no necesita release
+  para producción. Suite web en **222 tests**.
+
 ### Añadido
 
 - **Login nativo de Google en la app iOS** (`develop`): SDK oficial

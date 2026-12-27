@@ -1,7 +1,11 @@
 import SwiftUI
 
+/// Mapa: héroe con foto, widget Actividad (anillos + gráfico
+/// Semana · Ciclo · Peso) y sendero de sesiones con jefes RM,
+/// a la altura de la web y con Liquid Glass del sistema.
 struct MapaView: View {
     @Environment(AppState.self) private var app
+    @State private var chart = "semana"
 
     var body: some View {
         NavigationStack {
@@ -12,6 +16,9 @@ struct MapaView: View {
                         header
                         if let quest = app.quest {
                             activityCard(quest: quest)
+                            if quest.phase == "regen" {
+                                regenCard(quest: quest)
+                            }
                             ForEach(HSTLogic.blocks(profile: quest.profile).indices, id: \.self) { block in
                                 blockSection(block: block, quest: quest)
                             }
@@ -23,6 +30,7 @@ struct MapaView: View {
                         }
                     }
                     .padding(20)
+                    .padding(.bottom, 24)
                 }
             }
             .navigationTitle("Mapa")
@@ -31,15 +39,21 @@ struct MapaView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Eyebrow(text: "Ciclo \(app.quest?.profile.cycle ?? 1)")
-                Text(app.user?.name ?? "Héroe").font(.largeTitle.weight(.black)).foregroundStyle(.white)
+        HStack(alignment: .center, spacing: 14) {
+            AvatarView(user: app.user, url: app.avatarURL, size: 60)
+            VStack(alignment: .leading, spacing: 3) {
+                Eyebrow(text: "Ciclo \(app.quest?.profile.cycle ?? 1) · HST Quest")
+                Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
+                    .font(.largeTitle.weight(.black)).foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text("Racha de \(app.streak) semana\(app.streak == 1 ? "" : "s") · \(app.quest?.xp ?? 0) XP")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.75))
             }
             Spacer()
-            VStack {
+            VStack(spacing: 0) {
                 Text("\(app.levelInfo.level)").font(.title.weight(.black)).foregroundStyle(.orange)
-                Text("NIVEL").font(.caption2.weight(.heavy)).foregroundStyle(.white.opacity(0.6))
+                Text("NIVEL").font(.caption2.weight(.heavy)).tracking(1)
+                    .foregroundStyle(.white.opacity(0.6))
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
             .glassEffect(.regular, in: .rect(cornerRadius: 20))
@@ -49,44 +63,199 @@ struct MapaView: View {
     private func activityCard(quest: QuestState) -> some View {
         let total = max(app.sessions.count, 1)
         let done = quest.progress.completed.count
+        let thisWeek = HSTLogic.sessionsThisWeek(completed: quest.progress.completed)
+        let levelFraction = Double(app.levelInfo.into) / Double(max(app.levelInfo.need, 1))
+        return GlassCard {
+            VStack(alignment: .leading, spacing: 16) {
+                Eyebrow(text: "Actividad")
+                HStack(spacing: 20) {
+                    ZStack {
+                        ActivityRing(fraction: Double(done) / Double(total), color: .orange, diameter: 132)
+                        ActivityRing(fraction: Double(thisWeek) / 3, color: .pink, diameter: 96)
+                        ActivityRing(
+                            fraction: levelFraction,
+                            color: Color(red: 0.18, green: 0.90, blue: 0.78),
+                            diameter: 60
+                        )
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        legend(color: .orange, value: "\(done)/\(total)", label: "sesiones del ciclo")
+                        legend(color: .pink, value: "\(thisWeek)/3", label: "esta semana")
+                        legend(
+                            color: Color(red: 0.18, green: 0.90, blue: 0.78),
+                            value: "Nv \(app.levelInfo.level)",
+                            label: "\(app.levelInfo.into)/\(app.levelInfo.need) XP"
+                        )
+                    }
+                    Spacer()
+                }
+                Picker("Gráfico", selection: $chart) {
+                    Text("Semana").tag("semana")
+                    Text("Ciclo").tag("ciclo")
+                    Text("Peso").tag("peso")
+                }
+                .pickerStyle(.segmented)
+                chartView(quest: quest)
+            }
+        }
+    }
+
+    private func legend(color: Color, value: String, label: String) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(color).frame(width: 10, height: 10)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value).font(.headline.weight(.black)).foregroundStyle(.white)
+                Text(label).font(.caption).foregroundStyle(.white.opacity(0.65))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func chartView(quest: QuestState) -> some View {
+        if chart == "peso" {
+            if quest.weightLogs.count < 2 {
+                Text("Registra tu peso en Héroe y aquí verás la curva.")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity).padding(.vertical, 26)
+            } else {
+                bars(
+                    values: quest.weightLogs.suffix(14).map { $0.kg },
+                    labels: quest.weightLogs.suffix(14).map { _ in "" },
+                    normalizeFromMin: true
+                )
+                Text("\(HSTLogic.fmt(quest.weightLogs.last?.kg ?? 0)) kg")
+                    .font(.caption.weight(.bold)).foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        } else if chart == "ciclo" {
+            bars(
+                values: app.sessions.map { quest.progress.completed[String($0.idx)] != nil ? 1 : 0 },
+                labels: app.sessions.map { $0.isBoss ? "RM" : "\($0.step + 1)" },
+                normalizeFromMin: false
+            )
+        } else {
+            let days = (0..<7).reversed().map {
+                Calendar.current.date(byAdding: .day, value: -$0, to: Date()) ?? Date()
+            }
+            let counts = days.map { day in
+                quest.progress.completed.values.filter { entry in
+                    guard let date = HSTLogic.parseDate(entry.date) else { return false }
+                    return Calendar.current.isDate(date, inSameDayAs: day)
+                }.count
+            }
+            let letters = ["D", "L", "M", "X", "J", "V", "S"]
+            bars(
+                values: counts.map(Double.init),
+                labels: days.map { letters[Calendar.current.component(.weekday, from: $0) - 1] },
+                normalizeFromMin: false
+            )
+        }
+    }
+
+    private func bars(values: [Double], labels: [String], normalizeFromMin: Bool) -> some View {
+        let maxValue = max(values.max() ?? 1, 0.001)
+        let minValue = normalizeFromMin ? (values.min() ?? 0) : 0
+        let span = max(maxValue - minValue, 0.001)
+        return HStack(alignment: .bottom, spacing: 6) {
+            ForEach(values.indices, id: \.self) { index in
+                VStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(values[index] > minValue
+                            ? AnyShapeStyle(LinearGradient(
+                                colors: [.orange, .pink],
+                                startPoint: .bottom, endPoint: .top
+                            ))
+                            : AnyShapeStyle(Color.white.opacity(0.16)))
+                        .frame(height: max(6, CGFloat((values[index] - minValue) / span) * 92))
+                    Text(labels[index])
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .frame(height: 14)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 118, alignment: .bottom)
+    }
+
+    private func regenCard(quest: QuestState) -> some View {
+        let status = HSTLogic.regenStatus(regenStart: quest.regenStart, decond: quest.profile.decond)
         return GlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                Eyebrow(text: "Actividad")
-                ProgressView(value: Double(done), total: Double(total))
-                    .tint(.orange)
-                Text("\(done) de \(total) sesiones · \(quest.xp) XP")
-                    .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                Eyebrow(text: "Regeneración")
+                Text(status?.done == true
+                    ? "Descanso completado. El siguiente ciclo te espera, más arriba."
+                    : "Quedan \(status?.left ?? quest.profile.decond) días de descanso total.")
+                    .font(.headline).foregroundStyle(.white)
+                GradientBar(fraction: status?.pct ?? 0)
+                Text("Al volver: +2,5 kg tren superior, +5 kg tren inferior sobre tus máximos.")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.7))
             }
         }
     }
 
     private func blockSection(block: Int, quest: QuestState) -> some View {
         let sessions = app.sessions.filter { $0.block == block }
-        return GlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(sessions.first?.label ?? "").font(.headline).foregroundStyle(.white)
-                GlassEffectContainer(spacing: 10) {
-                    HStack(spacing: 10) {
-                        ForEach(sessions) { session in
-                            node(session: session, quest: quest)
-                        }
+        let doneInBlock = sessions.filter { quest.progress.completed[String($0.idx)] != nil }.count
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionHead(
+                title: "Bloque \(block + 1)",
+                tag: "\(sessions.first?.label ?? "") · \(doneInBlock)/6"
+            )
+            GlassEffectContainer(spacing: 10) {
+                VStack(spacing: 10) {
+                    ForEach(sessions) { session in
+                        sessionRow(session: session, quest: quest)
                     }
                 }
             }
         }
     }
 
-    private func node(session: HSTLogic.Session, quest: QuestState) -> some View {
+    private func sessionRow(session: HSTLogic.Session, quest: QuestState) -> some View {
         let done = quest.progress.completed[String(session.idx)] != nil
-        let current = quest.progress.current == session.idx
-        return Text(session.isBoss ? "RM" : "\(session.step + 1)")
-            .font(.subheadline.weight(.heavy))
-            .foregroundStyle(done || current ? .black : .white.opacity(0.8))
-            .frame(width: 44, height: 44)
+        let current = quest.phase == "training" && quest.progress.current == session.idx
+        return HStack(spacing: 14) {
+            ZStack {
+                if done || current {
+                    Circle().fill(LinearGradient(
+                        colors: [.orange, .pink],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    ))
+                }
+                Group {
+                    if done {
+                        Image(systemName: "checkmark").font(.headline.weight(.black))
+                    } else {
+                        Text(session.isBoss ? "RM" : "\(session.step + 1)")
+                            .font(.headline.weight(.black))
+                    }
+                }
+                .foregroundStyle(done || current ? .white : .white.opacity(0.85))
+            }
+            .frame(width: 52, height: 52)
             .glassEffect(
                 done || current ? .regular.tint(.orange).interactive() : .regular.interactive(),
                 in: .circle
             )
-            .accessibilityLabel("Sesión \(session.step + 1) de 6, \(session.pct)%\(done ? ", completada" : "")")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.isBoss ? session.boss : "Sesión \(session.step + 1) de 6")
+                    .font(.headline.weight(.bold)).foregroundStyle(.white)
+                Text("\(session.reps) repeticiones · escalera al \(session.pct)%\(current ? " · hoy" : "")")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.68))
+            }
+            Spacer()
+            Text("\(session.pct)%")
+                .font(.headline.weight(.black))
+                .foregroundStyle(current ? .orange : .white.opacity(0.55))
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .glassEffect(
+            current ? .regular.tint(.orange.opacity(0.35)) : .regular,
+            in: .rect(cornerRadius: 24)
+        )
+        .accessibilityLabel(
+            "Sesión \(session.step + 1) de 6, \(session.pct)%\(done ? ", completada" : "")\(current ? ", sesión de hoy" : "")"
+        )
     }
 }

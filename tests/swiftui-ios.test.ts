@@ -169,3 +169,62 @@ test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.
   assert.match(pbx, /DEVELOPMENT_TEAM = "";/);
   assert.match(read("README.md"), /Signing for/);
 });
+
+test("guardado iOS completo: regenStart siempre presente, null si no hay regeneración", () => {
+  // Error real en el iPhone de Stefano al completar la sesión:
+  // «regenStart: Invalid input: expected string, received undefined».
+  // La codificación sintetizada de Swift omite los opcionales nil; el
+  // DTO (server/dtos.ts) exige la clave string|null, como la web.
+  const models = read("ios/HSTQuest/Models/Models.swift");
+  assert.match(models, /try container\.encode\(regenStart, forKey: \.regenStart\)/);
+  assert.doesNotMatch(models, /encodeIfPresent\(regenStart/);
+  for (const key of ["profile", "exercises", "progress", "xp", "weightLogs", "phase", "theme", "createdAt"]) {
+    assert.match(models, new RegExp(`container\\.encode\\(${key}, forKey: \\.${key}\\)`));
+  }
+  const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
+  assert.match(swiftTests, /estadoSeCodificaCompletoConRegenStartNulo/);
+  assert.match(swiftTests, /regenStart..:null/);
+});
+
+test("foto de perfil iOS con la precedencia de la web, visible en Mapa, Héroe y Ajustes", () => {
+  const models = read("ios/HSTQuest/Models/Models.swift");
+  assert.match(models, /var avatarPath: String\? \{ avatarUrl \?\? picture \}/);
+  assert.match(models, /var initials: String/);
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /struct AvatarView/);
+  assert.match(glass, /AsyncImage\(url: url\)/);
+  for (const view of ["MapaView", "HeroeView", "AjustesView"]) {
+    assert.match(read(`ios/HSTQuest/Views/${view}.swift`), /AvatarView\(user: app\.user, url: app\.avatarURL/);
+  }
+  const appState = read("ios/HSTQuest/AppState.swift");
+  assert.match(appState, /var avatarURL: URL\? \{ api\.assetURL\(user\?\.avatarPath\) \}/);
+});
+
+test("paridad visual con la web: actividad, medallas, peso y jefes RM", () => {
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /ActivityRing/);
+  assert.match(mapa, /Text\("Semana"\)/);
+  assert.match(mapa, /Text\("Ciclo"\)/);
+  assert.match(mapa, /Text\("Peso"\)/);
+  assert.match(mapa, /sesiones del ciclo/);
+  assert.match(mapa, /Racha de/);
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /SectionHead\(\s*title: "Medallas"/);
+  assert.match(heroe, /medal\.fill/);
+  assert.match(heroe, /StatTile\(value:.*Sesiones/);
+  assert.match(heroe, /Archivo fotográfico/);
+  assert.match(heroe, /Primera · Sesión/);
+  assert.match(heroe, /Peso corporal/);
+  assert.match(heroe, /Registrar/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /Derrotar al jefe/);
+  assert.match(mision, /\.disabled\(doneSets < totalSets\)/);
+  assert.match(mision, /Tren superior/);
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  assert.match(ajustes, /15RM/);
+  assert.match(ajustes, /Apple Health/);
+  const logic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(logic, /static func medals/);
+  assert.match(logic, /static func streakWeeks/);
+  assert.match(logic, /static func regenStatus/);
+});

@@ -1,7 +1,11 @@
 import SwiftUI
 
+/// Héroe: foto de perfil grande, nivel y XP, estadísticas, medallas,
+/// archivo fotográfico con la primera foto fija y peso corporal con
+/// curva, registro e historial, como en la web.
 struct HeroeView: View {
     @Environment(AppState.self) private var app
+    @State private var weightText = ""
 
     var body: some View {
         NavigationStack {
@@ -9,33 +13,15 @@ struct HeroeView: View {
                 AmbientBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        GlassCard {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Eyebrow(text: "Héroe")
-                                Text(app.user?.name ?? "Héroe")
-                                    .font(.largeTitle.weight(.black)).foregroundStyle(.white)
-                                Text("Nivel \(app.levelInfo.level) · \(app.quest?.xp ?? 0) XP")
-                                    .foregroundStyle(.white.opacity(0.75))
-                                ProgressView(
-                                    value: Double(app.levelInfo.into),
-                                    total: Double(max(app.levelInfo.need, 1))
-                                ).tint(.orange)
-                            }
-                        }
-                        if let last = app.quest?.weightLogs.last {
-                            GlassCard {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Eyebrow(text: "Peso corporal")
-                                    Text("\(last.kg, specifier: "%.1f") kg")
-                                        .font(.title.weight(.black)).foregroundStyle(.white)
-                                    Text("Se sincronizará con Apple Health en la fase nativa.")
-                                        .font(.footnote).foregroundStyle(.white.opacity(0.65))
-                                }
-                            }
-                        }
+                        heroCard
+                        levelCard
+                        statsRow
+                        medalsSection
                         progressPhotos
+                        weightSection
                     }
                     .padding(20)
+                    .padding(.bottom, 24)
                 }
             }
             .navigationTitle("Héroe")
@@ -43,29 +29,130 @@ struct HeroeView: View {
         }
     }
 
+    private var heroCard: some View {
+        GlassCard {
+            HStack(spacing: 18) {
+                AvatarView(user: app.user, url: app.avatarURL, size: 104)
+                VStack(alignment: .leading, spacing: 6) {
+                    Eyebrow(text: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)")
+                    Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
+                        .font(.title.weight(.black)).foregroundStyle(.white)
+                        .lineLimit(2).minimumScaleFactor(0.75)
+                    Text("Nivel \(app.levelInfo.level) · \(app.quest?.xp ?? 0) XP · racha de \(app.streak) semana\(app.streak == 1 ? "" : "s")")
+                        .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                    if app.user?.avatarUrl != nil {
+                        TagPill(text: "Foto propia")
+                    } else if app.user?.picture != nil {
+                        TagPill(text: "Foto de Google")
+                    }
+                }
+                Spacer()
+            }
+        }
+    }
+
+    private var levelCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Nivel \(app.levelInfo.level)")
+                        .font(.title2.weight(.black)).foregroundStyle(.white)
+                    Spacer()
+                    Text("\(app.levelInfo.into) / \(app.levelInfo.need) XP")
+                        .font(.subheadline.weight(.bold)).foregroundStyle(.white.opacity(0.7))
+                }
+                GradientBar(
+                    fraction: Double(app.levelInfo.into) / Double(max(app.levelInfo.need, 1))
+                )
+                Text("Te faltan \(max(app.levelInfo.need - app.levelInfo.into, 0)) XP para el nivel \(app.levelInfo.level + 1).")
+                    .font(.footnote).foregroundStyle(.white.opacity(0.62))
+            }
+        }
+    }
+
+    private var statsRow: some View {
+        HStack(spacing: 12) {
+            StatTile(value: "\(app.quest?.progress.completed.count ?? 0)", label: "Sesiones")
+            StatTile(value: "\(app.streak)", label: "Semanas racha")
+            StatTile(value: "\(app.quest?.profile.cycle ?? 1)", label: "Ciclo")
+        }
+    }
+
+    private var medalsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHead(
+                title: "Medallas",
+                tag: "\(app.medals.filter { $0.got }.count) / \(app.medals.count)"
+            )
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                spacing: 12
+            ) {
+                ForEach(app.medals) { medal in
+                    VStack(alignment: .leading, spacing: 8) {
+                        ZStack {
+                            Circle().fill(medal.got
+                                ? AnyShapeStyle(LinearGradient(
+                                    colors: [.orange, .pink],
+                                    startPoint: .topLeading, endPoint: .bottomTrailing
+                                ))
+                                : AnyShapeStyle(Color.white.opacity(0.12)))
+                            Image(systemName: "medal.fill")
+                                .foregroundStyle(medal.got ? .white : .white.opacity(0.45))
+                        }
+                        .frame(width: 44, height: 44)
+                        Text(medal.name)
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(medal.got ? .white : .white.opacity(0.55))
+                        Text(medal.desc)
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(medal.got ? 0.72 : 0.45))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .glassEffect(
+                        medal.got ? .regular.tint(.orange.opacity(0.30)) : .regular,
+                        in: .rect(cornerRadius: 24)
+                    )
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var progressPhotos: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-                Eyebrow(text: "Archivo fotográfico de progreso")
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHead(
+                title: "Archivo fotográfico",
+                tag: app.photos.isEmpty ? nil : "\(app.photos.count) \(app.photos.count == 1 ? "foto" : "fotos")"
+            )
+            GlassCard {
                 if app.photos.isEmpty {
-                    Text("Tu archivo fotográfico empieza aquí. Al finalizar tu sesión podrás agregar la foto de fin de sesión y mantener un archivo fotográfico de progreso.")
-                        .foregroundStyle(.white.opacity(0.8))
+                    HStack(spacing: 16) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 18)
+                                .strokeBorder(.white.opacity(0.30), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
+                            Image(systemName: "camera")
+                                .font(.title2).foregroundStyle(.orange)
+                        }
+                        .frame(width: 96, height: 128)
+                        Text("Tu archivo fotográfico empieza aquí. Al finalizar tu sesión podrás agregar la foto de fin de sesión y mantener un archivo fotográfico de progreso.")
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
                 } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(app.photos) { photo in
-                                VStack(spacing: 6) {
-                                    AsyncImage(url: app.assetURL(photo.url)) { image in
-                                        image.resizable().scaledToFill()
-                                    } placeholder: {
-                                        Color.white.opacity(0.08)
+                    // Primera foto fija al inicio y las siguientes en scroll
+                    // junto a ella, para comparar siempre contra la primera.
+                    HStack(alignment: .top, spacing: 12) {
+                        photoTile(photo: app.photos[0], caption: "Primera · Sesión \(app.photos[0].session + 1)")
+                        if app.photos.count > 1 {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 12) {
+                                    ForEach(Array(app.photos.dropFirst())) { photo in
+                                        photoTile(
+                                            photo: photo,
+                                            caption: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)"
+                                        )
                                     }
-                                    .frame(width: 120, height: 160)
-                                    .clipShape(.rect(cornerRadius: 18))
-                                    Text("Sesión \(photo.session + 1)")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(.white.opacity(0.75))
                                 }
                             }
                         }
@@ -73,5 +160,126 @@ struct HeroeView: View {
                 }
             }
         }
+    }
+
+    private func photoTile(photo: ProgressPhoto, caption: String) -> some View {
+        VStack(spacing: 6) {
+            AsyncImage(url: app.assetURL(photo.url)) { phase in
+                switch phase {
+                case .success(let image):
+                    image.resizable().scaledToFill()
+                default:
+                    ZStack {
+                        Color.white.opacity(0.08)
+                        Image(systemName: "photo").foregroundStyle(.white.opacity(0.5))
+                    }
+                }
+            }
+            .frame(width: 120, height: 160)
+            .clipShape(.rect(cornerRadius: 18))
+            Text(caption)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.75))
+                .frame(width: 120)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var weightSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHead(title: "Peso corporal", tag: "Manual")
+            GlassCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let last = app.quest?.weightLogs.last {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(HSTLogic.fmt(last.kg))
+                                .font(.system(size: 40, weight: .black)).foregroundStyle(.white)
+                            Text("kg").font(.headline.weight(.bold)).foregroundStyle(.orange)
+                            Spacer()
+                            if let logs = app.quest?.weightLogs, logs.count > 1, let first = logs.first {
+                                let delta = last.kg - first.kg
+                                TagPill(text: "\(delta >= 0 ? "+" : "")\(HSTLogic.fmt(delta)) kg en el ciclo")
+                            }
+                        }
+                    }
+                    weightChart
+                    HStack(spacing: 12) {
+                        TextField("78,5", text: $weightText)
+                            .keyboardType(.decimalPad)
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16).padding(.vertical, 12)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                        Button {
+                            let value = Double(weightText.replacingOccurrences(of: ",", with: "."))
+                            guard let value, value > 0 else {
+                                app.errorMessage = "Escribe tu peso en kilos, por ejemplo 78,5."
+                                return
+                            }
+                            weightText = ""
+                            Task { await app.addWeight(kg: value) }
+                        } label: {
+                            Text("Registrar").font(.headline.weight(.bold))
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.orange)
+                        .controlSize(.large)
+                    }
+                    if let logs = app.quest?.weightLogs, !logs.isEmpty {
+                        VStack(spacing: 0) {
+                            ForEach(Array(logs.reversed().prefix(8).enumerated()), id: \.offset) { _, log in
+                                HStack {
+                                    Text("\(HSTLogic.fmt(log.kg)) kg")
+                                        .font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                                    Spacer()
+                                    Text(dateLabel(log.date))
+                                        .font(.subheadline).foregroundStyle(.white.opacity(0.62))
+                                }
+                                .padding(.vertical, 8)
+                                Divider().overlay(.white.opacity(0.12))
+                            }
+                        }
+                    }
+                    Text("Apple Health se conectará en esta versión nativa para peso y entrenamiento.")
+                        .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var weightChart: some View {
+        let logs = app.quest?.weightLogs ?? []
+        if logs.count < 2 {
+            Text("Registra tu peso y aquí verás la curva.")
+                .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                .frame(maxWidth: .infinity).padding(.vertical, 22)
+        } else {
+            let values = logs.suffix(14).map { $0.kg }
+            let minValue = values.min() ?? 0
+            let maxValue = values.max() ?? 1
+            let span = max(maxValue - minValue, 0.001)
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(values.indices, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(LinearGradient(
+                            colors: [.teal, .blue],
+                            startPoint: .bottom, endPoint: .top
+                        ))
+                        .frame(height: 14 + CGFloat((values[index] - minValue) / span) * 78)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 96, alignment: .bottom)
+        }
+    }
+
+    private func dateLabel(_ iso: String) -> String {
+        guard let date = HSTLogic.parseDate(iso) else { return String(iso.prefix(10)) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.dateFormat = "d MMM yyyy"
+        return formatter.string(from: date)
     }
 }

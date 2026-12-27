@@ -9,6 +9,16 @@ struct User: Codable, Identifiable, Equatable {
     var picture: String?
     var avatarUrl: String?
     var provider: String // "google" | "demo" hoy; "apple" cuando entre Sign in with Apple
+
+    /// Misma precedencia que la web (HeroAvatar.resolveAvatarSrc):
+    /// foto subida propia, foto de Google, iniciales.
+    var avatarPath: String? { avatarUrl ?? picture }
+
+    var initials: String {
+        let parts = name.split(separator: " ").prefix(2)
+        let letters = parts.compactMap { $0.first }.map(String.init).joined()
+        return letters.isEmpty ? "H" : letters.uppercased()
+    }
 }
 
 struct AuthConfig: Codable, Equatable {
@@ -63,6 +73,28 @@ struct QuestState: Codable, Equatable {
     var regenStart: String?
     var theme: String
     var createdAt: String
+
+    private enum CodingKeys: String, CodingKey {
+        case profile, exercises, progress, xp, weightLogs, phase, regenStart, theme, createdAt
+    }
+
+    /// Contrato completo con el DTO (server/dtos.ts): `regenStart` es
+    /// `string | null` obligatorio. La codificación sintetizada de Swift
+    /// omite los opcionales nil (encodeIfPresent) y el backend lo
+    /// rechazaba como undefined al tocar «Hecha»; aquí se codifica
+    /// siempre, con null cuando no hay regeneración, igual que la web.
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(profile, forKey: .profile)
+        try container.encode(exercises, forKey: .exercises)
+        try container.encode(progress, forKey: .progress)
+        try container.encode(xp, forKey: .xp)
+        try container.encode(weightLogs, forKey: .weightLogs)
+        try container.encode(phase, forKey: .phase)
+        try container.encode(regenStart, forKey: .regenStart)
+        try container.encode(theme, forKey: .theme)
+        try container.encode(createdAt, forKey: .createdAt)
+    }
 }
 
 struct ProgressPhoto: Codable, Identifiable, Equatable {

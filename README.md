@@ -504,9 +504,16 @@ La versión iOS es **SwiftUI nativa** (`ios/HSTQuest.xcodeproj`), con el
 **Liquid Glass del sistema** de iOS 26 —`.glassEffect`,
 `GlassEffectContainer`, botones `.glass` y `.glassProminent`, TabView y
 toolbar del sistema— y las capacidades de Apple, en vez de una web
-envuelta. Pantallas principales replicando la experiencia actual:
-login, Mapa con nodos y jefes RM, Misión con kilos y series marcables,
-Héroe con nivel, peso y archivo fotográfico, y Ajustes.
+envuelta. Paridad con la web: login; Mapa con foto de perfil, racha,
+widget Actividad (anillos ciclo/semana/nivel y gráfico Semana · Ciclo ·
+Peso) y sendero de sesiones con jefes RM; Misión con kilos exactos,
+series marcables y completar solo con todas las series hechas; Héroe
+con foto grande, nivel y XP, estadísticas, medallas, archivo
+fotográfico con la primera foto fija y peso corporal con curva,
+registro e historial; Ajustes con cuenta, ciclo y ejercicios con sus
+máximos 15RM/10RM/5RM. La foto de perfil sigue la precedencia de la
+web: foto subida propia (`/api/avatar`, con la sesión), foto de Google
+e iniciales.
 
 Consume la **misma API de Vercel** que la web
 (`https://hst-quest.vercel.app`) con modelos Swift que espejan los DTO
