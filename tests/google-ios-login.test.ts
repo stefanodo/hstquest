@@ -1,8 +1,9 @@
 /*
  * Login nativo de Google en la app iOS SwiftUI: SDK oficial por SPM,
  * ID token al mismo endpoint de la web y audiencias web + iOS en el
- * backend. Sin cliente OAuth iOS real todavía: Info.plist lleva el
- * marcador y la app lo explica en vez de fingir el acceso.
+ * backend. Cliente OAuth iOS real creado en Google Cloud para el
+ * bundle ID com.stefanodo.hstquest; su Client ID (identificador
+ * público, no secreto) vive en Info.plist.
  */
 import { test, beforeAll as before, afterAll as after } from "vitest";
 import assert from "node:assert/strict";
@@ -80,11 +81,22 @@ test("SDK oficial de Google por SPM en el proyecto Xcode", () => {
   assert.doesNotMatch(pbx, /com\.apple\.developer\.appleid/);
 });
 
-test("Info.plist declara GIDClientID y esquema URL invertido", () => {
+test("Info.plist declara el Client ID iOS real y su esquema URL invertido", () => {
   const plist = read("ios/HSTQuest/Info.plist");
-  assert.match(plist, /<key>GIDClientID<\/key>/);
-  assert.match(plist, /com\.googleusercontent\.apps\./);
+  const clientId =
+    "1093028661271-e4ffujv3m7rj20d3h1i8a6s88qi4n8vo.apps.googleusercontent.com";
+  assert.match(
+    plist,
+    new RegExp(`<key>GIDClientID</key>\\s*<string>${clientId}</string>`),
+  );
+  // Esquema URL = forma invertida del mismo Client ID, como pide el SDK.
+  assert.match(
+    plist,
+    /<string>com\.googleusercontent\.apps\.1093028661271-e4ffujv3m7rj20d3h1i8a6s88qi4n8vo<\/string>/,
+  );
   assert.match(plist, /<key>CFBundleURLTypes<\/key>/);
+  // Sin rastro del marcador anterior.
+  assert.doesNotMatch(plist, /REEMPLAZAR-CLIENT-ID-IOS/);
 });
 
 test("la app entra con Google nativo y cierra sesión del SDK", () => {

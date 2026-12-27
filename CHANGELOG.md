@@ -17,11 +17,11 @@ correcciones, respectivamente.
   web, misma cuenta y sesión httpOnly), cierre de sesión del SDK y
   errores honestos. El backend acepta las audiencias de los clientes
   web e iOS y sirve `googleIosClientId` en `/api/auth/config`
-  (variable `GOOGLE_IOS_CLIENT_ID`). Falta crear el cliente OAuth de
-  tipo iOS en Google Cloud con el bundle ID
-  `com.stefanodo.hstquest` y pegar su Client ID en `Info.plist`
-  (`GIDClientID` + esquema URL invertido); hasta entonces el botón lo
-  explica en pantalla. Sign in with Apple sigue esperando la cuenta
+  (variable `GOOGLE_IOS_CLIENT_ID`). Cliente OAuth de tipo iOS
+  creado en Google Cloud con el bundle ID `com.stefanodo.hstquest` y
+  su Client ID (identificador público) en `Info.plist`
+  (`GIDClientID` + esquema URL invertido), cubierto por test exacto.
+  Sign in with Apple sigue esperando la cuenta
   de pago. Producción no necesita release para entrar: el endpoint
   actual ya verifica la audiencia web del token iOS. Suite web en
   **218 tests**.

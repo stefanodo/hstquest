@@ -329,7 +329,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | Variable | Para qué | Obligatoria |
 | --- | --- | --- |
 | `GOOGLE_CLIENT_ID` | OAuth Client ID web de Google; activa el login real | En producción |
-| `GOOGLE_IOS_CLIENT_ID` | OAuth Client ID iOS (bundle ID `com.stefanodo.hstquest`); lo sirve `/api/auth/config` a la app SwiftUI | Pendiente de crear en Google Cloud |
+| `GOOGLE_IOS_CLIENT_ID` | OAuth Client ID iOS (bundle ID `com.stefanodo.hstquest`); lo sirve `/api/auth/config` a la app SwiftUI | Opcional: la app ya lo lleva en `Info.plist` |
 | `AUTH_SECRET` | Firma las sesiones JWT; sin él son efímeras | En producción |
 | `BLOB_READ_WRITE_TOKEN` | Persistencia en Vercel Blob; lo inyecta Vercel al conectar el store | En Vercel |
 | `ALLOW_DEMO_AUTH` | Mantiene el modo demo junto a Google (`true`) | No |
@@ -574,28 +574,19 @@ web: misma cuenta, misma sesión httpOnly persistente en URLSession y
 cierre de sesión que también cierra el SDK. El backend acepta además
 la audiencia del cliente iOS (`GOOGLE_IOS_CLIENT_ID`).
 
-Falta un único paso, en Google Cloud Console (solo lo puede hacer el
-dueño del proyecto):
+El cliente OAuth de tipo **iOS** ya está creado en Google Cloud
+(nombre «HST Quest iOS», bundle ID **`com.stefanodo.hstquest`**) y su
+Client ID —identificador público, no un secreto— vive en
+`ios/HSTQuest/Info.plist`: en `GIDClientID` y en su forma invertida
+como esquema URL, como pide el SDK. Con `git pull` en `develop` y
+**Run** en Xcode, «Continuar con Google» abre la hoja nativa y entra
+con la misma cuenta de la web.
 
-1. APIs y servicios → Credenciales → Crear credenciales → ID de
-   cliente de OAuth → tipo **iOS**, nombre «HST Quest iOS», ID del
-   paquete (bundle ID) **`com.stefanodo.hstquest`**.
-2. Copiar el **Client ID** resultante
-   (`….apps.googleusercontent.com`; es un identificador público, no
-   un secreto) y pegarlo en dos sitios de
-   `ios/HSTQuest/Info.plist`: en `GIDClientID` sustituyendo
-   `REEMPLAZAR-CLIENT-ID-IOS.apps.googleusercontent.com`, y su forma
-   invertida en el esquema URL, sustituyendo
-   `com.googleusercontent.apps.REEMPLAZAR-CLIENT-ID-IOS` por
-   `com.googleusercontent.apps.<parte anterior a
-   .apps.googleusercontent.com>`.
-3. Opcional pero recomendado: crear la variable
-   `GOOGLE_IOS_CLIENT_ID` en Vercel con ese mismo Client ID, para que
-   `/api/auth/config` lo sirva a la app y el backend acepte también
-   su audiencia.
-
-Hasta completar el paso 2, el botón «Continuar con Google» explica
-exactamente esto en pantalla en vez de fingir el acceso.
+Opcional pero recomendado: crear la variable `GOOGLE_IOS_CLIENT_ID`
+en Vercel con ese mismo Client ID, para que `/api/auth/config` lo
+sirva a la app y el backend acepte también su audiencia. No es
+imprescindible para entrar: el token iOS lleva audiencia = cliente
+web (`serverClientID`) y producción ya la verifica.
 
 **Sign in with Apple exige la cuenta de pago incluso para
 probarlo**: es una capability que el Personal Team gratuito no puede

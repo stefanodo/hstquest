@@ -27,12 +27,12 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.REEMPLAZAR-CLIENT-ID-IOS</string>
+				<string>com.googleusercontent.apps.1093028661271-e4ffujv3m7rj20d3h1i8a6s88qi4n8vo</string>
 			</array>
 		</dict>
 	</array>
 	<key>GIDClientID</key>
-	<string>REEMPLAZAR-CLIENT-ID-IOS.apps.googleusercontent.com</string>
+	<string>1093028661271-e4ffujv3m7rj20d3h1i8a6s88qi4n8vo.apps.googleusercontent.com</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
