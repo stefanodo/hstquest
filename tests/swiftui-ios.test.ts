@@ -539,3 +539,47 @@ test("llaves balanceadas en todo el Swift: ningún miembro queda en ámbito loca
   assert.match(heroe, /\n    private var weightSection/);
   assert.match(heroe, /\n    private func photoViewer\(start: Int\)/);
 });
+
+test("Misión y foto descompuestas: el type-checker no se ahoga", () => {
+  // Fallo real en el Mac de Stefano (27 dic 2026): tras borrar
+  // DerivedData y resetear paquetes, «Compiling MisionView.swift,
+  // ProgressPhotoFlow.swift» fallaba con SwiftCompile nonzero exit y
+  // avisos de diagnósticos .dia ausentes, sin línea de error. Los
+  // símbolos referenciados existen (AppState, HSTLogic, Glass,
+  // RemoteImage, HealthKit) y los patrones ya compilaban en Mapa,
+  // Héroe y Ajustes; lo único nuevo era el tamaño de los cuerpos:
+  // mission() y celebrationSheet() con ternarios anidados, .tint con
+  // opcional y else-if-case en el mismo ViewBuilder, y el body de
+  // tres ramas grandes del flujo de foto. Héroe ya había avisado
+  // «unable to type-check this expression in reasonable time»: al
+  // caer el frontend no se escribe el .dia y el error queda
+  // enmascarado. Ahora cada pieza es una subvista pequeña y los
+  // textos se calculan fuera del ViewBuilder con tipos explícitos.
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  for (const subview of [
+    "struct MissionContentView", "struct ExerciseMissionCard",
+    "struct SetToggleButton", "struct RegenMissionView",
+    "struct CelebrationSheetView", "struct MissionCelebration",
+  ]) {
+    assert.match(mision, new RegExp(subview));
+  }
+  assert.doesNotMatch(mision, /\.tint\(done \? \.orange : nil\)/);
+  assert.doesNotMatch(mision, /else if case \.failed/);
+  assert.match(mision, /private var tint: Color\?/);
+  assert.match(mision, /private var completeTitle: String/);
+  assert.match(mision, /private var detail: String/);
+  const flow = read("ios/HSTQuest/Views/ProgressPhotoFlow.swift");
+  for (const section of ["savedSection", "previewSection", "pickerSection", "handlePickerItem"]) {
+    assert.match(flow, new RegExp(section));
+  }
+  assert.doesNotMatch(flow, /uploading \? "Guardando…" : errorMessage == nil/);
+  assert.match(flow, /private var saveButtonTitle: String/);
+  assert.match(flow, /let jpeg: Data\?/);
+  // Procedimiento exacto para el Mac si el SwiftCompile genérico
+  // vuelve: limpieza, DerivedData, paquetes y cómo ver el error.
+  const readme = read("README.md");
+  assert.match(readme, /Clean Build Folder/);
+  assert.match(readme, /Reset Package Caches/);
+  assert.match(readme, /Report Navigator/);
+  assert.match(readme, /xcodebuild -project ios\/HSTQuest\.xcodeproj/);
+});

@@ -29,6 +29,19 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Compilación iOS de Misión y foto de progreso** (`develop`): tras
+  borrar DerivedData y resetear paquetes, Xcode fallaba compilando
+  `MisionView.swift` y `ProgressPhotoFlow.swift` con «SwiftCompile
+  failed» sin línea de error y diagnósticos `.dia` ausentes. Los
+  símbolos referenciados existen y los patrones ya compilaban en
+  Mapa, Héroe y Ajustes; el problema era el tamaño de los cuerpos
+  (ternarios anidados, `.tint` con opcional y ramas grandes en el
+  mismo ViewBuilder) ahogando el type-checker de SwiftUI, que al
+  caer no escribe el diagnóstico. Ambas vistas quedan descompuestas
+  en subvistas pequeñas con tipos explícitos y textos calculados
+  fuera del ViewBuilder, sin cambio de comportamiento. El README
+  documenta el procedimiento exacto para el Mac si el SwiftCompile
+  genérico vuelve. Suite web en **239 tests**.
 - **Compilación iOS de HeroeView** (`develop`): faltaba cerrar el
   `else` del archivo fotográfico en `progressPhotos` y `photoTile`,
   `weightSection` y el resto de miembros quedaban dentro del cuerpo

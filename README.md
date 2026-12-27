@@ -577,6 +577,24 @@ volver a ejecutar desde Xcode), máximo 3 apps por dispositivo y solo
 tus dispositivos. No hay TestFlight ni App Store hasta pagar la
 membresía del Apple Developer Program.
 
+Si Xcode falla con «Command SwiftCompile failed with a nonzero exit
+code» sin línea de error y avisos «Could not read serialized
+diagnostics file … .dia», el error real está enmascarado: o es caché
+corrupta o el frontend del compilador cayó comprobando tipos (pasó
+con los cuerpos grandes de Misión y del flujo de foto, ya
+descompuestos en subvistas). Procedimiento en el Mac, en orden:
+1) Product → Clean Build Folder; 2) cierra Xcode y borra la carpeta
+`HSTQuest-…` de `~/Library/Developer/Xcode/DerivedData` (la abre la
+flecha junto a Derived Data en Xcode → Settings → Locations);
+3) File → Packages → Reset Package Caches; 4) reabre el proyecto,
+elige tu Personal Team si se deseleccionó y Run. Para ver el error
+concreto si persiste: Report Navigator (último icono de la barra
+lateral) → último Build → All Messages → despliega la línea
+«Compiling …» en rojo; o compila desde Terminal en la raíz del repo
+con `xcodebuild -project ios/HSTQuest.xcodeproj -scheme HSTQuest
+-destination 'generic/platform=iOS' build 2>&1 | grep -E 'error:|warning:'`,
+que imprime el diagnóstico sin pasar por los .dia.
+
 ### Login: Google nativo ya; Sign in with Apple con la cuenta de pago
 
 **Google nativo está integrado** con el SDK oficial
