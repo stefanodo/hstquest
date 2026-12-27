@@ -7,7 +7,7 @@ import {
   progressPhotoLabel,
 } from "../lib/progress-photos";
 import type { ProgressPhoto } from "../lib/types";
-import { api, ApiClientError } from "../services/api";
+import { api, apiAssetUrl, ApiClientError } from "../services/api";
 import { useStores } from "../stores/context";
 import { IconCamera } from "./Icons";
 import { useToast } from "./Toasts";
@@ -120,7 +120,7 @@ export const ProgressPhotoButton = observer(function ProgressPhotoButton({
       {existing && (
         <img
           className="progress-photo-thumb"
-          src={existing.url}
+          src={apiAssetUrl(existing.url) ?? undefined}
           alt={`Foto de progreso de la sesión ${slot.session + 1}`}
         />
       )}
@@ -178,7 +178,7 @@ function PhotoFigure({
         aria-label={`Ampliar foto de progreso: ${progressPhotoLabel(photo)}`}
         onClick={onOpen}
       >
-        <img src={photo.url} alt={`Foto de progreso: ${progressPhotoLabel(photo)}`} loading="lazy" />
+        <img src={apiAssetUrl(photo.url) ?? undefined} alt={`Foto de progreso: ${progressPhotoLabel(photo)}`} loading="lazy" />
       </button>
       <figcaption>
         <b>{caption}</b>
@@ -328,7 +328,7 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection() {
                 </Dialog.Title>
                 <img
                   className="progress-viewer-img"
-                  src={viewer.url}
+                  src={apiAssetUrl(viewer.url) ?? undefined}
                   alt={`Foto de progreso ampliada: ${progressPhotoLabel(viewer)}`}
                 />
                 <div className="progress-viewer-bar">

@@ -9,7 +9,7 @@ import {
   initialsOf,
 } from "../lib/avatar-crop";
 import type { User } from "../lib/types";
-import { api } from "../services/api";
+import { api, apiAssetUrl } from "../services/api";
 import { useStores } from "../stores/context";
 import { IconCamera } from "./Icons";
 import { useToast } from "./Toasts";
@@ -32,7 +32,7 @@ import { useToast } from "./Toasts";
  */
 export function resolveAvatarSrc(user: Pick<User, "avatarUrl" | "picture"> | null): string | null {
   if (!user) return null;
-  return user.avatarUrl ?? user.picture ?? null;
+  return apiAssetUrl(user.avatarUrl) ?? user.picture ?? null;
 }
 
 /** Avatar de solo lectura (cabeceras, cuenta): foto o iniciales. */

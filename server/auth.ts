@@ -11,6 +11,39 @@ import type { UserDto } from "./dtos.js";
  */
 
 const COOKIE = "hst_session";
+
+/*
+ * Orígenes de la app nativa Capacitor. En iOS el paquete local corre en
+ * capacitor://localhost; en Android sería https://localhost. Solo estos
+ * orígenes reciben CORS con credenciales: la web sigue same-origin y
+ * ningún sitio web de terceros puede leer la API con la cookie del usuario.
+ */
+export const NATIVE_APP_ORIGINS = new Set([
+  "capacitor://localhost",
+  "https://localhost",
+]);
+
+export function isNativeAppOrigin(origin: string | undefined): boolean {
+  return !!origin && NATIVE_APP_ORIGINS.has(origin);
+}
+
+/** CORS acotado a la app nativa; para el resto, sin cabeceras CORS. */
+export function nativeAppCors(req: Request, res: Response, next: NextFunction): void {
+  const origin = req.headers.origin;
+  if (isNativeAppOrigin(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin!);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Vary", "Origin");
+    if (req.method === "OPTIONS") {
+      res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Max-Age", "86400");
+      res.status(204).end();
+      return;
+    }
+  }
+  next();
+}
 const MAX_AGE_S = 60 * 60 * 24 * 30;
 
 // Sin AUTH_SECRET se genera uno efímero: las sesiones no sobreviven a un
@@ -59,7 +92,7 @@ export function verifySession(token: string): SessionPayload | null {
   }
 }
 
-export function setSessionCookie(res: Response, user: UserDto): void {
+export function setSessionCookie(res: Response, user: UserDto, req?: Request): void {
   // La sesión lleva el perfil: en serverless cada función puede ser una
   // instancia distinta, así /api/auth/me no depende de memoria compartida.
   const token = sign({
@@ -70,15 +103,28 @@ export function setSessionCookie(res: Response, user: UserDto): void {
     picture: user.picture,
     exp: Math.floor(Date.now() / 1000) + MAX_AGE_S,
   });
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  /*
+   * Web: SameSite=Lax same-origin, como siempre. App nativa: la petición
+   * es cross-site desde capacitor://localhost, así que la cookie necesita
+   * SameSite=None; Secure para viajar en fetch e <img> a la API.
+   */
+  const native = isNativeAppOrigin(req?.headers.origin);
+  const secure = native || process.env.NODE_ENV === "production" ? "; Secure" : "";
+  const sameSite = native ? "None" : "Lax";
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE_S}${secure}`
+    `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${MAX_AGE_S}${secure}`
   );
 }
 
-export function clearSessionCookie(res: Response): void {
-  res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+export function clearSessionCookie(res: Response, req?: Request): void {
+  const native = isNativeAppOrigin(req?.headers.origin);
+  const secure = native || process.env.NODE_ENV === "production" ? "; Secure" : "";
+  const sameSite = native ? "None" : "Lax";
+  res.setHeader(
+    "Set-Cookie",
+    `${COOKIE}=; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=0${secure}`
+  );
 }
 
 function readCookie(req: Request): string | null {

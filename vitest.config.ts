@@ -16,6 +16,7 @@ export default defineConfig({
         "src/lib/hst.ts",
         "src/lib/avatar-crop.ts",
         "src/lib/progress-photos.ts",
+        "src/lib/api-base.ts",
         "src/stores/**/*.ts",
         "src/hooks/**/*.ts",
         "server/**/*.ts",

@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 202 tests con umbrales de
+Docker, despliegue continuo y una suite de 213 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -33,6 +33,7 @@ cobertura— construido como producto real en producción y escaparate técnico.
 - [Versionado y releases](#versionado-y-releases)
 - [Flujo de ramas y contribución](#flujo-de-ramas-y-contribución)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [App iOS con Capacitor](#app-ios-con-capacitor)
 - [Roadmap](#roadmap)
 - [Licencia](#licencia)
 
@@ -102,7 +103,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 202 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 213 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -344,14 +345,17 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (202 tests) |
+| `npm test` | Suite completa de Vitest (213 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
+| `npm run ios:sync` | Build web + `cap sync ios` + icono/splash: deja la app iOS lista para Xcode |
+| `npm run ios:assets` | Regenera icono y splash iOS desde `resources/*.svg` |
+| `npm run ios:open` | Abre el proyecto iOS en Xcode |
 
 ## Tests y cobertura
 
 ```bash
-npm test           # 202 tests
+npm test           # 213 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -361,7 +365,7 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**92,69 % de líneas y 95,29 % de funciones** en el conjunto medido; la lógica
+**92,58 % de líneas y 95,40 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
 stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
@@ -483,14 +487,114 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                202 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                213 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
-scripts/              write-openapi.ts (paso 1 del codegen)
+scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono/splash)
+capacitor.config.ts   App iOS: paquete local, sin web remota
+ios/                  Proyecto Xcode (Capacitor); fuera del despliegue web (.vercelignore)
+resources/            Icono y splash iOS en SVG (los PNG se generan)
 openapi.json          Especificación generada (versionada)
 CHANGELOG.md          Historial de versiones (Keep a Changelog + SemVer)
 CONTRIBUTING.md       Flujo de ramas (develop / feature / release / hotfix), SemVer y regla de tests
 Dockerfile            Imagen única frontend + backend
 ```
+
+## App iOS con Capacitor
+
+La versión iOS reutiliza el mismo frontend React: Capacitor empaqueta el
+build local (`dist/`) dentro de la app y lo sirve en
+`capacitor://localhost`. **Nunca carga la web remota** (no hay
+`server.url` en `capacitor.config.ts`); solo llama por HTTPS a la API de
+producción en Vercel (`src/lib/api-base.ts`). En la web nada cambia: la
+API sigue same-origin. El backend acepta CORS con credenciales solo
+desde los orígenes nativos conocidos (`capacitor://localhost` y
+`https://localhost`), con cookie `SameSite=None; Secure` solo para la
+app; ningún sitio web de terceros recibe CORS. Ese backend va en
+`develop` y llegará a producción en el siguiente release: hasta
+entonces, la app instalada hablará con la API actual, que aún no
+responde CORS a la app.
+
+Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
+`ios/` y `resources/` del despliegue, el build de Vercel sigue siendo
+`npm run build` con salida `dist/`, y producción solo despliega desde
+`main`. La carpeta `ios/` no entra en el despliegue web ni en Docker
+(`.dockerignore`).
+
+- **Bundle ID provisional pero pensado como definitivo:**
+  `com.stefanodo.hstquest`. Tras subir el primer build a App Store
+  Connect ya no se puede cambiar; hay que confirmarlo antes de ese
+  momento. Con cuenta gratuita en un iPhone propio todavía se puede
+  ajustar.
+- **Icono y splash** salen del mismo anillo degradado del favicon
+  (`resources/icon.svg`, `resources/splash.svg`); los PNG no se
+  versionan y se regeneran con `npm run ios:assets`.
+- Safe areas por CSS (`env(safe-area-inset-*)`), tema Liquid Glass y
+  permisos de cámara/fototeca declarados en `Info.plist` para las fotos
+  de progreso y del héroe.
+
+### Probarla en un iPhone con cuenta gratuita (sin pagar todavía)
+
+Requisitos: un Mac con Xcode y una cuenta de Apple gratuita
+(Personal Team).
+
+```bash
+git clone https://github.com/stefanodo/hstquest.git
+cd hstquest && git checkout develop
+npm install
+npm run ios:sync   # build + cap sync + icono/splash
+npm run ios:open   # abre ios/App en Xcode
+```
+
+En Xcode: target **App** → **Signing & Capabilities** → marca
+*Automatically manage signing* y elige tu Personal Team. Conecta el
+iPhone por cable o wifi, selecciónalo como destino y pulsa **Run**.
+La primera vez, el iPhone puede pedir confiar en el desarrollador en
+Ajustes → General → VPN y gestión de dispositivos.
+
+Límites de la cuenta gratuita: la firma caduca a los **7 días** (hay que
+volver a ejecutar desde Xcode), máximo 3 apps por dispositivo y solo
+tus dispositivos. No hay TestFlight ni App Store hasta pagar la
+membresía del Apple Developer Program.
+
+### Login en la app y Sign in with Apple
+
+El botón web de Google (Google Identity Services) no funciona dentro
+del WebView de la app: el origen `capacitor://localhost` no es un
+origen web autorizado y Google bloquea su OAuth en WebViews
+incrustados. Por eso la app no muestra ese botón: mostrarlo sería
+prometer un acceso que no entra.
+
+**Sign in with Apple exige la cuenta de pago incluso para probarlo:**
+es una capability que el Personal Team gratuito no puede firmar
+(Xcode rechaza el build si se añade el entitlement), y además requiere
+habilitarla en el App ID de la cuenta de desarrollador. Por eso esta
+fase no incluye el entitlement: añadirlo rompería la firma gratuita.
+
+Cuando se pague la membresía, el paso exacto es:
+
+1. En Xcode, target App → Signing & Capabilities → **+ Capability** →
+   **Sign in with Apple** (Xcode añade el entitlement y, con firma
+   automática, habilita la capability en el App ID).
+2. Añadir el botón nativo y enviar el identity token al backend, que lo
+   verificará contra las claves públicas de Apple comprobando firma,
+   emisor, audiencia (el bundle ID) y caducidad, igual que hoy verifica
+   el de Google.
+3. Publicar ese backend en un release para que producción lo acepte.
+
+Convivencia con Google en la misma cuenta: la identidad interna seguirá
+siendo una sola cuenta HST Quest con dos proveedores enlazados. Al
+entrar con Apple, si el correo verificado coincide con el de una cuenta
+Google existente, se enlaza a esa cuenta y se conserva todo el progreso;
+si el usuario oculta su correo (relay privado de Apple), no habrá
+coincidencia automática y se le ofrecerá enlazar entrando también con
+Google. En la web seguirá el login de Google; en iOS, Sign in with
+Apple junto a Google nativo, como exige Apple cuando hay login de
+terceros.
+
+HealthKit queda para la fase siguiente; a diferencia de Sign in with
+Apple, su capability sí puede firmarse con cuenta gratuita, así que se
+podrá probar en el iPhone antes de pagar.
+
 
 ## Roadmap
 
@@ -499,9 +603,10 @@ HST Quest existe en tres versiones:
 - **Muse**: espacio dentro de Muse, con datos por persona y el Muse de
   cada usuario como héroe guerrero.
 - **Web (este repositorio)**: https://hst-quest.vercel.app
-- **App Store (futuro)**: versión nativa con Apple Health/HealthKit. La web
-  no puede leer Health, por eso el peso corporal se registra a mano; la
-  nativa lo sincronizará.
+- **App Store (en preparación)**: app iOS con Capacitor sobre esta misma
+  web (ver «App iOS con Capacitor»), primero en el iPhone con cuenta
+  gratuita, después TestFlight y tienda con Sign in with Apple y
+  HealthKit. La web no puede leer Health; la app lo sincronizará.
 
 En la web, los siguientes pasos naturales son migrar la persistencia a
 Postgres cuando el volumen lo pida (la interfaz `Repository` ya lo permite

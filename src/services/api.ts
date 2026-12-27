@@ -1,3 +1,4 @@
+import { apiUrl, isNativeApp, resolveApiBase, resolveAssetUrl } from "../lib/api-base";
 import type { AuthConfig, QuestState, User } from "../lib/types";
 import type { components, paths } from "./api-types";
 
@@ -29,12 +30,30 @@ export class ApiClientError extends Error {
   }
 }
 
+/*
+ * En la web la base es "" (mismo origen, como siempre). En la app iOS
+ * Capacitor el origen es capacitor://localhost y la API es la de
+ * producción en Vercel: petición cross-origin con credenciales, que el
+ * backend acepta solo desde los orígenes nativos conocidos (CORS en
+ * server/app.ts). El paquete de la app es local; nunca carga la web.
+ */
+export const API_BASE = resolveApiBase(
+  typeof window !== "undefined" ? window.location : { protocol: "https:", hostname: "" },
+  import.meta.env.VITE_API_BASE_URL as string | undefined
+);
+export const IS_NATIVE_APP =
+  typeof window !== "undefined" && isNativeApp(window.location);
+
+/** URL lista para <img src> de un asset servido por la API. */
+export const apiAssetUrl = (url: string | null): string | null =>
+  resolveAssetUrl(url, API_BASE);
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     const isForm = typeof FormData !== "undefined" && init?.body instanceof FormData;
-    res = await fetch(path, {
-      credentials: "same-origin",
+    res = await fetch(apiUrl(path, API_BASE), {
+      credentials: API_BASE ? "include" : "same-origin",
       // Con FormData el navegador pone el Content-Type multipart con su
       // boundary; forzarlo a JSON rompería la subida.
       headers: isForm ? undefined : { "Content-Type": "application/json" },

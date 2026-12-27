@@ -9,6 +9,20 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **App iOS con Capacitor** en `develop`: proyecto Xcode en `ios/`
+  empaquetando el build local de la web (nunca la web remota), bundle ID
+  provisional `com.stefanodo.hstquest`, icono y splash desde el anillo
+  del favicon, safe areas y permisos de cámara/fototeca. En la app la
+  API es la de producción en Vercel por HTTPS; en la web sigue
+  same-origin. Backend con CORS y cookie `SameSite=None; Secure` solo
+  para orígenes nativos conocidos. Sin conflicto con Vercel: `ios/` y
+  `resources/` quedan fuera del despliegue web y de Docker. El login
+  dentro de la app queda para la siguiente fase: el botón web de Google
+  no funciona en el WebView y Sign in with Apple exige la cuenta de
+  pago de Apple incluso para probarlo. Suite en **213 tests**.
+
 ## [1.1.0] - 2026-12-27
 
 Funcionalidad nueva compatible sobre la v1.0.0, sin cambios incompatibles
