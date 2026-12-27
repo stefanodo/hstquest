@@ -185,6 +185,8 @@ export function Quest({
                   regenStart: null,
                   theme: "auto",
                   createdAt: new Date().toISOString(),
+                medals: {},
+                stats: { tonnageKg: 0 },
                 },
                 "Aventura creada. Primera misión: sesión 1 al 70%."
               );
