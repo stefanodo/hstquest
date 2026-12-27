@@ -127,7 +127,8 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .progress i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width 1s cubic-bezier(.22,1,.36,1)}
 /* Medallas de esmalte y metal estilo Fitness: tres por fila, sin
    tarjeta; sin conseguir solo el contorno gris, ganada se enciende
-   el esmalte y al tocarla gira en 3D con reverso grabado. */
+   el esmalte y al tocarla gira en 3D con canto liso fino y
+   reverso grabado. */
 .medals{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;text-align:center;margin-bottom:16px}
 .medal{appearance:none;border:0;background:transparent;font:inherit;color:var(--faint);padding:0;display:flex;flex-direction:column;align-items:center;gap:2px}
 button.medal{cursor:pointer;color:var(--text)}
@@ -145,9 +146,15 @@ button.medal{cursor:pointer;color:var(--text)}
 .medal-coin{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .medal-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .medal-front .medal-badge{filter:drop-shadow(0 24px 36px rgba(0,0,0,.5))}
-/* Reverso: gris metálico con las letras grabadas (hundidas). */
-.medal-back{transform:rotateY(180deg);border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8ebf0,#aab2c0 45%,#79828f 78%,#9aa3b1);box-shadow:inset 0 0 0 6px rgba(255,255,255,.35),inset 0 0 0 14px rgba(90,98,112,.45),inset 0 18px 34px rgba(255,255,255,.5),inset 0 -22px 38px rgba(40,46,58,.45),0 24px 36px rgba(0,0,0,.5)}
-.medal-engraved{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px;color:#5c6472;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 1px rgba(30,36,48,.55)}
+/* Canto liso metálico de grosor fino: capas de la silueta entre
+   anverso y reverso, sin estrías, para que al girar de canto la
+   medalla no se vea plana. */
+.medal-edge{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.medal-edge svg{display:block}
+/* Reverso: placa gris metálica con la forma de la medalla y las
+   letras grabadas (hundidas) encima. */
+.medal-back svg{display:block;filter:drop-shadow(0 24px 36px rgba(0,0,0,.5))}
+.medal-engraved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:34px;color:#5c6472;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 1px rgba(30,36,48,.55)}
 .medal-engraved-brand{font-size:11px;font-weight:850;letter-spacing:.34em}
 .medal-engraved strong{font-size:27px;font-weight:900;letter-spacing:.01em;line-height:1.12}
 .medal-engraved span:last-child{font-size:15px;font-weight:750}

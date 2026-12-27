@@ -754,7 +754,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /267 tests/);
+  assert.match(readme, /268 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -957,8 +957,17 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   assert.match(medalViews, /HST QUEST/);
   assert.match(medalViews, /Fecha no registrada/);
   assert.match(medalViews, /presentationDragIndicator\(\.visible\)/);
+  // Canto liso de grosor fino («la mitad de ancha»), brillo que se
+  // mueve con el giro y reverso con la forma de cada medalla.
+  assert.match(medalViews, /halfThickness: CGFloat = 6/);
+  assert.match(medalViews, /edgeLayer/);
+  assert.match(medalViews, /glossShift/);
+  assert.match(medalViews, /canto liso/i);
+  assert.doesNotMatch(medalViews, /dash:/);
   const web = read("src/components/Medals.tsx");
   assert.match(web, /medal-back/);
+  assert.match(web, /MEDAL_HALF_THICKNESS = 6/);
+  assert.match(web, /medal-edge/);
   assert.match(web, /Fecha no registrada/);
   assert.match(web, /onPointerMove/);
   const state = read("ios/HSTQuest/AppState.swift");
@@ -966,4 +975,5 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   assert.match(state, /backfillMedals\(\)/);
   const readme = read("README.md");
   assert.match(readme, /\*\*Medallas 3D\*\*/);
+  assert.match(readme, /canto liso/i);
 });

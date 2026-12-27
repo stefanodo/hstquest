@@ -5,7 +5,10 @@ import SwiftUI
 /// su borde metálico con brillo. Sin conseguir, solo el contorno
 /// gris; al ganarla se enciende el esmalte. Al tocar una ganada se
 /// abre en grande y se gira con el dedo en 3D: el reverso es gris
-/// metálico con el nombre y la fecha grabados.
+/// metálico con el nombre y la fecha grabados. La medalla tiene
+/// grosor fino con canto liso metálico (sin estrías), la mitad
+/// del primer intento grueso, para que al girarla de canto no se
+/// vea plana; el brillo se mueve con el giro.
 
 private enum MedalShapeKind { case circle, shield, hexagon }
 private enum MedalPattern { case rings, circles, steps, facets, triple, numeral }
@@ -123,6 +126,8 @@ private func medalShape(_ kind: MedalShapeKind) -> AnyShape {
 struct MedalBadgeView: View {
     var medal: HSTLogic.Medal
     var size: CGFloat = 88
+    /// Desplaza el brillo al girar la medalla en grande.
+    var glossShift: CGFloat = 0
 
     var body: some View {
         let design = MedalDesign.forId(medal.id)
@@ -162,7 +167,7 @@ struct MedalBadgeView: View {
                     Ellipse().fill(.white.opacity(0.28))
                         .frame(width: size * 0.44, height: size * 0.18)
                         .rotationEffect(.degrees(-22))
-                        .offset(x: -size * 0.14, y: -size * 0.27)
+                        .offset(x: -size * 0.14 + size * glossShift, y: -size * 0.27)
                 }
                 .clipShape(shape)
                 .padding(size * 0.055)
@@ -283,6 +288,67 @@ struct MedalDetailView: View {
         return positive > 90 && positive < 270
     }
 
+    /// Medio grosor del canto liso fino aprobado por Stefano
+    /// («canto liso pero la mitad de ancha»).
+    private static let halfThickness: CGFloat = 6
+    private static let edgeOffsets: [CGFloat] =
+        [-6, -4.5, -3, -1.5, 0, 1.5, 3, 4.5, 6]
+
+    private var design: MedalDesign { MedalDesign.forId(medal.id) }
+    private var rad: Double { angle * .pi / 180 }
+    private var sinAngle: Double { sin(rad) }
+    private var cosAngle: Double { cos(rad) }
+
+    /// Metal liso del canto: plata u oro según la medalla.
+    private var edgeGradient: LinearGradient {
+        LinearGradient(
+            colors: design.gold
+                ? [Color(red: 0.54, green: 0.39, blue: 0.08),
+                   Color(red: 0.97, green: 0.87, blue: 0.54),
+                   Color(red: 0.79, green: 0.59, blue: 0.18),
+                   Color(red: 1.0, green: 0.95, blue: 0.77),
+                   Color(red: 0.54, green: 0.39, blue: 0.08)]
+                : [Color(red: 0.35, green: 0.38, blue: 0.42),
+                   Color(red: 0.83, green: 0.85, blue: 0.89),
+                   Color(red: 0.49, green: 0.52, blue: 0.58),
+                   Color(red: 0.91, green: 0.93, blue: 0.95),
+                   Color(red: 0.39, green: 0.42, blue: 0.47)],
+            startPoint: .leading, endPoint: .trailing
+        )
+    }
+
+    /// Una capa del canto: la silueta de la medalla desplazada
+    /// según el giro, para que de canto se vea el grosor.
+    private func edgeLayer(_ z: CGFloat) -> some View {
+        medalShape(design.shape)
+            .fill(edgeGradient)
+            .frame(width: 246, height: 246)
+            .brightness(-0.10 + 0.14 * abs(sinAngle))
+            .rotation3DEffect(
+                .degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.55
+            )
+            .offset(x: CGFloat(sinAngle) * z)
+    }
+
+    private var frontFace: some View {
+        MedalBadgeView(medal: medal, size: 248, glossShift: CGFloat(sinAngle) * 0.11)
+            .brightness(-0.18 * (1 - max(0, cosAngle)))
+            .rotation3DEffect(
+                .degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.55
+            )
+            .offset(x: CGFloat(sinAngle) * Self.halfThickness)
+    }
+
+    private var backFace: some View {
+        medalBack
+            .brightness(-0.18 * (1 - max(0, -cosAngle)))
+            .rotation3DEffect(
+                .degrees(angle + 180), axis: (x: 0, y: 1, z: 0),
+                perspective: 0.55
+            )
+            .offset(x: -CGFloat(sinAngle) * Self.halfThickness)
+    }
+
     var body: some View {
         ZStack {
             AmbientBackground()
@@ -297,18 +363,13 @@ struct MedalDetailView: View {
                 }
                 Spacer()
                 ZStack {
+                    ForEach(Self.edgeOffsets, id: \.self) { z in
+                        edgeLayer(z)
+                    }
                     if showingBack {
-                        medalBack
-                            .rotation3DEffect(
-                                .degrees(angle + 180), axis: (x: 0, y: 1, z: 0),
-                                perspective: 0.55
-                            )
+                        backFace
                     } else {
-                        MedalBadgeView(medal: medal, size: 248)
-                            .rotation3DEffect(
-                                .degrees(angle), axis: (x: 0, y: 1, z: 0),
-                                perspective: 0.55
-                            )
+                        frontFace
                     }
                 }
                 .frame(width: 260, height: 260)
@@ -355,8 +416,9 @@ struct MedalDetailView: View {
     /// Reverso gris metálico con las letras grabadas (hundidas:
     /// luz abajo, sombra arriba).
     private var medalBack: some View {
-        ZStack {
-            Circle().fill(
+        let shape = medalShape(design.shape)
+        return ZStack {
+            shape.fill(
                 RadialGradient(
                     colors: [
                         Color(red: 0.91, green: 0.92, blue: 0.94),
@@ -367,8 +429,8 @@ struct MedalDetailView: View {
                     center: .init(x: 0.35, y: 0.3), startRadius: 0, endRadius: 190
                 )
             )
-            Circle().stroke(Color.white.opacity(0.35), lineWidth: 6).padding(4)
-            Circle().stroke(Color(red: 0.35, green: 0.38, blue: 0.44).opacity(0.45), lineWidth: 10)
+            shape.stroke(Color.white.opacity(0.35), lineWidth: 6).padding(4)
+            shape.stroke(Color(red: 0.35, green: 0.38, blue: 0.44).opacity(0.45), lineWidth: 10)
                 .padding(16)
             VStack(spacing: 9) {
                 Text("HST QUEST")

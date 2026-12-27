@@ -7,7 +7,10 @@ import type { Medal, MedalId } from "../lib/hst";
  * su borde metálico con brillo. Sin conseguir, solo el contorno
  * gris; al ganarla se enciende el esmalte. Al tocar una ganada se
  * abre en grande y se gira con el dedo o el ratón: el reverso es
- * gris metálico con el nombre y la fecha grabados.
+ * gris metálico con el nombre y la fecha grabados. La medalla
+ * tiene grosor fino con canto liso metálico (sin estrías), la
+ * mitad del primer intento grueso, para que al girarla de canto
+ * no se vea plana; el brillo se mueve con el giro.
  */
 
 type Shape = "circle" | "shield" | "hexagon";
@@ -49,8 +52,24 @@ function shapePath(shape: Shape, inner: boolean) {
   return <polygon points={inner ? HEX_INNER : HEX} />;
 }
 
+/**
+ * Medio grosor de la medalla en grande, en píxeles: canto liso
+ * fino aprobado por Stefano («canto liso pero la mitad de ancha»).
+ */
+export const MEDAL_HALF_THICKNESS = 6;
+const EDGE_OFFSETS = [-6, -4.8, -3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6, 4.8, 6];
+
 /** Una medalla en SVG: metal, esmalte y brillo; o solo contorno. */
-export function MedalBadge({ medal, size = 88 }: { medal: Medal; size?: number }) {
+export function MedalBadge({
+  medal,
+  size = 88,
+  glossShift = 0,
+}: {
+  medal: Medal;
+  size?: number;
+  /** Desplaza el brillo al girar la medalla en grande. */
+  glossShift?: number;
+}) {
   const d = DESIGNS[medal.id];
   const uid = medal.id;
   if (!medal.got) {
@@ -174,7 +193,7 @@ export function MedalBadge({ medal, size = 88 }: { medal: Medal; size?: number }
           </>
         )}
         <ellipse
-          cx="36"
+          cx={36 + glossShift}
           cy="24"
           rx="21"
           ry="9"
@@ -183,6 +202,58 @@ export function MedalBadge({ medal, size = 88 }: { medal: Medal; size?: number }
           transform="rotate(-22 36 24)"
         />
       </g>
+    </svg>
+  );
+}
+
+/**
+ * Silueta de la medalla con su forma (círculo, escudo o
+ * hexágono): las capas del canto liso y la placa gris del
+ * reverso comparten forma con el anverso en las doce.
+ */
+function MedalPlate({
+  medal,
+  variant,
+  size = 248,
+}: {
+  medal: Medal;
+  variant: "edge" | "back";
+  size?: number;
+}) {
+  const d = DESIGNS[medal.id];
+  const uid = `${variant}-${medal.id}`;
+  const edgeStops = d.gold
+    ? ["#8a6414", "#f7dd8a", "#c9962e", "#fff3c4", "#8a6414"]
+    : ["#59606c", "#d3dae4", "#7c8494", "#e8edf3", "#646b78"];
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
+      <defs>
+        {variant === "edge" ? (
+          <linearGradient id={uid} x1="0" y1="0" x2="1" y2="0">
+            {edgeStops.map((stop, i) => (
+              <stop key={stop + i} offset={i / (edgeStops.length - 1)} stopColor={stop} />
+            ))}
+          </linearGradient>
+        ) : (
+          <radialGradient id={uid} cx="0.35" cy="0.3" r="1">
+            <stop offset="0" stopColor="#e8ebf0" />
+            <stop offset="0.45" stopColor="#aab2c0" />
+            <stop offset="0.78" stopColor="#79828f" />
+            <stop offset="1" stopColor="#9aa3b1" />
+          </radialGradient>
+        )}
+      </defs>
+      <g fill={`url(#${uid})`}>{shapePath(d.shape, false)}</g>
+      {variant === "back" && (
+        <>
+          <g fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="2.4">
+            {shapePath(d.shape, true)}
+          </g>
+          <g fill="none" stroke="rgba(90,98,112,.4)" strokeWidth="1.4" opacity="0.8">
+            <circle cx="50" cy="50" r="34" />
+          </g>
+        </>
+      )}
     </svg>
   );
 }
@@ -207,6 +278,10 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
   const [dragging, setDragging] = useState(false);
   const lastX = useRef<number | null>(null);
   const showingBack = Math.abs(((angle % 360) + 360) % 360 - 180) < 90;
+  const rad = (angle * Math.PI) / 180;
+  const frontBrightness = 0.74 + 0.36 * Math.max(0, Math.cos(rad));
+  const backBrightness = 0.74 + 0.36 * Math.max(0, -Math.cos(rad));
+  const edgeBrightness = 0.82 + 0.28 * Math.abs(Math.sin(rad));
 
   return (
     <div className="medal-overlay" role="dialog" aria-modal="true" aria-label={medal.name}>
@@ -245,10 +320,37 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
             transition: dragging ? "none" : "transform .65s cubic-bezier(.22,1,.36,1)",
           }}
         >
-          <div className="medal-face medal-front">
-            <MedalBadge medal={medal} size={248} />
+          {EDGE_OFFSETS.map((z) => (
+            <div
+              key={z}
+              className="medal-edge"
+              aria-hidden="true"
+              style={{
+                transform: `translateZ(${z}px)`,
+                filter: `brightness(${edgeBrightness})`,
+              }}
+            >
+              <MedalPlate medal={medal} variant="edge" size={246} />
+            </div>
+          ))}
+          <div
+            className="medal-face medal-front"
+            style={{
+              transform: `translateZ(${MEDAL_HALF_THICKNESS}px)`,
+              filter: `brightness(${frontBrightness})`,
+            }}
+          >
+            <MedalBadge medal={medal} size={248} glossShift={Math.sin(rad) * 20} />
           </div>
-          <div className="medal-face medal-back" aria-hidden={!showingBack}>
+          <div
+            className="medal-face medal-back"
+            aria-hidden={!showingBack}
+            style={{
+              transform: `rotateY(180deg) translateZ(${MEDAL_HALF_THICKNESS}px)`,
+              filter: `brightness(${backBrightness})`,
+            }}
+          >
+            <MedalPlate medal={medal} variant="back" size={248} />
             <div className="medal-engraved">
               <span className="medal-engraved-brand">HST QUEST</span>
               <strong>{medal.name}</strong>

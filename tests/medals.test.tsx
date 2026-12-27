@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
-import { MedalsGrid, medalDateLabel } from "../src/components/Medals.js";
+import { MEDAL_HALF_THICKNESS, MedalsGrid, medalDateLabel } from "../src/components/Medals.js";
 import { medalsFor } from "../src/lib/hst.js";
 
 /*
@@ -74,7 +74,32 @@ describe("MedalsGrid", () => {
     const css = readFileSync("src/styles.css", "utf8");
     expect(css).toMatch(/\.medals\{display:grid;grid-template-columns:repeat\(3,1fr\)/);
     expect(css).toMatch(/\.medal-coin\{[^}]*transform-style:preserve-3d/);
-    expect(css).toMatch(/\.medal-back\{transform:rotateY\(180deg\)/);
+    expect(css).toMatch(/\.medal-edge\{[^}]*position:absolute/);
     expect(css).toMatch(/\.medal-engraved\{[^}]*text-shadow:0 1px 0/);
+  });
+
+  test("canto liso de grosor fino: capas entre anverso y reverso, sin estrías", async () => {
+    // Stefano: «Canto liso pero la mitad de ancha». La medalla no
+    // debe verse plana al girarla de canto, en ninguna de las doce.
+    const user = userEvent.setup();
+    const escudo = medalsFor(profile, {}, 0, {
+      earned: { cazajefes: { earnedAt: "2026-12-21T10:00:00.000Z" } },
+    });
+    render(<MedalsGrid medals={escudo} />);
+    await user.click(screen.getByRole("button", { name: /Cazajefes, conseguida/ }));
+    const edges = document.querySelectorAll(".medal-edge");
+    expect(edges.length).toBeGreaterThanOrEqual(9);
+    expect(MEDAL_HALF_THICKNESS).toBe(6);
+    const front = document.querySelector(".medal-front") as HTMLElement;
+    const back = document.querySelector(".medal-back") as HTMLElement;
+    expect(front.style.transform).toBe("translateZ(6px)");
+    expect(back.style.transform).toBe("rotateY(180deg) translateZ(6px)");
+    // El reverso y el canto llevan la forma de la medalla (escudo).
+    expect(back.querySelector("svg path")).toBeTruthy();
+    expect(edges[0].querySelector("svg path")).toBeTruthy();
+    // Canto liso: nada de estrías de moneda.
+    const css = readFileSync("src/styles.css", "utf8");
+    const tsx = readFileSync("src/components/Medals.tsx", "utf8");
+    expect(css + tsx).not.toMatch(/repeating-conic|stroke-dasharray|strokeDasharray/);
   });
 });

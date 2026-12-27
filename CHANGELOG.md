@@ -27,8 +27,13 @@ correcciones, respectivamente.
   tonelaje acumulado (`stats.tonnageKg`), ambos opcionales en el
   DTO para estados y clientes antiguos; una medalla ya ganada
   antes del registro se anota sin fecha, nunca se inventa. Soft y
-  hard reset los borran con el progreso. Suite web en **267
-  tests**.
+  hard reset los borran con el progreso. La medalla en grande
+  tiene **grosor fino con canto liso metálico** en las doce
+  (círculos, escudos y hexágonos, en iOS y en la web): capas de
+  la silueta entre anverso y reverso, sin estrías y con la mitad
+  del grosor del primer intento, brillo que se mueve con el giro
+  y reverso gris con la forma de cada medalla. Suite web en
+  **268 tests**.
 
 - **Soft reset y hard reset en Ajustes, en iOS y en la web**
   (`develop`): hacía falta reiniciar hasta el bloque 1, prístino,
