@@ -13,8 +13,14 @@ correcciones, respectivamente.
 
 - Repositorio público de escaparate profesional: la sección de licencia del
   README refleja que el código se muestra con fines de portfolio, con todos
-  los derechos reservados y sin licencia de uso. Test de regresión añadido
-  (157 tests en la suite).
+  los derechos reservados y sin licencia de uso. Test de regresión añadido.
+- Flujo de ramas tipo GitFlow adaptado a despliegue continuo: `develop` para
+  el trabajo diario y las `feature/*`, `release/x.y.z` creada desde
+  `develop` solo al preparar cada versión, `main` solo con lo publicado y
+  etiquetado, y `hotfix/x.y.z` desde `main` para urgencias. Vercel despliega
+  producción solo desde `main` y genera un Preview automático por cada push
+  a cualquier otra rama. Proceso documentado en el README y en
+  `CONTRIBUTING.md`, con test de regresión (162 tests en la suite).
 
 ## [1.0.0] - 2026-12-27
 

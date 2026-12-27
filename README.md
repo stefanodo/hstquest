@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 157 tests con umbrales de
+Docker, despliegue continuo y una suite de 162 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -31,6 +31,7 @@ cobertura— construido como producto real en producción y escaparate técnico.
 - [Seguridad](#seguridad)
 - [Despliegue](#despliegue)
 - [Versionado y releases](#versionado-y-releases)
+- [Flujo de ramas y contribución](#flujo-de-ramas-y-contribución)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Roadmap](#roadmap)
 - [Licencia](#licencia)
@@ -86,7 +87,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Foto del héroe | Recorte y compresión en el navegador; validación por **magic bytes** y re-codificación a WebP 512×512 sin EXIF con **sharp** |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 157 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 162 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -315,14 +316,14 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (157 tests) |
+| `npm test` | Suite completa de Vitest (162 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 
 ## Tests y cobertura
 
 ```bash
-npm test           # 157 tests
+npm test           # 162 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -343,7 +344,8 @@ stores MobX (estado inicial, acciones, `computed`, reacciones), hooks con
 `renderHook`, rutas protegidas y lazy loading, menú según ruta, hoja de
 sesión, foto del héroe en cliente (recorte) y servidor (magic bytes, sharp,
 límites), login de Google (pintado del botón, FedCM, aviso de error),
-`.gitignore` y versión del release. Los bugs reales encontrados en producción
+`.gitignore`, versión del release y flujo de ramas documentado. Los bugs
+reales encontrados en producción
 —botón de Google que no se pintaba, popup bloqueado en escritorio, arrays
 dispersos convertidos en `null`, salto de la hoja de sesión— tienen su test
 de regresión.
@@ -370,9 +372,13 @@ de regresión.
 ## Despliegue
 
 El código vive en el repositorio `stefanodo/hstquest`, conectado al proyecto
-`hst-quest` de Vercel: **despliegue continuo**, cada push a `main` que pasa
-la suite y el build despliega automáticamente en
-https://hst-quest.vercel.app (configuración en `vercel.json`). En producción
+`hst-quest` de Vercel: **despliegue continuo**. La rama de producción es
+`main`: cada push a `main` que pasa la suite y el build despliega
+automáticamente en https://hst-quest.vercel.app (configuración en
+`vercel.json`). Cualquier otra rama (`develop`, `feature/*`, `release/*`,
+`hotfix/*`) genera un despliegue **Preview** con su URL propia en cada push,
+para probar el cambio en un entorno real antes de fusionarlo; producción
+nunca despliega desde una rama que no sea `main`. En producción
 los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 `fra1`): el progreso sobrevive a cold starts y redeploys. En el plan Hobby
 Blob es gratuito dentro de sus límites y sin facturación por exceso: si se
@@ -393,6 +399,27 @@ tests. A partir de aquí, un cambio incompatible de API o de formato de datos
 sube la versión mayor; funcionalidad nueva compatible, la menor; correcciones,
 el parche. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## Flujo de ramas y contribución
+
+Flujo tipo GitFlow adaptado a despliegue continuo; detalle completo en
+[CONTRIBUTING.md](CONTRIBUTING.md):
+
+- **`main`**: solo código publicado y etiquetado (`vX.Y.Z`). Es la rama de
+  producción de Vercel; en ella no se trabaja directamente.
+- **`develop`**: integración del trabajo diario. Las ramas
+  **`feature/<nombre>`** nacen de `develop` y vuelven a `develop` al
+  terminar.
+- **`release/x.y.z`**: se crea desde `develop` solo cuando toca preparar la
+  siguiente versión (no se mantiene una rama de release vacía). Ahí solo
+  entran correcciones, la subida de versión y el cierre del CHANGELOG. Al
+  cerrar, se fusiona en `main`, se etiqueta `vX.Y.Z`, se crea el release en
+  GitHub y se fusiona `main` de vuelta en `develop`.
+- **`hotfix/x.y.z`**: corrección urgente desde `main`, fusionada en `main`
+  con su etiqueta y de vuelta en `develop`.
+- Cada push fuera de `main` genera un despliegue **Preview** en Vercel;
+  producción solo despliega desde `main`. Todo cambio crea sus tests en el
+  mismo commit y entra en el `[Unreleased]` del CHANGELOG.
 
 ## Estructura del proyecto
 
@@ -418,11 +445,12 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                157 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                162 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, login Google, .gitignore y versión
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 CHANGELOG.md          Historial de versiones (Keep a Changelog + SemVer)
+CONTRIBUTING.md       Flujo de ramas (develop / feature / release / hotfix), SemVer y regla de tests
 Dockerfile            Imagen única frontend + backend
 ```
 
