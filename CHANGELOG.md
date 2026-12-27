@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- Foto de progreso desde el Mapa: el detalle de una sesión ya completada
+  ofrece añadir su foto de progreso de cuerpo completo o sustituir la
+  existente, con el mismo flujo securizado de la celebración; en sesiones
+  no completadas la opción no aparece. Corrige el hueco de UX por el que
+  una foto borrada desde Héroe no podía recuperarse para esa sesión
+  pasada. Cuatro tests nuevos (visible solo en completadas, añadir,
+  sustituir y recuperar tras borrar en Héroe); suite en 199 tests.
+
 ### Corregido
 
 - Documentados los orígenes de JavaScript a autorizar en Google Cloud

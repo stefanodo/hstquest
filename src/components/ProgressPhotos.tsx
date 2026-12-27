@@ -17,7 +17,10 @@ import { useToast } from "./Toasts";
  * Fotos de progreso de cuerpo completo.
  *
  * - Al completar una sesión, la celebración ofrece tomar/subir la
- *   foto de esa sesión (omisible, sustituible si ya existe).
+ *   foto de esa sesión (omisible, sustituible si ya existe). El mismo
+ *   botón vive en el detalle de sesión del Mapa, solo para sesiones
+ *   ya completadas: así una foto borrada desde Héroe puede volver a
+ *   añadirse desde su sesión pasada.
  * - En Héroe, carrusel deslizable en orden cronológico; clic para
  *   ampliar en visor a pantalla completa con anterior/siguiente y
  *   borrado.
@@ -68,13 +71,18 @@ export interface ProgressSlot {
 }
 
 /**
- * Botón de foto de progreso de la sesión recién completada, dentro de
- * la celebración. Omitible: cerrar la celebración no exige foto.
+ * Botón de foto de progreso de una sesión completada. Vive en dos
+ * sitios con el mismo flujo: la celebración al completarla (omisible:
+ * cerrar no exige foto) y el detalle de sesión del Mapa, para añadir
+ * la foto de una sesión pasada —p. ej. tras borrarla desde Héroe— o
+ * sustituir la que ya tenga.
  */
 export const ProgressPhotoButton = observer(function ProgressPhotoButton({
   slot,
+  origin = "celebration",
 }: {
   slot: ProgressSlot;
+  origin?: "celebration" | "sheet";
 }) {
   const { progress } = useStores();
   const toast = useToast();
@@ -121,7 +129,9 @@ export const ProgressPhotoButton = observer(function ProgressPhotoButton({
       <p className="small" style={{ margin: 0 }}>
         {existing
           ? "Ya tienes foto de progreso de esta sesión. Puedes sustituirla."
-          : "Foto de progreso de cuerpo completo de esta sesión. Puedes omitirla."}
+          : origin === "sheet"
+            ? "Esta sesión completada no tiene foto de progreso. Puedes añadirla ahora."
+            : "Foto de progreso de cuerpo completo de esta sesión. Puedes omitirla."}
       </p>
       <button
         type="button"

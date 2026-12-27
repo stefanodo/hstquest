@@ -4,7 +4,8 @@ import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { NavigationMenu } from "../components/NavigationMenu";
 // Lazy: el botón de foto de progreso solo se descarga al celebrar
-// una sesión (o al visitar Héroe, que comparte el chunk).
+// una sesión, al abrir el detalle de una sesión completada en el Mapa
+// (o al visitar Héroe, que comparte el chunk).
 const ProgressPhotoButton = lazy(() =>
   import("../components/ProgressPhotos").then((m) => ({ default: m.ProgressPhotoButton }))
 );
@@ -94,6 +95,26 @@ export const QuestLayout = observer(function QuestLayout() {
                     <b className="num">{fmt(kgFor(e, shownSheetSession))} kg</b>
                   </div>
                 ))}
+                {/*
+                  Foto de progreso solo en sesiones ya completadas: desde
+                  aquí se añade la de una sesión pasada (p. ej. tras
+                  borrarla en Héroe) o se sustituye la existente, con el
+                  mismo flujo securizado de la celebración.
+                */}
+                {state.progress.completed[shownSheetSession.idx] && (
+                  <div style={{ marginTop: 18 }}>
+                    <Suspense fallback={null}>
+                      <ProgressPhotoButton
+                        origin="sheet"
+                        slot={{
+                          cycle: state.profile.cycle,
+                          block: shownSheetSession.block,
+                          session: shownSheetSession.idx,
+                        }}
+                      />
+                    </Suspense>
+                  </div>
+                )}
                 <Dialog.Close asChild>
                   <button type="button" className="btn ghost" style={{ marginTop: 18 }}>Cerrar</button>
                 </Dialog.Close>
