@@ -18,14 +18,15 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
-| Tests | **Vitest** + `@vitest/coverage-v8`, 60 tests, cobertura medida con umbrales ≥80% |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 69 tests, cobertura medida con umbrales ≥80% |
+| Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
 ## Arquitectura
 
 ```
 src/                  Frontend React + TypeScript
-  components/         ActivityWidget, ExerciseEditor, Toasts (Radix), Icons
+  components/         ActivityWidget, ExerciseEditor, NegativesSwitch (Radix Switch+Label), Toasts, Icons
   pages/              Login, Quest (Mapa / Misión / Héroe / Ajustes)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada)
@@ -33,12 +34,12 @@ server/               Backend Express + TypeScript
   dtos.ts             DTOs Zod: fuente de verdad de la API
   openapi.ts          Especificación OpenAPI generada desde los DTOs + Swagger UI
   auth.ts             Sesión JWT, verificación Google, middleware de rutas securizadas
-  repository.ts       Repositorio intercambiable (memoria / archivo / futuro Postgres)
+  repository.ts       Repositorio intercambiable (Vercel Blob / archivo / memoria; Postgres sin tocar endpoints)
   errors.ts           Errores uniformes { error: { code, message } }
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (14)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (14) + repositorio Blob (5) + switch de negativas (4)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
@@ -106,14 +107,18 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 60 tests: lógica HST + API/DTO/auth/Swagger
+npm test           # 69 tests: lógica HST + API + repositorio + componentes
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 
 Cobertura medida con Vitest (v8) sobre la lógica (`src/lib/hst.ts`): **100% de líneas y
-100% de funciones** (92,59% de ramas). Conjunto medido (lógica + backend): **84,33% de líneas
-y 89,85% de funciones**, por encima del 80% exigido; `vitest.config.ts` fija umbrales de
+100% de funciones** (92,59% de ramas). Conjunto medido (lógica + backend): **82,9% de líneas
+y 87,65% de funciones**, por encima del 80% exigido; `vitest.config.ts` fija umbrales de
 80% en líneas y funciones y la suite falla si se baja de ahí.
+
+**Regla del proyecto: todo cambio introducido crea sus tests.** Cada cambio —lógica,
+endpoint, DTO, adaptador de persistencia o componente— lleva sus tests de Vitest en el
+mismo commit, manteniendo la cobertura ≥80% de líneas y funciones. Sin tests, no se sube.
 
 ## Activar el login real con Google
 
@@ -139,10 +144,15 @@ Variables de ejemplo en `.env.example`. Nunca se versiona un `.env` real.
 
 ## Persistencia
 
-Sin base de datos externa contratada, el repositorio guarda los datos **en memoria** en Vercel
-(se pierden en cold starts/redeploys: suficiente para demo, no para producción) y en **archivo
-JSON con volumen** en Docker (`DATA_FILE=/data/hst-quest.json`). La interfaz `Repository`
-(`server/repository.ts`) está diseñada para implementar Postgres sin tocar los endpoints.
+En producción los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
+`fra1`, conectado al proyecto: Vercel inyecta `BLOB_READ_WRITE_TOKEN`). Un JSON privado por
+usuario y por estado (`hst-quest/users/…`, `hst-quest/states/…`), así que el progreso
+sobrevive a cold starts y redeploys. En el plan Hobby Blob es gratuito dentro de sus
+límites (1 GB, 10.000 operaciones simples y 2.000 avanzadas al mes) y **sin facturación
+por exceso**: si se superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
+En Docker se usa **archivo JSON con volumen** (`DATA_FILE=/data/hst-quest.json`) y en local
+sin variables, memoria. La interfaz `Repository` (`server/repository.ts`) permite cambiar a
+Postgres sin tocar los endpoints cuando el volumen lo pida.
 
 ## Despliegue en Vercel
 

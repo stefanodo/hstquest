@@ -65,12 +65,24 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .stepper{display:flex;align-items:center;gap:14px}
 .stepper button{width:46px;height:46px;border-radius:50%;border:1px solid var(--stroke);background:var(--card2);color:var(--text);font-size:22px;font-weight:800;cursor:pointer}
 .stepper b{font-size:30px;min-width:64px;text-align:center}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.switch{position:relative;width:58px;height:34px;flex:0 0 auto;cursor:pointer}
-.switch input{opacity:0;width:0;height:0;position:absolute}
-.switch i{position:absolute;inset:0;border-radius:999px;background:rgba(127,135,165,.35);transition:.25s}
-.switch i::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;left:3px;top:3px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:.25s}
-.switch input:checked + i{background:var(--grad)} .switch input:checked + i::after{transform:translateX(24px)}
+/* Switch de negativas: Liquid Glass con estado y texto de apoyo */
+.neg-toggle{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;border:1px solid var(--stroke);background:rgba(127,135,165,.10);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease}
+.neg-toggle.on{border-color:rgba(255,176,32,.55);background:linear-gradient(135deg,rgba(255,210,62,.14),rgba(255,122,0,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 28px rgba(255,122,0,.18)}
+.neg-copy{flex:1;min-width:0}
+.neg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.neg-title{font-size:17px;font-weight:800;letter-spacing:-.01em;cursor:pointer}
+.neg-state{font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--stroke);color:var(--muted);background:rgba(127,135,165,.14);transition:all .35s ease}
+.neg-toggle.on .neg-state{color:#231300;border-color:transparent;background:var(--grad);box-shadow:0 4px 14px rgba(255,122,0,.35)}
+.neg-help{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.neg-switch{position:relative;width:68px;height:40px;flex:0 0 auto;appearance:none;border:1px solid var(--stroke);border-radius:999px;padding:0;cursor:pointer;background:rgba(127,135,165,.28);box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);transition:background .4s ease,box-shadow .4s ease,transform .15s ease;overflow:hidden}
+.neg-switch:active{transform:scale(.96)}
+.neg-switch:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,176,32,.45),inset 0 2px 6px rgba(0,0,0,.22)}
+.neg-switch[data-state="checked"]{background:var(--grad);border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -6px 14px rgba(160,60,0,.35),0 10px 26px rgba(255,122,0,.45)}
+.neg-track-shine{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 46%,transparent 60%);pointer-events:none}
+.neg-thumb{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#8a90a8;background:linear-gradient(180deg,#ffffff,#e8eaf2);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 #fff,inset 0 -2px 5px rgba(20,24,48,.14);transform:translateX(3px);transition:transform .45s cubic-bezier(.34,1.56,.64,1),color .3s ease;will-change:transform}
+.neg-thumb svg{width:16px;height:16px}
+.neg-switch[data-state="checked"] .neg-thumb{transform:translateX(31px);color:var(--orange)}
+@media (prefers-reduced-motion:reduce){.neg-thumb,.neg-switch,.neg-toggle,.neg-state{transition:none}}
 /* Actividad */
 .act-top{display:flex;gap:18px;align-items:center}
 .rings{flex:0 0 auto;width:138px;height:138px}
@@ -158,10 +170,7 @@ nav button.on{background:var(--grad);color:#231300;box-shadow:0 8px 22px rgba(25
 .avatar-fallback{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--grad);color:#231300}
 
 /* Radix: primitivas accesibles vestidas de Liquid Glass */
-.radix-switch{appearance:none;border:0;padding:0;background:rgba(127,135,165,.35)}
-.radix-switch[data-state="checked"]{background:var(--grad)}
-.radix-switch-thumb{display:block;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35);transform:translateX(3px);transition:transform .25s}
-.radix-switch[data-state="checked"] .radix-switch-thumb{transform:translateX(27px)}
+/* Switch: ver .neg-switch (NegativesSwitch) */
 .radix-slider{position:relative;flex:1;display:flex;align-items:center;height:34px;touch-action:none;user-select:none}
 .radix-slider-track{position:relative;flex:1;height:8px;border-radius:999px;background:rgba(127,135,165,.30)}
 .radix-slider-range{position:absolute;height:100%;border-radius:999px;background:var(--grad)}

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Slider from "@radix-ui/react-slider";
-import * as Switch from "@radix-ui/react-switch";
 import { ActivityWidget, LineChart } from "../components/ActivityWidget";
 import { ExerciseEditor, Seg, uid } from "../components/ExerciseEditor";
+import { NegativesSwitch } from "../components/NegativesSwitch";
 import { IconAjustes, IconCheck, IconHeroe, IconMapa, IconMedal, IconMision } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import {
@@ -84,20 +84,11 @@ function DraftForm({
               onChange={(v) => setDraft({ ...draft, variant: v })}
             />
           </div>
-          <div className="toggle">
-            <div>
-              <h3>Bloque de negativas</h3>
-              <p className="small" style={{ margin: 0 }}>Semanas extra de excéntricas tras el bloque de 5.</p>
-            </div>
-            <Switch.Root
-              className="switch radix-switch"
-              checked={draft.negatives}
-              onCheckedChange={(v) => setDraft({ ...draft, negatives: v })}
-              aria-label="Bloque de negativas"
-            >
-              <Switch.Thumb className="radix-switch-thumb" />
-            </Switch.Root>
-          </div>
+          <NegativesSwitch
+            checked={draft.negatives}
+            onCheckedChange={(v) => setDraft({ ...draft, negatives: v })}
+            variant={draft.variant}
+          />
           <div>
             <label className="f">Desacondicionamiento (días de regeneración)</label>
             <div className="stepper">
