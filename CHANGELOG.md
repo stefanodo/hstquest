@@ -17,7 +17,11 @@ correcciones, respectivamente.
   con el dedo hacia abajo para cerrar. Ahora todas las hojas que
   se cierran arrastrando llevan el asa del sistema
   (`presentationDragIndicator(.visible)`): detalle de sesión en
-  Mapa, con detents medio y grande abriendo en grande; celebración
+  Mapa, con detents medio y grande abriendo en grande y los
+  espacios de la hoja ajustados a esa proporción: aire generoso
+  tras la rayita, antes del eyebrow y del título, y márgenes
+  laterales amplios, sin texto explicativo dentro de la hoja;
+  celebración
   al completar la sesión, con su foto de progreso, en medio y
   grande; y «Encuadra tu foto», que ya la llevaba, en grande.
   Suite web en **243 tests**.

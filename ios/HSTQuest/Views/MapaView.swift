@@ -335,8 +335,10 @@ struct MapaView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     Eyebrow(text: "Bloque \(session.block + 1) · \(session.label)")
+                        .padding(.top, 4)
                     Text(session.isBoss ? session.boss : "Sesión \(session.step + 1) de 6")
                         .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
+                        .padding(.top, 6)
                     Text("\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM")
                         .foregroundStyle(Color.hstPrimary(0.78))
                     if let completed {
@@ -371,8 +373,9 @@ struct MapaView: View {
                         }
                     }
                 }
-                .padding(20)
-                .padding(.top, 8)
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                .padding(.bottom, 24)
             }
         }
         // Asa de arrastre del sistema: la rayita arriba avisa de que

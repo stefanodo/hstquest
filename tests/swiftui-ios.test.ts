@@ -746,6 +746,12 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
   // Abre en grande, como antes, y puede bajarse al medio.
   assert.match(mapa, /@State private var sessionDetent: PresentationDetent = \.large/);
   assert.match(mapa, /sessionDetent = \.large\s*selectedSession = session/);
+  // Espacios como en el ejemplo que Stefano confirmó: rayita
+  // arriba, aire generoso antes del eyebrow y del título y
+  // márgenes laterales amplios, sin texto explicativo en la hoja.
+  assert.match(mapa, /\.padding\(\.horizontal, 24\)\s*\.padding\(\.top, 24\)\s*\.padding\(\.bottom, 24\)/);
+  assert.match(mapa, /Eyebrow\(text: "Bloque[^\n]*\n\s*\.padding\(\.top, 4\)/);
+  assert.match(mapa, /\.font\(\.largeTitle\.weight\(\.black\)\)\.foregroundStyle\(Color\.hstPrimary\)\s*\.padding\(\.top, 6\)/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /\.sheet\(item: \$celebration\)/);
   assert.match(
@@ -768,5 +774,5 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
   );
   const readme = read("README.md");
   assert.match(readme, /\*\*asa de arrastre del sistema\*\*/);
-  assert.match(readme, /detalle de sesión\s*en Mapa \(detents medio y grande, abre en grande\)/);
+  assert.match(readme, /detalle de sesión\s*en Mapa \(detents medio y grande, abre en grande, con aire generoso/);
 });

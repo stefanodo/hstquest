@@ -520,7 +520,8 @@ original nunca sale del iPhone). Todas las hojas que se cierran
 arrastrando llevan el **asa de arrastre del sistema**
 (`presentationDragIndicator(.visible)`), la rayita arriba que avisa
 de que se puede arrastrar hacia abajo para cerrar: detalle de sesión
-en Mapa (detents medio y grande, abre en grande), celebración al
+en Mapa (detents medio y grande, abre en grande, con aire generoso
+tras la rayita y márgenes laterales amplios), celebración al
 completar la sesión con su foto de progreso (medio y grande) y
 «Encuadra tu foto» (grande).
 
