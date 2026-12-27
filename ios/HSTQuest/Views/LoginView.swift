@@ -4,6 +4,7 @@ import SwiftUI
 struct LoginView: View {
     @Environment(AppState.self) private var app
     @State private var notice: String?
+    @State private var signingIn = false
 
     var body: some View {
         ZStack {
@@ -30,12 +31,28 @@ struct LoginView: View {
                             .frame(height: 52)
                             .clipShape(.rect(cornerRadius: 999))
                             Button {
-                                notice = "Google nativo se integra en la siguiente fase con el SDK oficial."
+                                notice = nil
+                                signingIn = true
+                                Task {
+                                    defer { signingIn = false }
+                                    do {
+                                        try await app.signInWithGoogle()
+                                    } catch {
+                                        notice = error.localizedDescription
+                                    }
+                                }
                             } label: {
-                                Text("Continuar con Google").frame(maxWidth: .infinity)
+                                if signingIn {
+                                    ProgressView().tint(.white)
+                                        .frame(maxWidth: .infinity)
+                                } else {
+                                    Text("Continuar con Google")
+                                        .frame(maxWidth: .infinity)
+                                }
                             }
                             .buttonStyle(.glass)
                             .controlSize(.large)
+                            .disabled(signingIn)
                             if let notice {
                                 Text(notice).font(.footnote).foregroundStyle(.orange)
                             }

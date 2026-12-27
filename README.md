@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 211 tests con umbrales de
+Docker, despliegue continuo y una suite de 218 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -103,7 +103,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 211 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 218 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -328,7 +328,8 @@ nunca en el repositorio. Plantilla en `.env.example`.
 
 | Variable | Para qué | Obligatoria |
 | --- | --- | --- |
-| `GOOGLE_CLIENT_ID` | OAuth Client ID de Google; activa el login real | En producción |
+| `GOOGLE_CLIENT_ID` | OAuth Client ID web de Google; activa el login real | En producción |
+| `GOOGLE_IOS_CLIENT_ID` | OAuth Client ID iOS (bundle ID `com.stefanodo.hstquest`); lo sirve `/api/auth/config` a la app SwiftUI | Pendiente de crear en Google Cloud |
 | `AUTH_SECRET` | Firma las sesiones JWT; sin él son efímeras | En producción |
 | `BLOB_READ_WRITE_TOKEN` | Persistencia en Vercel Blob; lo inyecta Vercel al conectar el store | En Vercel |
 | `ALLOW_DEMO_AUTH` | Mantiene el modo demo junto a Google (`true`) | No |
@@ -345,7 +346,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (211 tests) |
+| `npm test` | Suite completa de Vitest (218 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera la capa SVG del icono iOS desde `resources/icon.svg` |
@@ -354,7 +355,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 211 tests
+npm test           # 218 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -486,7 +487,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                211 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                218 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -562,16 +563,47 @@ volver a ejecutar desde Xcode), máximo 3 apps por dispositivo y solo
 tus dispositivos. No hay TestFlight ni App Store hasta pagar la
 membresía del Apple Developer Program.
 
-### Login: Sign in with Apple junto a Google
+### Login: Google nativo ya; Sign in with Apple con la cuenta de pago
 
-La pantalla de login ya muestra el botón oficial de Sign in with Apple
-y el de Google, pero **Sign in with Apple exige la cuenta de pago
-incluso para probarlo**: es una capability que el Personal Team
-gratuito no puede firmar (Xcode rechaza el build si se añade el
-entitlement), y además requiere habilitarla en el App ID de la cuenta
-de desarrollador. Por eso el proyecto no incluye todavía el
-entitlement: añadirlo rompería la firma gratuita. Google entrará con
-el SDK oficial nativo, nunca con un WebView.
+**Google nativo está integrado** con el SDK oficial
+(`GoogleSignIn-iOS` por SPM, hoja nativa del sistema, nunca un
+WebView). La app se configura con el cliente OAuth de tipo iOS y
+`serverClientID` = cliente web, así el ID token lleva audiencia =
+cliente web y entra por el mismo endpoint `/api/auth/google` de la
+web: misma cuenta, misma sesión httpOnly persistente en URLSession y
+cierre de sesión que también cierra el SDK. El backend acepta además
+la audiencia del cliente iOS (`GOOGLE_IOS_CLIENT_ID`).
+
+Falta un único paso, en Google Cloud Console (solo lo puede hacer el
+dueño del proyecto):
+
+1. APIs y servicios → Credenciales → Crear credenciales → ID de
+   cliente de OAuth → tipo **iOS**, nombre «HST Quest iOS», ID del
+   paquete (bundle ID) **`com.stefanodo.hstquest`**.
+2. Copiar el **Client ID** resultante
+   (`….apps.googleusercontent.com`; es un identificador público, no
+   un secreto) y pegarlo en dos sitios de
+   `ios/HSTQuest/Info.plist`: en `GIDClientID` sustituyendo
+   `REEMPLAZAR-CLIENT-ID-IOS.apps.googleusercontent.com`, y su forma
+   invertida en el esquema URL, sustituyendo
+   `com.googleusercontent.apps.REEMPLAZAR-CLIENT-ID-IOS` por
+   `com.googleusercontent.apps.<parte anterior a
+   .apps.googleusercontent.com>`.
+3. Opcional pero recomendado: crear la variable
+   `GOOGLE_IOS_CLIENT_ID` en Vercel con ese mismo Client ID, para que
+   `/api/auth/config` lo sirva a la app y el backend acepte también
+   su audiencia.
+
+Hasta completar el paso 2, el botón «Continuar con Google» explica
+exactamente esto en pantalla en vez de fingir el acceso.
+
+**Sign in with Apple exige la cuenta de pago incluso para
+probarlo**: es una capability que el Personal Team gratuito no puede
+firmar (Xcode rechaza el build si se añade el entitlement), y además
+requiere habilitarla en el App ID de la cuenta de desarrollador. Por
+eso el proyecto no incluye todavía el entitlement: añadirlo
+rompería la firma gratuita, y el botón avisa de ello sin prometer
+acceso.
 
 Cuando se pague la membresía, el paso exacto es:
 
@@ -582,8 +614,6 @@ Cuando se pague la membresía, el paso exacto es:
    claves públicas de Apple comprobando firma, emisor, audiencia (el
    bundle ID) y caducidad, igual que hoy verifica el de Google, y
    publicar ese backend en un release.
-3. Añadir el SDK de Google Sign-In por SPM y enviar su ID token al
-   mismo endpoint `/api/auth/google` de la web.
 
 Convivencia en la misma cuenta: una sola cuenta HST Quest con
 proveedores enlazados. Al entrar con Apple, si el correo verificado

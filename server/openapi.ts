@@ -42,6 +42,7 @@ const AuthConfigDto = registry.register(
   "AuthConfig",
   z.object({
     googleClientId: z.string().nullable(),
+    googleIosClientId: z.string().nullable(),
     demoEnabled: z.boolean(),
   })
 );
@@ -87,7 +88,7 @@ registry.registerPath({
   method: "post",
   path: "/api/auth/google",
   tags: ["Auth"],
-  summary: "Entrar con Google (verifica el ID token contra las claves públicas de Google)",
+  summary: "Entrar con Google, web o app iOS (verifica el ID token contra las claves públicas de Google; audiencia cliente web o iOS)",
   request: { body: json(GoogleLoginDto) },
   responses: {
     200: { description: "Sesión creada (cookie hst_session)", ...json(z.object({ user: UserDto })) },

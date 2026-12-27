@@ -13,6 +13,8 @@ struct User: Codable, Identifiable, Equatable {
 
 struct AuthConfig: Codable, Equatable {
     var googleClientId: String?
+    /// Cliente OAuth iOS (identificador público) servido por la API.
+    var googleIosClientId: String?
     var demoEnabled: Bool
 }
 

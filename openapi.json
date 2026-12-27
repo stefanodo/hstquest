@@ -91,12 +91,17 @@
             "type": "string",
             "nullable": true
           },
+          "googleIosClientId": {
+            "type": "string",
+            "nullable": true
+          },
           "demoEnabled": {
             "type": "boolean"
           }
         },
         "required": [
           "googleClientId",
+          "googleIosClientId",
           "demoEnabled"
         ]
       },
@@ -499,7 +504,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Entrar con Google (verifica el ID token contra las claves públicas de Google)",
+        "summary": "Entrar con Google, web o app iOS (verifica el ID token contra las claves públicas de Google; audiencia cliente web o iOS)",
         "requestBody": {
           "content": {
             "application/json": {

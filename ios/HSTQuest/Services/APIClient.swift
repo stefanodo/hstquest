@@ -56,6 +56,17 @@ struct APIClient {
         return res.user
     }
 
+    /// Envía el ID token de Google (web o app iOS) al mismo endpoint
+    /// de la web; el backend verifica y emite la sesión httpOnly,
+    /// que URLSession guarda en el almacén de cookies compartido.
+    func loginGoogle(credential: String) async throws -> User {
+        struct Body: Encodable { var credential: String }
+        let res: UserResponse = try await request(
+            "api/auth/google", method: "POST", body: Body(credential: credential)
+        )
+        return res.user
+    }
+
     func logout() async throws {
         let _: OKResponse = try await request("api/auth/logout", method: "POST")
     }

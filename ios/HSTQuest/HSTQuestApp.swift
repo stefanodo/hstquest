@@ -9,6 +9,9 @@ struct HSTQuestApp: App {
             ContentView()
                 .environment(app)
                 .preferredColorScheme(.dark)
+                .onOpenURL { url in
+                    _ = app.auth.handle(url: url)
+                }
         }
     }
 }

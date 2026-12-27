@@ -22,6 +22,28 @@ export function googleClientId(): string | null {
   return process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || null;
 }
 
+/** Cliente OAuth de tipo iOS (bundle ID com.stefanodo.hstquest). */
+export function googleIosClientId(): string | null {
+  return process.env.GOOGLE_IOS_CLIENT_ID || null;
+}
+
+/*
+ * Audiencias válidas del ID token de Google. La web emite tokens con
+ * audiencia = cliente web. La app iOS configura el SDK con
+ * serverClientID = cliente web, así que su ID token también lleva esa
+ * audiencia y entra por el mismo endpoint; se acepta además la del
+ * cliente iOS por si algún día se emite sin serverClientID.
+ */
+export function googleAudiences(): string[] {
+  return [googleClientId(), googleIosClientId()].filter(
+    (v): v is string => Boolean(v)
+  );
+}
+
+export function isGoogleAudience(aud: string): boolean {
+  return googleAudiences().includes(aud);
+}
+
 export function demoEnabled(): boolean {
   return !googleClientId() || process.env.ALLOW_DEMO_AUTH === "true";
 }
@@ -134,8 +156,7 @@ async function googleKeys(): Promise<Record<string, unknown>[]> {
 }
 
 export async function verifyGoogleCredential(credential: string): Promise<UserDto> {
-  const clientId = googleClientId();
-  if (!clientId) {
+  if (googleAudiences().length === 0) {
     throw new ApiError(501, "GOOGLE_NOT_CONFIGURED", "El login con Google aún no está configurado en el servidor");
   }
   const [head, body, sig] = credential.split(".");
@@ -156,7 +177,7 @@ export async function verifyGoogleCredential(credential: string): Promise<UserDt
   const key = createPublicKey({ key: jwk as never, format: "jwk" });
   const ok = cryptoVerify("RSA-SHA256", Buffer.from(`${head}.${body}`), key, Buffer.from(sig, "base64url"));
   const issOk = claims.iss === "https://accounts.google.com" || claims.iss === "accounts.google.com";
-  if (!ok || !issOk || claims.aud !== clientId || claims.exp < Math.floor(Date.now() / 1000)) {
+  if (!ok || !issOk || !isGoogleAudience(claims.aud) || claims.exp < Math.floor(Date.now() / 1000)) {
     throw new ApiError(401, "INVALID_GOOGLE_TOKEN", "Token de Google no válido o caducado");
   }
   return {

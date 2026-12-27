@@ -42,7 +42,20 @@ final class AppState {
         }
     }
 
+    /// Acceso con Google nativo: hoja del SDK oficial, ID token al
+    /// backend y misma cuenta/sesión que en la web.
+    func signInWithGoogle() async throws {
+        if config == nil {
+            config = try? await api.authConfig()
+        }
+        let credential = try await auth.signInWithGoogle(config: config)
+        user = try await api.loginGoogle(credential: credential)
+        quest = try await api.state()
+        photos = (try? await api.progressPhotos()) ?? []
+    }
+
     func logout() async {
+        auth.signOutGoogle()
         try? await api.logout()
         user = nil
         quest = nil

@@ -91,6 +91,8 @@ export type AvatarDto = z.infer<typeof AvatarDto>;
 
 export interface AuthConfigDto {
   googleClientId: string | null;
+  /** Cliente OAuth iOS para la app SwiftUI (identificador público). */
+  googleIosClientId: string | null;
   demoEnabled: boolean;
 }
 

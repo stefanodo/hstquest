@@ -6,6 +6,7 @@ import {
   clearSessionCookie,
   demoEnabled,
   googleClientId,
+  googleIosClientId,
   requireAuth,
   setSessionCookie,
   verifyGoogleCredential,
@@ -127,7 +128,11 @@ export function createApp(repo: Repository = createRepository()): express.Expres
   });
 
   api.get("/auth/config", (_req, res) => {
-    const dto: AuthConfigDto = { googleClientId: googleClientId(), demoEnabled: demoEnabled() };
+    const dto: AuthConfigDto = {
+      googleClientId: googleClientId(),
+      googleIosClientId: googleIosClientId(),
+      demoEnabled: demoEnabled(),
+    };
     res.json(dto);
   });
 

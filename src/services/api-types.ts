@@ -89,7 +89,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Entrar con Google (verifica el ID token contra las claves públicas de Google) */
+        /** Entrar con Google, web o app iOS (verifica el ID token contra las claves públicas de Google; audiencia cliente web o iOS) */
         post: {
             parameters: {
                 query?: never;
@@ -1044,6 +1044,7 @@ export interface components {
         };
         AuthConfig: {
             googleClientId: string | null;
+            googleIosClientId: string | null;
             demoEnabled: boolean;
         };
         Avatar: {

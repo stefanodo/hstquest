@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AA1111111111111111111111 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = AA3333333333333333333333 /* GoogleSignIn */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		AA0000000000000000000001 /* HSTQuest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HSTQuest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000002 /* HSTQuestTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HSTQuestTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -29,6 +33,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA1111111111111111111111 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -79,6 +84,9 @@
 				BB0000000000000000000001 /* HSTQuest */,
 			);
 			name = HSTQuest;
+			packageProductDependencies = (
+				AA3333333333333333333333 /* GoogleSignIn */,
+			);
 			productName = HSTQuest;
 			productReference = AA0000000000000000000001 /* HSTQuest.app */;
 			productType = "com.apple.product-type.application";
@@ -132,6 +140,9 @@
 				Base,
 			);
 			mainGroup = DD0000000000000000000001;
+			packageReferences = (
+				AA2222222222222222222222 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
 			productRefGroup = DD0000000000000000000002 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -182,6 +193,25 @@
 			target = EE0000000000000000000001 /* HSTQuest */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AA2222222222222222222222 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA3333333333333333333333 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA2222222222222222222222 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCBuildConfiguration section */
 		FF0000000000000000000011 /* Debug */ = {
