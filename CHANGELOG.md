@@ -9,98 +9,97 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
-### Eliminado
+## [1.1.0] - 2026-12-27
 
-- Sección «antes y después» de Héroe: duplicaba la comparación que ya
-  da el carrusel con la primera foto fija. Fuera su código, la lógica
-  pura `beforeAfter`, sus estilos y los tests que solo la cubrían
-  (3 de UI y 3 de lógica).
+Funcionalidad nueva compatible sobre la v1.0.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor.
+
+### Añadido
+
+- **Fotos de progreso de cuerpo completo**: al completar cada sesión, la
+  celebración ofrece tomar/subir la foto de esa sesión (omisible y
+  sustituible si ya existe), asociada a ciclo, bloque y sesión con su
+  fecha. El detalle de una sesión ya completada en el Mapa ofrece lo
+  mismo, para añadir la foto de una sesión pasada —p. ej. tras
+  borrarla— o sustituirla; en sesiones no completadas la opción no
+  aparece.
+- En Héroe, carrusel deslizable en orden cronológico con la **primera
+  foto fija al inicio** y las siguientes desplazándose junto a ella
+  para comparar siempre contra la primera, con etiqueta de ciclo,
+  bloque, sesión y fecha; clic para ampliar en visor con
+  anterior/siguiente, contador y borrado. Sin fotos todavía, la
+  sección muestra el mismo cuadro con un marco vacío que explica que
+  al finalizar la sesión podrás agregar la foto de fin de sesión y
+  mantener un archivo fotográfico de progreso.
+- Backend con endpoints `GET/POST /api/progress-photos` y
+  `GET/DELETE /api/progress-photos/:id` (DTOs Zod, Swagger/OpenAPI y
+  tipos del frontend regenerados), con el mismo patrón securizado que
+  la foto del héroe: selector móvil `accept="image/*"` sin `capture`
+  (Archivos, fototeca o cámara), compresión en cliente encajada en
+  1080×1440 sin recortar (el original nunca sale del dispositivo),
+  sesión obligatoria, límite multipart de 8 MB, validación por magic
+  bytes, tope de 40 MP, re-codificación con sharp a WebP sin EXIF ni
+  GPS, almacenamiento privado por cuenta en Vercel Blob (archivo en
+  Docker) sin URL pública, una foto por hueco ciclo+sesión
+  sustituible, tope de 200 fotos por cuenta y borrado al reiniciar
+  la quest. Nueva store MobX `ProgressPhotosStore` y lógica pura
+  testeada al 100 %.
+- **Flujo de ramas** tipo GitFlow adaptado a despliegue continuo:
+  `develop` para el trabajo diario y las `feature/*`,
+  `release/x.y.z` creada desde `develop` solo al preparar cada
+  versión, `main` solo con lo publicado y etiquetado, y
+  `hotfix/x.y.z` desde `main` para urgencias. Vercel despliega
+  producción solo desde `main` y genera un Preview automático por
+  cada push a cualquier otra rama. Proceso documentado en el README
+  y en `CONTRIBUTING.md`.
+
+### Cambiado
+
+- Repositorio público de escaparate profesional: la sección de
+  licencia del README refleja que el código se muestra con fines de
+  portfolio, con todos los derechos reservados y sin licencia de uso.
 
 ### Corregido
 
 - Reinicio sin fotos fantasma: al reiniciar HST Quest, el servidor
   borraba las fotos de progreso pero la store del cliente conservaba
-  la lista, así que seguían viéndose en Héroe y al intentar borrarlas
-  respondía que ya no existían. Ahora el reinicio limpia también la
-  store de fotos en el mismo gesto (`RootStore.resetQuest`), la
-  interfaz deja de mostrarlas sin recargar, y borrar una foto que ya
-  no existe en el servidor la quita de la interfaz sin error. Tests
-  nuevos de reinicio, de ausencia de la sección y de borrado
-  fantasma; suite en 201 tests.
-
+  la lista, así que seguían viéndose en Héroe y al intentar
+  borrarlas respondía que ya no existían. Ahora el reinicio limpia
+  también la store de fotos en el mismo gesto
+  (`RootStore.resetQuest`), la interfaz deja de mostrarlas sin
+  recargar, y borrar una foto que ya no existe en el servidor la
+  quita de la interfaz sin error.
 - Margen izquierdo de la primera foto fija del carrusel de progreso:
-  deja de ser sticky sobre el scroll, cuyo fondo opaco se extendía
-  sobre el padding de la tarjeta y se cortaba como un área negra por
+  deja de flotar sobre el scroll, cuyo fondo opaco se extendía sobre
+  el padding de la tarjeta y se cortaba como un área negra por
   dentro del cuadro de la sección; ahora vive fuera del carril
   desplazable, alineada con el margen de la sección y sin fondo,
   mientras las demás fotos se desplazan en su propio carril junto a
-  ella. Test de regresión de la estructura; suite en 202 tests.
+  ella.
+- Documentados los orígenes de JavaScript a autorizar en Google
+  Cloud Console para el login en Preview: sin el alias estable de
+  `develop`
+  (`https://hst-quest-git-develop-stefano-dos-projects.vercel.app`)
+  en la lista, Google bloquea el acceso con
+  `Error 400: origin_mismatch`. Las URL únicas por despliegue no se
+  autorizan. README y CONTRIBUTING lo explican, con test de
+  regresión documental.
 
-### Añadido
+### Eliminado
 
-- Estado vacío de las fotos de progreso en Héroe: sin ninguna foto, la
-  sección ya no queda como un hueco; muestra el mismo cuadro con un marco
-  vacío y el texto de que al finalizar la sesión podrás agregar la foto
-  de fin de sesión y mantener un archivo fotográfico de progreso. El
-  antes y después sin fotos se acorta para no duplicar el mensaje. Tests
-  del estado vacío y de su ausencia con fotos; suite en 200 tests.
-- Carrusel de fotos de progreso con la primera foto fija al inicio
-  (sticky) y las siguientes desplazándose junto a ella, para comparar
-  fácilmente contra la primera; el visor al tocar sigue funcionando en
-  todas. Test de primera fija/resto desplazable; suite en 201 tests.
+- Sección «antes y después» de Héroe, ensayada en `develop` durante
+  el desarrollo de las fotos de progreso: duplicaba la comparación
+  que ya da el carrusel con la primera foto fija. Fuera su código,
+  la lógica pura y los tests que solo la cubrían.
 
-### Añadido
+### Tests y calidad
 
-- Foto de progreso desde el Mapa: el detalle de una sesión ya completada
-  ofrece añadir su foto de progreso de cuerpo completo o sustituir la
-  existente, con el mismo flujo securizado de la celebración; en sesiones
-  no completadas la opción no aparece. Corrige el hueco de UX por el que
-  una foto borrada desde Héroe no podía recuperarse para esa sesión
-  pasada. Cuatro tests nuevos (visible solo en completadas, añadir,
-  sustituir y recuperar tras borrar en Héroe); suite en 199 tests.
-
-### Corregido
-
-- Documentados los orígenes de JavaScript a autorizar en Google Cloud
-  Console para el login en Preview: sin el alias estable de `develop`
-  (`https://hst-quest-git-develop-stefano-dos-projects.vercel.app`) en la
-  lista, Google bloquea el acceso con `Error 400: origin_mismatch`. Las
-  URL únicas por despliegue no se autorizan. README y CONTRIBUTING lo
-  explican, con test de regresión documental; suite en 195 tests.
-
-### Añadido
-
-- Fotos de progreso de cuerpo completo: al completar cada sesión, la
-  celebración ofrece tomar/subir la foto de esa sesión (omisible y
-  sustituible si ya existe), asociada a ciclo, bloque y sesión con su
-  fecha. En la página Héroe, carrusel deslizable en orden cronológico con
-  etiqueta por foto, visor a pantalla completa al hacer clic
-  (anterior/siguiente, contador y borrado) y sección antes y después con
-  la primera y la última foto del ciclo al finalizarlo, con estado vacío
-  honesto mientras el ciclo sigue en curso. Backend con endpoints
-  `GET/POST /api/progress-photos` y `GET/DELETE /api/progress-photos/:id`
-  (DTOs Zod, Swagger/OpenAPI y tipos del frontend regenerados), mismo
-  patrón securizado que la foto del héroe: selector móvil
-  `accept="image/*"` sin `capture`, compresión en cliente a 1080×1440,
-  magic bytes, re-codificación sharp a WebP sin EXIF/GPS, almacenamiento
-  privado por cuenta en Vercel Blob (archivo en Docker) sin URL pública,
-  tope de 200 fotos por cuenta y borrado al reiniciar la quest. Nueva
-  store MobX `ProgressPhotosStore` y lógica pura testeada; suite en
-  192 tests con cobertura 92,76 % líneas / 95,33 % funciones. Verificado
-  en móvil 390×844 (carrusel, visor, antes/después y celebración).
-
-### Cambiado
-
-- Repositorio público de escaparate profesional: la sección de licencia del
-  README refleja que el código se muestra con fines de portfolio, con todos
-  los derechos reservados y sin licencia de uso. Test de regresión añadido.
-- Flujo de ramas tipo GitFlow adaptado a despliegue continuo: `develop` para
-  el trabajo diario y las `feature/*`, `release/x.y.z` creada desde
-  `develop` solo al preparar cada versión, `main` solo con lo publicado y
-  etiquetado, y `hotfix/x.y.z` desde `main` para urgencias. Vercel despliega
-  producción solo desde `main` y genera un Preview automático por cada push
-  a cualquier otra rama. Proceso documentado en el README y en
-  `CONTRIBUTING.md`, con test de regresión (162 tests en la suite).
+- Suite en **202 tests** con Vitest, Testing Library y cobertura v8
+  medida: **92,69 % de líneas y 95,29 % de funciones** en el
+  conjunto medido, con umbrales del 80 % que hacen fallar la suite.
+  Todo cambio de la release creó sus tests en el mismo commit,
+  incluidas las fotos de progreso en cliente y servidor, el flujo
+  de ramas y los orígenes de Google.
 
 ## [1.0.0] - 2026-12-27
 
@@ -265,4 +264,6 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
 [1.0.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.0.0
