@@ -11,6 +11,12 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- Icono iOS: el PNG del appiconset clásico no viajaba en el repo y
+  Xcode avisaba al clonar de que `AppIcon-1024.png` no existía. El
+  icono es ahora un paquete Icon Composer versionado
+  (`ios/HSTQuest/AppIcon.icon`: `icon.json` + capa SVG del anillo del
+  favicon) con el Liquid Glass del sistema, sin paso de generación
+  antes de ejecutar. Suite web en **211 tests**.
 - Proyecto iOS: faltaba `SDKROOT = iphoneos`, así que Xcode trataba el
   target como app de Mac («My Mac») y el iPhone salía como destino
   incompatible. Declaradas las plataformas `iphoneos iphonesimulator`
@@ -29,7 +35,7 @@ correcciones, respectivamente.
   Sign in with Apple exige la cuenta de pago de Apple incluso para
   probarlo, así que el entitlement no va todavía. Sin conflicto con
   Vercel: `ios/` y `resources/` quedan fuera del despliegue web y de
-  Docker. Suite web en **210 tests**, más los tests Swift de lógica.
+  Docker. Suite web en **211 tests**, más los tests Swift de lógica.
 
 ## [1.1.0] - 2026-12-27
 

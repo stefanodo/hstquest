@@ -108,3 +108,26 @@ test("el proyecto es iOS, no macOS: SDKROOT iphoneos y destino compatible con iO
   const scheme = read("ios/HSTQuest.xcodeproj/xcshareddata/xcschemes/HSTQuest.xcscheme");
   assert.match(scheme, /BlueprintName = "HSTQuest"/);
 });
+
+test("icono versionado en el repo: AppIcon.icon sin paso de generación", () => {
+  // El PNG del appiconset clásico no viajaba en el repo (binario fuera
+  // del snapshot) y Xcode avisaba de que no existía al clonar. El icono
+  // es ahora un paquete Icon Composer (icon.json + capa SVG, texto),
+  // con el Liquid Glass del sistema y sin generar nada antes de Run.
+  const icon = JSON.parse(read("ios/HSTQuest/AppIcon.icon/icon.json")) as {
+    groups: { layers: { "image-name": string; glass: boolean }[] }[];
+    "supported-platforms": { squares: string };
+  };
+  assert.equal(icon["supported-platforms"].squares, "shared");
+  const layer = icon.groups[0].layers[0];
+  assert.equal(layer.glass, true);
+  assert.equal(exists(`ios/HSTQuest/AppIcon.icon/Assets/${layer["image-name"]}`), true);
+  const ring = read(`ios/HSTQuest/AppIcon.icon/Assets/${layer["image-name"]}`);
+  assert.match(ring, /viewBox="0 0 1024 1024"/);
+  assert.doesNotMatch(ring, /<rect/);
+  // Sin appiconset clásico ni PNG ignorado: nada que generar al clonar.
+  assert.equal(exists("ios/HSTQuest/Assets.xcassets/AppIcon.appiconset"), false);
+  assert.doesNotMatch(read("ios/.gitignore"), /AppIcon-1024/);
+  const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+  assert.equal(pbx.match(/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/g)?.length, 2);
+});

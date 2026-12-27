@@ -1,18 +1,21 @@
 /*
- * Genera el icono de iOS desde resources/*.svg con sharp.
- * Los PNG resultantes no se versionan (binarios); se regeneran en el Mac
- * con `npm run ios:assets` antes de abrir Xcode. Fuente: el mismo anillo
- * degradado del favicon, sobre el fondo Liquid Glass oscuro de la app.
+ * Regenera la capa del icono iOS (AppIcon.icon, Icon Composer) desde
+ * resources/icon.svg: mismo anillo degradado del favicon, sin el fondo,
+ * porque el fondo lo pone icon.json como fill y el sistema aplica el
+ * Liquid Glass sobre la capa. El resultado es texto (JSON + SVG) y va
+ * versionado en el repo: clonar y ejecutar en Xcode no necesita este
+ * script; solo hace falta si cambia el anillo de resources/icon.svg.
  */
-import { mkdir } from "node:fs/promises";
-import sharp from "sharp";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
-const iconDir = "ios/HSTQuest/Assets.xcassets/AppIcon.appiconset";
+const layerDir = "ios/HSTQuest/AppIcon.icon/Assets";
 
-await mkdir(iconDir, { recursive: true });
+const source = await readFile("resources/icon.svg", "utf8");
+const ring = source
+  .replace(/\s*<radialGradient[\s\S]*?<\/radialGradient>/, "")
+  .replace(/\s*<rect[^>]*\/>/, "");
 
-await sharp("resources/icon.svg").resize(1024, 1024).png().toFile(`${iconDir}/AppIcon-1024.png`);
+await mkdir(layerDir, { recursive: true });
+await writeFile(`${layerDir}/ring.svg`, ring);
 
-
-
-console.log("Icono iOS generado desde resources/");
+console.log("Capa del icono iOS regenerada desde resources/icon.svg");
