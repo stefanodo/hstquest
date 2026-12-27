@@ -106,7 +106,7 @@ struct HeroeView: View {
             Task {
                 uploadingPhoto = true
                 if let data = try? await item.loadTransferable(type: Data.self),
-                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1024) {
+                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1024, maxBytes: 4_500_000) {
                     await app.uploadAvatar(imageData: jpeg)
                 } else {
                     app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."

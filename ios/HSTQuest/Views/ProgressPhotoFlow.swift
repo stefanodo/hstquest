@@ -128,7 +128,7 @@ struct ProgressPhotoCaptureView: View {
                 // la web: la foto original no sale del dispositivo y
                 // nunca supera el límite de 8 MB del servidor.
                 if let data = try? await item.loadTransferable(type: Data.self),
-                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1440),
+                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1440, maxBytes: 7_500_000),
                    let image = UIImage(data: jpeg) {
                     pendingJPEG = jpeg
                     preview = image

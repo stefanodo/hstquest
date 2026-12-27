@@ -103,11 +103,31 @@ enum ImagePipeline {
         return UIImage(cgImage: cgImage)
     }
 
-    /// JPEG listo para subir, reducido a `maxPixelSize` de lado mayor.
+    /// JPEG listo para subir, reducido a `maxPixelSize` de lado mayor
+    /// y garantizado por debajo de `maxBytes`: si aun reducido pesa
+    /// demasiado, baja calidad y tamaño por pasos hasta caber, igual
+    /// que la web comprime en el cliente antes de subir. Sin esto, una
+    /// foto de cámara viajaba casi entera y el servidor respondía 413
+    /// (límite 5 MB avatar, 8 MB progreso). No era un despliegue de
+    /// Vercel: era el tamaño de la subida.
     nonisolated static func jpegData(
-        from data: Data, maxPixelSize: CGFloat, quality: CGFloat = 0.82
+        from data: Data, maxPixelSize: CGFloat, maxBytes: Int = 4_500_000
     ) -> Data? {
-        downsampledImage(data: data, maxPixelSize: maxPixelSize)?
-            .jpegData(compressionQuality: quality)
+        var smallest: Data?
+        for scale in [1.0, 0.75, 0.5, 0.35] {
+            guard let image = downsampledImage(
+                data: data, maxPixelSize: maxPixelSize * scale
+            ) else { continue }
+            for quality in [0.82, 0.70, 0.55, 0.40] {
+                guard let jpeg = image.jpegData(compressionQuality: quality) else {
+                    continue
+                }
+                if jpeg.count <= maxBytes { return jpeg }
+                if smallest == nil || jpeg.count < (smallest?.count ?? .max) {
+                    smallest = jpeg
+                }
+            }
+        }
+        return smallest
     }
 }

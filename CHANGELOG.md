@@ -25,7 +25,7 @@ correcciones, respectivamente.
   1600 px progreso), listas perezosas (`LazyVStack`/`LazyHStack`),
   arranque con config, sesión, aventura y fotos en paralelo, y
   guardado coalescido al marcar series (un PUT tras 600 ms sin
-  toques, no uno por serie). Suite web en **236 tests**.
+  toques, no uno por serie). Suite web en **237 tests**.
 
 ### Corregido
 
@@ -39,7 +39,11 @@ correcciones, respectivamente.
   reduce a 1440 px antes de subir, sin superar el límite del
   servidor. Y en Héroe se ven todas las fotos del archivo, primera
   fija y resto en scroll: el carril no llevaba ancho y desbordaba la
-  tarjeta, dejando visibles solo la primera y la última.
+  tarjeta, dejando visibles solo la primera y la última. Y las
+  subidas de foto se garantizan por debajo del límite del servidor
+  (5 MB avatar, 8 MB progreso) comprimiendo por pasos en la app,
+  como la web: el 413 al cambiar la foto de perfil era tamaño de
+  subida, no un despliegue de Vercel.
 - **Modo claro, oscuro y automático en iOS** (`develop`): la app
   forzaba oscuro en el punto de entrada y pisaba la preferencia, y
   todo el texto era blanco fijo. Ahora Auto sigue el modo del

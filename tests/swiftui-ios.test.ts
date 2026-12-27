@@ -441,3 +441,20 @@ test("archivo fotográfico: todas las fotos, primera fija y resto en scroll", ()
   assert.match(app, /var sortedPhotos: \[ProgressPhoto\]/);
   assert.match(app, /\(\$0\.cycle, \$0\.session\) < \(\$1\.cycle, \$1\.session\)/);
 });
+
+test("subidas de foto por debajo del límite del servidor, sin 413", () => {
+  // Error real al cambiar la foto de perfil: 413 del servidor. No era
+  // un despliegue de Vercel: la foto viajaba sin comprimir lo
+  // suficiente (límites: 5 MB avatar, 8 MB progreso). La app ahora
+  // reduce y comprime por pasos hasta caber, como la web.
+  const remote = read("ios/HSTQuest/Views/RemoteImage.swift");
+  assert.match(remote, /maxBytes: Int = 4_500_000/);
+  assert.match(remote, /for scale in \[1\.0, 0\.75, 0\.5, 0\.35\]/);
+  assert.match(remote, /for quality in \[0\.82, 0\.70, 0\.55, 0\.40\]/);
+  assert.match(remote, /if jpeg\.count <= maxBytes \{ return jpeg \}/);
+  assert.match(read("ios/HSTQuest/Views/HeroeView.swift"), /maxBytes: 4_500_000/);
+  assert.match(read("ios/HSTQuest/Views/ProgressPhotoFlow.swift"), /maxBytes: 7_500_000/);
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /status == 413/);
+  assert.match(api, /La foto es demasiado grande para subirla/);
+});

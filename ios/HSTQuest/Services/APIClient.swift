@@ -25,6 +25,16 @@ struct APIClient {
         }
     }
 
+    /// Mensaje de error legible: el 413 se explica como lo que es,
+    /// foto demasiado grande, no como un genérico del servidor.
+    private static func errorMessage(status: Int, data: Data) -> String {
+        if status == 413 {
+            return "La foto es demasiado grande para subirla. Elige una más ligera."
+        }
+        return (try? decoder.decode(APIErrorBody.self, from: data))?.error.message
+            ?? "Error \(status) del servidor"
+    }
+
     private func request<T: Decodable>(
         _ path: String,
         method: String = "GET",
@@ -45,9 +55,7 @@ struct APIClient {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? Self.decoder.decode(APIErrorBody.self, from: data))?.error.message
-                ?? "Error \(status) del servidor"
-            throw APIError.http(status, message)
+            throw APIError.http(status, Self.errorMessage(status: status, data: data))
         }
         return try Self.decoder.decode(T.self, from: data)
     }
@@ -129,9 +137,7 @@ struct APIClient {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? Self.decoder.decode(APIErrorBody.self, from: data))?.error.message
-                ?? "Error \(status) del servidor"
-            throw APIError.http(status, message)
+            throw APIError.http(status, Self.errorMessage(status: status, data: data))
         }
         return try Self.decoder.decode(Response.self, from: data).avatar.url
     }
@@ -186,9 +192,7 @@ struct APIClient {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? Self.decoder.decode(APIErrorBody.self, from: data))?.error.message
-                ?? "Error \(status) del servidor"
-            throw APIError.http(status, message)
+            throw APIError.http(status, Self.errorMessage(status: status, data: data))
         }
         return try Self.decoder.decode(Response.self, from: data).photo
     }
