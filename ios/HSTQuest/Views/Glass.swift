@@ -205,3 +205,23 @@ struct ActivityRing: View {
         .animation(.spring(response: 0.8, dampingFraction: 0.85), value: fraction)
     }
 }
+
+/// Indicador discreto de guardado: ProgressView del sistema y
+/// «Guardando…» en una cápsula de cristal, mientras el guardado
+/// viaja al servidor y llega su confirmación. No bloquea toques
+/// (quien lo presenta desactiva su interacción).
+struct SavingPill: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+                .tint(.orange)
+            Text("Guardando…")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.hstPrimary(0.85))
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+        .glassEffect(.regular, in: .capsule)
+        .accessibilityLabel("Guardando cambios")
+    }
+}

@@ -196,6 +196,11 @@ struct ExerciseMissionCard: View {
                         ForEach(0..<exercise.sets, id: \.self) { index in
                             SetToggleButton(
                                 done: index < checks.count && checks[index],
+                                pending: app.isSetPending(
+                                    session: session.idx,
+                                    exerciseId: exercise.id,
+                                    setIndex: index
+                                ),
                                 index: index
                             ) {
                                 Task {
@@ -235,33 +240,57 @@ struct ExerciseMissionCard: View {
     }
 }
 
-/// Botón de una serie: hecha o pendiente.
+/// Botón de una serie: pendiente, esperando confirmación o hecha.
+/// Al tocarlo, la espera vive en el propio botón —ProgressView del
+/// sistema y «Guardando…» sobre el cristal— y al confirmarse
+/// el servidor se queda Hecha con su check, sin desmarcarse en el
+/// camino. Todo SwiftUI y Liquid Glass del sistema, con la misma
+/// animación spring del resto de la app.
 struct SetToggleButton: View {
     var done: Bool
+    var pending: Bool
     var index: Int
     var action: () -> Void
 
     private var title: String {
-        done ? "Hecha" : "Serie \(index + 1)"
+        if pending { return "Guardando…" }
+        return done ? "Hecha" : "Serie \(index + 1)"
     }
 
     private var icon: String {
         done ? "checkmark.circle.fill" : "circle"
     }
 
-    private var tint: Color? {
-        done ? Color.orange : nil
+    private var accessibilityText: String {
+        if pending { return "Serie \(index + 1), guardando" }
+        return done ? "Serie \(index + 1), hecha" : "Serie \(index + 1), pendiente"
     }
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.subheadline.weight(.bold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
+            HStack(spacing: 7) {
+                if pending {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.orange)
+                        .transition(.scale.combined(with: .opacity))
+                } else {
+                    Image(systemName: icon)
+                        .symbolEffect(.bounce, value: done)
+                        .transition(.scale.combined(with: .opacity))
+                }
+                Text(title)
+                    .contentTransition(.opacity)
+            }
+            .font(.subheadline.weight(.bold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: pending)
+            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: done)
         }
         .buttonStyle(.glass)
-        .tint(tint)
+        .tint(done ? Color.orange : nil)
+        .accessibilityLabel(accessibilityText)
     }
 }
 

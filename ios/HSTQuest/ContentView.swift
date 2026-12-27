@@ -27,6 +27,18 @@ struct ContentView: View {
                     Tab("Ajustes", systemImage: "gearshape") { AjustesView() }
                 }
                 .tint(.orange)
+                .overlay(alignment: .bottom) {
+                    if app.isSaving {
+                        SavingPill()
+                            .allowsHitTesting(false)
+                            .padding(.bottom, 72)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .animation(
+                    .spring(response: 0.45, dampingFraction: 0.85),
+                    value: app.isSaving
+                )
             }
         }
         // Auto (nil) sigue el modo claro/oscuro del iPhone; Claro y

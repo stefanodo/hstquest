@@ -19,6 +19,15 @@ final class AppState {
         photos.sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
     }
     var loading = true
+    /// Guardado en curso o esperando su turno (coalescido): la
+    /// interfaz muestra un «Guardando…» discreto mientras viaja al
+    /// servidor y llega su confirmación, sin bloquear los toques.
+    var isSaving = false
+    /// Series tocadas cuya confirmación del servidor aún no ha
+    /// llegado: su botón muestra la espera en el propio botón y al
+    /// confirmarse se queda Hecha, sin desmarcarse en el camino.
+    var pendingSetKeys: Set<String> = []
+    private var pendingSetRevisions: [String: Int] = [:]
     var errorMessage: String?
     /// Preferencia de apariencia de este iPhone, aplicada al instante
     /// desde Ajustes y persistida en local (UserDefaults), como la
@@ -61,6 +70,7 @@ final class AppState {
         if var quest {
             quest.theme = theme
             self.quest = quest
+            markLocalChange()
             scheduleSave(silentOnFailure: true)
         }
     }
@@ -140,11 +150,33 @@ final class AppState {
     }
 
     func logout() async {
+        // Nada pendiente debe resucitar la aventura tras salir.
+        pendingSave?.cancel()
+        pendingSave = nil
+        isSaving = false
+        pendingSetKeys = []
+        pendingSetRevisions = [:]
+        markLocalChange()
         auth.signOutGoogle()
         try? await api.logout()
         user = nil
         quest = nil
         photos = []
+    }
+
+    func isSetPending(session: Int, exerciseId: String, setIndex: Int) -> Bool {
+        pendingSetKeys.contains("\(session)|\(exerciseId)|\(setIndex)")
+    }
+
+    /// La confirmación (o el fallo) de un guardado cierra la espera
+    /// de las series que viajaban en él; las tocadas después siguen
+    /// esperando la suya.
+    private func settlePendingSets(upTo revision: Int) {
+        let settled = pendingSetRevisions.filter { $0.value <= revision }.map(\.key)
+        for key in settled {
+            pendingSetRevisions.removeValue(forKey: key)
+            pendingSetKeys.remove(key)
+        }
     }
 
     func toggleSet(session: Int, exerciseId: String, setIndex: Int, sets: Int) async {
@@ -159,6 +191,10 @@ final class AppState {
         perExercise[exerciseId] = checks
         quest.progress.checks[key] = perExercise
         self.quest = quest
+        markLocalChange()
+        let pendingKey = "\(session)|\(exerciseId)|\(setIndex)"
+        pendingSetRevisions[pendingKey] = localRevision
+        pendingSetKeys.insert(pendingKey)
         scheduleSave()
     }
 
@@ -171,8 +207,29 @@ final class AppState {
     /// (marcar series), el aviso se conserva aunque después llegue
     /// un cambio silencioso (la apariencia) al mismo guardado.
     private var pendingSaveReportsFailure = false
+    /// Revisión de los cambios locales: cada toque o edición la
+    /// sube. Una respuesta del servidor solo se aplica si nadie ha
+    /// tocado nada desde que salió su PUT; si hay cambios más
+    /// nuevos, la respuesta vieja se descarta y manda lo local, que
+    /// ya tiene su guardado en camino. Sin esto, marcar una serie
+    /// mientras el PUT anterior viajaba hacía que su confirmación
+    /// pisara el toque y la serie se deseleccionara sola hasta que
+    /// el siguiente guardado lo estabilizaba.
+    private var localRevision = 0
+    /// Un solo PUT en vuelo: los guardados se serializan para que
+    /// una petición vieja nunca llegue al servidor después de una
+    /// nueva y la pise allí. Quien pide guardar durante el vuelo
+    /// deja la petición anotada y el bucle la atiende al terminar.
+    private var saveInFlight = false
+    private var saveQueued = false
+    private var queuedSaveReportsFailure = false
+
+    private func markLocalChange() {
+        localRevision += 1
+    }
 
     private func scheduleSave(silentOnFailure: Bool = false) {
+        isSaving = true
         pendingSaveReportsFailure = pendingSaveReportsFailure || !silentOnFailure
         pendingSave?.cancel()
         pendingSave = Task { [weak self] in
@@ -206,6 +263,7 @@ final class AppState {
             quest.regenStart = ISO8601DateFormatter().string(from: Date())
         }
         self.quest = quest
+        markLocalChange()
         await save()
         // Entrenamiento a Apple Health si está conectado; un fallo de
         // Salud nunca bloquea completar la sesión.
@@ -238,6 +296,7 @@ final class AppState {
             theme: effectiveTheme,
             createdAt: ISO8601DateFormatter().string(from: Date())
         )
+        markLocalChange()
         await save()
     }
 
@@ -258,10 +317,19 @@ final class AppState {
         quest.regenStart = nil
         quest.progress = Progress(current: 0, completed: [:], checks: [:])
         self.quest = quest
+        markLocalChange()
         await save()
     }
 
     func resetQuest() async {
+        // Un guardado coalescido pendiente resucitaría la aventura
+        // en el servidor justo después de borrarla.
+        pendingSave?.cancel()
+        pendingSave = nil
+        isSaving = false
+        pendingSetKeys = []
+        pendingSetRevisions = [:]
+        markLocalChange()
         do {
             try await api.deleteState()
             quest = nil
@@ -352,6 +420,7 @@ final class AppState {
             quest.regenStart = nil
         }
         self.quest = quest
+        markLocalChange()
         await save()
     }
 
@@ -362,6 +431,7 @@ final class AppState {
             date: ISO8601DateFormatter().string(from: Date()), kg: kg
         ))
         self.quest = quest
+        markLocalChange()
         await save()
         // Copia local en Apple Health si está conectado, sin duplicar.
         return await health.saveWeight(kg: kg)
@@ -371,22 +441,75 @@ final class AppState {
     /// la cuenta: es una preferencia local ya aplicada y persistida,
     /// y un fallo de red no debe convertirse en alerta. El resto de
     /// guardados avisa como siempre.
+    ///
+    /// Fiabilidad del marcado: un solo PUT en vuelo (serializado) y
+    /// la respuesta solo se aplica si la revisión local no ha
+    /// cambiado desde que salió la petición. Un toque durante el
+    /// vuelo sube la revisión, así que la confirmación vieja no
+    /// puede desmarcar la serie; lo local manda y su guardado ya
+    /// está coalescido o encolado detrás de este.
     private func save(silentOnFailure: Bool = false) async {
+        let reportsFailure = !silentOnFailure || pendingSaveReportsFailure
         pendingSave?.cancel()
         pendingSave = nil
         pendingSaveReportsFailure = false
-        guard let quest else { return }
-        do {
-            self.quest = try await api.saveState(quest) ?? quest
-            applyLocalThemeToQuest()
-        } catch is CancellationError {
-            // Cancelado por un guardado más nuevo: no es un error.
+        guard quest != nil else {
+            isSaving = false
             return
-        } catch {
-            if !silentOnFailure {
-                errorMessage = error.localizedDescription
-            }
         }
+        isSaving = true
+        if saveInFlight {
+            // Ya hay un PUT viajando: este guardado queda encolado y
+            // el bucle en vuelo lo atiende con el estado más nuevo
+            // en cuanto el servidor confirme el anterior.
+            saveQueued = true
+            queuedSaveReportsFailure = queuedSaveReportsFailure || reportsFailure
+            return
+        }
+        saveInFlight = true
+        var currentReportsFailure = reportsFailure
+        while true {
+            guard let snapshot = quest else { break }
+            let revisionAtStart = localRevision
+            do {
+                let confirmed = try await api.saveState(snapshot)
+                settlePendingSets(upTo: revisionAtStart)
+                if localRevision == revisionAtStart {
+                    // Nadie tocó nada durante el vuelo: la
+                    // confirmación del servidor es el estado bueno.
+                    quest = confirmed ?? snapshot
+                    applyLocalThemeToQuest()
+                }
+                // Con cambios más nuevos, la respuesta vieja se
+                // descarta: aplicar pisaría toques posteriores.
+            } catch is CancellationError {
+                // Cancelado: no es un error ni una alerta.
+                settlePendingSets(upTo: revisionAtStart)
+                break
+            } catch {
+                settlePendingSets(upTo: revisionAtStart)
+                if currentReportsFailure {
+                    errorMessage = error.localizedDescription
+                }
+                // Si durante el vuelo llegaron cambios que pidieron
+                // guardar, se intenta una vez con el estado nuevo;
+                // si no, el fallo ya quedó avisado (o era silencioso).
+                if !saveQueued { break }
+            }
+            if saveQueued {
+                saveQueued = false
+                currentReportsFailure = queuedSaveReportsFailure
+                queuedSaveReportsFailure = false
+                continue
+            }
+            break
+        }
+        saveInFlight = false
+        saveQueued = false
+        queuedSaveReportsFailure = false
+        // Si queda un guardado coalescido esperando su turno, el
+        // indicador sigue hasta que ese también confirme.
+        isSaving = pendingSave != nil
     }
 
     func assetURL(_ path: String?) -> URL? { api.assetURL(path) }

@@ -565,7 +565,7 @@ test("Misión y foto descompuestas: el type-checker no se ahoga", () => {
   }
   assert.doesNotMatch(mision, /\.tint\(done \? \.orange : nil\)/);
   assert.doesNotMatch(mision, /else if case \.failed/);
-  assert.match(mision, /private var tint: Color\?/);
+  assert.match(mision, /\.tint\(done \? Color\.orange : nil\)/);
   assert.match(mision, /private var completeTitle: String/);
   assert.match(mision, /private var detail: String/);
   const flow = read("ios/HSTQuest/Views/ProgressPhotoFlow.swift");
@@ -601,7 +601,7 @@ test("apariencia local sin alerta de red y PhotosPicker sin captura aislada", ()
   assert.match(state, /func previewTheme\(_ theme: String\) \{[^}]*persistLocalTheme\(theme\)/s);
   assert.match(state, /scheduleSave\(silentOnFailure: true\)/);
   assert.match(state, /func save\(silentOnFailure: Bool = false\)/);
-  assert.match(state, /if !silentOnFailure \{\s*errorMessage = error\.localizedDescription/);
+  assert.match(state, /if currentReportsFailure \{\s*errorMessage = error\.localizedDescription/);
   // Un cambio que sí debe avisar (marcar series) conserva su aviso
   // aunque la apariencia se sume al mismo guardado coalescido.
   assert.match(state, /pendingSaveReportsFailure = pendingSaveReportsFailure \|\| !silentOnFailure/);
@@ -639,4 +639,54 @@ test("apariencia local sin alerta de red y PhotosPicker sin captura aislada", ()
   );
   assert.doesNotMatch(pickerLabel, /app\.user/);
   assert.doesNotMatch(pickerLabel, /uploadingPhoto \?/);
+});
+
+test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el botón", () => {
+  // Fallo real en el iPhone de Stefano (27 dic 2026): al tocar
+  // «Hecha», a veces la serie se deseleccionaba sola hasta
+  // estabilizarse. Era la confirmación del servidor: save()
+  // aplicaba la respuesta del PUT sobre el estado local, así que
+  // un toque hecho mientras ese PUT viajaba quedaba pisado por la
+  // respuesta vieja. Además podían viajar varios PUT a la vez y
+  // llegar al servidor fuera de orden. Ahora cada cambio local
+  // sube una revisión, un solo PUT viaja en vuelo (los demás se
+  // encolan) y la respuesta solo se aplica si nadie tocó nada
+  // desde que salió la petición; con cambios más nuevos se
+  // descarta y manda lo local. La espera se ve en el propio botón
+  // de la serie —ProgressView del sistema y «Guardando…» sobre
+  // Liquid Glass— y al confirmarse se queda Hecha; un indicador
+  // «Guardando…» discreto cubre el resto de guardados sin
+  // bloquear toques.
+  const state = read("ios/HSTQuest/AppState.swift");
+  assert.match(state, /private var localRevision = 0/);
+  assert.match(state, /private func markLocalChange\(\) \{\s*localRevision \+= 1/);
+  assert.match(state, /let revisionAtStart = localRevision/);
+  assert.match(state, /if localRevision == revisionAtStart \{\s*\/\/ Nadie tocó nada durante el vuelo/);
+  assert.doesNotMatch(state, /self\.quest = try await api\.saveState/);
+  assert.match(state, /private var saveInFlight = false/);
+  assert.match(state, /if saveInFlight \{\s*\/\/ Ya hay un PUT viajando/);
+  assert.match(state, /saveQueued = true/);
+  assert.match(state, /while true \{\s*guard let snapshot = quest else \{ break \}/);
+  // La serie tocada queda marcada al instante y su espera se
+  // cierra con la confirmación que la llevaba, no antes.
+  assert.match(state, /var pendingSetKeys: Set<String> = \[\]/);
+  assert.match(state, /pendingSetRevisions\[pendingKey\] = localRevision/);
+  assert.match(state, /func isSetPending\(session: Int, exerciseId: String, setIndex: Int\) -> Bool/);
+  assert.match(state, /settlePendingSets\(upTo: revisionAtStart\)/);
+  assert.match(state, /var isSaving = false/);
+  assert.match(state, /isSaving = pendingSave != nil/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /pending: app\.isSetPending\(/);
+  assert.match(mision, /struct SetToggleButton: View \{\s*var done: Bool\s*var pending: Bool/);
+  assert.match(mision, /if pending \{ return "Guardando…" \}/);
+  assert.match(mision, /ProgressView\(\)\s*\.controlSize\(\.small\)/);
+  assert.match(mision, /\.symbolEffect\(\.bounce, value: done\)/);
+  assert.match(mision, /\.buttonStyle\(\.glass\)/);
+  const content = read("ios/HSTQuest/ContentView.swift");
+  assert.match(content, /if app\.isSaving \{\s*SavingPill\(\)/);
+  assert.match(content, /\.allowsHitTesting\(false\)/);
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /struct SavingPill: View/);
+  assert.match(glass, /Text\("Guardando…"\)/);
+  assert.match(glass, /\.glassEffect\(\.regular, in: \.capsule\)/);
 });

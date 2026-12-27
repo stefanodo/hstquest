@@ -29,6 +29,21 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Marcado de series fiable y espera en el propio botón**
+  (`develop`): al tocar «Hecha», a veces la serie se deseleccionaba
+  sola hasta estabilizarse. Era la confirmación del servidor: la
+  respuesta del PUT se aplicaba sobre el estado local y pisaba los
+  toques hechos mientras viajaba, y podían viajar varios PUT que
+  llegaran fuera de orden. Ahora cada cambio local sube una
+  revisión, un solo PUT viaja en vuelo (los demás guardados se
+  encolan) y la respuesta solo se aplica si nadie tocó nada desde
+  que salió la petición; con cambios más nuevos se descarta y
+  manda lo local, que ya tiene su guardado en camino. La serie se
+  queda marcada al instante y la espera vive en su propio botón
+  —ProgressView del sistema y «Guardando…» sobre Liquid Glass, con
+  spring y check que rebota al confirmarse— hasta quedarse Hecha;
+  un indicador «Guardando…» discreto cubre el resto de guardados
+  sin bloquear toques. Suite web en **241 tests**.
 - **Guardado iOS que se cancelaba a sí mismo, apariencia local y
   aviso de concurrencia** (`develop`): al marcar una serie como
   Hecha o cambiar de oscuro a claro saltaba «Algo no salió: Sin
