@@ -482,11 +482,15 @@ final class AppState {
             photos = (photos.filter { $0.id != photo.id } + [photo])
                 .sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
             // La sexta foto sella Archivo vivo con la fecha de hoy.
-            if var quest {
-                let before = quest.medals
-                stampMedals(in: &quest)
-                if quest.medals != before {
-                    self.quest = quest
+            // Se relee el estado actual (el guard inicial ya
+            // desempaquetó `quest`, así que un `if var quest`
+            // intentaba desempaquetar un no-opcional y no compilaba;
+            // y tras el await el estado pudo cambiar).
+            if var current = self.quest {
+                let before = current.medals
+                stampMedals(in: &current)
+                if current.medals != before {
+                    self.quest = current
                     markLocalChange()
                     scheduleSave(silentOnFailure: true)
                 }

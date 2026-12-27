@@ -983,6 +983,13 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   const state = read("ios/HSTQuest/AppState.swift");
   assert.match(state, /stampMedals\(in: &quest\)/);
   assert.match(state, /backfillMedals\(\)/);
+  // Xcode de Stefano: «Initializer for conditional binding must
+  // have Optional type, not QuestState» en uploadProgressPhoto.
+  // El guard inicial ya desempaqueta `quest`; sellar la medalla
+  // relee el estado actual en vez de desempaquetar otra vez.
+  const upload = state.slice(state.indexOf("func uploadProgressPhoto"));
+  assert.match(upload, /if var current = self\.quest/);
+  assert.doesNotMatch(upload.slice(0, upload.indexOf("func deleteProgressPhoto")), /if var quest \{/);
   const readme = read("README.md");
   assert.match(readme, /\*\*Medallas 3D\*\*/);
   assert.match(readme, /canto liso/i);
