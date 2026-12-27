@@ -29,6 +29,13 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Compilación iOS de HeroeView** (`develop`): faltaba cerrar el
+  `else` del archivo fotográfico en `progressPhotos` y `photoTile`,
+  `weightSection` y el resto de miembros quedaban dentro del cuerpo
+  de la propiedad, con la cascada de errores de Xcode («private» en
+  ámbito local, `photoViewer` fuera de ámbito y avisos derivados).
+  Test nuevo de balance de llaves para todo el Swift en el mismo
+  commit. Suite web en **238 tests**.
 - **Foto de progreso con preview en iOS** (`develop`): al completar
   una sesión, la celebración muestra la preview de la foto antes de
   guardarla, con Guardar, Elegir otra y Omitir, igual que el flujo de

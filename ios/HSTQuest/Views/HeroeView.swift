@@ -262,6 +262,7 @@ struct HeroeView: View {
                                 .foregroundStyle(Color.hstPrimary(0.62))
                         }
                     }
+                }
             }
         }
     }

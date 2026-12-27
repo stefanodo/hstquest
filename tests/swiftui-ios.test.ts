@@ -5,7 +5,7 @@
  */
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const exists = (path: string) => existsSync(new URL(`../${path}`, import.meta.url));
@@ -457,4 +457,85 @@ test("subidas de foto por debajo del límite del servidor, sin 413", () => {
   const api = read("ios/HSTQuest/Services/APIClient.swift");
   assert.match(api, /status == 413/);
   assert.match(api, /La foto es demasiado grande para subirla/);
+});
+
+test("llaves balanceadas en todo el Swift: ningún miembro queda en ámbito local", () => {
+  // Error real en Xcode: faltaba cerrar el `else` del archivo
+  // fotográfico en HeroeView.progressPhotos y photoTile,
+  // weightSection y el resto quedaron dentro del cuerpo de la
+  // propiedad: «Attribute 'private' can only be used in a non-local
+  // scope», «Cannot find 'photoViewer' in scope» y demás errores en
+  // cascada. Sin Xcode en este entorno, el balance de llaves de cada
+  // archivo Swift se verifica aquí, ignorando cadenas (con su
+  // interpolación) y comentarios.
+  const swiftFiles = readdirSync(new URL("../ios", import.meta.url), {
+    recursive: true,
+  })
+    .map(String)
+    .filter((path) => path.endsWith(".swift"));
+  assert.ok(swiftFiles.length >= 18, swiftFiles.join(", "));
+  for (const file of swiftFiles) {
+    const source = read(`ios/${file}`);
+    let depth = 0;
+    let mode: "code" | "string" | "multiline" = "code";
+    const interpolation: { parens: number; multiline: boolean }[] = [];
+    for (let i = 0; i < source.length; i += 1) {
+      const char = source[i];
+      const next = source[i + 1] ?? "";
+      if (mode === "code") {
+        if (char === "/" && next === "/") {
+          while (i < source.length && source[i] !== "\n") i += 1;
+        } else if (char === "/" && next === "*") {
+          let nested = 1;
+          i += 2;
+          while (i < source.length && nested > 0) {
+            if (source.startsWith("/*", i)) { nested += 1; i += 2; }
+            else if (source.startsWith("*/", i)) { nested -= 1; i += 2; }
+            else i += 1;
+          }
+          i -= 1;
+        } else if (source.startsWith('"""', i)) {
+          mode = "multiline";
+          i += 2;
+        } else if (char === '"') {
+          mode = "string";
+        } else if (char === "(" && interpolation.length > 0) {
+          interpolation[interpolation.length - 1].parens += 1;
+        } else if (char === ")" && interpolation.length > 0) {
+          const top = interpolation[interpolation.length - 1];
+          top.parens -= 1;
+          if (top.parens === 0) {
+            interpolation.pop();
+            mode = top.multiline ? "multiline" : "string";
+          }
+        } else if (char === "{") {
+          depth += 1;
+        } else if (char === "}") {
+          depth -= 1;
+          assert.ok(depth >= 0, `${file}: llave de cierre de más`);
+        }
+      } else {
+        if (char === "\\" && next === "(") {
+          interpolation.push({ parens: 1, multiline: mode === "multiline" });
+          mode = "code";
+          i += 1;
+        } else if (char === "\\") {
+          i += 1;
+        } else if (mode === "multiline" && source.startsWith('"""', i)) {
+          mode = "code";
+          i += 2;
+        } else if (mode === "string" && char === '"') {
+          mode = "code";
+        }
+      }
+    }
+    assert.equal(depth, 0, `${file}: quedan ${depth} llaves sin cerrar`);
+    assert.equal(mode, "code", `${file}: cadena sin cerrar`);
+  }
+  // Y el miembro que la cascada dejaba fuera de ámbito vuelve a ser
+  // miembro del struct, tras progressPhotos ya cerrado.
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /\n    private func photoTile\(/);
+  assert.match(heroe, /\n    private var weightSection/);
+  assert.match(heroe, /\n    private func photoViewer\(start: Int\)/);
 });
