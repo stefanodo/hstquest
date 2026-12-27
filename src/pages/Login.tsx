@@ -11,7 +11,15 @@ declare global {
     google?: {
       accounts: {
         id: {
-          initialize: (cfg: { client_id: string; callback: (r: { credential: string }) => void }) => void;
+          initialize: (cfg: {
+            client_id: string;
+            callback: (r: { credential: string }) => void;
+            ux_mode?: "popup" | "redirect";
+            use_fedcm_for_button?: boolean;
+            itp_support?: boolean;
+            auto_select?: boolean;
+            error_callback?: (err: { type?: string; message?: string }) => void;
+          }) => void;
           renderButton: (el: HTMLElement, cfg: Record<string, unknown>) => void;
         };
       };
@@ -60,8 +68,31 @@ export const Login = observer(function Login() {
     let cancelled = false;
     const render = () => {
       if (cancelled || !window.google || !googleBtn.current) return;
+      /*
+       * Escritorio (27 dic 2026): en el móvil el login funcionaba y en
+       * el ordenador pulsar «Continuar con Google» no abría el selector
+       * de cuenta. Con la configuración por defecto el botón depende de
+       * un popup de accounts.google.com, que en escritorio puede quedar
+       * bloqueado en silencio (bloqueador de popups, cookies de terceros
+       * o extensiones). Con `use_fedcm_for_button` Chrome de escritorio
+       * muestra el selector de cuentas del propio navegador (FedCM),
+       * sin popup que bloquear; donde FedCM no existe (Safari, Firefox)
+       * GIS cae al popup de siempre, e `itp_support` mejora ese flujo en
+       * navegadores con ITP. Si aun así falla, `error_callback` avisa
+       * con un toast en vez de dejar el clic en silencio.
+       */
       window.google.accounts.id.initialize({
         client_id: clientId,
+        ux_mode: "popup",
+        use_fedcm_for_button: true,
+        itp_support: true,
+        auto_select: false,
+        error_callback: () => {
+          toast(
+            "err",
+            "Google no pudo abrir el selector de cuenta. Permite las ventanas emergentes para este sitio y vuelve a intentarlo."
+          );
+        },
         callback: async ({ credential }) => {
           setBusy(true);
           try {

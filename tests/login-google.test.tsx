@@ -85,7 +85,15 @@ describe("Botón de Google en /login", () => {
       script.dispatchEvent(new Event("load"));
     });
     expect(g.initialize).toHaveBeenCalledWith(
-      expect.objectContaining({ client_id: CLIENT_ID })
+      expect.objectContaining({
+        client_id: CLIENT_ID,
+        // Escritorio: selector FedCM del navegador en vez de depender
+        // solo del popup; ITP para Safari/Firefox; sin auto-selección.
+        ux_mode: "popup",
+        use_fedcm_for_button: true,
+        itp_support: true,
+        auto_select: false,
+      })
     );
     expect(g.renderButton).toHaveBeenCalledTimes(1);
     expect(g.renderButton.mock.calls[0][1]).toMatchObject({ text: "continue_with", locale: "es" });
@@ -101,6 +109,25 @@ describe("Botón de Google en /login", () => {
     renderLogin(store);
     await waitFor(() => expect(g.renderButton).toHaveBeenCalledTimes(1));
     expect(document.getElementById("google-gsi-client")).toBeNull();
+    store.ui.dispose();
+  });
+
+  test("si Google no puede abrir el selector, avisa en vez de silencio", async () => {
+    const g = googleMock();
+    (window as { google?: unknown }).google = g.api;
+    const store = new RootStore();
+    store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+    store.auth.loading = false;
+    renderLogin(store);
+    await waitFor(() => expect(g.initialize).toHaveBeenCalledTimes(1));
+    const cfg = g.initialize.mock.calls[0][0] as {
+      error_callback?: (err: { type?: string }) => void;
+    };
+    expect(typeof cfg.error_callback).toBe("function");
+    act(() => cfg.error_callback!({ type: "popup_failed_to_open" }));
+    expect(
+      await screen.findByText(/Google no pudo abrir el selector de cuenta/)
+    ).toBeTruthy();
     store.ui.dispose();
   });
 });
