@@ -124,21 +124,84 @@ test("icono versionado en el repo: AppIcon.icon sin paso de generación", () => 
   // es ahora un paquete Icon Composer (icon.json + capa SVG, texto),
   // con el Liquid Glass del sistema y sin generar nada antes de Run.
   const icon = JSON.parse(read("ios/HSTQuest/AppIcon.icon/icon.json")) as {
-    groups: { layers: { "image-name": string; glass: boolean }[] }[];
+    groups: {
+      layers: {
+        "image-name-specializations": { appearance?: string; value: string }[];
+        glass: boolean;
+      }[];
+    }[];
     "supported-platforms": { squares: string };
   };
   assert.equal(icon["supported-platforms"].squares, "shared");
   const layer = icon.groups[0].layers[0];
   assert.equal(layer.glass, true);
-  assert.equal(exists(`ios/HSTQuest/AppIcon.icon/Assets/${layer["image-name"]}`), true);
-  const ring = read(`ios/HSTQuest/AppIcon.icon/Assets/${layer["image-name"]}`);
-  assert.match(ring, /viewBox="0 0 1024 1024"/);
-  assert.doesNotMatch(ring, /<rect/);
+  for (const spec of layer["image-name-specializations"]) {
+    assert.equal(exists(`ios/HSTQuest/AppIcon.icon/Assets/${spec.value}`), true);
+    const ring = read(`ios/HSTQuest/AppIcon.icon/Assets/${spec.value}`);
+    assert.match(ring, /viewBox="0 0 1024 1024"/);
+    assert.doesNotMatch(ring, /<rect/);
+  }
   // Sin appiconset clásico ni PNG ignorado: nada que generar al clonar.
   assert.equal(exists("ios/HSTQuest/Assets.xcassets/AppIcon.appiconset"), false);
   assert.doesNotMatch(read("ios/.gitignore"), /AppIcon-1024/);
   const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
   assert.equal(pbx.match(/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/g)?.length, 2);
+});
+
+test("icono iOS claro predeterminado y oscuro con el diseño anterior", () => {
+  // Stefano pidió que el icono siga el modo del sistema: la variante
+  // clara es la predeterminada (entrada sin appearance, coherente con
+  // el fondo ambiental claro de la app) y el diseño oscuro anterior
+  // pasa a ser la especialización dark, ya no automatic. Sin fill ni
+  // image-name planos: en Icon Composer la clave plana sombrea a las
+  // especializaciones y la variante oscura no se aplicaría.
+  const icon = JSON.parse(read("ios/HSTQuest/AppIcon.icon/icon.json")) as {
+    fill?: unknown;
+    "fill-specializations": {
+      appearance?: string;
+      value: { solid?: string; "linear-gradient"?: string[] } | string;
+    }[];
+    groups: {
+      layers: {
+        "image-name"?: string;
+        "image-name-specializations": { appearance?: string; value: string }[];
+      }[];
+    }[];
+  };
+  assert.equal(icon.fill, undefined);
+  assert.deepEqual(icon["fill-specializations"], [
+    {
+      value: {
+        "linear-gradient": [
+          "srgb:1.00000,0.94000,0.86000,1.00000",
+          "srgb:0.86000,0.94000,1.00000,1.00000",
+        ],
+      },
+    },
+    {
+      appearance: "dark",
+      value: { solid: "srgb:0.04314,0.05490,0.10196,1.00000" },
+    },
+  ]);
+  const layer = icon.groups[0].layers[0];
+  assert.equal(layer["image-name"], undefined);
+  assert.deepEqual(layer["image-name-specializations"], [
+    { value: "ring-light.svg" },
+    { appearance: "dark", value: "ring.svg" },
+  ]);
+  // Anillo claro con paradas más profundas para contrastar sobre el
+  // fondo claro; el oscuro conserva el degradado original del favicon.
+  const light = read("ios/HSTQuest/AppIcon.icon/Assets/ring-light.svg");
+  assert.match(light, /#f59e0b/);
+  assert.match(light, /#e85d04/);
+  const dark = read("ios/HSTQuest/AppIcon.icon/Assets/ring.svg");
+  assert.match(dark, /#ffd23e/);
+  assert.match(dark, /#ff7a00/);
+  const script = read("scripts/generate-ios-assets.mjs");
+  assert.match(script, /ring-light\.svg/);
+  const readme = read("README.md");
+  assert.match(readme, /variante clara es la\s*predeterminada/);
+  assert.match(readme, /modo del sistema/);
 });
 
 test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.plist", () => {
@@ -688,7 +751,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /243 tests/);
+  assert.match(readme, /244 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

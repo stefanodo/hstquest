@@ -11,6 +11,17 @@ correcciones, respectivamente.
 
 ### Mejorado
 
+- **Icono iOS claro predeterminado y oscuro según el sistema**
+  (`develop`): el icono era el diseño oscuro por defecto y no
+  reflejaba el modo del iPhone. Ahora la variante clara es la
+  predeterminada en Icon Composer (fondo degradado crema a azul,
+  coherente con el fondo ambiental claro de la app, y anillo con
+  paradas más profundas para contrastar) y el diseño anterior
+  pasa a ser la especialización oscura explícita sobre azul tinta,
+  ya no `automatic`. Sin `fill` ni `image-name` planos en
+  `icon.json`, porque la clave plana sombrea a las
+  especializaciones. Suite web en **244 tests**.
+
 - **Asa de arrastre en las hojas iOS** (`develop`): la ventana
   emergente de detalle de sesión no llevaba el diseño recomendado
   de SwiftUI, la rayita arriba que avisa de que se puede arrastrar

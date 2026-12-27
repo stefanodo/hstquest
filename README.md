@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 243 tests con umbrales de
+Docker, despliegue continuo y una suite de 244 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -103,7 +103,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 243 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 244 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -346,16 +346,16 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (243 tests) |
+| `npm test` | Suite completa de Vitest (244 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
-| `npm run ios:assets` | Regenera la capa SVG del icono iOS desde `resources/icon.svg` |
+| `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
 | `npm run ios:open` | Abre el proyecto iOS SwiftUI en Xcode (solo Mac) |
 
 ## Tests y cobertura
 
 ```bash
-npm test           # 243 tests
+npm test           # 244 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -487,7 +487,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                243 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                244 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -543,10 +543,16 @@ Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
   momento. Con cuenta gratuita en un iPhone propio todavía se puede
   ajustar.
 - **Icono** Liquid Glass de Icon Composer (`ios/HSTQuest/AppIcon.icon`,
-  `icon.json` + capa SVG del mismo anillo degradado del favicon),
+  `icon.json` + capas SVG del mismo anillo degradado del favicon),
   versionado en el repo: clonar y ejecutar no necesita generar nada.
-  `npm run ios:assets` solo regenera la capa si cambia
-  `resources/icon.svg`.
+  Sigue el modo del sistema del iPhone: la variante clara es la
+  predeterminada (fondo degradado crema a azul del modo claro de la
+  app y anillo con paradas más profundas para contrastar) y la
+  oscura conserva el diseño anterior sobre azul tinta. En
+  `icon.json` son `fill-specializations` e
+  `image-name-specializations` sin clave plana, porque la plana
+  sombrearía a las especializaciones. `npm run ios:assets` solo
+  regenera las capas si cambia `resources/icon.svg`.
 - Permisos de cámara, fototeca y Apple Health declarados en
   `Info.plist`.
 
