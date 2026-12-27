@@ -1,42 +1,413 @@
 # HST Quest
 
-App gamificada del método **HST (Hypertrophy-Specific Training)** de Bryan Haycock: ciclo full-body
-3×/semana, bloques de 15/10/5 repeticiones con escalera de kilos del 70% al 100% hasta el jefe RM,
-bloque opcional de negativas, fase de regeneración (desacondicionamiento de 9–14 días) y reinicio
-con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, racha semanal, widget
-«Actividad» estilo Salud de Apple y diseño Liquid Glass.
+**Versión actual: v1.0.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
+[API y Swagger](https://hst-quest.vercel.app/api/docs) ·
+[Changelog](CHANGELOG.md)
 
-**En vivo:** https://hst-quest.vercel.app · **API + Swagger:** https://hst-quest.vercel.app/api/docs
+Aplicación web gamificada del método **HST (Hypertrophy-Specific Training)** de
+Bryan Haycock. Convierte un ciclo de hipertrofia de 6–8 semanas en una aventura
+con mapa, misiones diarias, XP, niveles y medallas, sin perder el rigor del
+método: cargas calculadas sesión a sesión, progresión automática entre ciclos y
+fase de regeneración obligatoria.
+
+Proyecto full-stack de principio a fin —frontend React, backend Express con
+contrato OpenAPI, autenticación real con Google, persistencia en la nube,
+Docker, despliegue continuo y una suite de 156 tests con umbrales de
+cobertura— construido como producto real en producción y escaparate técnico.
+
+## Tabla de contenidos
+
+- [El método HST](#el-método-hst)
+- [Qué hace la app](#qué-hace-la-app)
+- [Stack](#stack)
+- [Arquitectura](#arquitectura)
+- [Decisiones técnicas](#decisiones-técnicas)
+- [API](#api)
+- [Autenticación y foto del héroe](#autenticación-y-foto-del-héroe)
+- [Desarrollo local](#desarrollo-local)
+- [Variables de entorno](#variables-de-entorno)
+- [Scripts](#scripts)
+- [Tests y cobertura](#tests-y-cobertura)
+- [Seguridad](#seguridad)
+- [Despliegue](#despliegue)
+- [Versionado y releases](#versionado-y-releases)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Roadmap](#roadmap)
+- [Licencia](#licencia)
+
+## El método HST
+
+HST es un método de hipertrofia basado en ciclos completos, no en sesiones
+sueltas:
+
+- Entrenamiento **full-body 3 veces por semana**, 1–2 series por ejercicio
+  (la app permite elegir 1, 2 o 3), subiendo la carga en cada sesión.
+- Bloques de dos semanas por rango de repeticiones: **15, 10 y 5**, con una
+  escalera del 70 % al 100 % que culmina en el máximo del bloque (15RM, 10RM
+  y 5RM) en la sexta sesión.
+- Bloque opcional de **negativas** (semanas 7–8) y variante corta 10/5.
+- **Desacondicionamiento estratégico**: 9–14 días de descanso total para que
+  el músculo recupere sensibilidad a cargas menores.
+- Al reiniciar, los máximos suben **+2,5 kg en tren superior y +5 kg en tren
+  inferior** y la escalera vuelve a empezar, más arriba.
+
+## Qué hace la app
+
+- **Configuración del héroe y del ciclo**: ejercicios con sus máximos
+  15RM/10RM/5RM, variante completa o corta, negativas sí/no, días de
+  regeneración y series por ejercicio, con un ejemplo incluido para empezar.
+- **Mapa del ciclo** con nodos de sesión y «jefes RM» al final de cada bloque.
+- **Misión del día** con los kilos exactos de la escalera y series marcables
+  que se guardan en el servidor asociadas a tu cuenta.
+- **Gamificación**: XP, niveles, medallas, racha semanal y celebración al
+  completar cada sesión.
+- **Widget «Actividad»** estilo Salud de Apple: tres anillos animados
+  (ciclo, semana y nivel/XP) y gráfico animado Semana · Ciclo · Peso,
+  calculado desde las sesiones y registros reales.
+- **Héroe**: nivel, medallas, historial y registro manual de peso corporal
+  con su curva; foto del héroe propia o la de tu cuenta de Google.
+- **Regeneración y continuidad**: cuenta atrás del descanso y arranque del
+  ciclo siguiente con los máximos incrementados, conservando progreso, XP y
+  medallas. Reiniciar de cero es una acción separada y explícita.
+- **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
+  especulares, fondo ambiental, navegación flotante, cajas alineadas a un
+  mismo margen y modos claro y oscuro.
 
 ## Stack
 
 | Capa | Tecnología |
 | --- | --- |
 | Frontend | React 19 + Vite + TypeScript, diseño Liquid Glass propio |
-| Estado frontend | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio con `computed` y reacciones; hooks propios (`useLocalStorage`, `useMediaQuery`, `useOnlineStatus`, `useDebouncedCallback`) |
-| Rutas | **React Router**: páginas por ruta con **lazy loading** (`React.lazy` + `Suspense`, bundle dividido por ruta), rutas protegidas y menú de navegación como componente |
-| Componentes | **Radix UI** (primitivas accesibles): Toast para notificaciones flotantes, Dialog para la hoja de sesión y la celebración, Switch y Slider en la configuración. Animaciones con **CSS puro** (`translate3d` + opacity, easing suave, `prefers-reduced-motion`): sin librería de animación, el centrado de la hoja vive fuera de `transform` para que la entrada no salte |
-| Backend | Node + Express + TypeScript, endpoints REST con **DTOs validados con Zod 4** |
-| Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
-| Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
-| Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
-| Foto del héroe | Subida securizada y optimizada: recorte cuadrado y compresión en el navegador, validación por **magic bytes** y re-codificación a **WebP 512×512 sin EXIF** con **sharp** en el servidor, guardada en privado por cuenta |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 150 tests, cobertura medida con umbrales ≥80% |
-| Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
-| Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
+| Estado | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio, `computed`, reacciones `autorun`; hooks propios |
+| Rutas | **React Router** con rutas protegidas y **lazy loading** por página (`React.lazy` + `Suspense`) |
+| Componentes | **Radix UI** (primitivas accesibles): Toast, Dialog, Switch, Slider, Label; animaciones CSS puras |
+| Backend | Node + Express + TypeScript, REST con **DTOs validados con Zod 4** |
+| Contrato API | **Swagger / OpenAPI 3** generado desde los DTOs; tipos del frontend generados con **openapi-typescript** |
+| Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
+| Foto del héroe | Recorte y compresión en el navegador; validación por **magic bytes** y re-codificación a WebP 512×512 sin EXIF con **sharp** |
+| Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
+| Tests | **Vitest** + Testing Library + cobertura v8: 156 tests, umbrales ≥ 80 % |
+| Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
+
+```mermaid
+flowchart LR
+  subgraph Cliente
+    UI[React 19 + MobX + React Router]
+  end
+  subgraph Servidor
+    API[Express + DTOs Zod 4]
+    OAS[OpenAPI / Swagger]
+    REPO[Repository]
+  end
+  UI -->|REST tipado, cookie de sesión| API
+  API --> REPO
+  REPO --> BLOB[(Vercel Blob privado)]
+  REPO --> FILE[(Archivo JSON / Docker)]
+  API -. genera .-> OAS
+  OAS -. codegen de tipos .-> UI
+  UI -->|ID token| GOOGLE[Google Identity Services]
+  API -->|verifica firma| JWKS[JWKS de Google]
+```
+
+El mismo código Express corre en los dos entornos: en Vercel como funciones
+serverless (`api/*.ts`, una entrada por ruta) y en Docker/local como servidor
+único que también sirve el frontend compilado. Docker no corre en Vercel; es
+la vía para local o cualquier host con Docker.
+
+### Estado: MobX + hooks
+
+El estado compartido vive en **stores MobX por dominio** (`src/stores/`),
+inyectadas con contexto React y consumidas con el hook tipado `useStores()`;
+los componentes que leen observables se envuelven en `observer`.
+
+| Store | Qué guarda | Derivados / reacciones |
+| --- | --- | --- |
+| `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
+| `QuestStore` | Estado de la aventura y sincronización con el servidor (debounce 350 ms) | `computed`: sesiones, bloques, nivel, racha, medallas, misión actual, % del ciclo |
+| `UiStore` | Tema, gráfico del widget, hoja de sesión, celebración | `autorun`: persiste preferencias en `localStorage`, aplica el tema, sincroniza entre pestañas |
+| `ToastStore` | Notificaciones flotantes (Radix Toast solo pinta) | — |
+| `RootStore` | Raíz: crea las stores y las conecta por callbacks (guardado → toast, 401 → cerrar sesión) | `logout()` coordinado |
+
+**Criterio `useState` frente a MobX:** si el estado lo leen varias pantallas,
+sobrevive a la navegación o tiene derivados que otros calculan, va a una
+store. Si es efímero y de un solo componente —el borrador del formulario, el
+peso tecleado, el `busy` del login, la animación de los anillos— se queda en
+`useState`, que es donde menos ceremonia cuesta.
+
+Hooks propios (`src/hooks/`), todos usados de verdad: `useLocalStorage<T>`
+tipado, tolerante a valores corruptos y sincronizado entre pestañas;
+`useMediaQuery`/`useIsMobile`; `useOnlineStatus` con aviso al perder o
+recuperar la conexión; `useDebouncedCallback` con cancelación.
+
+### Rutas y lazy loading
+
+| Ruta | Página | Acceso |
+| --- | --- | --- |
+| `/login` | Acceso con Google | Pública |
+| `/mapa` | Mapa del ciclo y widget Actividad | Protegida |
+| `/mision` | Misión del día | Protegida |
+| `/heroe` | Nivel, medallas, foto y peso | Protegida |
+| `/ajustes` | Cuenta, ciclo, ejercicios y versión | Protegida |
+| `/` y cualquier otra | Redirige a `/mapa` | — |
+
+`RequireAuth` redirige a `/login` sin sesión conservando el destino para
+volver tras entrar; con sesión, `/login` redirige a `/mapa`. Sin quest
+creada, cualquier ruta protegida muestra la configuración inicial. Las cuatro
+páginas protegidas se importan con `React.lazy`: Vite genera un chunk por
+ruta que solo se descarga al visitarla. El menú es un componente reutilizable
+(`NavigationMenu` con `NavLink`); el estado activo sale de la ruta actual.
+En Vercel, `vercel.json` reescribe todo lo que no empieza por `/api/` a
+`index.html`, así que recargar en `/mision` o compartir el enlace funciona
+sin romper la API ni Swagger.
+
+### Contrato: DTOs → OpenAPI → tipos del frontend
+
+1. El backend define los DTOs con **Zod** en `server/dtos.ts` y valida cada
+   petición con ellos. Son la fuente de verdad de la API.
+2. `server/openapi.ts` genera la especificación **OpenAPI** desde esos mismos
+   DTOs (`@asteasolutions/zod-to-openapi`); la UI de **Swagger** vive en
+   `/api/docs` y la especificación en `/api/openapi.json`.
+3. `npm run generate:api` escribe `openapi.json` (versionado) y regenera los
+   tipos TypeScript del frontend en `src/services/api-types.ts` con
+   **openapi-typescript**. El cliente (`src/services/api.ts`) consume tipos
+   generados: no hay DTOs escritos a mano duplicados que puedan desincronizarse.
+
+## Decisiones técnicas
+
+- **DTOs como fuente de verdad, no al revés.** Validación, documentación y
+  tipos del cliente salen de una sola definición; un cambio de contrato se
+  propaga con un comando y el compilador señala lo que rompe.
+- **MobX frente a estado global con reducers.** El dominio es rico en
+  derivados (sesiones, nivel, racha, medallas, misión actual): `computed`
+  los mantiene siempre consistentes sin recalcular a mano ni sincronizar
+  copias. El estado efímero sigue en `useState` por criterio explícito.
+- **Radix UI frente a librería de componentes cerrada.** Primitivas accesibles
+  sin imponer aspecto: el Liquid Glass es CSS propio sobre comportamiento
+  probado (foco, teclado, ARIA), en vez de pelear con temas ajenos.
+- **Animaciones CSS puras, sin librería.** `translate3d` + opacidad con
+  easing suave y `prefers-reduced-motion`. La hoja de sesión centra fuera de
+  `transform` para que la animación de entrada no pise el centrado (bug real
+  corregido y cubierto por test de regresión).
+- **Repositorio intercambiable.** La interfaz `Repository` separa los
+  endpoints del almacenamiento: Blob privado en producción, archivo en
+  Docker, memoria en local y Postgres el día que el volumen lo pida, sin
+  tocar la API.
+- **Sesión propia tras Google.** Google solo autentica; la sesión es un JWT
+  HS256 en cookie `httpOnly` emitido por el backend tras verificar el ID
+  token contra el JWKS. Sin sesión, la API responde `401` y la app solo
+  muestra el login.
+- **Selector de cuenta sin popup.** `use_fedcm_for_button` + `itp_support`:
+  en Chrome de escritorio el selector lo muestra el navegador (FedCM) y no
+  depende de que un popup sobreviva al bloqueador; donde FedCM no existe se
+  cae al flujo clásico, y un `error_callback` avisa con toast si aun así
+  falla, en vez de silencio.
+- **La foto nunca se guarda tal cual.** El cliente recorta y comprime; el
+  servidor no se fía de extensión ni de Content-Type (magic bytes), limita
+  tamaño y megapíxeles, y re-codifica con sharp descartando EXIF y GPS. Lo
+  almacenado es siempre un WebP 512×512 generado por el servidor, privado
+  por cuenta y sin URL pública.
+- **Caché explícita.** HTML y rutas SPA revalidan siempre (al recargar entra
+  la versión nueva); los assets con hash son inmutables un año.
+- **Todo cambio crea sus tests.** Regla del proyecto, aplicada en el mismo
+  commit, con umbrales de cobertura que hacen fallar la suite.
+
+## API
+
+| Método | Ruta | Auth | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/health` | — | Estado del servicio |
+| GET | `/api/docs` | — | Swagger UI |
+| GET | `/api/openapi.json` | — | Especificación OpenAPI |
+| GET | `/api/auth/config` | — | Client ID de Google y si el demo está activo |
+| POST | `/api/auth/google` | — | Entrar con Google (`{ credential }`) |
+| POST | `/api/auth/demo` | — | Entrar en modo demo (`{ name }`, solo si está activo) |
+| POST | `/api/auth/logout` | — | Cerrar sesión |
+| GET | `/api/auth/me` | Cookie | Usuario de la sesión |
+| GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
+| PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
+| DELETE | `/api/state` | Cookie | Reiniciar la quest |
+| POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
+| GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
+| DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
+
+Errores siempre con el mismo formato y el código HTTP correcto:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "profile.decond: Too big: expected number to be <=14" } }
+```
+
+El cliente muestra errores y éxitos como notificaciones flotantes (toasts
+Radix). Documentación interactiva completa en
+https://hst-quest.vercel.app/api/docs
+
+## Autenticación y foto del héroe
+
+El login real con Google está activo en producción. El flujo: Google Identity
+Services entrega un ID token, el backend lo verifica contra las claves
+públicas de Google (firma, emisor, audiencia y caducidad) y emite la sesión.
+El modo demo, claramente etiquetado, solo existe mientras no haya Client ID
+configurado; al activarlo, el demo se desactiva por defecto (se puede
+mantener con `ALLOW_DEMO_AUTH=true`) y Ajustes ofrece salir de una sesión
+demo heredada para entrar con Google.
+
+**Precedencia de la foto del héroe:** foto propia subida por el usuario >
+foto de perfil de Google (por defecto al conectar la cuenta, desde el claim
+`picture` del ID token) > placeholder con iniciales. Quitar la foto propia
+restaura la de Google. En el móvil, el selector ofrece Archivos, fototeca o
+cámara (`accept="image/*"` sin `capture`, para que la hoja nativa de
+iOS/Android dé las tres opciones). El flujo completo de subida securizada
+está descrito en [Decisiones técnicas](#decisiones-técnicas); la foto se ve
+en Héroe, en la cabecera del Mapa y en la fila de cuenta de Ajustes.
+
+Para activar el login en un despliegue propio hace falta un OAuth Client ID
+creado por el dueño del proyecto en
+[Google Cloud Console](https://console.cloud.google.com/apis/credentials):
+pantalla de consentimiento externa («HST Quest»), credencial de tipo
+**Aplicación web** y orígenes autorizados de JavaScript
+`https://hst-quest.vercel.app`, `http://localhost:5173` y
+`http://localhost:3001`. El Client ID se define como `GOOGLE_CLIENT_ID` en
+el entorno del servidor, nunca en el código.
+
+## Desarrollo local
+
+Requisitos: Node ≥ 20.
+
+```bash
+npm install
+npm run dev:api   # backend en http://localhost:3001 (tsx, recarga en caliente)
+npm run dev       # frontend Vite con proxy /api -> :3001
+```
+
+Sin variables de entorno funciona en **modo demo** (entrar con un nombre),
+con persistencia en memoria.
+
+Con Docker, el mismo backend y el frontend compilado en una imagen única,
+con persistencia en volumen:
+
+```bash
+docker compose up --build
+# http://localhost:3001  ·  Swagger en http://localhost:3001/api/docs
+```
+
+## Variables de entorno
+
+Solo nombres; los valores viven en Vercel (cifrados) o en el entorno local,
+nunca en el repositorio. Plantilla en `.env.example`.
+
+| Variable | Para qué | Obligatoria |
+| --- | --- | --- |
+| `GOOGLE_CLIENT_ID` | OAuth Client ID de Google; activa el login real | En producción |
+| `AUTH_SECRET` | Firma las sesiones JWT; sin él son efímeras | En producción |
+| `BLOB_READ_WRITE_TOKEN` | Persistencia en Vercel Blob; lo inyecta Vercel al conectar el store | En Vercel |
+| `ALLOW_DEMO_AUTH` | Mantiene el modo demo junto a Google (`true`) | No |
+| `DATA_FILE` | Ruta del archivo JSON en Docker (`/data/hst-quest.json`) | En Docker |
+| `VITE_GOOGLE_CLIENT_ID` | Solo build local; en Vercel la app pide el Client ID a `/api/auth/config` | No |
+
+## Scripts
+
+| Script | Qué hace |
+| --- | --- |
+| `npm run dev` | Frontend Vite en desarrollo (proxy `/api` → `:3001`) |
+| `npm run dev:api` | Backend Express con recarga en caliente |
+| `npm run build` | Typecheck del frontend + build de producción a `dist/` |
+| `npm run build:server` | Compila el backend a `dist-server/` |
+| `npm start` | Sirve backend + frontend compilado (Docker/local) |
+| `npm run preview` | Previsualiza el build del frontend |
+| `npm test` | Suite completa de Vitest (156 tests) |
+| `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
+| `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
+
+## Tests y cobertura
+
+```bash
+npm test           # 156 tests
+npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
+```
+
+**Regla del proyecto: todo cambio introducido crea sus tests en el mismo
+commit** —lógica, endpoint, DTO, adaptador de persistencia, componente,
+store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líneas
+y funciones. Sin tests, no se sube.
+
+Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
+**90,09 % de líneas y 93,17 % de funciones** en el conjunto medido; la lógica
+pura del método (`src/lib/hst.ts`) está al **100 % de líneas y funciones**,
+las stores MobX al 99,38 % / 98,57 % y los hooks al 96,87 % / 96 %.
+`vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
+
+La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
+regeneración), API/DTO/auth/Swagger con errores uniformes, repositorio Blob,
+stores MobX (estado inicial, acciones, `computed`, reacciones), hooks con
+`renderHook`, rutas protegidas y lazy loading, menú según ruta, hoja de
+sesión, foto del héroe en cliente (recorte) y servidor (magic bytes, sharp,
+límites), login de Google (pintado del botón, FedCM, aviso de error),
+`.gitignore` y versión del release. Los bugs reales encontrados en producción
+—botón de Google que no se pintaba, popup bloqueado en escritorio, arrays
+dispersos convertidos en `null`, salto de la hoja de sesión— tienen su test
+de regresión.
+
+## Seguridad
+
+- **Secretos solo en Vercel**, cifrados y entregados al servidor en tiempo de
+  ejecución. Auditoría del repositorio, de su historial y del bundle servido:
+  ningún secreto ni valor de variable; el código solo referencia nombres.
+  `.gitignore` ignora cualquier variante de `.env` (`.env*` con excepción
+  `!.env.example`), verificado por test.
+- **Dependencias auditadas** (421 paquetes del lockfile contra la base OSV):
+  sin vulnerabilidades conocidas. La migración a Zod 4.6.7 cerró la
+  vulnerabilidad alta GHSA-mrhx-c7xc-m3w5, sin parche en la rama 3.x; los DTO
+  acotan los arrays y el cuerpo JSON está limitado a 1 MB.
+- **Rutas securizadas**: sin sesión, `401` en la API y solo login en la app.
+  Sesión JWT HS256 en cookie `httpOnly`.
+- **Subida de foto endurecida**: sesión obligatoria, límite multipart,
+  magic bytes, tope de megapíxeles, re-codificación sin EXIF/GPS y
+  almacenamiento privado por cuenta sin URL pública.
+- **Datos por cuenta**: estado y foto viven en un store Blob privado, un JSON
+  por usuario; nadie accede a los datos de otra cuenta.
+
+## Despliegue
+
+El código vive en el repositorio `stefanodo/hstquest`, conectado al proyecto
+`hst-quest` de Vercel: **despliegue continuo**, cada push a `main` que pasa
+la suite y el build despliega automáticamente en
+https://hst-quest.vercel.app (configuración en `vercel.json`). En producción
+los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
+`fra1`): el progreso sobrevive a cold starts y redeploys. En el plan Hobby
+Blob es gratuito dentro de sus límites y sin facturación por exceso: si se
+superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
+
+## Versionado y releases
+
+[Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
+La versión vive en `package.json` como única fuente de verdad; el build la
+inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
+(`HST Quest v1.0.0`). La versión de la API OpenAPI coincide con la del
+release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
+CHANGELOG no se desincronicen.
+
+El primer release formal es **v1.0.0** (27 de diciembre de 2026): producto
+completo en producción, API pública definida en OpenAPI y protegida por
+tests. A partir de aquí, un cambio incompatible de API o de formato de datos
+sube la versión mayor; funcionalidad nueva compatible, la menor; correcciones,
+el parche. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## Estructura del proyecto
 
 ```
 src/                  Frontend React + TypeScript
   stores/             MobX: RootStore + AuthStore, QuestStore, UiStore, ToastStore, contexto useStores
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
-  components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu, NegativesSwitch, RegenCard, Toasts, Icons
+  components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
+                      NegativesSwitch, RegenCard, Toasts, Icons
   pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
   routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
-  lib/hst.ts          Lógica pura del método HST (compartida y testeada)
+  lib/hst.ts          Lógica pura del método HST (compartida y testeada al 100 %)
   lib/avatar-crop.ts  Matemáticas del recorte cuadrado de la foto (puras y testeadas)
+  lib/version.ts      Versión del release inyectada desde package.json
 server/               Backend Express + TypeScript
   dtos.ts             DTOs Zod: fuente de verdad de la API
   openapi.ts          Especificación OpenAPI generada desde los DTOs + Swagger UI
@@ -47,233 +418,30 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (17) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6) + foto del héroe servidor (11) + foto del héroe cliente (10) + login Google (5) + .gitignore (3)
+tests/                156 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+                      foto del héroe, login Google, .gitignore y versión
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
+CHANGELOG.md          Historial de versiones (Keep a Changelog + SemVer)
 Dockerfile            Imagen única frontend + backend
 ```
 
-### Arquitectura de estado: MobX + hooks
+## Roadmap
 
-El estado compartido vive en **stores MobX por dominio** (`src/stores/`), inyectadas con
-contexto React y consumidas con el hook tipado `useStores()`; los componentes que leen
-observables se envuelven en `observer` de `mobx-react-lite`.
+HST Quest existe en tres versiones:
 
-| Store | Qué guarda | Derivados / reacciones |
-| --- | --- | --- |
-| `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
-| `QuestStore` | Estado de la aventura y sincronización con el servidor (debounce 350 ms) | `computed`: sesiones, bloques, nivel, racha, medallas, misión actual, % del ciclo |
-| `UiStore` | Pestaña activa, tema, gráfico del widget, hoja de sesión, celebración | `autorun`: persiste preferencias en localStorage, aplica el tema al documento, sincroniza entre pestañas |
-| `ToastStore` | Notificaciones flotantes (Radix Toast solo pinta) | — |
-| `RootStore` | Raíz: crea las stores y las conecta por callbacks (guardado → toast, 401 → cerrar sesión) | `logout()` coordinado |
+- **Muse**: espacio dentro de Muse, con datos por persona y el Muse de
+  cada usuario como héroe guerrero.
+- **Web (este repositorio)**: https://hst-quest.vercel.app
+- **App Store (futuro)**: versión nativa con Apple Health/HealthKit. La web
+  no puede leer Health, por eso el peso corporal se registra a mano; la
+  nativa lo sincronizará.
 
-**Criterio `useState` vs MobX:** si el estado lo leen varias pantallas, sobrevive a la
-navegación entre pestañas o tiene derivados que otros calculan, va a una store. Si es
-efímero y de un solo componente —el borrador del formulario de ejercicios, el peso
-tecleado, el `busy` del login, la animación de entrada de los anillos— se queda en
-`useState`, que es donde menos ceremonia cuesta.
+En la web, los siguientes pasos naturales son migrar la persistencia a
+Postgres cuando el volumen lo pida (la interfaz `Repository` ya lo permite
+sin tocar endpoints) y seguir iterando el diseño Liquid Glass.
 
-**Hooks propios** (`src/hooks/`), todos usados de verdad en la app:
+## Licencia
 
-- `useLocalStorage<T>` — estado persistido y tipado, tolerante a valores corruptos y
-  sincronizado entre pestañas (nombre demo recordado en el login).
-- `useMediaQuery` / `useIsMobile` — pantalla estrecha para compactar el widget Actividad.
-- `useOnlineStatus` — aviso flotante al perder/recuperar la conexión.
-- `useDebouncedCallback` — agrupa llamadas seguidas (guardado en servidor sin ráfagas).
-
-### Rutas y lazy loading (React Router)
-
-Cada pestaña es una ruta real, enlazable y recargable:
-
-| Ruta | Página | Acceso |
-| --- | --- | --- |
-| `/login` | Acceso (Google o demo) | Pública |
-| `/mapa` | Mapa del ciclo y widget Actividad | Protegida |
-| `/mision` | Misión del día | Protegida |
-| `/heroe` | Nivel, medallas y peso | Protegida |
-| `/ajustes` | Cuenta, ciclo y ejercicios | Protegida |
-| `/` y cualquier otra | Redirige a `/mapa` | — |
-
-- **Rutas protegidas:** `RequireAuth` (`src/routes/QuestLayout.tsx`) redirige a `/login`
-  sin sesión, guardando el destino para volver tras entrar; con sesión, `/login`
-  redirige a `/mapa`. Sin quest creada, cualquier ruta protegida muestra la
-  configuración inicial.
-- **Lazy loading:** las cuatro páginas protegidas se importan con `React.lazy` y se
-  renderizan bajo `Suspense`; Vite divide el bundle en un chunk por ruta
-  (`MapaPage`, `MisionPage`, `HeroePage`, `AjustesPage`) que solo se descarga al visitarla.
-- **Menú de navegación:** componente propio `NavigationMenu` (flotante Liquid Glass)
-  con `NavLink`; el estado activo sale de la ruta actual, no de un estado de pestaña.
-- **Rutas directas en Vercel:** `vercel.json` reescribe todo lo que no empieza por
-  `/api/` a `index.html`, así que recargar en `/mision` o compartir el enlace funciona
-  sin romper la API ni Swagger.
-
-### Flujo de DTOs: backend → Swagger → frontend
-
-1. El backend define los DTOs con **Zod** en `server/dtos.ts` y valida cada petición con ellos.
-2. `server/openapi.ts` genera la especificación **OpenAPI** desde esos mismos DTOs
-   (`@asteasolutions/zod-to-openapi`); la UI de **Swagger** vive en `/api/docs`.
-3. `npm run generate:api` escribe `openapi.json` y regenera los tipos TypeScript del frontend
-   en `src/services/api-types.ts` con **openapi-typescript**. El frontend consume esos tipos
-   generados en `src/services/api.ts`; no hay DTOs escritos a mano duplicados.
-
-Si cambias un DTO en el backend, ejecuta `npm run generate:api` y el frontend queda tipado al día.
-
-### Endpoints
-
-| Método | Ruta | Auth | Descripción |
-| --- | --- | --- | --- |
-| GET | `/api/health` | — | Estado del servicio |
-| GET | `/api/docs` | — | Swagger UI |
-| GET | `/api/openapi.json` | — | Especificación OpenAPI |
-| GET | `/api/auth/config` | — | Client ID de Google y si el demo está activo |
-| POST | `/api/auth/google` | — | Entrar con Google (`{ credential }`) |
-| POST | `/api/auth/demo` | — | Entrar en modo demo (`{ name }`) |
-| POST | `/api/auth/logout` | — | Cerrar sesión |
-| GET | `/api/auth/me` | Cookie | Usuario de la sesión |
-| GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
-| PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
-| DELETE | `/api/state` | Cookie | Reiniciar la quest |
-| POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
-| GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
-| DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
-
-Errores siempre con el mismo formato y código HTTP correcto:
-
-```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "profile.decond: Too big: expected number to be <=14" } }
-```
-
-El cliente muestra esos errores (y los éxitos) como **notificaciones flotantes** (toasts Radix).
-Sin sesión, la app solo muestra la página de login y la API responde `401 UNAUTHORIZED`.
-
-### Foto del héroe: subida securizada y optimizada
-
-Como en las apps profesionales, en la página **Héroe** (y visible también en la cabecera
-del Mapa y en la fila de cuenta de Ajustes):
-
-**Precedencia de la foto mostrada:**
-
-1. **Foto propia** subida por el usuario: manda siempre.
-2. **Foto de perfil de Google**: al hacer login con Google, el claim `picture` del ID
-   token se guarda en el perfil y es la foto por defecto al conectar la cuenta.
-3. **Placeholder con iniciales**: en demo sin foto, o si Google no trae foto.
-
-Quitar la foto propia **restaura la de Google**, no el placeholder. El flujo funciona
-igual en modo demo (foto por cuenta demo) que con Google.
-
-**En el móvil**, el selector permite elegir de **Archivos**, de la **fototeca** o hacer
-una foto con la **cámara**: es un `input[type=file]` con `accept="image/*"` y **sin**
-atributo `capture`, para que la hoja nativa de iOS/Android ofrezca las tres opciones.
-
-**Flujo de subida securizado:**
-
-1. **Cliente:** recorte cuadrado con arrastre y zoom (diálogo Radix) y compresión en el
-   navegador a 512×512 (WebP, o JPEG si el navegador no codifica WebP). El original
-   gigante nunca sale del dispositivo. Estados de carga y errores con toast.
-2. **Servidor:** endpoint autenticado (`401` sin sesión), multipart con límite de
-   5 MB, validación del formato real por **magic bytes** (JPEG/PNG/WebP; no se fía de
-   la extensión ni del Content-Type), límite de 40 MP anti bomba de descompresión y
-   lado mínimo de 64 px.
-3. **Re-codificación con sharp:** auto-orienta desde el EXIF y lo descarta (sin GPS ni
-   metadatos), recorta a cuadrado 512×512 y emite WebP calidad 82. Lo guardado nunca
-   es el archivo original del usuario.
-4. **Almacenamiento privado por cuenta:** nombre generado por el servidor
-   (`hst-quest/avatars/<cuenta>.webp` + metadatos JSON en el Blob privado; base64 en
-   el archivo JSON de Docker). La foto se sirve solo a su dueño autenticado en
-   `GET /api/avatar` (ETag, `Cache-Control: private`, `nosniff`), nunca con URL pública.
-
-## Desarrollo local
-
-```bash
-npm install
-npm run dev:api   # backend en http://localhost:3001 (tsx, recarga en caliente)
-npm run dev       # frontend Vite con proxy /api -> :3001
-```
-
-Sin variables de entorno funciona en **modo demo** (entrar con un nombre).
-
-## Docker
-
-El mismo backend (y el frontend compilado) en una imagen única, con persistencia en volumen:
-
-```bash
-docker compose up --build
-# http://localhost:3001  ·  Swagger en http://localhost:3001/api/docs
-```
-
-> Nota honesta: **Docker no corre en Vercel**. En Vercel el backend vive como funciones
-> serverless (`api/*.ts`) compartiendo el mismo código Express/DTOs; el Dockerfile es
-> para local o cualquier host con Docker.
-
-## Tests y cobertura
-
-```bash
-npm test           # 150 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas + foto del héroe
-npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
-```
-
-Cobertura medida con Vitest (v8): lógica (`src/lib/hst.ts`) **100% de líneas y 100% de
-funciones**; stores MobX (`src/stores/`) **99,38% de líneas y 98,55% de funciones**; hooks
-(`src/hooks/`) **96,87% de líneas y 96% de funciones**. Conjunto medido (lógica + stores +
-hooks + backend): **90,09% de líneas y 93,17% de funciones**, por encima del 80% exigido;
-`vitest.config.ts` fija umbrales de 80% en líneas y funciones y la suite falla si se baja
-de ahí. Cada store tiene sus tests dedicados (estado inicial, acciones, `computed` y
-reacciones `autorun`), cada hook los suyos con `renderHook` de Testing Library, y las
-rutas los suyos: redirección a `/login` sin sesión, páginas lazy por ruta y menú con
-estado activo según la ruta.
-
-**Regla del proyecto: todo cambio introducido crea sus tests.** Cada cambio —lógica,
-endpoint, DTO, adaptador de persistencia, componente, store, hook o ruta— lleva sus tests de Vitest en el
-mismo commit, manteniendo la cobertura ≥80% de líneas y funciones. Sin tests, no se sube.
-
-## Activar el login real con Google
-
-El flujo completo está implementado; solo falta un OAuth Client ID que debe crear el dueño
-del proyecto (no se puede generar desde el código):
-
-1. Entra en [Google Cloud Console](https://console.cloud.google.com/apis/credentials) y crea
-   (o elige) un proyecto.
-2. Configura la **pantalla de consentimiento OAuth** (tipo externo, nombre «HST Quest»).
-3. En **Credenciales → Crear credenciales → ID de cliente de OAuth**, tipo **Aplicación web**.
-4. En **Orígenes autorizados de JavaScript** añade:
-   - `https://hst-quest.vercel.app`
-   - `http://localhost:5173` (desarrollo con Vite) y `http://localhost:3001` (Docker)
-5. Copia el **Client ID** y define en Vercel (Settings → Environment Variables) y/o en Docker:
-   - `GOOGLE_CLIENT_ID=<tu-client-id>`
-   - `AUTH_SECRET=<secreto largo y aleatorio>` (firma las sesiones; sin él son efímeras)
-   - Opcional: `ALLOW_DEMO_AUTH=true` si quieres mantener el modo demo junto a Google
-     (por defecto, con Google configurado el demo se desactiva).
-6. Redeploy. La página de login mostrará el botón oficial de Google y el backend verificará
-   cada ID token contra las claves públicas de Google (firma, emisor, audiencia y caducidad).
-
-Variables de ejemplo en `.env.example`. Nunca se versiona un `.env` real.
-
-## Persistencia
-
-En producción los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
-`fra1`, conectado al proyecto: Vercel inyecta `BLOB_READ_WRITE_TOKEN`). Un JSON privado por
-usuario y por estado (`hst-quest/users/…`, `hst-quest/states/…`), así que el progreso
-sobrevive a cold starts y redeploys. En el plan Hobby Blob es gratuito dentro de sus
-límites (1 GB, 10.000 operaciones simples y 2.000 avanzadas al mes) y **sin facturación
-por exceso**: si se superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
-En Docker se usa **archivo JSON con volumen** (`DATA_FILE=/data/hst-quest.json`) y en local
-sin variables, memoria. La interfaz `Repository` (`server/repository.ts`) permite cambiar a
-Postgres sin tocar los endpoints cuando el volumen lo pida.
-
-## Despliegue en Vercel
-
-Proyecto `hst-quest`: Vite compila el frontend a `dist/` y las funciones `api/*.ts` sirven el backend
-como funciones serverless, todo bajo https://hst-quest.vercel.app.
-
-El código vive en el repo privado `stefanodo/hstquest`, conectado al proyecto de Vercel
-desde el 27 de diciembre de 2026: **despliegue continuo activo**, cada push a la rama de
-producción `main` despliega automáticamente en https://hst-quest.vercel.app (configuración
-de build en `vercel.json`). Este párrafo llegó con el commit de prueba que verificó el
-despliegue automático desde GitHub.
-
-## Versiones del proyecto
-
-- **Muse:** espacio HST Quest dentro de Muse (datos por persona).
-- **Web (este repo):** https://hst-quest.vercel.app
-- **App Store (futuro):** versión nativa con Apple Health/HealthKit; la web no puede leer Health,
-  por eso el peso corporal se registra a mano.
+Repositorio privado de escaparate profesional. Sin licencia de uso,
+copia o distribución salvo autorización expresa del autor.

@@ -1,0 +1,173 @@
+# Changelog
+
+Todos los cambios relevantes de HST Quest se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el
+versionado sigue [Versionado Semántico](https://semver.org/lang/es/) (SemVer):
+`MAYOR.MENOR.PARCHE` — cambios incompatibles, funcionalidad nueva compatible y
+correcciones, respectivamente.
+
+## [1.0.0] - 2026-12-27
+
+Primer release formal de HST Quest web. Se publica como **1.0.0** y no como 0.x
+porque el producto está completo y en producción con usuarios reales, la API
+pública está definida y documentada en OpenAPI, la autenticación es real
+(Google) y la suite de tests con umbrales de cobertura protege el contrato:
+a partir de aquí, cualquier cambio incompatible de la API o del formato de
+datos obligará a subir la versión mayor.
+
+### Producto y método HST
+
+- App gamificada del método **HST (Hypertrophy-Specific Training)** de Bryan
+  Haycock: entrenamiento full-body 3 veces por semana en bloques de dos
+  semanas de 15, 10 y 5 repeticiones, con escalera de cargas del 70 % al
+  100 % hasta el «jefe RM» de cada bloque.
+- Variante corta (10/5) y bloque opcional de negativas (semanas 7–8 en el
+  ciclo completo, 5–6 en el corto), activable desde Ajustes con un switch
+  Radix con estado y texto dinámico según la variante.
+- Series configurables: el usuario elige 1, 2 o 3 series por ejercicio, en la
+  configuración inicial y en Ajustes; la misión muestra y guarda hasta tres.
+- Fase de regeneración (desacondicionamiento estratégico de 9–14 días) con
+  cuenta atrás; al terminar, el mismo ciclo continúa con +2,5 kg en tren
+  superior y +5 kg en tren inferior, conservando héroe, XP, medallas e
+  historial. Empezar antes es posible con confirmación.
+- Gamificación: XP, niveles, medallas, racha semanal, mapa del ciclo con
+  nodos de sesión y jefes RM, misión del día con kilos calculados y series
+  marcables persistidas en el servidor.
+- Widget «Actividad» estilo Salud de Apple: tres anillos animados (ciclo,
+  semana y nivel/XP) y gráfico animado con selector Semana · Ciclo · Peso,
+  calculado desde las sesiones y registros reales; la curva de peso corporal
+  del héroe reutiliza el mismo gráfico. Registro manual de peso e historial.
+- Configuración de ejercicios con máximos 15RM/10RM/5RM y ejemplo incluido.
+
+### Frontend
+
+- **React 19 + Vite + TypeScript** con diseño Liquid Glass propio: superficies
+  translúcidas con blur, brillos especulares, fondo ambiental, barra de
+  navegación flotante, tipografía grande, numeración editorial, modos claro
+  y oscuro y cajas alineadas a un mismo margen.
+- **MobX** (`mobx` + `mobx-react-lite`) con stores por dominio
+  (`AuthStore`, `QuestStore`, `UiStore`, `ToastStore`, `RootStore`), valores
+  `computed` y reacciones `autorun`; sincronización con el servidor con
+  debounce de 350 ms. Criterio documentado de `useState` frente a MobX: solo
+  el estado efímero de un componente se queda en `useState`.
+- Hooks propios usados de verdad: `useLocalStorage` tipado y sincronizado
+  entre pestañas, `useMediaQuery`/`useIsMobile`, `useOnlineStatus` y
+  `useDebouncedCallback`.
+- **React Router** con rutas reales y protegidas (`/login`, `/mapa`,
+  `/mision`, `/heroe`, `/ajustes`), redirección a `/login` sin sesión
+  conservando el destino, y **lazy loading** por ruta (`React.lazy` +
+  `Suspense`): un chunk por página que solo se descarga al visitarla.
+- Menú de navegación como componente reutilizable (`NavigationMenu` con
+  `NavLink`; el estado activo sale de la ruta, no de un estado de pestaña).
+- **Radix UI** como librería de componentes accesibles: Toast para
+  notificaciones flotantes de éxito y error, Dialog para la hoja de sesión y
+  la celebración, Switch para el bloque de negativas, Slider para los días
+  de regeneración y el zoom del recorte de foto, Label donde aplica.
+- Animaciones con CSS puro (`translate3d` + opacidad, easing suave,
+  `prefers-reduced-motion`), sin librería de animación.
+- La página de Ajustes muestra la versión del release (`HST Quest v1.0.0`),
+  inyectada en build desde `package.json` como única fuente de verdad.
+
+### Backend y API
+
+- **Express + TypeScript** con endpoints REST y **DTOs validados con Zod 4**
+  como fuente de verdad de la API; errores uniformes
+  `{ error: { code, message } }` con el código HTTP correcto.
+- **Swagger / OpenAPI 3** generado desde los propios DTOs
+  (`@asteasolutions/zod-to-openapi`): UI en `/api/docs` y especificación en
+  `/api/openapi.json`, con DTOs de entrada y salida, formato de error y
+  esquema de autenticación documentados.
+- **Codegen de tipos en el frontend**: `npm run generate:api` escribe
+  `openapi.json` y regenera `src/services/api-types.ts` con
+  `openapi-typescript`; el cliente consume tipos generados, sin DTOs escritos
+  a mano duplicados. Cambiar un DTO y regenerar deja el frontend tipado al día.
+- Persistencia con repositorio intercambiable: **Vercel Blob privado** en
+  producción (un JSON privado por cuenta), archivo JSON con volumen en
+  Docker y memoria en local; cambiar a Postgres no toca los endpoints.
+- **Docker**: `Dockerfile` y `docker-compose.yml` ejecutan el mismo backend y
+  el frontend compilado en una imagen única para local o cualquier host con
+  Docker. En Vercel el backend corre como funciones serverless (`api/*.ts`)
+  compartiendo el mismo código Express, DTOs y servicios.
+
+### Autenticación y seguridad
+
+- **Login real con Google** (Google Identity Services) activo en producción:
+  el backend verifica cada ID token contra el JWKS de Google (firma, emisor,
+  audiencia y caducidad) y emite sesión propia JWT HS256 en cookie
+  `httpOnly`. Rutas securizadas: sin sesión la app solo muestra el login y la
+  API responde `401`.
+- Selector de cuenta sin popup en escritorio (`use_fedcm_for_button` +
+  `itp_support`): en Chrome lo muestra el propio navegador (FedCM) y donde
+  FedCM no existe se cae al flujo clásico; si Google no puede abrir el
+  selector, un toast lo avisa en vez de fallar en silencio.
+- Modo demo claramente etiquetado solo mientras no haya Client ID de Google;
+  al configurarlo, el demo se desactiva por defecto y Ajustes ofrece salir de
+  una sesión demo heredada para entrar con Google.
+- **Foto del héroe securizada y optimizada**, como en las apps profesionales:
+  precedencia foto propia > foto de perfil de Google (por defecto al conectar
+  la cuenta) > iniciales; quitar la foto propia restaura la de Google.
+  Selector móvil con Archivos, fototeca o cámara; recorte cuadrado y
+  compresión en el navegador (el original nunca sale del dispositivo);
+  en el servidor, sesión obligatoria, límite multipart de 5 MB, validación
+  del formato real por **magic bytes**, límite anti bomba de descompresión y
+  re-codificación con **sharp** a WebP 512×512 **sin EXIF ni GPS**, guardada
+  en privado por cuenta y servida solo a su dueño, sin URL pública.
+- Secretos y variables de entorno **solo en Vercel** (cifrados): auditoría
+  del repositorio, del historial y del bundle servido sin ningún secreto ni
+  valor de variable; el código solo referencia nombres. `.gitignore`
+  endurecido a `.env*` con excepción `!.env.example`, verificado por test.
+- Auditoría de dependencias (421 paquetes del lockfile contra OSV): sin
+  vulnerabilidades conocidas tras migrar a **Zod 4.6.7** y
+  `@asteasolutions/zod-to-openapi` 9.3.0, cerrando la vulnerabilidad alta
+  **GHSA-mrhx-c7xc-m3w5** (agotamiento de memoria validando colecciones sin
+  límite; sin parche en la rama 3.x). Los DTO ya acotaban los arrays y el
+  cuerpo JSON está limitado a 1 MB; la regresión de arrays sobredimensionados
+  quedó cubierta por test.
+- Cabeceras de caché explícitas: HTML y rutas SPA con revalidación (al
+  recargar siempre entra la versión nueva) y assets con hash inmutables.
+
+### Correcciones incluidas
+
+- El botón de Google no se pintaba: el efecto que carga Google Identity
+  Services corría mientras la página aún mostraba la pantalla de carga y
+  nunca se repetía. Corregido con carga idempotente y test de regresión.
+- En escritorio el popup de Google quedaba bloqueado en silencio; el
+  selector de cuenta ahora lo muestra el navegador (FedCM) y cualquier fallo
+  se avisa con un toast.
+- Marcar la serie 2 o 3 antes que las anteriores creaba arrays dispersos que
+  JSON convertía en `null` y el DTO rechazaba («expected boolean, received
+  null»): normalización densa en cliente y servidor, con recuperación de
+  datos ya guardados.
+- La hoja de detalle de sesión saltaba al entrar desde la derecha (el
+  centrado vivía en `transform` y la animación lo pisaba): centrado fuera de
+  `transform`, entrada y salida suaves con `translate3d` y contenido retenido
+  al cerrar.
+- El reinicio de ciclo sumaba +2,5/+5 kg también a ejercicios de peso
+  corporal (máximo 0); ya no aumentan. La clave de semana mezclaba fecha
+  local con UTC y podía desplazar el lunes según la zona horaria; ahora se
+  formatea en local.
+
+### Tests y calidad
+
+- **Regla del proyecto: todo cambio introducido crea sus tests en el mismo
+  commit.** Suite de **156 tests** con Vitest, Testing Library y cobertura
+  v8 medida, con umbrales del 80 % en líneas y funciones que hacen fallar la
+  suite si se baja de ahí.
+- Cobertura medida: lógica HST 100 % de líneas y funciones; conjunto medido
+  (lógica + stores + hooks + backend) por encima del 90 % de líneas y del
+  93 % de funciones. Cifras exactas y cómo reproducirlas, en el README.
+- Tests por área: lógica del método, API/DTO/auth/Swagger, repositorio Blob,
+  stores MobX, hooks, rutas y menú, hoja de sesión, foto del héroe en cliente
+  y servidor, login de Google, `.gitignore` y versión del release.
+
+### Despliegue
+
+- Repositorio `stefanodo/hstquest` conectado a Vercel: **despliegue continuo**,
+  cada push a `main` despliega automáticamente en
+  https://hst-quest.vercel.app tras pasar la suite y el build.
+- Tres versiones del producto: espacio dentro de Muse (datos por persona),
+  esta web pública y una futura versión nativa para App Store con
+  HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
+
+[1.0.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.0.0

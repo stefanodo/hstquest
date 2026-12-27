@@ -7,6 +7,7 @@ import { uid } from "../components/ExerciseEditor";
 import { IconCheck } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { normalizeExercises } from "../lib/hst";
+import { APP_VERSION } from "../lib/version";
 import { useStores } from "../stores/context";
 
 /** Página Ajustes (/ajustes): cuenta, ciclo, ejercicios y apariencia. */
@@ -137,7 +138,7 @@ export const AjustesPage = observer(function AjustesPage() {
             </button>
           </section>
           <p className="tiny" style={{ textAlign: "center" }}>
-            Tu progreso vive en el servidor, asociado a tu cuenta. API documentada en /api/docs.
+            HST Quest v{APP_VERSION} · Tu progreso vive en el servidor, asociado a tu cuenta. API documentada en /api/docs.
           </p>
         </div>
       </>

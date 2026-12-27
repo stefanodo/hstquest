@@ -223,7 +223,7 @@ export function openApiDocument(): Record<string, unknown> {
     openapi: "3.0.3",
     info: {
       title: "HST Quest API",
-      version: "2.0.0",
+      version: "1.0.0",
       description:
         "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",
     },
