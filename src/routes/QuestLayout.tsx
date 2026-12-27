@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { observer } from "mobx-react-lite";
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { NavigationMenu } from "../components/NavigationMenu";
 import { fmt, kgFor } from "../lib/hst";
@@ -20,6 +20,17 @@ export const QuestLayout = observer(function QuestLayout() {
   const celebrate = ui.celebrate;
   const sheetSession =
     state && ui.sheetSessionIdx !== null ? quest.sessions[ui.sheetSessionIdx] : null;
+  /*
+   * Última sesión mostrada: al cerrar, UiStore pone el índice a null al
+   * instante, pero Radix mantiene la hoja montada mientras dura la
+   * animación de salida. Sin retener el contenido, la hoja se vaciaría
+   * y colapsaría de golpe en vez de deslizar hacia abajo.
+   */
+  const [lastSheetSession, setLastSheetSession] = useState<typeof sheetSession>(null);
+  useEffect(() => {
+    if (sheetSession) setLastSheetSession(sheetSession);
+  }, [sheetSession]);
+  const shownSheetSession = sheetSession ?? lastSheetSession;
 
   const confetti = useMemo(
     () =>
@@ -53,18 +64,18 @@ export const QuestLayout = observer(function QuestLayout() {
         <Dialog.Portal>
           <Dialog.Overlay className="sheet-back" />
           <Dialog.Content className="glass sheet radix-sheet" aria-describedby={undefined}>
-            {sheetSession && (
+            {shownSheetSession && (
               <>
                 <div className="grab" />
-                <p className="eyebrow">Bloque {sheetSession.block + 1} · {sheetSession.label}</p>
+                <p className="eyebrow">Bloque {shownSheetSession.block + 1} · {shownSheetSession.label}</p>
                 <Dialog.Title asChild>
-                  <h2>{sheetSession.isBoss ? sheetSession.boss : `Sesión ${sheetSession.step + 1} de 6`}</h2>
+                  <h2>{shownSheetSession.isBoss ? shownSheetSession.boss : `Sesión ${shownSheetSession.step + 1} de 6`}</h2>
                 </Dialog.Title>
                 <p>
-                  Escalera al {sheetSession.pct}% del {sheetSession.reps}RM
-                  {state.progress.completed[sheetSession.idx]
+                  Escalera al {shownSheetSession.pct}% del {shownSheetSession.reps}RM
+                  {state.progress.completed[shownSheetSession.idx]
                     ? " · completada el " +
-                      new Date(state.progress.completed[sheetSession.idx].date).toLocaleDateString("es-ES", {
+                      new Date(state.progress.completed[shownSheetSession.idx].date).toLocaleDateString("es-ES", {
                         day: "numeric",
                         month: "long",
                       })
@@ -73,9 +84,9 @@ export const QuestLayout = observer(function QuestLayout() {
                 {state.exercises.map((e) => (
                   <div key={e.id} className="wlog">
                     <span>
-                      {e.name} <span className="small">· {e.sets}×{sheetSession.reps}</span>
+                      {e.name} <span className="small">· {e.sets}×{shownSheetSession.reps}</span>
                     </span>
-                    <b className="num">{fmt(kgFor(e, sheetSession))} kg</b>
+                    <b className="num">{fmt(kgFor(e, shownSheetSession))} kg</b>
                   </div>
                 ))}
                 <Dialog.Close asChild>

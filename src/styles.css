@@ -140,9 +140,25 @@ nav button,nav a{flex:1;appearance:none;border:0;background:transparent;color:va
 nav button svg,nav a svg{width:23px;height:23px}
 nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22px rgba(255,122,0,.4)}
 /* Hoja detalle y celebración */
-.sheet-back{position:fixed;inset:0;z-index:60;background:rgba(4,6,16,.55);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:min(560px,100%);max-height:86dvh;overflow:auto;border-radius:30px 30px 0 0;padding:22px 20px calc(var(--safe-b) + 24px);animation:up .35s cubic-bezier(.22,1,.36,1)}
-@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+/*
+ * La hoja se centra con left/right + margin-inline, NUNCA con
+ * transform:translateX(-50%): la animación de entrada sobrescribe
+ * `transform` y la hoja quedaba media pantalla fuera por la derecha
+ * hasta que la animación terminaba y saltaba a su sitio. Con el
+ * centrado fuera de `transform`, la animación solo mueve translate3d
+ * (GPU, sin layout) y entrada/salida deslizan suaves.
+ */
+.sheet-back{position:fixed;inset:0;z-index:60;background:rgba(4,6,16,.55);backdrop-filter:blur(6px)}
+.sheet-back[data-state="open"]{animation:sheet-fade-in .3s ease both}
+.sheet-back[data-state="closed"]{animation:sheet-fade-out .26s ease both}
+@keyframes sheet-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes sheet-fade-out{from{opacity:1}to{opacity:0}}
+.sheet{width:min(560px,100%);max-height:86dvh;overflow:auto;border-radius:30px 30px 0 0;padding:22px 20px calc(var(--safe-b) + 24px);will-change:transform,opacity;backface-visibility:hidden}
+.sheet[data-state="open"]{animation:sheet-up .38s cubic-bezier(.22,1,.36,1) both}
+.sheet[data-state="closed"]{animation:sheet-down .26s cubic-bezier(.32,0,.67,0) both}
+@keyframes sheet-up{from{transform:translate3d(0,48px,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes sheet-down{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(0,48px,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-back{animation:none}}
 .grab{width:44px;height:5px;border-radius:99px;background:rgba(127,135,165,.5);margin:0 auto 16px}
 .celebrate{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(4,6,16,.6);backdrop-filter:blur(10px);padding:20px}
 .celebrate .box{width:min(420px,100%);text-align:center;padding:34px 24px;animation:pop .5s cubic-bezier(.22,1.4,.36,1)}
@@ -175,6 +191,6 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .radix-slider-track{position:relative;flex:1;height:8px;border-radius:999px;background:rgba(127,135,165,.30)}
 .radix-slider-range{position:absolute;height:100%;border-radius:999px;background:var(--grad)}
 .radix-slider-thumb{display:block;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--stroke);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
-.radix-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:61;outline:none}
+.radix-sheet{position:fixed;left:0;right:0;margin-inline:auto;bottom:0;z-index:61;outline:none}
 .radix-celebrate{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:71;width:min(420px,calc(100% - 40px));text-align:center;padding:34px 24px;outline:none;overflow:hidden}
 .toast[data-state="closed"]{opacity:0;transition:opacity .25s}

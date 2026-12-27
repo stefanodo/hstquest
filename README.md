@@ -15,12 +15,12 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Frontend | React 19 + Vite + TypeScript, diseño Liquid Glass propio |
 | Estado frontend | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio con `computed` y reacciones; hooks propios (`useLocalStorage`, `useMediaQuery`, `useOnlineStatus`, `useDebouncedCallback`) |
 | Rutas | **React Router**: páginas por ruta con **lazy loading** (`React.lazy` + `Suspense`, bundle dividido por ruta), rutas protegidas y menú de navegación como componente |
-| Componentes | **Radix UI** (primitivas accesibles): Toast para notificaciones flotantes, Dialog para la hoja de sesión y la celebración, Switch y Slider en la configuración |
+| Componentes | **Radix UI** (primitivas accesibles): Toast para notificaciones flotantes, Dialog para la hoja de sesión y la celebración, Switch y Slider en la configuración. Animaciones con **CSS puro** (`translate3d` + opacity, easing suave, `prefers-reduced-motion`): sin librería de animación, el centrado de la hoja vive fuera de `transform` para que la entrada no salte |
 | Backend | Node + Express + TypeScript, endpoints REST con **DTOs validados con Zod** |
 | Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 113 tests, cobertura medida con umbrales ≥80% |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 119 tests, cobertura medida con umbrales ≥80% |
 | Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
@@ -44,7 +44,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
@@ -166,7 +166,7 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 113 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas
+npm test           # 119 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 
