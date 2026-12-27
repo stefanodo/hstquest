@@ -147,7 +147,12 @@ JSON con volumen** en Docker (`DATA_FILE=/data/hst-quest.json`). La interfaz `Re
 ## Despliegue en Vercel
 
 Proyecto `hst-quest`: Vite compila el frontend a `dist/` y las funciones `api/*.ts` sirven el backend
-como función serverless, todo bajo https://hst-quest.vercel.app.
+como funciones serverless, todo bajo https://hst-quest.vercel.app.
+
+El código vive en el repo privado `stefanodo/hstquest`. Para despliegues automáticos al hacer
+push, conecta el repo en el panel de Vercel (paso manual, una sola vez): proyecto `hst-quest`
+→ Settings → Git → Connect Git Repository → `stefanodo/hstquest`, rama de producción `main`.
+La configuración de build ya está en `vercel.json`, así que no hay que tocar nada más.
 
 ## Versiones del proyecto
 
