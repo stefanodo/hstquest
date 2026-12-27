@@ -1,0 +1,1 @@
+{"description":"HST Quest — app gamificada del método HST (Hypertrophy-Specific Training). Web sin dependencias; lógica pura en hst-logic.js testeada con el runner nativo de Node.","engines":{"node":">=20"},"name":"hst-quest-web","private":true,"scripts":{"coverage":"node --experimental-test-coverage --test","test":"node --test"},"version":"1.0.0"}

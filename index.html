@@ -159,11 +159,13 @@ nav button.on{background:var(--grad);color:#231300;box-shadow:0 8px 22px rgba(25
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app"></main>
 <div id="overlay"></div>
+<script src="hst-logic.js"></script>
 <script>
 "use strict";
-/* HST Quest — versión web. Sin backend: todo se guarda en localStorage de este navegador. */
+/* HST Quest — versión web. Sin backend: todo se guarda en localStorage de este navegador.
+   La lógica pura del método vive en hst-logic.js (testeada con node --test). */
 const LS_KEY="hst-quest-web-v1";
-const LADDER=[70,76,82,88,94,100];
+const {blocksOf,sessionsOf,kgFor,xpForSession,levelOf,weekKey,streakWeeksFrom,clampDecond,regenStatus,nextCycleExercises,normalizeExercises,medalsFor,fmt}=window.HSTLogic;
 const PRESETS=["Sentadilla","Press banca","Peso muerto","Remo con barra","Press militar","Dominadas","Curl de bíceps","Prensa de piernas","Fondos en paralelas","Gemelos de pie"];
 const EXAMPLE=[
  {name:"Sentadilla",group:"lower",sets:2,rm15:60,rm10:75,rm5:90},
@@ -179,19 +181,6 @@ let ui={tab:"mapa",chart:"semana",sheet:null,celebrate:null,draft:null};
 function load(){try{return JSON.parse(localStorage.getItem(LS_KEY))||null}catch(e){return null}}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fmt(n){return (Math.round(n*10)/10).toString().replace(".",",")}
-function roundKg(n){return Math.round(n*2)/2}
-function blocksOf(p){
-  let b=p.variant==="short"?[10,5]:[15,10,5];
-  let out=b.map(r=>({reps:r,label:r+" repeticiones",boss:"Jefe "+r+"RM",neg:false}));
-  if(p.negatives)out.push({reps:5,label:"Negativas excéntricas",boss:"Jefe Negativas",neg:true});
-  return out;
-}
-function sessionsOf(p){let out=[];blocksOf(p).forEach((b,bi)=>{for(let s=0;s<6;s++)out.push({idx:out.length,block:bi,reps:b.reps,label:b.label,boss:b.boss,neg:b.neg,step:s,pct:LADDER[s],isBoss:s===5})});return out}
-function rmOf(ex,reps){return reps===15?ex.rm15:reps===10?ex.rm10:ex.rm5}
-function kgFor(ex,sess){return roundKg(rmOf(ex,sess.reps)*sess.pct/100)}
-function levelOf(xp){let lvl=1,need=300,acc=0;while(xp>=acc+need){acc+=need;lvl++;need=Math.round(need*1.35)}return{level:lvl,into:xp-acc,need,pct:Math.min(100,(xp-acc)/need*100)}}
-function weekKey(d){let x=new Date(d);let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.toISOString().slice(0,10)}
 const ICONS={
  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>',
  mision:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11 11M20 4L9 15M14 14l6 6M10 14l-6 6M17 3l4 4M7 3 3 7"/></svg>',
@@ -231,10 +220,7 @@ function readDraftInputs(){
   });
   let n=document.getElementById("hero-name");if(n)ui.draft.name=n.value;
 }
-function validExercises(d){
-  return d.exercises.filter(e=>e.name.trim()&&+e.rm15>0&&+e.rm10>0&&+e.rm5>0)
-    .map(e=>({id:e.id||uid(),name:e.name.trim(),group:e.group,sets:+e.sets||2,rm15:+e.rm15,rm10:+e.rm10,rm5:+e.rm5}));
-}
+function validExercises(d){return normalizeExercises(d.exercises,uid)}
 function renderSetup(){
   if(!ui.draft)ui.draft=blankDraft();
   let d=ui.draft;
@@ -259,7 +245,7 @@ function renderSetup(){
   +'</div></div>';
   bindEditor(()=>renderSetup());
   document.getElementById("neg").onchange=e=>{readDraftInputs();ui.draft.negatives=e.target.checked};
-  document.querySelectorAll("[data-decond]").forEach(b=>b.onclick=()=>{readDraftInputs();ui.draft.decond=Math.min(14,Math.max(9,ui.draft.decond+ +b.dataset.decond));renderSetup()});
+  document.querySelectorAll("[data-decond]").forEach(b=>b.onclick=()=>{readDraftInputs();ui.draft.decond=clampDecond(ui.draft.decond+ +b.dataset.decond);renderSetup()});
   document.getElementById("example").onclick=()=>{
     ui.draft={name:ui.draft.name||"Héroe",variant:ui.draft.variant,negatives:ui.draft.negatives,decond:ui.draft.decond,exercises:EXAMPLE.map(e=>({id:uid(),...e}))};
     renderSetup();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
@@ -294,13 +280,7 @@ function bindEditor(rerender){
 /* ---------- App principal ---------- */
 function applyTheme(){let t=state&&state.theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 function completedCount(){return Object.keys(state.progress.completed).length}
-function streakWeeks(){
-  let weeks=new Set(Object.values(state.progress.completed).map(c=>weekKey(c.date)));
-  let n=0,d=new Date();
-  if(!weeks.has(weekKey(d)))d.setDate(d.getDate()-7);
-  while(weeks.has(weekKey(d))){n++;d.setDate(d.getDate()-7)}
-  return n;
-}
+function streakWeeks(){return streakWeeksFrom(state.progress.completed)}
 function ring(r,pct,color,w){
   let c=2*Math.PI*r,off=c*(1-Math.min(1,Math.max(0,pct)));
   return '<circle cx="69" cy="69" r="'+r+'" stroke="rgba(127,135,165,.25)" stroke-width="'+w+'"/>'
@@ -378,9 +358,7 @@ function mapaHTML(){
   return h;
 }
 function regenHTML(){
-  let total=state.profile.decond,start=new Date(state.regenStart),end=new Date(start.getTime()+total*864e5);
-  let left=Math.max(0,Math.ceil((end-Date.now())/864e5));
-  let pct=Math.min(100,Math.max(0,(1-(end-Date.now())/(total*864e5))*100));
+  let {left,pct}=regenStatus(state.regenStart,state.profile.decond);
   return '<section class="glass card"><p class="eyebrow">Fase de regeneración</p><h2>Desacondicionamiento</h2>'
     +'<p>Descanso total: sin pesas. El músculo pierde resistencia al daño y vuelve sensible a cargas menores. Al reiniciar, +2,5 kg en tren superior y +5 kg en tren inferior.</p>'
     +'<p class="kg num">'+left+' <small>días restantes</small></p>'
@@ -407,21 +385,11 @@ function misionHTML(){
       +'<div class="kg num">'+fmt(kgFor(e,s))+' <small>kg</small></div></div>'
       +'<div class="sets">'+Array.from({length:e.sets},(_,i)=>'<button type="button" class="set'+(c[i]?" on":"")+'" data-set="'+e.id+':'+i+'">'+(c[i]?"Hecha":"Serie "+(i+1))+'</button>').join("")+'</div></section>';
   });
-  h+='<button type="button" class="btn" id="complete" '+(doneSets<totalSets?"disabled":"")+'>'+ICONS.mision+(s.isBoss?" Derrotar al jefe":" Completar misión")+' · +'+(s.isBoss?250:100)+' XP</button>'
+  h+='<button type="button" class="btn" id="complete" '+(doneSets<totalSets?"disabled":"")+'>'+ICONS.mision+(s.isBoss?" Derrotar al jefe":" Completar misión")+' · +'+xpForSession(s)+' XP</button>'
     +'<p class="tiny" style="text-align:center;margin-top:12px">Marca cada serie al terminarla; se guarda aunque cierres la app.</p>';
   return h;
 }
-function medals(){
-  let sess=sessionsOf(state.profile),done=completedCount(),bosses=sess.filter(s=>s.isBoss&&state.progress.completed[s.idx]).length;
-  return [
-    {name:"Primera misión",desc:"Completa tu primera sesión",got:done>=1},
-    {name:"Cazajefes",desc:"Derrota a tu primer jefe RM",got:bosses>=1},
-    {name:"Escalera perfecta",desc:"Completa un bloque entero de 6 sesiones",got:blocksOf(state.profile).some((b,bi)=>sess.filter(s=>s.block===bi).every(s=>state.progress.completed[s.idx]))},
-    {name:"En racha",desc:"Entrena 3 semanas seguidas",got:streakWeeks()>=3},
-    {name:"Ciclo completo",desc:"Termina todas las sesiones del ciclo",got:done>=sess.length},
-    {name:"Renacido",desc:"Empieza un segundo ciclo tras regenerar",got:state.profile.cycle>=2}
-  ];
-}
+function medals(){return medalsFor(state.profile,state.progress.completed,streakWeeks())}
 function heroeHTML(){
   let lvl=levelOf(state.xp),sess=sessionsOf(state.profile);
   let h='<p class="eyebrow">Héroe</p><h1>'+esc(state.profile.name)+'</h1>'
@@ -493,7 +461,7 @@ function render(){
   bindMain();animateIn();
 }
 function startNewCycle(){
-  state.exercises=state.exercises.map(e=>{let up=e.group==="upper"?2.5:5;return{...e,rm15:e.rm15+up,rm10:e.rm10+up,rm5:e.rm5+up}});
+  state.exercises=nextCycleExercises(state.exercises);
   state.profile.cycle++;state.phase="training";state.regenStart=null;
   state.progress={current:0,completed:{},checks:{}};ui.draft=null;save();ui.tab="mapa";render();
 }
@@ -523,7 +491,7 @@ function bindMain(){
   let comp=document.getElementById("complete");
   if(comp)comp.onclick=()=>{
     let sess=sessionsOf(state.profile),s=sess[state.progress.current];
-    let xp=s.isBoss?250:100;
+    let xp=xpForSession(s);
     state.progress.completed[s.idx]={date:new Date().toISOString(),xp};
     state.xp+=xp;
     let last=s.idx>=sess.length-1;
@@ -551,7 +519,7 @@ function bindMain(){
   if(ui.tab==="ajustes"){
     bindEditor(()=>render());
     let neg=document.getElementById("neg");if(neg)neg.onchange=e=>{readDraftInputs();ui.draft.negatives=e.target.checked};
-    document.querySelectorAll("[data-decond]").forEach(b=>b.onclick=()=>{readDraftInputs();ui.draft.decond=Math.min(14,Math.max(9,ui.draft.decond+ +b.dataset.decond));render()});
+    document.querySelectorAll("[data-decond]").forEach(b=>b.onclick=()=>{readDraftInputs();ui.draft.decond=clampDecond(ui.draft.decond+ +b.dataset.decond);render()});
     let ss=document.getElementById("save-settings");
     if(ss)ss.onclick=()=>{
       readDraftInputs();let ex=validExercises(ui.draft);
