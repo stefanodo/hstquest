@@ -222,14 +222,14 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .progress-empty-copy{min-width:0}
 .progress-empty-copy b{display:block;font-size:16px;line-height:1.3;margin-bottom:6px}
 .progress-empty-copy p{margin:0;line-height:1.55}
-.progress-carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:-2px -2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.progress-carousel::-webkit-scrollbar{display:none}
+.progress-carousel{display:flex;gap:14px;padding:2px 2px 10px;margin:-2px -2px 0}
+.progress-scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;min-width:0;padding:0 2px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.progress-scroll::-webkit-scrollbar{display:none}
 .progress-figure{margin:0;flex:0 0 auto;scroll-snap-align:start;width:min(168px,52vw)}
-/* Primera foto fija al inicio: las demás se desplazan junto a ella
-   (y bajo ella) para comparar siempre contra la primera. Fondo
-   opaco para que las que pasan por debajo no se transparenten. */
-.progress-first{position:sticky;left:2px;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;box-shadow:-18px 0 0 0 color-mix(in srgb,var(--bg) 92%,transparent),14px 0 24px -12px rgba(0,0,0,.45)}
-.progress-first figcaption{padding:0 2px 2px 4px}
+/* Primera foto fija al inicio, fuera del carril desplazable y
+   alineada con el margen de la sección: sin fondo opaco ni sombra
+   extendida sobre el padding de la tarjeta, que se cortaba como
+   un área negra por dentro del cuadro. */
 .progress-first .progress-photo-open img{border-color:rgba(255,176,32,.55)}
 .progress-photo-open{appearance:none;border:0;padding:0;background:transparent;cursor:pointer;display:block;width:100%;border-radius:20px}
 .progress-photo-open img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;border:1px solid var(--stroke);box-shadow:var(--shadow)}

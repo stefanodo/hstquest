@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- Margen izquierdo de la primera foto fija del carrusel de progreso:
+  deja de ser sticky sobre el scroll, cuyo fondo opaco se extendía
+  sobre el padding de la tarjeta y se cortaba como un área negra por
+  dentro del cuadro de la sección; ahora vive fuera del carril
+  desplazable, alineada con el margen de la sección y sin fondo,
+  mientras las demás fotos se desplazan en su propio carril junto a
+  ella. Test de regresión de la estructura; suite en 202 tests.
+
 ### Añadido
 
 - Estado vacío de las fotos de progreso en Héroe: sin ninguna foto, la

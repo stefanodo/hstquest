@@ -159,7 +159,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
     expect(figures[1].classList.contains("progress-first")).toBe(false);
     expect(screen.getByText(/Primera · Sesión 1/)).toBeTruthy();
     const css = readFileSync("src/styles.css", "utf8");
-    expect(css).toMatch(/\.progress-first\{position:sticky;left:2px/);
+    expect(css).toMatch(/\.progress-scroll\{[^}]*overflow-x:auto/);
     const openers = screen.getAllByRole("button", { name: /Ampliar foto de progreso/ });
     await userEvent.click(openers[0]);
     expect(await screen.findByAltText(/Foto de progreso ampliada/)).toBeTruthy();
@@ -168,6 +168,23 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
     await waitFor(() => expect(screen.queryByAltText(/Foto de progreso ampliada/)).toBeNull());
     await userEvent.click(screen.getAllByRole("button", { name: /Ampliar foto de progreso/ })[1]);
     expect(await screen.findByText("2 / 2")).toBeTruthy();
+  });
+
+  test("la foto fija vive fuera del carril desplazable, sin área negra sobre el margen", () => {
+    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    const carousel = document.querySelector(".progress-carousel")!;
+    const first = carousel.querySelector(".progress-first")!;
+    const scroll = carousel.querySelector(".progress-scroll")!;
+    // Primera fija como hija directa del carrusel, alineada con el
+    // margen de la sección; el resto, dentro del carril con scroll.
+    expect(first.parentElement).toBe(carousel);
+    expect(scroll.contains(first)).toBe(false);
+    expect(scroll.querySelectorAll(".progress-figure")).toHaveLength(1);
+    const css = readFileSync("src/styles.css", "utf8");
+    // Sin sticky ni fondo opaco extendido: eso pintaba el área negra
+    // cortada por dentro del cuadro de la sección.
+    expect(css).not.toMatch(/\.progress-first\{[^}]*position:sticky/);
+    expect(css).not.toContain("-18px 0 0");
   });
 
   test("con fotos: se ve el carrusel y no el texto del estado vacío", () => {

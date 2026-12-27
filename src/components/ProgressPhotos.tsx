@@ -278,15 +278,32 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
             className="progress-carousel"
             aria-label="Carrusel de fotos de progreso, primera foto fija"
           >
-            {photos.map((photo, i) => (
-              <PhotoFigure
-                key={photo.id}
-                photo={photo}
-                caption={i === 0 ? `Primera · Sesión ${photo.session + 1}` : `Sesión ${photo.session + 1}`}
-                pinned={i === 0}
-                onOpen={() => openPhoto(photo)}
-              />
-            ))}
+            {/*
+              La primera foto vive fuera del área desplazable, fija al
+              inicio y alineada con el margen de la sección; las demás
+              se desplazan en su propio carril junto a ella. Antes era
+              sticky sobre el scroll y su fondo opaco se extendía
+              sobre el padding de la tarjeta, cortándose como un área
+              negra por dentro del cuadro.
+            */}
+            <PhotoFigure
+              photo={photos[0]}
+              caption={`Primera · Sesión ${photos[0].session + 1}`}
+              pinned
+              onOpen={() => openPhoto(photos[0])}
+            />
+            {photos.length > 1 && (
+              <div className="progress-scroll">
+                {photos.slice(1).map((photo) => (
+                  <PhotoFigure
+                    key={photo.id}
+                    photo={photo}
+                    caption={`Sesión ${photo.session + 1}`}
+                    onOpen={() => openPhoto(photo)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </section>
