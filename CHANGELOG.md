@@ -9,7 +9,24 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Eliminado
+
+- Sección «antes y después» de Héroe: duplicaba la comparación que ya
+  da el carrusel con la primera foto fija. Fuera su código, la lógica
+  pura `beforeAfter`, sus estilos y los tests que solo la cubrían
+  (3 de UI y 3 de lógica).
+
 ### Corregido
+
+- Reinicio sin fotos fantasma: al reiniciar HST Quest, el servidor
+  borraba las fotos de progreso pero la store del cliente conservaba
+  la lista, así que seguían viéndose en Héroe y al intentar borrarlas
+  respondía que ya no existían. Ahora el reinicio limpia también la
+  store de fotos en el mismo gesto (`RootStore.resetQuest`), la
+  interfaz deja de mostrarlas sin recargar, y borrar una foto que ya
+  no existe en el servidor la quita de la interfaz sin error. Tests
+  nuevos de reinicio, de ausencia de la sección y de borrado
+  fantasma; suite en 201 tests.
 
 - Margen izquierdo de la primera foto fija del carrusel de progreso:
   deja de ser sticky sobre el scroll, cuyo fondo opaco se extendía

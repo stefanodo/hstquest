@@ -3,7 +3,7 @@
  * proyecto: todo cambio crea sus tests): procesado securizado en
  * servidor, endpoints por cuenta, sustitución por hueco, límites,
  * borrado, reinicio de quest, repositorio Blob, lógica pura
- * antes/después y store MobX.
+ * y store MobX.
  */
 import type { Server } from "node:http";
 import sharp from "sharp";
@@ -28,7 +28,6 @@ import {
   type BlobClient,
 } from "../server/repository.ts";
 import {
-  beforeAfter,
   fitWithin,
   progressPhotoLabel,
   sortProgressPhotos,
@@ -130,7 +129,7 @@ describe("DTO de subida: hueco ciclo/bloque/sesión", () => {
   });
 });
 
-describe("lógica pura: orden, etiquetas, antes/después y compresión", () => {
+describe("lógica pura: orden, etiquetas y compresión", () => {
   const photos = [
     meta({ id: "c1-s17", session: 17, block: 2, createdAt: "2027-02-01T10:00:00.000Z" }),
     meta({ id: "c1-s0", session: 0 }),
@@ -145,32 +144,6 @@ describe("lógica pura: orden, etiquetas, antes/después y compresión", () => {
   test("etiqueta con ciclo, bloque, sesión y fecha", () => {
     expect(progressPhotoLabel(photos[1])).toContain("Ciclo 1 · Bloque 1 · Sesión 1");
     expect(progressPhotoLabel(photos[1])).toContain("2026");
-  });
-
-  test("antes/después del ciclo finalizado: primera y última", () => {
-    const done = beforeAfter(photos, 1, true);
-    expect(done.finished).toBe(true);
-    expect(done.first?.id).toBe("c1-s0");
-    expect(done.last?.id).toBe("c1-s17");
-  });
-
-  test("con el ciclo siguiente en curso, compara el anterior finalizado", () => {
-    const next = beforeAfter(photos, 2, false);
-    expect(next.cycle).toBe(1);
-    expect(next.finished).toBe(true);
-    expect(next.last?.id).toBe("c1-s17");
-  });
-
-  test("ciclo en curso sin anteriores: sin finalizar y honesto", () => {
-    const current = beforeAfter([photos[1]], 1, false);
-    expect(current.finished).toBe(false);
-    expect(current.cycle).toBe(1);
-    expect(beforeAfter([], 3, false)).toEqual({
-      cycle: 3,
-      first: null,
-      last: null,
-      finished: false,
-    });
   });
 
   test("fitWithin encaja sin ampliar ni deformar", () => {

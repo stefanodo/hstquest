@@ -3,12 +3,11 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import {
   PROGRESS_MAX_ORIGINAL_BYTES,
-  beforeAfter,
   fitWithin,
   progressPhotoLabel,
 } from "../lib/progress-photos";
 import type { ProgressPhoto } from "../lib/types";
-import { api } from "../services/api";
+import { api, ApiClientError } from "../services/api";
 import { useStores } from "../stores/context";
 import { IconCamera } from "./Icons";
 import { useToast } from "./Toasts";
@@ -21,11 +20,10 @@ import { useToast } from "./Toasts";
  *   botón vive en el detalle de sesión del Mapa, solo para sesiones
  *   ya completadas: así una foto borrada desde Héroe puede volver a
  *   añadirse desde su sesión pasada.
- * - En Héroe, carrusel deslizable en orden cronológico; clic para
+ * - En Héroe, carrusel deslizable en orden cronológico con la
+ *   primera foto fija al inicio para comparar contra ella; clic para
  *   ampliar en visor a pantalla completa con anterior/siguiente y
- *   borrado.
- * - Sección antes/después con la primera y la última foto del ciclo
- *   al finalizarlo, con estado vacío honesto mientras tanto.
+ *   borrado. Sin fotos, el mismo cuadro explica el archivo.
  *
  * Subida con el mismo patrón que la foto del héroe: selector móvil
  * accept="image/*" sin capture (Archivos, fototeca o cámara),
@@ -191,16 +189,11 @@ function PhotoFigure({
 }
 
 /**
- * Secciones de Héroe: carrusel cronológico deslizable, visor al
- * ampliar y antes/después del ciclo finalizado.
+ * Sección de Héroe: carrusel cronológico deslizable con la primera
+ * foto fija y visor al ampliar. La comparación antes/después la da
+ * el propio carrusel, sin sección duplicada.
  */
-export const ProgressPhotosSection = observer(function ProgressPhotosSection({
-  cycle,
-  cycleFinished,
-}: {
-  cycle: number;
-  cycleFinished: boolean;
-}) {
+export const ProgressPhotosSection = observer(function ProgressPhotosSection() {
   const { progress } = useStores();
   const toast = useToast();
   const [viewerIdx, setViewerIdx] = useState<number | null>(null);
@@ -211,7 +204,6 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
   }, [progress]);
 
   const photos = progress.sorted;
-  const comparison = beforeAfter(photos, cycle, cycleFinished);
   const viewer = viewerIdx !== null ? photos[viewerIdx] : null;
 
   const openPhoto = (photo: ProgressPhoto) => {
@@ -232,7 +224,15 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
       setViewerIdx(null);
       toast("ok", "Foto de progreso borrada.");
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "No se pudo borrar la foto");
+      if (e instanceof ApiClientError && e.status === 404) {
+        // Ya no existe en el servidor (p. ej. la quest se reinició en
+        // otra pestaña): se quita de la interfaz sin error fantasma.
+        progress.remove(viewer.id);
+        setViewerIdx(null);
+        toast("ok", "Foto de progreso borrada.");
+      } else {
+        toast("err", e instanceof Error ? e.message : "No se pudo borrar la foto");
+      }
     } finally {
       setDeleting(false);
     }
@@ -305,50 +305,6 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
               </div>
             )}
           </div>
-        )}
-      </section>
-
-      <div className="block-head">
-        <h2>Antes y después</h2>
-        <span className="tag">Ciclo {comparison.cycle}</span>
-      </div>
-      <section className="glass card progress-card">
-        {comparison.finished && comparison.first && comparison.last ? (
-          comparison.first.id === comparison.last.id ? (
-            <>
-              <div className="progress-compare single">
-                <PhotoFigure
-                  photo={comparison.first}
-                  caption="Única foto del ciclo"
-                  onOpen={() => openPhoto(comparison.first!)}
-                />
-              </div>
-              <p className="small" style={{ margin: "12px 0 0" }}>
-                Del ciclo {comparison.cycle} solo hay una foto, así que no hay antes y después
-                que comparar. En el siguiente ciclo, foto al final de cada sesión y la
-                comparación saldrá sola.
-              </p>
-            </>
-          ) : (
-            <div className="progress-compare">
-              <PhotoFigure
-                photo={comparison.first}
-                caption="Primera del ciclo"
-                onOpen={() => openPhoto(comparison.first!)}
-              />
-              <PhotoFigure
-                photo={comparison.last}
-                caption="Última del ciclo"
-                onOpen={() => openPhoto(comparison.last!)}
-              />
-            </div>
-          )
-        ) : (
-          <p className="small" style={{ margin: 0 }}>
-            {comparison.first
-              ? `El ciclo ${comparison.cycle} aún no ha terminado. Al finalizarlo, aquí verás la primera y la última foto lado a lado.`
-              : `Al terminar el ciclo ${comparison.cycle}, aquí verás la primera y la última foto lado a lado.`}
-          </p>
         )}
       </section>
 

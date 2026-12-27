@@ -23,7 +23,7 @@ export const AjustesPage = observer(function AjustesPage() {
 
   const onReset = async () => {
     try {
-      await quest.reset();
+      await root.resetQuest();
       setDraft(null);
       toast("ok", "Quest reiniciada. A configurar de nuevo.");
     } catch (e) {
@@ -126,7 +126,7 @@ export const AjustesPage = observer(function AjustesPage() {
           </button>
           <section className="glass card" style={{ margin: 0 }}>
             <h3>Empezar de cero</h3>
-            <p className="small">Borra ejercicios, sesiones, XP, medallas y peso corporal de tu cuenta. No hay vuelta atrás.</p>
+            <p className="small">Borra ejercicios, sesiones, XP, medallas, peso corporal y fotos de progreso de tu cuenta. No hay vuelta atrás.</p>
             <button
               type="button"
               className="btn danger"

@@ -69,12 +69,7 @@ export const HeroePage = observer(function HeroePage() {
             </div>
           ))}
         </div>
-        <ProgressPhotosSection
-          cycle={state.profile.cycle}
-          cycleFinished={
-            state.phase === "regen" || completedCount >= quest.sessions.length
-          }
-        />
+        <ProgressPhotosSection />
         <div className="block-head">
           <h2>Peso corporal</h2>
           <span className="tag">Manual</span>

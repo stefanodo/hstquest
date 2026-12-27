@@ -8,7 +8,7 @@ import { api } from "../services/api";
  *
  * Las leen dos pantallas (la celebración al completar sesión, para
  * saber si ese hueco ya tiene foto y poder sustituirla, y la página
- * Héroe, para el carrusel y el antes/después), así que viven en una
+ * Héroe, para el carrusel), así que viven en una
  * store MobX y no en useState de un componente. La carga es perezosa
  * y se comparte: la primera pantalla que la pide la trae y el resto
  * reutiliza; subir o borrar actualiza la lista sin recargar.

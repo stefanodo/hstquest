@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 202 tests con umbrales de
+Docker, despliegue continuo y una suite de 201 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -75,8 +75,9 @@ sueltas:
   primera foto fija al inicio y las siguientes desplazándose junto a ella
   para comparar siempre contra la primera, con su
   etiqueta de ciclo, bloque, sesión y fecha; clic para ampliar en visor con
-  anterior/siguiente y borrado, y sección **antes y después** con la
-  primera y la última foto del ciclo al finalizarlo. Sin fotos todavía, la
+  anterior/siguiente y borrado. La comparación antes/después la da el
+  propio carrusel con la primera foto fija, sin sección duplicada. Sin
+  fotos todavía, la
   sección muestra el mismo cuadro con un marco vacío que explica que al
   finalizar la sesión podrás agregar la foto de fin de sesión y mantener
   un archivo fotográfico de progreso. Privadas por cuenta,
@@ -101,7 +102,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 202 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 201 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -343,14 +344,14 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (202 tests) |
+| `npm test` | Suite completa de Vitest (201 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 
 ## Tests y cobertura
 
 ```bash
-npm test           # 202 tests
+npm test           # 201 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -360,7 +361,7 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**92,76 % de líneas y 95,33 % de funciones** en el conjunto medido; la lógica
+**92,69 % de líneas y 95,29 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
 stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
@@ -371,7 +372,7 @@ regeneración), API/DTO/auth/Swagger con errores uniformes, repositorio Blob,
 stores MobX (estado inicial, acciones, `computed`, reacciones), hooks con
 `renderHook`, rutas protegidas y lazy loading, menú según ruta, hoja de
 sesión, foto del héroe y fotos de progreso en cliente (recorte, carrusel,
-visor, antes/después) y servidor (magic bytes, sharp, límites, hueco
+visor, reinicio sin fantasmas) y servidor (magic bytes, sharp, límites, hueco
 ciclo+sesión, sustitución y borrado), login de Google (pintado del botón,
 FedCM, aviso de error),
 `.gitignore`, versión del release y flujo de ramas documentado. Los bugs
@@ -467,7 +468,7 @@ src/                  Frontend React + TypeScript
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada al 100 %)
   lib/avatar-crop.ts  Matemáticas del recorte cuadrado de la foto (puras y testeadas)
-  lib/progress-photos.ts  Orden, etiquetas y antes/después de las fotos de progreso (puras)
+  lib/progress-photos.ts  Orden y etiquetas de las fotos de progreso (puras)
   lib/version.ts      Versión del release inyectada desde package.json
 server/               Backend Express + TypeScript
   dtos.ts             DTOs Zod: fuente de verdad de la API
@@ -480,7 +481,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                202 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                201 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)

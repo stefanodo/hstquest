@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
@@ -13,8 +13,9 @@ import { StoresProvider } from "../src/stores/context.js";
 
 /*
  * Tests de UI de las fotos de progreso: botón en la celebración
- * (omisible y sustituible), carrusel cronológico, visor al ampliar
- * con anterior/siguiente y borrado, y antes/después honesto.
+ * (omisible y sustituible), carrusel cronológico con la primera
+ * foto fija, visor al ampliar con anterior/siguiente y borrado,
+ * sin sección antes/después duplicada, y reinicio sin fantasmas.
  */
 
 function photo(patch: Partial<ProgressPhoto> = {}): ProgressPhoto {
@@ -91,7 +92,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
   ];
 
   test("carrusel en orden con etiquetas de ciclo/sesión/fecha", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    renderWithStore(<ProgressPhotosSection />, photos);
     expect(screen.getByLabelText(/Carrusel de fotos de progreso/)).toBeTruthy();
     expect(screen.getAllByText(/Ciclo 1 · Bloque 1 · Sesión 1/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Ciclo 1 · Bloque 3 · Sesión 18/).length).toBeGreaterThan(0);
@@ -99,7 +100,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
   });
 
   test("clic amplía en visor con anterior/siguiente y contador", async () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished />, photos);
+    renderWithStore(<ProgressPhotosSection />, photos);
     const openers = screen.getAllByRole("button", { name: /Ampliar foto de progreso/ });
     await userEvent.click(openers[0]);
     expect(await screen.findByAltText(/Foto de progreso ampliada/)).toBeTruthy();
@@ -126,7 +127,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
     }));
     vi.stubGlobal("fetch", fetchMock);
     const store = renderWithStore(
-      <ProgressPhotosSection cycle={1} cycleFinished />,
+      <ProgressPhotosSection />,
       photos
     );
     await userEvent.click(screen.getAllByRole("button", { name: /Ampliar foto/ })[0]);
@@ -139,7 +140,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
   });
 
   test("sin fotos: el mismo cuadro con el texto del archivo fotográfico, sin hueco vacío", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, []);
+    renderWithStore(<ProgressPhotosSection />, []);
     expect(screen.getByText("Tu archivo fotográfico empieza aquí")).toBeTruthy();
     expect(
       screen.getByText(/Al finalizar tu sesión podrás agregar la foto de fin de sesión/)
@@ -147,12 +148,11 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
     expect(screen.getByText(/mantener un archivo fotográfico de progreso/)).toBeTruthy();
     expect(document.querySelector(".progress-empty-frame")).toBeTruthy();
     expect(screen.queryByLabelText(/Carrusel de fotos de progreso/)).toBeNull();
-    expect(screen.getByText(/Al terminar el ciclo 1, aquí verás la primera y la última/)).toBeTruthy();
     expect(screen.getByText("0 fotos")).toBeTruthy();
   });
 
   test("primera foto fija al inicio y el resto desplazable, visor al tocar ambas", async () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    renderWithStore(<ProgressPhotosSection />, photos);
     const figures = document.querySelectorAll(".progress-carousel .progress-figure");
     expect(figures).toHaveLength(2);
     expect(figures[0].classList.contains("progress-first")).toBe(true);
@@ -171,7 +171,7 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
   });
 
   test("la foto fija vive fuera del carril desplazable, sin área negra sobre el margen", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    renderWithStore(<ProgressPhotosSection />, photos);
     const carousel = document.querySelector(".progress-carousel")!;
     const first = carousel.querySelector(".progress-first")!;
     const scroll = carousel.querySelector(".progress-scroll")!;
@@ -188,14 +188,14 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
   });
 
   test("con fotos: se ve el carrusel y no el texto del estado vacío", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    renderWithStore(<ProgressPhotosSection />, photos);
     expect(screen.getByLabelText(/Carrusel de fotos de progreso/)).toBeTruthy();
     expect(screen.queryByText("Tu archivo fotográfico empieza aquí")).toBeNull();
     expect(screen.queryByText(/Al finalizar tu sesión podrás agregar/)).toBeNull();
   });
 });
 
-describe("antes y después", () => {
+describe("sin sección antes y después; reinicio sin fotos fantasma", () => {
   const photos = [
     photo(),
     photo({
@@ -207,21 +207,52 @@ describe("antes y después", () => {
     }),
   ];
 
-  test("ciclo finalizado: primera y última lado a lado", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished />, photos);
-    expect(screen.getByText("Primera del ciclo")).toBeTruthy();
-    expect(screen.getByText("Última del ciclo")).toBeTruthy();
-  });
-
-  test("ciclo en curso: explica que la comparación llega al finalizar", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
-    expect(screen.getByText(/aún no ha terminado/)).toBeTruthy();
+  test("con fotos no se renderiza la sección antes y después duplicada", () => {
+    renderWithStore(<ProgressPhotosSection />, photos);
+    expect(screen.getByLabelText(/Carrusel de fotos de progreso/)).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Antes y después" })).toBeNull();
     expect(screen.queryByText("Primera del ciclo")).toBeNull();
+    expect(screen.queryByText("Última del ciclo")).toBeNull();
+    expect(document.querySelector(".progress-compare")).toBeNull();
   });
 
-  test("una sola foto en el ciclo finalizado: sin comparación fingida", () => {
-    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished />, [photo()]);
-    expect(screen.getByText("Única foto del ciclo")).toBeTruthy();
-    expect(screen.getByText(/no hay antes y después/)).toBeTruthy();
+  test("al reiniciar la quest las fotos desaparecen de la interfaz sin recargar", async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const store = renderWithStore(<ProgressPhotosSection />, photos);
+    expect(screen.getByText("2 fotos")).toBeTruthy();
+    await act(async () => {
+      await store.resetQuest();
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/state",
+      expect.objectContaining({ method: "DELETE" })
+    );
+    expect(store.progress.photos).toEqual([]);
+    expect(store.progress.loaded).toBe(false);
+    expect(screen.getByText("0 fotos")).toBeTruthy();
+    expect(screen.getByText("Tu archivo fotográfico empieza aquí")).toBeTruthy();
+    expect(screen.queryByLabelText(/Carrusel de fotos de progreso/)).toBeNull();
+  });
+
+  test("borrar una foto que ya no existe en el servidor no da error fantasma", async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({
+        error: { code: "NOT_FOUND", message: "Esa foto de progreso ya no existe" },
+      }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const store = renderWithStore(<ProgressPhotosSection />, photos);
+    await userEvent.click(screen.getAllByRole("button", { name: /Ampliar foto/ })[0]);
+    await userEvent.click(await screen.findByRole("button", { name: "Borrar foto" }));
+    await waitFor(() => expect(store.progress.photos).toHaveLength(1));
+    expect(store.toast.items.some((t) => t.kind === "err")).toBe(false);
+    expect(store.toast.items.map((t) => t.message)).toContain("Foto de progreso borrada.");
   });
 });

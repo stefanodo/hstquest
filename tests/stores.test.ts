@@ -410,6 +410,43 @@ describe("RootStore", () => {
     root.ui.dispose();
   });
 
+  test("resetQuest borra la quest y las fotos de progreso en memoria", async () => {
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const root = new RootStore();
+    root.quest.state = questState();
+    root.progress.photos = [
+      {
+        id: "c1-s0",
+        cycle: 1,
+        block: 0,
+        session: 0,
+        url: "/api/progress-photos/c1-s0?v=1",
+        contentType: "image/webp",
+        width: 900,
+        height: 1200,
+        size: 1234,
+        createdAt: "2026-12-27T10:00:00.000Z",
+        updatedAt: "2026-12-27T10:00:00.000Z",
+      },
+    ];
+    root.progress.loaded = true;
+    await root.resetQuest();
+    expect(root.quest.state).toBeNull();
+    expect(root.progress.photos).toEqual([]);
+    expect(root.progress.loaded).toBe(false);
+    root.ui.dispose();
+  });
+
+  test("resetQuest: si el servidor falla, las fotos no se limpian", async () => {
+    mockFetch(() => ({ status: 500, body: { error: { code: "INTERNAL", message: "Fallo" } } }));
+    const root = new RootStore();
+    root.quest.state = questState();
+    root.progress.loaded = true;
+    await expect(root.resetQuest()).rejects.toThrow();
+    expect(root.progress.loaded).toBe(true);
+    root.ui.dispose();
+  });
+
   test("logout limpia quest, pestaña, hoja y celebración", async () => {
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const root = new RootStore();

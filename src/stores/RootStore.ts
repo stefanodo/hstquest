@@ -32,6 +32,18 @@ export class RootStore {
     },
   });
 
+  /**
+   * Reinicio de la quest («empezar de cero»): el servidor borra el
+   * estado y también las fotos de progreso, así que la store de
+   * fotos se limpia en el mismo gesto. Sin esto la interfaz seguía
+   * mostrando fotos fantasma ya borradas en el servidor, y al
+   * intentar borrarlas respondía que ya no existían.
+   */
+  async resetQuest(): Promise<void> {
+    await this.quest.reset();
+    this.progress.clear();
+  }
+
   /** Cierre de sesión completo: servidor, quest en memoria y pestaña. */
   async logout(): Promise<void> {
     await this.auth.logout();

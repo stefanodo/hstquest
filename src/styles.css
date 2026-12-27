@@ -237,9 +237,6 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .progress-figure figcaption{margin-top:8px;display:flex;flex-direction:column;gap:1px}
 .progress-figure figcaption b{font-size:14px}
 .progress-figure figcaption span{font-size:12px;color:var(--muted);line-height:1.35}
-.progress-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.progress-compare .progress-figure{width:100%}
-.progress-compare.single{grid-template-columns:minmax(0,220px);justify-content:center}
 .progress-viewer-back{z-index:80}
 .progress-viewer{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:81;width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;outline:none;animation:pop .35s cubic-bezier(.22,1.4,.36,1)}
 .progress-viewer-img{display:block;width:100%;max-height:62dvh;object-fit:contain;border-radius:20px;border:1px solid var(--stroke);background:rgba(127,135,165,.14)}
