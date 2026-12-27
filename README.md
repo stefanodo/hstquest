@@ -552,7 +552,12 @@ open ios/HSTQuest.xcodeproj
 ```
 
 En Xcode: target **HSTQuest** → **Signing & Capabilities** → marca
-*Automatically manage signing* y elige tu Personal Team. Conecta el
+*Automatically manage signing* y elige tu Personal Team (el que lleva
+tu nombre; si no aparece, entra primero con tu cuenta de Apple en
+Xcode → Settings → Accounts). Hasta elegirlo, Xcode avisa «Signing for
+"HSTQuest" requires a development team»: es normal, el equipo no se
+versiona en el repo (`DEVELOPMENT_TEAM` va vacío a propósito) y se
+elige una vez en cada Mac. Conecta el
 iPhone por cable o wifi, selecciónalo como destino y pulsa **Run**.
 La primera vez, el iPhone puede pedir confiar en el desarrollador en
 Ajustes → General → VPN y gestión de dispositivos. Los tests Swift se

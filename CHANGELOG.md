@@ -28,6 +28,16 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- Compilación iOS en el Mac: error «Value of optional type 'String?'
+  must be unwrapped» en `GIDConfiguration` (la inferencia de
+  `compactMap { $0 }` dejaba un opcional anidado; ahora los candidatos
+  son `[String]` explícitos, sin force unwrap), aviso de orientaciones
+  (`UIRequiresFullScreen` en `Info.plist`, app iPhone en vertical) y
+  aviso de `Info.plist` en Copy Bundle Resources (excepción de
+  membresía en el grupo sincronizado del proyecto). El aviso de firma
+  («requires a development team») se resuelve eligiendo el Personal
+  Team en cada Mac; paso exacto en el README. Suite web en **219
+  tests**.
 - Aviso de Xcode «all interface orientations must be supported»: el
   target declaraba familia iPhone+iPad y en iPad la multitarea exige
   todas las orientaciones. HST Quest es app iPhone en vertical:

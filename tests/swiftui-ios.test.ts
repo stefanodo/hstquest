@@ -140,3 +140,32 @@ test("icono versionado en el repo: AppIcon.icon sin paso de generación", () => 
   const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
   assert.equal(pbx.match(/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/g)?.length, 2);
 });
+
+test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.plist", () => {
+  // Error real en el Mac de Stefano (27 dic 2026): «Value of optional
+  // type 'String?' must be unwrapped» en GIDConfiguration. Causa: sin
+  // tipo explícito, compactMap { $0 } infería [String?] y guard let
+  // solo desempaquetaba un nivel del opcional anidado.
+  const auth = read("ios/HSTQuest/Services/AuthService.swift");
+  assert.match(auth, /let candidates: \[String\] = \[config\?\.googleIosClientId, plistClientId\]/);
+  assert.match(auth, /guard let clientId = candidates\.first\(where: \{ Self\.isRealClientId\(\$0\) \}\) else/);
+  assert.doesNotMatch(auth, /clientID: clientId!/);
+  assert.doesNotMatch(auth, /serverClientID: serverClientId!/);
+  // Orientaciones: app iPhone en vertical a pantalla completa, sin el
+  // aviso «all interface orientations must be supported».
+  const plist = read("ios/HSTQuest/Info.plist");
+  assert.match(plist, /<key>UIRequiresFullScreen<\/key>\s*<true\/>/);
+  assert.match(plist, /UIInterfaceOrientationPortrait/);
+  assert.doesNotMatch(plist, /UIInterfaceOrientationLandscape/);
+  const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+  assert.equal(pbx.match(/TARGETED_DEVICE_FAMILY = 1;/g)?.length, 2);
+  // Info.plist fuera de Copy Bundle Resources: el grupo sincronizado lo
+  // incluía como recurso pese a ser el INFOPLIST_FILE del target.
+  assert.match(pbx, /PBXFileSystemSynchronizedBuildFileExceptionSet/);
+  assert.match(pbx, /membershipExceptions = \(\s*Info\.plist,\s*\);/);
+  assert.match(pbx, /INFOPLIST_FILE = HSTQuest\/Info\.plist;/);
+  // La firma no se versiona: DEVELOPMENT_TEAM vacío a propósito, cada
+  // Mac elige su Personal Team (paso exacto en el README).
+  assert.match(pbx, /DEVELOPMENT_TEAM = "";/);
+  assert.match(read("README.md"), /Signing for/);
+});

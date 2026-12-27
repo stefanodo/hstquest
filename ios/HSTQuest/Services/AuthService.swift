@@ -66,10 +66,13 @@ final class AuthService {
     /// Abre la hoja nativa de Google y devuelve el ID token para el
     /// backend. `config` es la respuesta de `/api/auth/config`.
     func signInWithGoogle(config: AuthConfig?) async throws -> String {
-        let clientId = [config?.googleIosClientId, plistClientId]
+        // Tipo explícito [String]: sin él, la inferencia de
+        // compactMap { $0 } deja un opcional anidado (String??) y
+        // guard let solo desempaqueta un nivel, así que clientId
+        // seguía siendo String? al construir GIDConfiguration.
+        let candidates: [String] = [config?.googleIosClientId, plistClientId]
             .compactMap { $0 }
-            .first(where: Self.isRealClientId)
-        guard let clientId else {
+        guard let clientId = candidates.first(where: { Self.isRealClientId($0) }) else {
             throw AuthError.notConfigured(
                 "Falta el cliente OAuth iOS de Google: créalo en Google Cloud "
                     + "con el bundle ID com.stefanodo.hstquest y pega su Client ID "
