@@ -35,6 +35,10 @@ export const AjustesPage = observer(function AjustesPage() {
   };
   const onState = (s: typeof state, toastMsg?: string) => quest.apply(s, toastMsg);
 
+  /* Al cerrar sesión, MobX puede repintar esta página con usuario nulo
+     antes de que el guard navegue a /login: no reventar en ese instante. */
+  if (!user || !state) return null;
+
   const ajustesDraft: Draft =
     draft ?? {
       name: state.profile.name,
@@ -60,6 +64,25 @@ export const AjustesPage = observer(function AjustesPage() {
             </div>
             <button type="button" className="chip" onClick={onLogout}>Salir</button>
           </div>
+          {user.provider === "demo" && auth.config?.googleClientId && !auth.config.demoEnabled && (
+            <div className="stack" style={{ marginTop: 14 }}>
+              <p className="small" style={{ margin: 0 }}>
+                Estás dentro con una cuenta demo de antes de activar Google. Con la sesión demo
+                guardada, la página de acceso te devuelve aquí y no llegas al botón de Google.
+                Sal y entra con tu cuenta de Google; el progreso demo queda guardado en su cuenta.
+              </p>
+              <button
+                type="button"
+                className="btn"
+                onClick={async () => {
+                  await onLogout();
+                  navigate("/login", { replace: true });
+                }}
+              >
+                Salir y entrar con Google
+              </button>
+            </div>
+          )}
         </section>
         <DraftForm
           draft={ajustesDraft}

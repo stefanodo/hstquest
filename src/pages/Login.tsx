@@ -45,15 +45,23 @@ export const Login = observer(function Login() {
     navigate(from && from !== "/login" ? from : "/mapa", { replace: true });
   };
 
+  /*
+   * Botón oficial de Google Identity Services. Ojo con el orden de
+   * arranque: AuthStore guarda la configuración antes de terminar de
+   * cargar la sesión, y mientras `auth.loading` la página muestra la
+   * pantalla de carga (el div del botón aún no existe). El efecto debe
+   * depender también de `auth.loading` para correr cuando el div ya
+   * está en el DOM; si solo depende del Client ID, corre demasiado
+   * pronto, sale sin hacer nada y el botón nunca se pinta.
+   */
   useEffect(() => {
-    if (!config?.googleClientId || !googleBtn.current) return;
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.onload = () => {
-      if (!window.google || !googleBtn.current) return;
+    if (!config?.googleClientId || auth.loading || !googleBtn.current) return;
+    const clientId = config.googleClientId;
+    let cancelled = false;
+    const render = () => {
+      if (cancelled || !window.google || !googleBtn.current) return;
       window.google.accounts.id.initialize({
-        client_id: config!.googleClientId!,
+        client_id: clientId,
         callback: async ({ credential }) => {
           setBusy(true);
           try {
@@ -67,6 +75,7 @@ export const Login = observer(function Login() {
           }
         },
       });
+      googleBtn.current.innerHTML = "";
       window.google.accounts.id.renderButton(googleBtn.current, {
         theme: "filled_black",
         size: "large",
@@ -76,13 +85,27 @@ export const Login = observer(function Login() {
         width: 320,
       });
     };
-    script.onerror = () => toast("err", "No se pudo cargar el botón de Google. Revisa tu conexión.");
-    document.head.appendChild(script);
+    if (window.google) {
+      render();
+    } else {
+      let script = document.getElementById("google-gsi-client") as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "google-gsi-client";
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", render);
+      script.addEventListener("error", () =>
+        toast("err", "No se pudo cargar el botón de Google. Revisa tu conexión.")
+      );
+    }
     return () => {
-      script.remove();
+      cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config?.googleClientId]);
+  }, [config?.googleClientId, auth.loading]);
 
   const demo = async () => {
     if (!name.trim()) {
