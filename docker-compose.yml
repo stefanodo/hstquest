@@ -1,0 +1,14 @@
+services:
+  hst-quest:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      # Define AUTH_SECRET y, para login Google real, GOOGLE_CLIENT_ID.
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ALLOW_DEMO_AUTH: ${ALLOW_DEMO_AUTH:-}
+    volumes:
+      - hst-data:/data
+volumes:
+  hst-data:

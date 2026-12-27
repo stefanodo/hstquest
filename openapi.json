@@ -1,0 +1,1414 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HST Quest API",
+    "version": "2.0.0",
+    "description": "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Mismo origen (Vercel o Docker)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "hst_session",
+        "description": "JWT de sesión (HS256) en cookie httpOnly, emitido al entrar con Google o en modo demo."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "VALIDATION_ERROR"
+              },
+              "message": {
+                "type": "string",
+                "example": "profile.decond: Number must be less than or equal to 14"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "picture": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "google",
+              "demo"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "picture",
+          "provider"
+        ]
+      },
+      "AuthConfig": {
+        "type": "object",
+        "properties": {
+          "googleClientId": {
+            "type": "string",
+            "nullable": true
+          },
+          "demoEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "googleClientId",
+          "demoEnabled"
+        ]
+      },
+      "GoogleLogin": {
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string",
+            "minLength": 10
+          }
+        },
+        "required": [
+          "credential"
+        ]
+      },
+      "DemoLogin": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "QuestState": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "short"
+                ]
+              },
+              "negatives": {
+                "type": "boolean"
+              },
+              "decond": {
+                "type": "integer",
+                "minimum": 9,
+                "maximum": 14
+              },
+              "cycle": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              }
+            },
+            "required": [
+              "name",
+              "variant",
+              "negatives",
+              "decond",
+              "cycle"
+            ]
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "group": {
+                  "type": "string",
+                  "enum": [
+                    "upper",
+                    "lower"
+                  ]
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "rm15": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "rm10": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "rm5": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "group",
+                "sets",
+                "rm15",
+                "rm10",
+                "rm5"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "current": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "completed": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "xp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "xp"
+                  ]
+                }
+              },
+              "checks": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "boolean"
+                    },
+                    "maxItems": 3
+                  }
+                }
+              }
+            },
+            "required": [
+              "current",
+              "completed",
+              "checks"
+            ]
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "weightLogs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "kg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "date",
+                "kg"
+              ]
+            },
+            "maxItems": 5000
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "training",
+              "regen"
+            ]
+          },
+          "regenStart": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "light",
+              "dark"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "profile",
+          "exercises",
+          "progress",
+          "xp",
+          "weightLogs",
+          "phase",
+          "regenStart",
+          "theme",
+          "createdAt"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Estado del servicio",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "time": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "service",
+                    "time"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/config": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Configuración pública de acceso (Client ID de Google y modo demo)",
+        "responses": {
+          "200": {
+            "description": "Configuración",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Entrar con Google (verifica el ID token contra las claves públicas de Google)",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "credential": {
+                    "type": "string",
+                    "minLength": 10
+                  }
+                },
+                "required": [
+                  "credential"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión creada (cookie hst_session)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "DTO de entrada no válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Google no configurado en el servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/demo": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Entrar en modo demo con un nombre (solo si el demo está habilitado)",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión demo creada (cookie hst_session)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "DTO de entrada no válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Modo demo desactivado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cerrar sesión",
+        "responses": {
+          "200": {
+            "description": "Sesión cerrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Usuario de la sesión actual",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario actual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "tags": [
+          "Quest"
+        ],
+        "summary": "Estado de la quest de la cuenta (null si aún no se ha configurado)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "profile": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "variant": {
+                              "type": "string",
+                              "enum": [
+                                "full",
+                                "short"
+                              ]
+                            },
+                            "negatives": {
+                              "type": "boolean"
+                            },
+                            "decond": {
+                              "type": "integer",
+                              "minimum": 9,
+                              "maximum": 14
+                            },
+                            "cycle": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "variant",
+                            "negatives",
+                            "decond",
+                            "cycle"
+                          ]
+                        },
+                        "exercises": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "group": {
+                                "type": "string",
+                                "enum": [
+                                  "upper",
+                                  "lower"
+                                ]
+                              },
+                              "sets": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                              },
+                              "rm15": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "rm10": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "rm5": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "group",
+                              "sets",
+                              "rm15",
+                              "rm10",
+                              "rm5"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 30
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "completed": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "date": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "xp": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 10000
+                                  }
+                                },
+                                "required": [
+                                  "date",
+                                  "xp"
+                                ]
+                              }
+                            },
+                            "checks": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "boolean"
+                                  },
+                                  "maxItems": 3
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "completed",
+                            "checks"
+                          ]
+                        },
+                        "xp": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "weightLogs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "date": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kg": {
+                                "type": "number",
+                                "minimum": 0,
+                                "exclusiveMinimum": true,
+                                "maximum": 500
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "kg"
+                            ]
+                          },
+                          "maxItems": 5000
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "training",
+                            "regen"
+                          ]
+                        },
+                        "regenStart": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "date-time"
+                        },
+                        "theme": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "light",
+                            "dark"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "profile",
+                        "exercises",
+                        "progress",
+                        "xp",
+                        "weightLogs",
+                        "phase",
+                        "regenStart",
+                        "theme",
+                        "createdAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Quest"
+        ],
+        "summary": "Guardar el estado completo de la quest (validado por DTO)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "variant": {
+                        "type": "string",
+                        "enum": [
+                          "full",
+                          "short"
+                        ]
+                      },
+                      "negatives": {
+                        "type": "boolean"
+                      },
+                      "decond": {
+                        "type": "integer",
+                        "minimum": 9,
+                        "maximum": 14
+                      },
+                      "cycle": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "variant",
+                      "negatives",
+                      "decond",
+                      "cycle"
+                    ]
+                  },
+                  "exercises": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "group": {
+                          "type": "string",
+                          "enum": [
+                            "upper",
+                            "lower"
+                          ]
+                        },
+                        "sets": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3
+                        },
+                        "rm15": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "rm10": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "rm5": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "group",
+                        "sets",
+                        "rm15",
+                        "rm10",
+                        "rm5"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30
+                  },
+                  "progress": {
+                    "type": "object",
+                    "properties": {
+                      "current": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "completed": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "xp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "xp"
+                          ]
+                        }
+                      },
+                      "checks": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            },
+                            "maxItems": 3
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "current",
+                      "completed",
+                      "checks"
+                    ]
+                  },
+                  "xp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "weightLogs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "kg": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 500
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "kg"
+                      ]
+                    },
+                    "maxItems": 5000
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "training",
+                      "regen"
+                    ]
+                  },
+                  "regenStart": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "date-time"
+                  },
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "light",
+                      "dark"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "profile",
+                  "exercises",
+                  "progress",
+                  "xp",
+                  "weightLogs",
+                  "phase",
+                  "regenStart",
+                  "theme",
+                  "createdAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "profile": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "variant": {
+                              "type": "string",
+                              "enum": [
+                                "full",
+                                "short"
+                              ]
+                            },
+                            "negatives": {
+                              "type": "boolean"
+                            },
+                            "decond": {
+                              "type": "integer",
+                              "minimum": 9,
+                              "maximum": 14
+                            },
+                            "cycle": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "variant",
+                            "negatives",
+                            "decond",
+                            "cycle"
+                          ]
+                        },
+                        "exercises": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "group": {
+                                "type": "string",
+                                "enum": [
+                                  "upper",
+                                  "lower"
+                                ]
+                              },
+                              "sets": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                              },
+                              "rm15": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "rm10": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "rm5": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "group",
+                              "sets",
+                              "rm15",
+                              "rm10",
+                              "rm5"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 30
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "completed": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "date": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "xp": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 10000
+                                  }
+                                },
+                                "required": [
+                                  "date",
+                                  "xp"
+                                ]
+                              }
+                            },
+                            "checks": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "boolean"
+                                  },
+                                  "maxItems": 3
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "completed",
+                            "checks"
+                          ]
+                        },
+                        "xp": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "weightLogs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "date": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kg": {
+                                "type": "number",
+                                "minimum": 0,
+                                "exclusiveMinimum": true,
+                                "maximum": 500
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "kg"
+                            ]
+                          },
+                          "maxItems": 5000
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "training",
+                            "regen"
+                          ]
+                        },
+                        "regenStart": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "date-time"
+                        },
+                        "theme": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "light",
+                            "dark"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "profile",
+                        "exercises",
+                        "progress",
+                        "xp",
+                        "weightLogs",
+                        "phase",
+                        "regenStart",
+                        "theme",
+                        "createdAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "DTO de entrada no válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Quest"
+        ],
+        "summary": "Borrar el estado de la quest (empezar de cero)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado borrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

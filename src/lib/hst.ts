@@ -1,0 +1,251 @@
+/*
+ * HST Quest — lógica pura del método HST (Hypertrophy-Specific Training).
+ * No toca DOM ni red: solo calcula. La usan el frontend, el backend
+ * (validación) y la suite de tests.
+ */
+
+export type Variant = "full" | "short";
+export type Group = "upper" | "lower";
+
+export interface Profile {
+  name: string;
+  variant: Variant;
+  negatives: boolean;
+  decond: number;
+  cycle: number;
+}
+
+export interface Exercise {
+  id: string;
+  name: string;
+  group: Group;
+  sets: number;
+  rm15: number;
+  rm10: number;
+  rm5: number;
+}
+
+export interface Block {
+  reps: number;
+  label: string;
+  boss: string;
+  neg: boolean;
+}
+
+export interface Session {
+  idx: number;
+  block: number;
+  reps: number;
+  label: string;
+  boss: string;
+  neg: boolean;
+  step: number;
+  pct: number;
+  isBoss: boolean;
+}
+
+export type CompletedMap = Record<string, { date: string; xp: number }>;
+
+export const LADDER = [70, 76, 82, 88, 94, 100];
+export const SESSIONS_PER_BLOCK = 6;
+export const DECOND_MIN = 9;
+export const DECOND_MAX = 14;
+export const DECOND_DEFAULT = 12;
+export const XP_SESSION = 100;
+export const XP_BOSS = 250;
+export const BUMP_UPPER = 2.5;
+export const BUMP_LOWER = 5;
+
+/** Redondeo a discos de 0,5 kg. */
+export function roundKg(n: number): number {
+  return Math.round(n * 2) / 2;
+}
+
+/** Formato español con coma decimal: 62.5 -> "62,5". */
+export function fmt(n: number): string {
+  return (Math.round(n * 10) / 10).toString().replace(".", ",");
+}
+
+/** Bloques del ciclo según la variante; con negativas, bloque excéntrico final. */
+export function blocksOf(profile: Pick<Profile, "variant" | "negatives"> | null | undefined): Block[] {
+  const reps = profile && profile.variant === "short" ? [10, 5] : [15, 10, 5];
+  const out: Block[] = reps.map((r) => ({
+    reps: r,
+    label: r + " repeticiones",
+    boss: "Jefe " + r + "RM",
+    neg: false,
+  }));
+  if (profile && profile.negatives) {
+    out.push({ reps: 5, label: "Negativas excéntricas", boss: "Jefe Negativas", neg: true });
+  }
+  return out;
+}
+
+/** Todas las sesiones del ciclo en orden; la sexta de cada bloque es el jefe RM. */
+export function sessionsOf(profile: Pick<Profile, "variant" | "negatives"> | null | undefined): Session[] {
+  const out: Session[] = [];
+  blocksOf(profile).forEach((block, blockIndex) => {
+    for (let step = 0; step < SESSIONS_PER_BLOCK; step++) {
+      out.push({
+        idx: out.length,
+        block: blockIndex,
+        reps: block.reps,
+        label: block.label,
+        boss: block.boss,
+        neg: block.neg,
+        step,
+        pct: LADDER[step],
+        isBoss: step === SESSIONS_PER_BLOCK - 1,
+      });
+    }
+  });
+  return out;
+}
+
+/** Máximo (RM) del ejercicio para el bloque de repeticiones dado. */
+export function rmOf(exercise: Exercise, reps: number): number {
+  return reps === 15 ? exercise.rm15 : reps === 10 ? exercise.rm10 : exercise.rm5;
+}
+
+/** Kilos de un ejercicio en una sesión: % del RM redondeado a 0,5 kg. */
+export function kgFor(exercise: Exercise, session: Session): number {
+  return roundKg((rmOf(exercise, session.reps) * session.pct) / 100);
+}
+
+/** XP de una sesión: el jefe RM vale más que una sesión normal. */
+export function xpForSession(session: Session | null | undefined): number {
+  return session && session.isBoss ? XP_BOSS : XP_SESSION;
+}
+
+/** Nivel a partir del XP total; cada nivel pide un 35% más que el anterior. */
+export function levelOf(xp: number): { level: number; into: number; need: number; pct: number } {
+  let level = 1;
+  let need = 300;
+  let acc = 0;
+  while (xp >= acc + need) {
+    acc += need;
+    level++;
+    need = Math.round(need * 1.35);
+  }
+  return { level, into: xp - acc, need, pct: Math.min(100, ((xp - acc) / need) * 100) };
+}
+
+/** Lunes de la semana de una fecha, en formato YYYY-MM-DD local. */
+export function weekKey(date: string | number | Date): string {
+  const x = new Date(date);
+  const day = (x.getDay() + 6) % 7; // 0 = lunes
+  x.setDate(x.getDate() - day);
+  const month = String(x.getMonth() + 1).padStart(2, "0");
+  const dayOfMonth = String(x.getDate()).padStart(2, "0");
+  return x.getFullYear() + "-" + month + "-" + dayOfMonth;
+}
+
+/** Racha de semanas seguidas con al menos una sesión completada. */
+export function streakWeeksFrom(completed: CompletedMap | null | undefined, now?: number | Date): number {
+  const weeks = new Set(Object.values(completed || {}).map((c) => weekKey(c.date)));
+  let n = 0;
+  const d = new Date(now || Date.now());
+  if (!weeks.has(weekKey(d))) d.setDate(d.getDate() - 7);
+  while (weeks.has(weekKey(d))) {
+    n++;
+    d.setDate(d.getDate() - 7);
+  }
+  return n;
+}
+
+/** Días de desacondicionamiento dentro del rango del método: 9–14. */
+export function clampDecond(days: unknown): number {
+  const n = Math.round(Number(days));
+  if (!Number.isFinite(n)) return DECOND_DEFAULT;
+  return Math.min(DECOND_MAX, Math.max(DECOND_MIN, n));
+}
+
+/** Estado de la fase de regeneración: días restantes y % transcurrido. */
+export function regenStatus(
+  regenStart: string,
+  totalDays: number,
+  now?: number | string | Date | null
+): { total: number; left: number; pct: number; done: boolean } {
+  const total = clampDecond(totalDays);
+  const start = new Date(regenStart).getTime();
+  const end = start + total * 864e5;
+  const at = now == null ? Date.now() : new Date(now).getTime();
+  const left = Math.max(0, Math.min(total, Math.ceil((end - at) / 864e5)));
+  const pct = Math.min(100, Math.max(0, (1 - (end - at) / (total * 864e5)) * 100));
+  return { total, left, pct, done: left === 0 };
+}
+
+/**
+ * Máximos del ciclo siguiente: +2,5 kg tren superior, +5 kg tren inferior.
+ * Un máximo a 0 es peso corporal y no sube. No muta el original.
+ */
+export function bumpExercise(exercise: Exercise): Exercise {
+  const up = exercise.group === "upper" ? BUMP_UPPER : BUMP_LOWER;
+  const bump = (rm: number) => (rm > 0 ? rm + up : rm);
+  return { ...exercise, rm15: bump(exercise.rm15), rm10: bump(exercise.rm10), rm5: bump(exercise.rm5) };
+}
+
+export function nextCycleExercises(exercises: Exercise[] | null | undefined): Exercise[] {
+  return (exercises || []).map(bumpExercise);
+}
+
+export interface ExerciseDraft {
+  id?: string;
+  name: string;
+  group: Group;
+  sets: number | string;
+  rm15: number | string;
+  rm10: number | string;
+  rm5: number | string;
+}
+
+/** Valida y normaliza el borrador de ejercicios de la configuración. */
+export function normalizeExercises(
+  draftExercises: ExerciseDraft[] | null | undefined,
+  makeId?: () => string
+): Exercise[] {
+  return (draftExercises || [])
+    .filter((e) => e.name && e.name.trim() && +e.rm15 > 0 && +e.rm10 > 0 && +e.rm5 > 0)
+    .map((e) => ({
+      id: e.id || (makeId ? makeId() : ""),
+      name: e.name.trim(),
+      group: e.group,
+      sets: +e.sets || 2,
+      rm15: +e.rm15,
+      rm10: +e.rm10,
+      rm5: +e.rm5,
+    }));
+}
+
+export interface Medal {
+  name: string;
+  desc: string;
+  got: boolean;
+}
+
+/** Medallas del héroe a partir del estado del ciclo. */
+export function medalsFor(
+  profile: Profile,
+  completed: CompletedMap | null | undefined,
+  streak: number
+): Medal[] {
+  const sessions = sessionsOf(profile);
+  const done = Object.keys(completed || {}).length;
+  const bosses = sessions.filter((s) => s.isBoss && completed && completed[s.idx]).length;
+  return [
+    { name: "Primera misión", desc: "Completa tu primera sesión", got: done >= 1 },
+    { name: "Cazajefes", desc: "Derrota a tu primer jefe RM", got: bosses >= 1 },
+    {
+      name: "Escalera perfecta",
+      desc: "Completa un bloque entero de 6 sesiones",
+      got: blocksOf(profile).some((block, blockIndex) =>
+        sessions
+          .filter((s) => s.block === blockIndex)
+          .every((s) => completed && completed[s.idx])
+      ),
+    },
+    { name: "En racha", desc: "Entrena 3 semanas seguidas", got: streak >= 3 },
+    { name: "Ciclo completo", desc: "Termina todas las sesiones del ciclo", got: done >= sessions.length },
+    { name: "Renacido", desc: "Empieza un segundo ciclo tras regenerar", got: !!profile && profile.cycle >= 2 },
+  ];
+}

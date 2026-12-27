@@ -1,45 +1,157 @@
-# HST Quest — versión web
+# HST Quest
 
-App gamificada del método HST (Hypertrophy-Specific Training de Bryan Haycock): convierte el ciclo de hipertrofia en una aventura con mapa de sesiones, jefes RM, XP, niveles, medallas y rachas. Versión web pública de la app que también vive como espacio de Muse; la versión nativa para App Store (Swift + HealthKit) es una fase futura.
+App gamificada del método **HST (Hypertrophy-Specific Training)** de Bryan Haycock: ciclo full-body
+3×/semana, bloques de 15/10/5 repeticiones con escalera de kilos del 70% al 100% hasta el jefe RM,
+bloque opcional de negativas, fase de regeneración (desacondicionamiento de 9–14 días) y reinicio
+con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, racha semanal, widget
+«Actividad» estilo Salud de Apple y diseño Liquid Glass.
 
-**En vivo:** https://hst-quest.vercel.app
+**En vivo:** https://hst-quest.vercel.app · **API + Swagger:** https://hst-quest.vercel.app/api/docs
 
-## Qué incluye
+## Stack
 
-- Configuración del héroe, variante del ciclo (completo 15/10/5 o corto 10/5), bloque opcional de negativas y días de desacondicionamiento (9–14).
-- Ejercicios con tren superior/inferior, 1/2/3 series y máximos 15RM/10RM/5RM; ejemplo precargado.
-- Mapa del ciclo con sesiones como nodos y jefe RM al final de cada bloque; escalera de kilos del 70% al 100% del RM, redondeada a discos de 0,5 kg.
-- Misión del día con kilos calculados y series marcables; XP, niveles, medallas y racha semanal.
-- Widget «Actividad» estilo Salud de Apple: tres anillos animados (ciclo, semana, nivel/XP) y gráfico Semana · Ciclo · Peso.
-- Registro de peso corporal con historial y exportación CSV.
-- Fase de regeneración con cuenta atrás y reinicio del ciclo con +2,5 kg (tren superior) / +5 kg (tren inferior); los ejercicios a peso corporal no suben.
-- Diseño Liquid Glass, claro/oscuro, adaptado a iPhone.
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | React 19 + Vite + TypeScript, diseño Liquid Glass propio |
+| Componentes | **Radix UI** (primitivas accesibles): Toast para notificaciones flotantes, Dialog para la hoja de sesión y la celebración, Switch y Slider en la configuración |
+| Backend | Node + Express + TypeScript, endpoints REST con **DTOs validados con Zod** |
+| Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
+| Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
+| Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
+| Tests | **Vitest** + `@vitest/coverage-v8`, 60 tests, cobertura medida con umbrales ≥80% |
+| Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
 ## Arquitectura
 
-Sin framework ni dependencias, con la lógica separada de la interfaz:
-
-- `hst-logic.js` — lógica pura del método HST (bloques y sesiones del ciclo, escalera de kilos, XP y niveles, racha semanal, desacondicionamiento, reinicio de ciclo, medallas). No toca el DOM ni `localStorage`. Es un módulo UMD: el navegador lo carga como script clásico (`window.HSTLogic`) y Node lo importa con `require()` para los tests.
-- `index.html` — interfaz completa (vistas, diseño Liquid Glass y persistencia en `localStorage`), que consume la lógica de `hst-logic.js`.
-- `tests/hst-logic.test.js` — suite de tests de la lógica pura.
-
-## Tests
-
-Runner nativo de Node (`node:test`), sin nada que instalar:
-
-```bash
-npm test          # ejecuta la suite
-npm run coverage  # suite + informe de cobertura integrado de Node
+```
+src/                  Frontend React + TypeScript
+  components/         ActivityWidget, ExerciseEditor, Toasts (Radix), Icons
+  pages/              Login, Quest (Mapa / Misión / Héroe / Ajustes)
+  services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
+  lib/hst.ts          Lógica pura del método HST (compartida y testeada)
+server/               Backend Express + TypeScript
+  dtos.ts             DTOs Zod: fuente de verdad de la API
+  openapi.ts          Especificación OpenAPI generada desde los DTOs + Swagger UI
+  auth.ts             Sesión JWT, verificación Google, middleware de rutas securizadas
+  repository.ts       Repositorio intercambiable (memoria / archivo / futuro Postgres)
+  errors.ts           Errores uniformes { error: { code, message } }
+  app.ts              Endpoints (mismo app en Vercel y en Docker)
+  index.ts            Entrada Docker/local (API + frontend compilado)
+api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (14)
+scripts/              write-openapi.ts (paso 1 del codegen)
+openapi.json          Especificación generada (versionada)
+Dockerfile            Imagen única frontend + backend
 ```
 
-La suite (46 tests) cubre el comportamiento real del método: sesiones por variante con y sin negativas (18/24 y 12/18), escalera exacta del 70% al 100% con jefe RM, redondeo a discos de 0,5 kg, XP y umbrales de nivel, límites de desacondicionamiento 9–14 y cuenta atrás de regeneración, reinicio de ciclo +2,5/+5 kg (incluidos ejercicios a peso corporal), normalización de ejercicios, racha semanal y medallas.
+### Flujo de DTOs: backend → Swagger → frontend
 
-Cobertura medida sobre `hst-logic.js` con `npm run coverage`: **99,28% de líneas y 100% de funciones** (91,18% de ramas).
+1. El backend define los DTOs con **Zod** en `server/dtos.ts` y valida cada petición con ellos.
+2. `server/openapi.ts` genera la especificación **OpenAPI** desde esos mismos DTOs
+   (`@asteasolutions/zod-to-openapi`); la UI de **Swagger** vive en `/api/docs`.
+3. `npm run generate:api` escribe `openapi.json` y regenera los tipos TypeScript del frontend
+   en `src/services/api-types.ts` con **openapi-typescript**. El frontend consume esos tipos
+   generados en `src/services/api.ts`; no hay DTOs escritos a mano duplicados.
 
-## Datos
+Si cambias un DTO en el backend, ejecuta `npm run generate:api` y el frontend queda tipado al día.
 
-Sin backend ni cuentas: todo se guarda en `localStorage` del navegador de cada persona. El progreso no se sincroniza entre dispositivos y se pierde si se borran los datos del navegador. Apple Health no es accesible desde la web.
+### Endpoints
 
-## Desarrollo
+| Método | Ruta | Auth | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/health` | — | Estado del servicio |
+| GET | `/api/docs` | — | Swagger UI |
+| GET | `/api/openapi.json` | — | Especificación OpenAPI |
+| GET | `/api/auth/config` | — | Client ID de Google y si el demo está activo |
+| POST | `/api/auth/google` | — | Entrar con Google (`{ credential }`) |
+| POST | `/api/auth/demo` | — | Entrar en modo demo (`{ name }`) |
+| POST | `/api/auth/logout` | — | Cerrar sesión |
+| GET | `/api/auth/me` | Cookie | Usuario de la sesión |
+| GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
+| PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
+| DELETE | `/api/state` | Cookie | Reiniciar la quest |
 
-Servir la carpeta con cualquier servidor estático (por ejemplo `python3 -m http.server`) y desplegar en Vercel como sitio estático. Requiere Node ≥ 20 solo para los tests.
+Errores siempre con el mismo formato y código HTTP correcto:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "profile.decond: Number must be less than or equal to 14" } }
+```
+
+El cliente muestra esos errores (y los éxitos) como **notificaciones flotantes** (toasts Radix).
+Sin sesión, la app solo muestra la página de login y la API responde `401 UNAUTHORIZED`.
+
+## Desarrollo local
+
+```bash
+npm install
+npm run dev:api   # backend en http://localhost:3001 (tsx, recarga en caliente)
+npm run dev       # frontend Vite con proxy /api -> :3001
+```
+
+Sin variables de entorno funciona en **modo demo** (entrar con un nombre).
+
+## Docker
+
+El mismo backend (y el frontend compilado) en una imagen única, con persistencia en volumen:
+
+```bash
+docker compose up --build
+# http://localhost:3001  ·  Swagger en http://localhost:3001/api/docs
+```
+
+> Nota honesta: **Docker no corre en Vercel**. En Vercel el backend vive como funciones
+> serverless (`api/*.ts`) compartiendo el mismo código Express/DTOs; el Dockerfile es
+> para local o cualquier host con Docker.
+
+## Tests y cobertura
+
+```bash
+npm test           # 60 tests: lógica HST + API/DTO/auth/Swagger
+npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
+```
+
+Cobertura medida con Vitest (v8) sobre la lógica (`src/lib/hst.ts`): **100% de líneas y
+100% de funciones** (92,59% de ramas). Conjunto medido (lógica + backend): **84,33% de líneas
+y 89,85% de funciones**, por encima del 80% exigido; `vitest.config.ts` fija umbrales de
+80% en líneas y funciones y la suite falla si se baja de ahí.
+
+## Activar el login real con Google
+
+El flujo completo está implementado; solo falta un OAuth Client ID que debe crear el dueño
+del proyecto (no se puede generar desde el código):
+
+1. Entra en [Google Cloud Console](https://console.cloud.google.com/apis/credentials) y crea
+   (o elige) un proyecto.
+2. Configura la **pantalla de consentimiento OAuth** (tipo externo, nombre «HST Quest»).
+3. En **Credenciales → Crear credenciales → ID de cliente de OAuth**, tipo **Aplicación web**.
+4. En **Orígenes autorizados de JavaScript** añade:
+   - `https://hst-quest.vercel.app`
+   - `http://localhost:5173` (desarrollo con Vite) y `http://localhost:3001` (Docker)
+5. Copia el **Client ID** y define en Vercel (Settings → Environment Variables) y/o en Docker:
+   - `GOOGLE_CLIENT_ID=<tu-client-id>`
+   - `AUTH_SECRET=<secreto largo y aleatorio>` (firma las sesiones; sin él son efímeras)
+   - Opcional: `ALLOW_DEMO_AUTH=true` si quieres mantener el modo demo junto a Google
+     (por defecto, con Google configurado el demo se desactiva).
+6. Redeploy. La página de login mostrará el botón oficial de Google y el backend verificará
+   cada ID token contra las claves públicas de Google (firma, emisor, audiencia y caducidad).
+
+Variables de ejemplo en `.env.example`. Nunca se versiona un `.env` real.
+
+## Persistencia
+
+Sin base de datos externa contratada, el repositorio guarda los datos **en memoria** en Vercel
+(se pierden en cold starts/redeploys: suficiente para demo, no para producción) y en **archivo
+JSON con volumen** en Docker (`DATA_FILE=/data/hst-quest.json`). La interfaz `Repository`
+(`server/repository.ts`) está diseñada para implementar Postgres sin tocar los endpoints.
+
+## Despliegue en Vercel
+
+Proyecto `hst-quest`: Vite compila el frontend a `dist/` y las funciones `api/*.ts` sirven el backend
+como función serverless, todo bajo https://hst-quest.vercel.app.
+
+## Versiones del proyecto
+
+- **Muse:** espacio HST Quest dentro de Muse (datos por persona).
+- **Web (este repo):** https://hst-quest.vercel.app
+- **App Store (futuro):** versión nativa con Apple Health/HealthKit; la web no puede leer Health,
+  por eso el peso corporal se registra a mano.

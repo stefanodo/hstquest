@@ -1,0 +1,197 @@
+import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+import { DemoLoginDto, GoogleLoginDto, QuestStateDto } from "./dtos.js";
+
+/*
+ * Especificación OpenAPI generada desde los mismos DTOs Zod que validan
+ * la API: la documentación no se desincroniza del código.
+ * UI de Swagger en /api/docs, especificación en /api/openapi.json.
+ */
+
+const registry = new OpenAPIRegistry();
+
+const ErrorDto = registry.register(
+  "Error",
+  z.object({
+    error: z.object({
+      code: z.string().openapi({ example: "VALIDATION_ERROR" }),
+      message: z.string().openapi({ example: "profile.decond: Number must be less than or equal to 14" }),
+    }),
+  })
+);
+
+const UserDto = registry.register(
+  "User",
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string().nullable(),
+    picture: z.string().nullable(),
+    provider: z.enum(["google", "demo"]),
+  })
+);
+
+const AuthConfigDto = registry.register(
+  "AuthConfig",
+  z.object({
+    googleClientId: z.string().nullable(),
+    demoEnabled: z.boolean(),
+  })
+);
+
+registry.register("GoogleLogin", GoogleLoginDto);
+registry.register("DemoLogin", DemoLoginDto);
+registry.register("QuestState", QuestStateDto);
+
+registry.registerComponent("securitySchemes", "sessionCookie", {
+  type: "apiKey",
+  in: "cookie",
+  name: "hst_session",
+  description: "JWT de sesión (HS256) en cookie httpOnly, emitido al entrar con Google o en modo demo.",
+});
+
+const json = (schema: z.ZodTypeAny) => ({ content: { "application/json": { schema } } });
+const errors = {
+  400: { description: "DTO de entrada no válido", ...json(ErrorDto) },
+  401: { description: "Sin sesión o sesión caducada", ...json(ErrorDto) },
+  500: { description: "Error interno", ...json(ErrorDto) },
+};
+const secured = [{ sessionCookie: [] }];
+
+registry.registerPath({
+  method: "get",
+  path: "/api/health",
+  tags: ["Sistema"],
+  summary: "Estado del servicio",
+  responses: { 200: { description: "OK", ...json(z.object({ ok: z.boolean(), service: z.string(), time: z.string() })) } },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/auth/config",
+  tags: ["Auth"],
+  summary: "Configuración pública de acceso (Client ID de Google y modo demo)",
+  responses: { 200: { description: "Configuración", ...json(AuthConfigDto) } },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/google",
+  tags: ["Auth"],
+  summary: "Entrar con Google (verifica el ID token contra las claves públicas de Google)",
+  request: { body: json(GoogleLoginDto) },
+  responses: {
+    200: { description: "Sesión creada (cookie hst_session)", ...json(z.object({ user: UserDto })) },
+    ...errors,
+    501: { description: "Google no configurado en el servidor", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/demo",
+  tags: ["Auth"],
+  summary: "Entrar en modo demo con un nombre (solo si el demo está habilitado)",
+  request: { body: json(DemoLoginDto) },
+  responses: {
+    200: { description: "Sesión demo creada (cookie hst_session)", ...json(z.object({ user: UserDto })) },
+    ...errors,
+    403: { description: "Modo demo desactivado", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/logout",
+  tags: ["Auth"],
+  summary: "Cerrar sesión",
+  responses: { 200: { description: "Sesión cerrada", ...json(z.object({ ok: z.boolean() })) } },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/auth/me",
+  tags: ["Auth"],
+  summary: "Usuario de la sesión actual",
+  security: secured,
+  responses: {
+    200: { description: "Usuario actual", ...json(z.object({ user: UserDto })) },
+    401: errors[401],
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/state",
+  tags: ["Quest"],
+  summary: "Estado de la quest de la cuenta (null si aún no se ha configurado)",
+  security: secured,
+  responses: {
+    200: { description: "Estado guardado", ...json(z.object({ state: QuestStateDto.nullable() })) },
+    401: errors[401],
+  },
+});
+
+registry.registerPath({
+  method: "put",
+  path: "/api/state",
+  tags: ["Quest"],
+  summary: "Guardar el estado completo de la quest (validado por DTO)",
+  security: secured,
+  request: { body: json(QuestStateDto) },
+  responses: {
+    200: { description: "Estado guardado", ...json(z.object({ state: QuestStateDto })) },
+    ...errors,
+  },
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/api/state",
+  tags: ["Quest"],
+  summary: "Borrar el estado de la quest (empezar de cero)",
+  security: secured,
+  responses: {
+    200: { description: "Estado borrado", ...json(z.object({ ok: z.boolean() })) },
+    401: errors[401],
+  },
+});
+
+export function openApiDocument(): Record<string, unknown> {
+  const generator = new OpenApiGeneratorV3(registry.definitions);
+  return generator.generateDocument({
+    openapi: "3.0.3",
+    info: {
+      title: "HST Quest API",
+      version: "2.0.0",
+      description:
+        "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",
+    },
+    servers: [{ url: "/", description: "Mismo origen (Vercel o Docker)" }],
+  }) as unknown as Record<string, unknown>;
+}
+
+/** Página de Swagger UI (assets desde CDN oficial de Swagger). */
+export const swaggerUiHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HST Quest API — Swagger</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js" crossorigin></script>
+<script>
+  window.onload = () => {
+    window.ui = SwaggerUIBundle({
+      url: "/api/openapi.json",
+      dom_id: "#swagger-ui",
+      deepLinking: true,
+      presets: [SwaggerUIBundle.presets.apis],
+    });
+  };
+</script>
+</body>
+</html>`;

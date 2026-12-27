@@ -1,0 +1,390 @@
+/*
+ * Tests de la lógica pura de HST Quest (src/lib/hst.ts).
+ * Vitest:                 npm test
+ * Cobertura (v8):         npm run coverage
+ */
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import * as HST from "../src/lib/hst.ts";
+
+const full = { variant: "full", negatives: false, decond: 12, cycle: 1 };
+const fullNeg = { variant: "full", negatives: true, decond: 12, cycle: 1 };
+const short = { variant: "short", negatives: false, decond: 12, cycle: 1 };
+const shortNeg = { variant: "short", negatives: true, decond: 12, cycle: 1 };
+const bench = { id: "b", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 };
+const squat = { id: "s", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90 };
+
+/* ---------- Bloques y sesiones del ciclo ---------- */
+
+test("variante completa: bloques 15/10/5 y 18 sesiones", () => {
+  assert.deepEqual(HST.blocksOf(full).map((b) => b.reps), [15, 10, 5]);
+  assert.equal(HST.sessionsOf(full).length, 18);
+});
+
+test("variante completa con negativas: 4 bloques y 24 sesiones", () => {
+  const blocks = HST.blocksOf(fullNeg);
+  assert.equal(blocks.length, 4);
+  assert.equal(blocks[3].neg, true);
+  assert.equal(blocks[3].reps, 5);
+  assert.equal(HST.sessionsOf(fullNeg).length, 24);
+});
+
+test("variante corta: bloques 10/5 y 12 sesiones", () => {
+  assert.deepEqual(HST.blocksOf(short).map((b) => b.reps), [10, 5]);
+  assert.equal(HST.sessionsOf(short).length, 12);
+});
+
+test("variante corta con negativas: 18 sesiones, negativas al final", () => {
+  const sessions = HST.sessionsOf(shortNeg);
+  assert.equal(sessions.length, 18);
+  assert.ok(sessions.slice(0, 12).every((s) => !s.neg));
+  assert.ok(sessions.slice(12).every((s) => s.neg && s.reps === 5));
+});
+
+test("sin variante reconocida se usa el ciclo completo", () => {
+  assert.equal(HST.sessionsOf({}).length, 18);
+  assert.equal(HST.sessionsOf(null).length, 18);
+});
+
+test("cada bloque tiene 6 sesiones con la escalera 70→100%", () => {
+  const sessions = HST.sessionsOf(fullNeg);
+  for (let block = 0; block < 4; block++) {
+    const inBlock = sessions.filter((s) => s.block === block);
+    assert.equal(inBlock.length, 6);
+    assert.deepEqual(inBlock.map((s) => s.pct), [70, 76, 82, 88, 94, 100]);
+    assert.deepEqual(inBlock.map((s) => s.step), [0, 1, 2, 3, 4, 5]);
+  }
+  assert.deepEqual(HST.LADDER, [70, 76, 82, 88, 94, 100]);
+});
+
+test("los índices son consecutivos y el jefe es la sesión 6 de cada bloque", () => {
+  const sessions = HST.sessionsOf(fullNeg);
+  sessions.forEach((s, i) => assert.equal(s.idx, i));
+  assert.deepEqual(
+    sessions.filter((s) => s.isBoss).map((s) => s.idx),
+    [5, 11, 17, 23]
+  );
+  assert.ok(sessions.filter((s) => s.isBoss).every((s) => s.pct === 100));
+});
+
+test("etiquetas de bloque y jefe según repeticiones y negativas", () => {
+  const blocks = HST.blocksOf(fullNeg);
+  assert.equal(blocks[0].label, "15 repeticiones");
+  assert.equal(blocks[0].boss, "Jefe 15RM");
+  assert.equal(blocks[3].label, "Negativas excéntricas");
+  assert.equal(blocks[3].boss, "Jefe Negativas");
+});
+
+/* ---------- Kilos: escalera, RM y redondeo a discos ---------- */
+
+test("escalera exacta: 70% de 40 kg son 28 kg", () => {
+  const first = HST.sessionsOf(full)[0];
+  assert.equal(first.pct, 70);
+  assert.equal(HST.kgFor(bench, first), 28);
+});
+
+test("la sesión jefe carga el RM exacto del bloque", () => {
+  const sessions = HST.sessionsOf(full);
+  assert.equal(HST.kgFor(bench, sessions[5]), 40); // Jefe 15RM
+  assert.equal(HST.kgFor(bench, sessions[11]), 50); // Jefe 10RM
+  assert.equal(HST.kgFor(bench, sessions[17]), 62.5); // Jefe 5RM
+  assert.equal(HST.kgFor(squat, sessions[17]), 90);
+});
+
+test("cada bloque usa su propio RM (15/10/5)", () => {
+  assert.equal(HST.rmOf(bench, 15), 40);
+  assert.equal(HST.rmOf(bench, 10), 50);
+  assert.equal(HST.rmOf(bench, 5), 62.5);
+  const sessions = HST.sessionsOf(full);
+  assert.equal(HST.kgFor(bench, sessions[6]), 35); // 70% del 10RM
+  assert.equal(HST.kgFor(bench, sessions[12]), 44); // 70% del 5RM (43,75 → 44)
+});
+
+test("el bloque de negativas carga sobre el 5RM", () => {
+  const sessions = HST.sessionsOf(fullNeg);
+  assert.equal(HST.kgFor(bench, sessions[18]), 44); // 70% del 5RM
+  assert.equal(HST.kgFor(bench, sessions[23]), 62.5); // Jefe Negativas = 5RM
+});
+
+test("los kilos suben en cada escalón de la escalera", () => {
+  const sessions = HST.sessionsOf(full).slice(0, 6);
+  const kg = sessions.map((s) => HST.kgFor(squat, s));
+  assert.deepEqual(kg, [42, 45.5, 49, 53, 56.5, 60]);
+  for (let i = 1; i < kg.length; i++) assert.ok(kg[i] > kg[i - 1]);
+});
+
+test("roundKg redondea a discos de 0,5 kg", () => {
+  assert.equal(HST.roundKg(28), 28);
+  assert.equal(HST.roundKg(28.24), 28);
+  assert.equal(HST.roundKg(28.25), 28.5);
+  assert.equal(HST.roundKg(28.26), 28.5);
+  assert.equal(HST.roundKg(43.75), 44);
+  assert.equal(HST.roundKg(0), 0);
+});
+
+test("fmt usa coma decimal española", () => {
+  assert.equal(HST.fmt(62.5), "62,5");
+  assert.equal(HST.fmt(28), "28");
+  assert.equal(HST.fmt(28.26), "28,3");
+});
+
+/* ---------- XP y niveles ---------- */
+
+test("XP: 100 por sesión normal y 250 por jefe RM", () => {
+  const sessions = HST.sessionsOf(full);
+  assert.equal(HST.xpForSession(sessions[0]), 100);
+  assert.equal(HST.xpForSession(sessions[5]), 250);
+  assert.equal(HST.xpForSession(null), 100);
+});
+
+test("un ciclo completo suma el XP esperado", () => {
+  const total = (profile) =>
+    HST.sessionsOf(profile).reduce((acc, s) => acc + HST.xpForSession(s), 0);
+  assert.equal(total(full), 15 * 100 + 3 * 250);
+  assert.equal(total(fullNeg), 20 * 100 + 4 * 250);
+  assert.equal(total(short), 10 * 100 + 2 * 250);
+});
+
+test("nivel 1 hasta 299 XP; a 300 XP empieza el nivel 2", () => {
+  assert.deepEqual(HST.levelOf(0), { level: 1, into: 0, need: 300, pct: 0 });
+  assert.equal(HST.levelOf(299).level, 1);
+  assert.equal(HST.levelOf(299).into, 299);
+  const lvl2 = HST.levelOf(300);
+  assert.equal(lvl2.level, 2);
+  assert.equal(lvl2.into, 0);
+  assert.equal(lvl2.need, 405); // 300 × 1,35
+});
+
+test("cada nivel pide un 35% más que el anterior", () => {
+  assert.equal(HST.levelOf(300 + 404).level, 2);
+  const lvl3 = HST.levelOf(300 + 405);
+  assert.equal(lvl3.level, 3);
+  assert.equal(lvl3.need, 547); // round(405 × 1,35)
+  assert.equal(HST.levelOf(300 + 405 + 547).level, 4);
+});
+
+test("el porcentaje del nivel va de 0 a 100 sin pasarse", () => {
+  assert.equal(HST.levelOf(150).pct, 50);
+  assert.ok(HST.levelOf(299).pct < 100);
+  assert.ok(HST.levelOf(100000).pct <= 100);
+  assert.ok(HST.levelOf(100000).level > 5);
+});
+
+/* ---------- Desacondicionamiento y regeneración ---------- */
+
+test("clampDecond limita los días al rango 9–14 del método", () => {
+  assert.equal(HST.clampDecond(8), 9);
+  assert.equal(HST.clampDecond(9), 9);
+  assert.equal(HST.clampDecond(12), 12);
+  assert.equal(HST.clampDecond(14), 14);
+  assert.equal(HST.clampDecond(15), 14);
+  assert.equal(HST.clampDecond(30), 14);
+});
+
+test("clampDecond redondea y usa 12 días si el valor no es válido", () => {
+  assert.equal(HST.clampDecond(11.6), 12);
+  assert.equal(HST.clampDecond("10"), 10);
+  assert.equal(HST.clampDecond(NaN), 12);
+  assert.equal(HST.clampDecond(undefined), 12);
+});
+
+test("regenStatus: al empezar quedan todos los días y 0% transcurrido", () => {
+  const start = new Date(2026, 11, 27, 12, 0, 0);
+  const status = HST.regenStatus(start.toISOString(), 12, start);
+  assert.equal(status.total, 12);
+  assert.equal(status.left, 12);
+  assert.equal(status.pct, 0);
+  assert.equal(status.done, false);
+});
+
+test("regenStatus: a mitad de la regeneración queda la mitad", () => {
+  const start = new Date(2026, 11, 27, 12, 0, 0);
+  const half = new Date(start.getTime() + 6 * 864e5);
+  const status = HST.regenStatus(start.toISOString(), 12, half);
+  assert.equal(status.left, 6);
+  assert.equal(status.pct, 50);
+  assert.equal(status.done, false);
+});
+
+test("regenStatus: al cumplir los días la regeneración termina", () => {
+  const start = new Date(2026, 11, 27, 12, 0, 0);
+  const end = new Date(start.getTime() + 12 * 864e5);
+  const status = HST.regenStatus(start.toISOString(), 12, end);
+  assert.equal(status.left, 0);
+  assert.equal(status.pct, 100);
+  assert.equal(status.done, true);
+  const after = HST.regenStatus(start.toISOString(), 12, new Date(end.getTime() + 5 * 864e5));
+  assert.equal(after.left, 0);
+  assert.equal(after.pct, 100);
+});
+
+test("regenStatus respeta los límites 9–14 aunque el perfil traiga otro valor", () => {
+  const start = new Date(2026, 11, 27, 12, 0, 0);
+  assert.equal(HST.regenStatus(start.toISOString(), 30, start).total, 14);
+  assert.equal(HST.regenStatus(start.toISOString(), 3, start).total, 9);
+});
+
+/* ---------- Reinicio de ciclo: +2,5 / +5 kg ---------- */
+
+test("tren superior sube +2,5 kg en todos los máximos", () => {
+  const next = HST.bumpExercise(bench);
+  assert.deepEqual([next.rm15, next.rm10, next.rm5], [42.5, 52.5, 65]);
+});
+
+test("tren inferior sube +5 kg en todos los máximos", () => {
+  const next = HST.bumpExercise(squat);
+  assert.deepEqual([next.rm15, next.rm10, next.rm5], [65, 80, 95]);
+});
+
+test("un ejercicio a peso corporal (RM a 0) no sube kilos", () => {
+  const pullUps = { id: "d", name: "Dominadas", group: "upper", sets: 2, rm15: 0, rm10: 0, rm5: 0 };
+  const next = HST.bumpExercise(pullUps);
+  assert.deepEqual([next.rm15, next.rm10, next.rm5], [0, 0, 0]);
+});
+
+test("solo suben los máximos con carga; los de peso corporal quedan", () => {
+  const mixed = { id: "f", name: "Fondos", group: "upper", sets: 2, rm15: 0, rm10: 10, rm5: 20 };
+  const next = HST.bumpExercise(mixed);
+  assert.deepEqual([next.rm15, next.rm10, next.rm5], [0, 12.5, 22.5]);
+});
+
+test("bumpExercise no muta el ejercicio original y conserva sus datos", () => {
+  const next = HST.bumpExercise(bench);
+  assert.equal(bench.rm15, 40);
+  assert.equal(next.id, "b");
+  assert.equal(next.name, "Press banca");
+  assert.equal(next.sets, 2);
+  assert.notEqual(next, bench);
+});
+
+test("nextCycleExercises aplica la subida a toda la rutina", () => {
+  const next = HST.nextCycleExercises([bench, squat]);
+  assert.equal(next[0].rm5, 65);
+  assert.equal(next[1].rm5, 95);
+  assert.deepEqual(HST.nextCycleExercises([]), []);
+  assert.deepEqual(HST.nextCycleExercises(null), []);
+});
+
+test("tras dos reinicios la subida se acumula", () => {
+  const twice = HST.nextCycleExercises(HST.nextCycleExercises([bench, squat]));
+  assert.equal(twice[0].rm15, 45);
+  assert.equal(twice[1].rm15, 70);
+});
+
+/* ---------- Normalización de ejercicios del borrador ---------- */
+
+test("normalizeExercises convierte kilos a número y recorta el nombre", () => {
+  const out = HST.normalizeExercises(
+    [{ id: "x", name: "  Remo  ", group: "upper", sets: "3", rm15: "35", rm10: "45.5", rm5: 55 }],
+    () => "nuevo"
+  );
+  assert.deepEqual(out, [
+    { id: "x", name: "Remo", group: "upper", sets: 3, rm15: 35, rm10: 45.5, rm5: 55 }
+  ]);
+});
+
+test("normalizeExercises descarta ejercicios sin nombre o sin máximos", () => {
+  const out = HST.normalizeExercises(
+    [
+      { name: "", group: "upper", sets: 2, rm15: 10, rm10: 10, rm5: 10 },
+      { name: "Curl", group: "upper", sets: 2, rm15: "", rm10: 20, rm5: 25 },
+      { name: "Curl", group: "upper", sets: 2, rm15: 15, rm10: 0, rm5: 25 },
+      { name: "Curl", group: "upper", sets: 2, rm15: 15, rm10: 20, rm5: 25 }
+    ],
+    () => "id-1"
+  );
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, "id-1");
+});
+
+test("normalizeExercises pone 2 series por defecto y tolera listas vacías", () => {
+  const out = HST.normalizeExercises(
+    [{ name: "Curl", group: "upper", sets: "", rm15: 15, rm10: 20, rm5: 25 }],
+    () => "id-2"
+  );
+  assert.equal(out[0].sets, 2);
+  assert.deepEqual(HST.normalizeExercises([], () => "x"), []);
+  assert.deepEqual(HST.normalizeExercises(null, () => "x"), []);
+});
+
+/* ---------- Semanas y racha ---------- */
+
+test("weekKey devuelve el lunes de la semana", () => {
+  // 27 dic 2026 es domingo; su lunes es el 21 dic 2026.
+  assert.equal(HST.weekKey(new Date(2026, 11, 27, 12)), "2026-12-21");
+  assert.equal(HST.weekKey(new Date(2026, 11, 21, 12)), "2026-12-21");
+  assert.equal(HST.weekKey(new Date(2026, 11, 28, 12)), "2026-12-28");
+});
+
+test("weekKey cruza bien el cambio de mes y de año", () => {
+  // 1 ene 2027 es viernes; su lunes es el 28 dic 2026.
+  assert.equal(HST.weekKey(new Date(2027, 0, 1, 12)), "2026-12-28");
+});
+
+test("racha: semanas seguidas con sesión cuentan desde la actual", () => {
+  const completed = {
+    0: { date: new Date(2026, 11, 7, 12).toISOString(), xp: 100 },
+    1: { date: new Date(2026, 11, 14, 12).toISOString(), xp: 100 },
+    2: { date: new Date(2026, 11, 21, 12).toISOString(), xp: 100 }
+  };
+  assert.equal(HST.streakWeeksFrom(completed, new Date(2026, 11, 23, 12)), 3);
+});
+
+test("racha: si esta semana aún no hay sesión, cuenta desde la pasada", () => {
+  const completed = {
+    0: { date: new Date(2026, 11, 14, 12).toISOString(), xp: 100 },
+    1: { date: new Date(2026, 11, 21, 12).toISOString(), xp: 100 }
+  };
+  // Lunes 28 dic sin entrenar todavía: la racha sigue viva con 2.
+  assert.equal(HST.streakWeeksFrom(completed, new Date(2026, 11, 28, 12)), 2);
+});
+
+test("racha: una semana en blanco la rompe", () => {
+  const completed = {
+    0: { date: new Date(2026, 11, 7, 12).toISOString(), xp: 100 },
+    1: { date: new Date(2026, 11, 21, 12).toISOString(), xp: 100 }
+  };
+  assert.equal(HST.streakWeeksFrom(completed, new Date(2026, 11, 23, 12)), 1);
+  assert.equal(HST.streakWeeksFrom({}, new Date(2026, 11, 23, 12)), 0);
+  assert.equal(HST.streakWeeksFrom(null, new Date(2026, 11, 23, 12)), 0);
+});
+
+/* ---------- Medallas ---------- */
+
+function completedUpTo(n) {
+  const out = {};
+  for (let i = 0; i < n; i++) out[i] = { date: "2026-12-21T12:00:00.000Z", xp: 100 };
+  return out;
+}
+const got = (medals, name) => medals.find((m) => m.name === name).got;
+
+test("sin sesiones no hay ninguna medalla", () => {
+  const medals = HST.medalsFor(full, {}, 0);
+  assert.equal(medals.length, 6);
+  assert.ok(medals.every((m) => !m.got));
+});
+
+test("primera sesión y primer jefe dan sus medallas", () => {
+  assert.equal(got(HST.medalsFor(full, completedUpTo(1), 0), "Primera misión"), true);
+  assert.equal(got(HST.medalsFor(full, completedUpTo(5), 0), "Cazajefes"), false);
+  assert.equal(got(HST.medalsFor(full, completedUpTo(6), 0), "Cazajefes"), true);
+});
+
+test("completar un bloque entero da Escalera perfecta", () => {
+  assert.equal(got(HST.medalsFor(full, completedUpTo(5), 0), "Escalera perfecta"), false);
+  assert.equal(got(HST.medalsFor(full, completedUpTo(6), 0), "Escalera perfecta"), true);
+});
+
+test("medallas de racha, ciclo completo y segundo ciclo", () => {
+  assert.equal(got(HST.medalsFor(full, completedUpTo(6), 3), "En racha"), true);
+  assert.equal(got(HST.medalsFor(full, completedUpTo(6), 2), "En racha"), false);
+  assert.equal(got(HST.medalsFor(full, completedUpTo(18), 0), "Ciclo completo"), true);
+  assert.equal(got(HST.medalsFor(full, completedUpTo(17), 0), "Ciclo completo"), false);
+  assert.equal(got(HST.medalsFor({ ...full, cycle: 2 }, {}, 0), "Renacido"), true);
+  assert.equal(got(HST.medalsFor(full, {}, 0), "Renacido"), false);
+});
+
+test("el ciclo completo con negativas exige las 24 sesiones", () => {
+  assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(18), 0), "Ciclo completo"), false);
+  assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(24), 0), "Ciclo completo"), true);
+});

@@ -1,0 +1,72 @@
+import type { AuthConfig, QuestState, User } from "../lib/types";
+import type { components, paths } from "./api-types";
+
+/*
+ * Cliente API tipado con los DTOs generados desde OpenAPI
+ * (src/services/api-types.ts, regenerable con `npm run generate:api`).
+ * Las rutas y cuerpos salen de `paths`; los DTOs, de `components`.
+ */
+
+type JsonResponse<P extends keyof paths, M extends keyof paths[P]> = paths[P][M] extends {
+  responses: { 200: { content: { "application/json": infer R } } };
+}
+  ? R
+  : never;
+
+type JsonBody<P extends keyof paths, M extends keyof paths[P]> =
+  NonNullable<paths[P][M]> extends { requestBody?: { content: { "application/json": infer B } } }
+    ? B
+    : never;
+
+/** Error de API con el formato uniforme del backend { error: { code, message } }. */
+export class ApiClientError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      ...init,
+    });
+  } catch {
+    throw new ApiClientError(0, "NETWORK_ERROR", "Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.");
+  }
+  const data = (await res.json().catch(() => null)) as
+    | (T & Partial<components["schemas"]["Error"]>)
+    | null;
+  if (!res.ok) {
+    throw new ApiClientError(
+      res.status,
+      data?.error?.code ?? "HTTP_ERROR",
+      data?.error?.message ?? `Error ${res.status} del servidor`
+    );
+  }
+  return data as T;
+}
+
+const post = <P extends keyof paths>(path: P, body: JsonBody<P, "post">) =>
+  request<JsonResponse<P, "post">>(path, { method: "POST", body: JSON.stringify(body) });
+
+export const api = {
+  authConfig: (): Promise<AuthConfig> => request("/api/auth/config"),
+  me: () => request<JsonResponse<"/api/auth/me", "get">>("/api/auth/me"),
+  loginGoogle: (credential: string): Promise<{ user: User }> => post("/api/auth/google", { credential }),
+  loginDemo: (name: string): Promise<{ user: User }> => post("/api/auth/demo", { name }),
+  logout: () => request<JsonResponse<"/api/auth/logout", "post">>("/api/auth/logout", { method: "POST" }),
+  getState: () => request<JsonResponse<"/api/state", "get">>("/api/state"),
+  saveState: (state: QuestState) =>
+    request<JsonResponse<"/api/state", "put">>("/api/state", {
+      method: "PUT",
+      body: JSON.stringify(state satisfies JsonBody<"/api/state", "put">),
+    }),
+  deleteState: () => request<JsonResponse<"/api/state", "delete">>("/api/state", { method: "DELETE" }),
+};
