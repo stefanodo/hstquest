@@ -67,6 +67,14 @@ struct APIClient {
         return res.user
     }
 
+    func loginDemo(name: String) async throws -> User {
+        struct Body: Encodable { var name: String }
+        let res: UserResponse = try await request(
+            "api/auth/demo", method: "POST", body: Body(name: name)
+        )
+        return res.user
+    }
+
     func logout() async throws {
         let _: OKResponse = try await request("api/auth/logout", method: "POST")
     }

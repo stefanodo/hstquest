@@ -25,7 +25,7 @@ correcciones, respectivamente.
   estadísticas, medallas, archivo fotográfico con la primera foto fija
   y peso con curva, registro e historial, y Ajustes con ciclo y
   ejercicios con máximos. Sin cambios de backend: no necesita release
-  para producción. Suite web en **224 tests**.
+  para producción. Suite web en **225 tests**.
 
 ### Añadido
 

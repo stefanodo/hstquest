@@ -287,3 +287,10 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   assert.match(glass, /withAnimation\(\.spring/);
   assert.match(mapa, /chartAnimated/);
 });
+
+test("login iOS con modo demo cuando la API lo activa, como la web", () => {
+  const login = read("ios/HSTQuest/Views/LoginView.swift");
+  assert.match(login, /demoEnabled == true/);
+  assert.match(login, /Entrar en modo demo/);
+  assert.match(read("ios/HSTQuest/Services/APIClient.swift"), /api\/auth\/demo/);
+});

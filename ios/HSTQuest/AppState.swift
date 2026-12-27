@@ -65,6 +65,12 @@ final class AppState {
         photos = (try? await api.progressPhotos()) ?? []
     }
 
+    func signInDemo(name: String) async throws {
+        user = try await api.loginDemo(name: name)
+        quest = try await api.state()
+        photos = (try? await api.progressPhotos()) ?? []
+    }
+
     func logout() async {
         auth.signOutGoogle()
         try? await api.logout()
