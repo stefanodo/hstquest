@@ -7,6 +7,15 @@ versionado sigue [Versionado Semántico](https://semver.org/lang/es/) (SemVer):
 `MAYOR.MENOR.PARCHE` — cambios incompatibles, funcionalidad nueva compatible y
 correcciones, respectivamente.
 
+## [Unreleased]
+
+### Cambiado
+
+- Repositorio público de escaparate profesional: la sección de licencia del
+  README refleja que el código se muestra con fines de portfolio, con todos
+  los derechos reservados y sin licencia de uso. Test de regresión añadido
+  (157 tests en la suite).
+
 ## [1.0.0] - 2026-12-27
 
 Primer release formal de HST Quest web. Se publica como **1.0.0** y no como 0.x
