@@ -9,6 +9,42 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Mejorado
+
+- **Auditoría SwiftUI y optimización iOS** (`develop`): confirmado con
+  evidencia que la interfaz es SwiftUI nativa con Liquid Glass del
+  sistema (TabView, NavigationStack, Picker, Toggle, Slider,
+  PhotosPicker, SignInWithAppleButton, `.glassEffect`); los gráficos
+  de Actividad y la curva de peso pasan de dibujo a mano a **Swift
+  Charts** y la barra de progreso a **ProgressView** del sistema. Los
+  anillos de Actividad se quedan como forma propia porque Apple no
+  publica un componente de anillos reutilizable. Optimización real:
+  imágenes con caché en memoria y decodificación reducida con ImageIO
+  (avatar y fotos ya no se descargan ni decodifican enteros en cada
+  pantalla), subidas reducidas antes de enviar (1024 px avatar,
+  1600 px progreso), listas perezosas (`LazyVStack`/`LazyHStack`),
+  arranque con config, sesión, aventura y fotos en paralelo, y
+  guardado coalescido al marcar series (un PUT tras 600 ms sin
+  toques, no uno por serie). Suite web en **234 tests**.
+
+### Corregido
+
+- **Modo claro, oscuro y automático en iOS** (`develop`): la app
+  forzaba oscuro en el punto de entrada y pisaba la preferencia, y
+  todo el texto era blanco fijo. Ahora Auto sigue el modo del
+  iPhone, Claro y Oscuro fuerzan el suyo al instante desde Ajustes
+  (sin esperar a Guardar), con paleta Liquid Glass clara completa y
+  legible en todas las pantallas y el diseño oscuro intacto.
+- **Éxito de Apple Health visible y verificado** (`develop`): la
+  lectura del último peso ahora espera a que HealthKit responda
+  (antes devolvía el control al instante y guardar peso decidía si
+  duplicaba con un valor viejo); antes de escribir peso o
+  entrenamiento se comprueba por identificador de sincronización que
+  no exista ya en Salud; conectar, guardar peso y guardar
+  entrenamiento confirman el éxito en pantalla (Ajustes, Héroe y la
+  celebración de Misión), y un permiso parcial se dice como tal, con
+  qué falta, en vez de un «conectado» genérico.
+
 ### Añadido
 
 - **Conexión con Apple Health en la app iOS** (`develop`): HealthKit

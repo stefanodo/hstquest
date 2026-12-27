@@ -1,6 +1,5 @@
 import PhotosUI
 import SwiftUI
-import UIKit
 
 /// Misión del día: sesión, escalera, kilos exactos y series marcables,
 /// con la misma jerarquía que la web. Completar exige todas las series.
@@ -15,6 +14,7 @@ struct MisionView: View {
         var isBoss: Bool
         var isLast: Bool
         var session: HSTLogic.Session
+        var health: HealthKitManager.WriteResult
         var id: Int { session.idx }
     }
 
@@ -23,7 +23,7 @@ struct MisionView: View {
             ZStack {
                 AmbientBackground()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    LazyVStack(alignment: .leading, spacing: 16) {
                         if let quest = app.quest, quest.phase == "regen" {
                             regenMission(quest: quest)
                         } else if let quest = app.quest, let session = app.currentSession {
@@ -33,13 +33,13 @@ struct MisionView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Eyebrow(text: "Misión")
                                     Text("Ciclo completado").font(.title.weight(.black))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(Color.hstPrimary)
                                 }
                             }
                         } else {
                             GlassCard {
                                 Text("Sin misión todavía: configura tu aventura en la web.")
-                                    .foregroundStyle(.white.opacity(0.8))
+                                    .foregroundStyle(Color.hstPrimary(0.8))
                             }
                         }
                     }
@@ -51,7 +51,6 @@ struct MisionView: View {
                 celebrationSheet(celebration: celebration)
             }
             .navigationTitle("Misión")
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 
@@ -64,16 +63,16 @@ struct MisionView: View {
         }
         Eyebrow(text: "Misión del día · Bloque \(session.block + 1)")
         Text(session.isBoss ? session.boss : "Sesión \(session.step + 1)")
-            .font(.system(size: 44, weight: .black)).foregroundStyle(.white)
+            .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
         Text(
             "\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM"
                 + (session.negatives ? " · solo fase excéntrica, baja lento" : "")
         )
-        .font(.body).foregroundStyle(.white.opacity(0.78))
+        .font(.body).foregroundStyle(Color.hstPrimary(0.78))
         VStack(alignment: .leading, spacing: 8) {
             GradientBar(fraction: totalSets > 0 ? Double(doneSets) / Double(totalSets) : 0)
             Text("\(doneSets) de \(totalSets) series hechas")
-                .font(.caption.weight(.bold)).foregroundStyle(.white.opacity(0.65))
+                .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.65))
         }
         ForEach(quest.exercises) { exercise in
             exerciseCard(exercise: exercise, session: session, quest: quest)
@@ -83,7 +82,8 @@ struct MisionView: View {
                 if let result = await app.completeCurrentSession() {
                     celebration = Celebration(
                         xp: result.xp, isBoss: result.isBoss,
-                        isLast: result.isLast, session: result.session
+                        isLast: result.isLast, session: result.session,
+                        health: result.health
                     )
                 }
             }
@@ -102,7 +102,7 @@ struct MisionView: View {
         .disabled(doneSets < totalSets)
         .opacity(doneSets < totalSets ? 0.55 : 1)
         Text("Marca cada serie al terminarla; se guarda en tu cuenta aunque cierres la app.")
-            .font(.footnote).foregroundStyle(.white.opacity(0.6))
+            .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
     }
@@ -116,14 +116,14 @@ struct MisionView: View {
                     Text(status?.done == true
                         ? "Descanso completado"
                         : "Quedan \(status?.left ?? quest.profile.decond) días")
-                        .font(.largeTitle.weight(.black)).foregroundStyle(.white)
+                        .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                     GradientBar(fraction: status?.pct ?? 0)
                     Text(
                         "Desacondicionamiento estratégico de \(quest.profile.decond) días. "
                             + "El siguiente ciclo empieza más arriba: +2,5 kg tren superior, "
                             + "+5 kg tren inferior."
                     )
-                    .foregroundStyle(.white.opacity(0.78))
+                    .foregroundStyle(Color.hstPrimary(0.78))
                 }
             }
             Button {
@@ -160,7 +160,7 @@ struct MisionView: View {
                 }
             }
             Text("La misión vuelve cuando acabe la regeneración.")
-                .font(.subheadline).foregroundStyle(.white.opacity(0.65))
+                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.65))
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
         }
@@ -173,14 +173,14 @@ struct MisionView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(exercise.name).font(.title3.weight(.bold)).foregroundStyle(.white)
+                        Text(exercise.name).font(.title3.weight(.bold)).foregroundStyle(Color.hstPrimary)
                         Text(
                             "\(exercise.group == "upper" ? "Tren superior" : "Tren inferior") · "
                                 + "\(exercise.sets) serie\(exercise.sets > 1 ? "s" : "") × \(session.reps)"
                         )
-                        .font(.subheadline).foregroundStyle(.white.opacity(0.68))
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
                         Text("\(session.reps)RM \(HSTLogic.fmt(HSTLogic.rm(of: exercise, reps: session.reps))) kg")
-                            .font(.caption.weight(.bold)).foregroundStyle(.white.opacity(0.5))
+                            .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.5))
                     }
                     Spacer()
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -226,7 +226,7 @@ struct MisionView: View {
                 Image(systemName: celebration.isBoss ? "crown.fill" : "bolt.fill")
                     .font(.system(size: 54)).foregroundStyle(.orange)
                 Text(celebration.isBoss ? "Jefe derrotado" : "Misión completada")
-                    .font(.largeTitle.weight(.black)).foregroundStyle(.white)
+                    .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                     .multilineTextAlignment(.center)
                 Text("+\(celebration.xp) XP")
                     .font(.title.weight(.black)).foregroundStyle(.orange)
@@ -235,8 +235,25 @@ struct MisionView: View {
                     : celebration.isBoss
                         ? "Has llegado a tu \(celebration.session.reps)RM. El siguiente bloque sube la apuesta."
                         : "La escalera sube: la próxima sesión carga un escalón más.")
-                    .foregroundStyle(.white.opacity(0.78))
+                    .foregroundStyle(Color.hstPrimary(0.78))
                     .multilineTextAlignment(.center)
+                if celebration.health.isSuccess {
+                    Label(
+                        celebration.health == .saved
+                            ? "Entrenamiento guardado en Apple Health"
+                            : "Entrenamiento ya estaba en Apple Health, sin duplicar",
+                        systemImage: "heart.fill"
+                    )
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.pink)
+                } else if case .failed = celebration.health {
+                    Label(
+                        "La sesión se guardó, pero no se pudo escribir en Apple Health",
+                        systemImage: "heart.slash"
+                    )
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.hstPrimary(0.75))
+                }
                 PhotosPicker(selection: $celebrationPhotoItem, matching: .images) {
                     Label("Tomar foto de progreso", systemImage: "camera.fill")
                         .font(.headline.weight(.bold))
@@ -261,8 +278,7 @@ struct MisionView: View {
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self),
-                   let image = UIImage(data: data),
-                   let jpeg = image.jpegData(compressionQuality: 0.9) {
+                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1600) {
                     await app.uploadProgressPhoto(
                         imageData: jpeg, session: celebration.session
                     )

@@ -1,6 +1,6 @@
+import Charts
 import PhotosUI
 import SwiftUI
-import UIKit
 
 /// Héroe: foto de perfil grande, nivel y XP, estadísticas, medallas,
 /// archivo fotográfico con la primera foto fija y peso corporal con
@@ -18,7 +18,7 @@ struct HeroeView: View {
             ZStack {
                 AmbientBackground()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    LazyVStack(alignment: .leading, spacing: 16) {
                         heroCard
                         levelCard
                         statsRow
@@ -43,7 +43,6 @@ struct HeroeView: View {
                 photoViewer(start: selection.index)
             }
             .navigationTitle("Héroe")
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 
@@ -55,10 +54,10 @@ struct HeroeView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Eyebrow(text: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)")
                         Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
-                            .font(.title.weight(.black)).foregroundStyle(.white)
+                            .font(.title.weight(.black)).foregroundStyle(Color.hstPrimary)
                             .lineLimit(2).minimumScaleFactor(0.75)
                         Text("Nivel \(app.levelInfo.level) · \(app.quest?.xp ?? 0) XP · racha de \(app.streak) semana\(app.streak == 1 ? "" : "s")")
-                            .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                            .font(.subheadline).foregroundStyle(Color.hstPrimary(0.75))
                         if app.user?.avatarUrl != nil {
                             TagPill(text: "Foto propia")
                         } else if app.user?.picture != nil {
@@ -99,7 +98,7 @@ struct HeroeView: View {
                     }
                 }
                 Text(photoNote)
-                    .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                    .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
             }
         }
         .onChange(of: photoItem) { _, item in
@@ -107,8 +106,7 @@ struct HeroeView: View {
             Task {
                 uploadingPhoto = true
                 if let data = try? await item.loadTransferable(type: Data.self),
-                   let image = UIImage(data: data),
-                   let jpeg = image.jpegData(compressionQuality: 0.9) {
+                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1024) {
                     await app.uploadAvatar(imageData: jpeg)
                 } else {
                     app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
@@ -135,16 +133,16 @@ struct HeroeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Nivel \(app.levelInfo.level)")
-                        .font(.title2.weight(.black)).foregroundStyle(.white)
+                        .font(.title2.weight(.black)).foregroundStyle(Color.hstPrimary)
                     Spacer()
                     Text("\(app.levelInfo.into) / \(app.levelInfo.need) XP")
-                        .font(.subheadline.weight(.bold)).foregroundStyle(.white.opacity(0.7))
+                        .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary(0.7))
                 }
                 GradientBar(
                     fraction: Double(app.levelInfo.into) / Double(max(app.levelInfo.need, 1))
                 )
                 Text("Te faltan \(max(app.levelInfo.need - app.levelInfo.into, 0)) XP para el nivel \(app.levelInfo.level + 1).")
-                    .font(.footnote).foregroundStyle(.white.opacity(0.62))
+                    .font(.footnote).foregroundStyle(Color.hstPrimary(0.62))
             }
         }
     }
@@ -175,17 +173,17 @@ struct HeroeView: View {
                                     colors: [.orange, .pink],
                                     startPoint: .topLeading, endPoint: .bottomTrailing
                                 ))
-                                : AnyShapeStyle(Color.white.opacity(0.12)))
+                                : AnyShapeStyle(Color.hstPrimary(0.12)))
                             Image(systemName: "medal.fill")
-                                .foregroundStyle(medal.got ? .white : .white.opacity(0.45))
+                                .foregroundStyle(medal.got ? .white : Color.hstPrimary(0.45))
                         }
                         .frame(width: 44, height: 44)
                         Text(medal.name)
                             .font(.headline.weight(.bold))
-                            .foregroundStyle(medal.got ? .white : .white.opacity(0.55))
+                            .foregroundStyle(medal.got ? .white : Color.hstPrimary(0.55))
                         Text(medal.desc)
                             .font(.caption)
-                            .foregroundStyle(.white.opacity(medal.got ? 0.72 : 0.45))
+                            .foregroundStyle(Color.hstPrimary(medal.got ? 0.72 : 0.45))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
@@ -210,13 +208,13 @@ struct HeroeView: View {
                     HStack(spacing: 16) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 18)
-                                .strokeBorder(.white.opacity(0.30), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
+                                .strokeBorder(Color.hstPrimary(0.30), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
                             Image(systemName: "camera")
                                 .font(.title2).foregroundStyle(.orange)
                         }
                         .frame(width: 96, height: 128)
                         Text("Tu archivo fotográfico empieza aquí. Al finalizar tu sesión podrás agregar la foto de fin de sesión y mantener un archivo fotográfico de progreso.")
-                            .foregroundStyle(.white.opacity(0.8))
+                            .foregroundStyle(Color.hstPrimary(0.8))
                     }
                 } else {
                     // Primera foto fija al inicio y las siguientes en scroll
@@ -228,7 +226,7 @@ struct HeroeView: View {
                         .buttonStyle(.plain)
                         if app.photos.count > 1 {
                             ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 12) {
+                                LazyHStack(spacing: 12) {
                                     ForEach(Array(app.photos.dropFirst().enumerated()), id: \.element.id) { offset, photo in
                                         Button { viewerIndex = offset + 1 } label: {
                                             photoTile(
@@ -249,22 +247,17 @@ struct HeroeView: View {
 
     private func photoTile(photo: ProgressPhoto, caption: String) -> some View {
         VStack(spacing: 6) {
-            AsyncImage(url: app.assetURL(photo.url)) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().scaledToFill()
-                default:
-                    ZStack {
-                        Color.white.opacity(0.08)
-                        Image(systemName: "photo").foregroundStyle(.white.opacity(0.5))
-                    }
+            CachedRemoteImage(url: app.assetURL(photo.url), maxPixelSize: 480) {
+                ZStack {
+                    Color.hstPrimary(0.08)
+                    Image(systemName: "photo").foregroundStyle(Color.hstPrimary(0.5))
                 }
             }
             .frame(width: 120, height: 160)
             .clipShape(.rect(cornerRadius: 18))
             Text(caption)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.hstPrimary(0.75))
                 .frame(width: 120)
                 .multilineTextAlignment(.center)
         }
@@ -278,7 +271,7 @@ struct HeroeView: View {
                     if let last = app.quest?.weightLogs.last {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(HSTLogic.fmt(last.kg))
-                                .font(.system(size: 40, weight: .black)).foregroundStyle(.white)
+                                .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
                             Text("kg").font(.headline.weight(.bold)).foregroundStyle(.orange)
                             Spacer()
                             if let logs = app.quest?.weightLogs, logs.count > 1, let first = logs.first {
@@ -292,7 +285,7 @@ struct HeroeView: View {
                         TextField("78,5", text: $weightText)
                             .keyboardType(.decimalPad)
                             .font(.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.hstPrimary)
                             .padding(.horizontal, 16).padding(.vertical, 12)
                             .glassEffect(.regular, in: .rect(cornerRadius: 18))
                         Button {
@@ -316,13 +309,13 @@ struct HeroeView: View {
                             ForEach(Array(logs.reversed().prefix(8).enumerated()), id: \.offset) { _, log in
                                 HStack {
                                     Text("\(HSTLogic.fmt(log.kg)) kg")
-                                        .font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                                        .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                                     Spacer()
                                     Text(dateLabel(log.date))
-                                        .font(.subheadline).foregroundStyle(.white.opacity(0.62))
+                                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.62))
                                 }
                                 .padding(.vertical, 8)
-                                Divider().overlay(.white.opacity(0.12))
+                                Divider().overlay(Color.hstPrimary(0.12))
                             }
                         }
                     }
@@ -335,45 +328,70 @@ struct HeroeView: View {
                         .buttonStyle(.glass)
                         .controlSize(.large)
                     }
+                    if let success = app.health.lastSuccessMessage {
+                        Label(success, systemImage: "checkmark.circle.fill")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(.green)
+                    }
                     if app.health.isConnected, let kg = app.health.latestWeightKg {
                         Text("Último peso en Apple Health: \(HSTLogic.fmt(kg)) kg, precargado en el campo. Al registrar, también se guarda en Salud.")
-                            .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                            .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
                     } else if app.health.isAvailable {
                         Text("Conecta Apple Health en Ajustes para precargar tu peso y guardar peso y entrenamientos en Salud.")
-                            .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                            .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
                     }
                 }
             }
         }
     }
 
+    /// Curva de peso con Swift Charts (línea y área del sistema),
+    /// animada al aparecer, en vez de barras dibujadas a mano.
     @ViewBuilder
     private var weightChart: some View {
-        let logs = app.quest?.weightLogs ?? []
+        let logs = Array((app.quest?.weightLogs ?? []).suffix(14))
         if logs.count < 2 {
             Text("Registra tu peso y aquí verás la curva.")
-                .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
                 .frame(maxWidth: .infinity).padding(.vertical, 22)
         } else {
-            let values = logs.suffix(14).map { $0.kg }
-            let minValue = values.min() ?? 0
-            let maxValue = values.max() ?? 1
-            let span = max(maxValue - minValue, 0.001)
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(values.indices, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(LinearGradient(
-                            colors: [.teal, .blue],
-                            startPoint: .bottom, endPoint: .top
-                        ))
-                        .frame(height: chartAnimated ? 14 + CGFloat((values[index] - minValue) / span) * 78 : 14)
-                        .frame(maxWidth: .infinity)
+            let minValue = (logs.map(\.kg).min() ?? 0) - 0.5
+            let maxValue = (logs.map(\.kg).max() ?? 1) + 0.5
+            Chart {
+                ForEach(Array(logs.enumerated()), id: \.offset) { index, log in
+                    AreaMark(
+                        x: .value("Registro", index),
+                        yStart: .value("Base", minValue),
+                        yEnd: .value("Peso", chartAnimated ? log.kg : minValue)
+                    )
+                    .foregroundStyle(LinearGradient(
+                        colors: [.teal.opacity(0.45), .blue.opacity(0.05)],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                    .interpolationMethod(.catmullRom)
+                    LineMark(
+                        x: .value("Registro", index),
+                        y: .value("Peso", chartAnimated ? log.kg : minValue)
+                    )
+                    .foregroundStyle(.teal)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .interpolationMethod(.catmullRom)
+                    PointMark(
+                        x: .value("Registro", index),
+                        y: .value("Peso", chartAnimated ? log.kg : minValue)
+                    )
+                    .foregroundStyle(Color.hstPrimary)
+                    .symbolSize(36)
                 }
             }
-            .frame(height: 96, alignment: .bottom)
+            .chartYScale(domain: minValue...maxValue)
+            .chartXAxis(.hidden)
+            .chartYAxis(.hidden)
+            .frame(height: 96)
             .onAppear {
                 withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { chartAnimated = true }
             }
+            .accessibilityLabel("Curva de peso corporal")
         }
     }
 
@@ -417,7 +435,7 @@ struct PhotoViewerView: View {
                 VStack(spacing: 16) {
                     HStack {
                         Text("\(index + 1) / \(app.photos.count)")
-                            .font(.headline.weight(.bold)).foregroundStyle(.white)
+                            .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                         Spacer()
                         Button {
                             dismiss()
@@ -428,20 +446,18 @@ struct PhotoViewerView: View {
                         .buttonStyle(.glass)
                         .accessibilityLabel("Cerrar visor")
                     }
-                    AsyncImage(url: app.assetURL(photo.url)) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image.resizable().scaledToFit()
-                        default:
-                            ZStack {
-                                Color.white.opacity(0.08)
-                                Image(systemName: "photo").foregroundStyle(.white.opacity(0.5))
-                            }
+                    CachedRemoteImage(
+                        url: app.assetURL(photo.url), maxPixelSize: 1600,
+                        contentMode: .fit
+                    ) {
+                        ZStack {
+                            Color.hstPrimary(0.08)
+                            Image(systemName: "photo").foregroundStyle(Color.hstPrimary(0.5))
                         }
                     }
                     .clipShape(.rect(cornerRadius: 24))
                     Text("Ciclo \(photo.cycle) · Bloque \(photo.block + 1) · Sesión \(photo.session + 1)")
-                        .font(.headline.weight(.bold)).foregroundStyle(.white)
+                        .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                     GlassEffectContainer(spacing: 12) {
                         HStack(spacing: 12) {
                             Button {

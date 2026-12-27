@@ -203,7 +203,7 @@ test("foto de perfil iOS con la precedencia de la web, visible en Mapa, Héroe y
   assert.match(models, /var initials: String/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct AvatarView/);
-  assert.match(glass, /AsyncImage\(url: url\)/);
+  assert.match(glass, /CachedRemoteImage\(url: url/);
   for (const view of ["MapaView", "HeroeView", "AjustesView"]) {
     assert.match(read(`ios/HSTQuest/Views/${view}.swift`), /AvatarView\(user: app\.user, url: app\.avatarURL/);
   }
@@ -304,4 +304,96 @@ test("login iOS con modo demo cuando la API lo activa, como la web", () => {
   assert.match(login, /demoEnabled == true/);
   assert.match(login, /Entrar en modo demo/);
   assert.match(read("ios/HSTQuest/Services/APIClient.swift"), /api\/auth\/demo/);
+});
+
+test("componentes del sistema: Swift Charts, ProgressView y controles nativos", () => {
+  // Auditoría 27 dic 2026: gráficos y barra de progreso eran dibujo a
+  // mano; ahora son Swift Charts y ProgressView. El resto ya era
+  // SwiftUI: TabView, NavigationStack, Picker segmentado, Toggle,
+  // Slider, PhotosPicker, SignInWithAppleButton y Liquid Glass
+  // (.glassEffect/.glass/.glassProminent). Los anillos de Actividad se
+  // quedan como forma propia: Apple no publica un componente de
+  // anillos reutilizable.
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /import Charts/);
+  assert.match(mapa, /BarMark\(/);
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /import Charts/);
+  assert.match(heroe, /LineMark\(/);
+  assert.match(heroe, /AreaMark\(/);
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /ProgressView\(value:/);
+  assert.match(glass, /\.glassEffect\(/);
+  assert.match(glass, /struct ActivityRing/);
+  const content = read("ios/HSTQuest/ContentView.swift");
+  assert.match(content, /TabView/);
+  assert.match(read("ios/HSTQuest/Views/AjustesView.swift"), /Toggle\(/);
+  assert.match(read("ios/HSTQuest/Views/AjustesView.swift"), /Slider\(value:/);
+  assert.match(read("ios/HSTQuest/Views/LoginView.swift"), /SignInWithAppleButton/);
+  // Sin WebView ni UIKit de interfaz: UIKit solo queda para UIImage
+  // en la tubería de imágenes y el presentador del SDK de Google.
+  for (const view of ["MapaView", "MisionView", "HeroeView", "AjustesView", "LoginView", "SetupView"]) {
+    const src = read(`ios/HSTQuest/Views/${view}.swift`);
+    assert.doesNotMatch(src, /WKWebView|UIViewRepresentable|UIViewControllerRepresentable/, view);
+  }
+});
+
+test("optimización iOS: imágenes con caché, listas perezosas y guardado coalescido", () => {
+  const remote = read("ios/HSTQuest/Views/RemoteImage.swift");
+  assert.match(remote, /NSCache<NSString, UIImage>/);
+  assert.match(remote, /kCGImageSourceThumbnailMaxPixelSize/);
+  assert.match(remote, /totalCostLimit/);
+  assert.match(remote, /inFlight/);
+  for (const view of ["MapaView", "MisionView", "HeroeView"]) {
+    const src = read(`ios/HSTQuest/Views/${view}.swift`);
+    assert.doesNotMatch(src, /AsyncImage\(/, view);
+    assert.doesNotMatch(src, /jpegData\(compressionQuality: 0\.9\)/, view);
+    assert.match(src, /ImagePipeline\.jpegData/, view);
+  }
+  for (const view of ["MapaView", "MisionView", "HeroeView", "AjustesView"]) {
+    assert.match(read(`ios/HSTQuest/Views/${view}.swift`), /LazyVStack/, view);
+  }
+  assert.match(read("ios/HSTQuest/Views/HeroeView.swift"), /LazyHStack/);
+  const app = read("ios/HSTQuest/AppState.swift");
+  // Arranque en paralelo y un solo PUT tras marcar series seguidas.
+  assert.match(app, /async let userTask = api\.me\(\)/);
+  assert.match(app, /async let questTask = api\.state\(\)/);
+  assert.match(app, /func scheduleSave\(\)/);
+  assert.match(app, /milliseconds\(600\)/);
+  assert.match(app, /pendingSave\?\.cancel\(\)/);
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /private static let encoder = JSONEncoder\(\)/);
+  assert.match(api, /private static let decoder = JSONDecoder\(\)/);
+});
+
+test("apariencia Auto/Claro/Oscuro: Auto sigue el iPhone y la paleta clara es legible", () => {
+  // Fallo real: HSTQuestApp forzaba .preferredColorScheme(.dark) y
+  // pisaba la preferencia; además todo el texto era blanco fijo, así
+  // que el modo claro era ilegible. Ahora el esquema lo decide solo
+  // ContentView (Auto = nil = modo del iPhone) y el texto usa el
+  // papel adaptativo hstPrimary.
+  const app = read("ios/HSTQuest/HSTQuestApp.swift");
+  assert.doesNotMatch(app, /\.preferredColorScheme\(\.dark\)/);
+  const content = read("ios/HSTQuest/ContentView.swift");
+  assert.match(content, /app\.effectiveTheme == "light" \? \.light/);
+  assert.match(content, /app\.effectiveTheme == "dark" \? \.dark : nil/);
+  const state = read("ios/HSTQuest/AppState.swift");
+  assert.match(state, /var effectiveTheme: String/);
+  assert.match(state, /func previewTheme\(_ theme: String\)/);
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  assert.match(ajustes, /app\.previewTheme\(newTheme\)/);
+  assert.match(ajustes, /Auto sigue el modo claro u oscuro de tu iPhone/);
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /static var hstPrimary: Color/);
+  assert.match(glass, /userInterfaceStyle == \.dark/);
+  assert.match(glass, /@Environment\(\\\.colorScheme\)/);
+  // Sin texto blanco fijo ni barras forzadas a oscuro en las vistas.
+  for (const view of ["MapaView", "MisionView", "HeroeView", "AjustesView", "LoginView", "SetupView"]) {
+    const src = read(`ios/HSTQuest/Views/${view}.swift`);
+    assert.doesNotMatch(src, /toolbarColorScheme\(\.dark/, view);
+    assert.doesNotMatch(src, /foregroundStyle\(\.white\)/, view);
+    assert.doesNotMatch(src, /\.white\.opacity\(/, view);
+  }
+  const login = read("ios/HSTQuest/Views/LoginView.swift");
+  assert.match(login, /signInWithAppleButtonStyle\(colorScheme == \.dark \? \.white : \.black\)/);
 });

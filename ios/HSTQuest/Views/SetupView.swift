@@ -38,18 +38,18 @@ struct SetupView: View {
         ZStack {
             AmbientBackground()
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                LazyVStack(alignment: .leading, spacing: 16) {
                     Eyebrow(text: "02 · Tu héroe y tu ciclo")
                     Text("Prepara la aventura.")
-                        .font(.system(size: 40, weight: .black)).foregroundStyle(.white)
+                        .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
                     Text("Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.")
-                        .foregroundStyle(.white.opacity(0.78))
+                        .foregroundStyle(Color.hstPrimary(0.78))
                     GlassCard {
                         VStack(alignment: .leading, spacing: 18) {
                             VStack(alignment: .leading, spacing: 8) {
                                 label("Nombre del héroe")
                                 TextField("Tu nombre de héroe", text: $heroName)
-                                    .font(.headline).foregroundStyle(.white)
+                                    .font(.headline).foregroundStyle(Color.hstPrimary)
                                     .padding(.horizontal, 16).padding(.vertical, 12)
                                     .glassEffect(.regular, in: .rect(cornerRadius: 18))
                             }
@@ -71,17 +71,17 @@ struct SetupView: View {
                                 Text(negatives
                                     ? "Al final del ciclo añades las semanas de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración."
                                     : "Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración.")
-                                    .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 label("Desacondicionamiento (días de regeneración)")
                                 HStack(spacing: 14) {
                                     Slider(value: $decond, in: 9...14, step: 1).tint(.orange)
                                     Text("\(Int(decond))")
-                                        .font(.title3.weight(.black)).foregroundStyle(.white)
+                                        .font(.title3.weight(.black)).foregroundStyle(Color.hstPrimary)
                                 }
                                 Text("días, entre 9 y 14 sin entrenar")
-                                    .font(.caption).foregroundStyle(.white.opacity(0.62))
+                                    .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
                             }
                         }
                     }
@@ -91,7 +91,7 @@ struct SetupView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
                                     TextField("Ejercicio", text: $draft.name)
-                                        .font(.headline.weight(.bold)).foregroundStyle(.white)
+                                        .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                                     Button(role: .destructive) {
                                         drafts.removeAll { $0.id == draft.id }
                                     } label: {
@@ -150,7 +150,7 @@ struct SetupView: View {
                     .buttonStyle(.glass)
                     .controlSize(.large)
                     Text("Tu progreso se guarda en el servidor, en tu cuenta de Google.")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.6))
+                        .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
@@ -162,7 +162,7 @@ struct SetupView: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.subheadline.weight(.bold)).foregroundStyle(.white.opacity(0.85))
+        Text(text).font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary(0.85))
     }
 
     private func rmField(_ label: String, _ text: Binding<String>) -> some View {
@@ -174,7 +174,7 @@ struct SetupView: View {
                 .padding(.vertical, 10)
                 .glassEffect(.regular, in: .rect(cornerRadius: 16))
             Text(label).font(.caption2.weight(.heavy)).tracking(1)
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.hstPrimary(0.55))
         }
         .frame(maxWidth: .infinity)
     }

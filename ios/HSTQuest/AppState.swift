@@ -13,6 +13,23 @@ final class AppState {
     var photos: [ProgressPhoto] = []
     var loading = true
     var errorMessage: String?
+    /// Preferencia de apariencia aplicada al instante desde Ajustes,
+    /// antes de Guardar cambios. Sin ella manda la guardada en la
+    /// aventura; sin aventura, Auto (el modo del iPhone).
+    var themeOverride: String?
+
+    var effectiveTheme: String { themeOverride ?? quest?.theme ?? "auto" }
+
+    /// Auto sigue el modo del iPhone, Claro y Oscuro fuerzan el suyo.
+    /// Se aplica en el acto y se guarda coalescido en la cuenta.
+    func previewTheme(_ theme: String) {
+        themeOverride = theme
+        if var quest {
+            quest.theme = theme
+            self.quest = quest
+            scheduleSave()
+        }
+    }
 
     private let api = APIClient()
     let auth = AuthService()
@@ -41,11 +58,17 @@ final class AppState {
     func bootstrap() async {
         loading = true
         defer { loading = false }
+        // En paralelo, no en cadena: config, sesión, aventura y fotos
+        // son independientes; en serie el arranque sumaba cuatro
+        // idas y vueltas a Vercel antes de pintar nada.
+        async let configTask = try? await api.authConfig()
         do {
-            config = try await api.authConfig()
-            user = try await api.me()
-            quest = try await api.state()
-            photos = (try? await api.progressPhotos()) ?? []
+            async let userTask = api.me()
+            async let questTask = api.state()
+            async let photosTask = try? await api.progressPhotos()
+            user = try await userTask
+            quest = try await questTask
+            photos = (await photosTask) ?? []
             // Sin pedir permiso: solo lee si ya estaba conectado.
             await health.refreshLatestWeight()
         } catch {
@@ -53,6 +76,15 @@ final class AppState {
             user = nil
             quest = nil
         }
+        config = await configTask
+    }
+
+    /// Tras entrar: aventura y fotos en paralelo.
+    private func loadQuestAndPhotos() async throws {
+        async let questTask = api.state()
+        async let photosTask = try? await api.progressPhotos()
+        quest = try await questTask
+        photos = (await photosTask) ?? []
     }
 
     /// Acceso con Google nativo: hoja del SDK oficial, ID token al
@@ -63,14 +95,12 @@ final class AppState {
         }
         let credential = try await auth.signInWithGoogle(config: config)
         user = try await api.loginGoogle(credential: credential)
-        quest = try await api.state()
-        photos = (try? await api.progressPhotos()) ?? []
+        try await loadQuestAndPhotos()
     }
 
     func signInDemo(name: String) async throws {
         user = try await api.loginDemo(name: name)
-        quest = try await api.state()
-        photos = (try? await api.progressPhotos()) ?? []
+        try await loadQuestAndPhotos()
     }
 
     func logout() async {
@@ -93,12 +123,28 @@ final class AppState {
         perExercise[exerciseId] = checks
         quest.progress.checks[key] = perExercise
         self.quest = quest
-        await save()
+        scheduleSave()
+    }
+
+    /// Guardado coalescido para toques seguidos (marcar series): un
+    /// solo PUT del estado tras 600 ms sin toques, en vez de un PUT
+    /// completo por serie. Las acciones importantes (completar,
+    /// ajustes, peso) guardan al instante con save().
+    private var pendingSave: Task<Void, Never>?
+
+    private func scheduleSave() {
+        pendingSave?.cancel()
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            await self?.save()
+        }
     }
 
     @discardableResult
     func completeCurrentSession() async
-        -> (xp: Int, isBoss: Bool, isLast: Bool, session: HSTLogic.Session)? {
+        -> (xp: Int, isBoss: Bool, isLast: Bool, session: HSTLogic.Session,
+            health: HealthKitManager.WriteResult)? {
         guard var quest, let session = currentSession else { return nil }
         quest.progress.completed[String(session.idx)] = CompletedSession(
             date: ISO8601DateFormatter().string(from: Date()),
@@ -115,13 +161,14 @@ final class AppState {
         // Entrenamiento a Apple Health si está conectado; un fallo de
         // Salud nunca bloquea completar la sesión.
         let totalSets = quest.exercises.reduce(0) { $0 + $1.sets }
-        await health.saveWorkout(
+        let healthResult = await health.saveWorkout(
             cycle: quest.profile.cycle, sessionIndex: session.idx,
             totalSets: totalSets
         )
         return (
             xp: HSTLogic.xp(for: session), isBoss: session.isBoss,
-            isLast: session.idx == sessions.count - 1, session: session
+            isLast: session.idx == sessions.count - 1, session: session,
+            health: healthResult
         )
     }
 
@@ -231,6 +278,7 @@ final class AppState {
         quest.profile.negatives = negatives
         quest.profile.decond = min(14, max(9, decond))
         quest.theme = theme
+        themeOverride = theme
         quest.exercises = exercises
         if structureChanged {
             quest.progress = Progress(current: 0, completed: [:], checks: [:])
@@ -241,18 +289,21 @@ final class AppState {
         await save()
     }
 
-    func addWeight(kg: Double) async {
-        guard var quest, kg > 0 else { return }
+    @discardableResult
+    func addWeight(kg: Double) async -> HealthKitManager.WriteResult {
+        guard var quest, kg > 0 else { return .notConnected }
         quest.weightLogs.append(WeightLog(
             date: ISO8601DateFormatter().string(from: Date()), kg: kg
         ))
         self.quest = quest
         await save()
         // Copia local en Apple Health si está conectado, sin duplicar.
-        await health.saveWeight(kg: kg)
+        return await health.saveWeight(kg: kg)
     }
 
     private func save() async {
+        pendingSave?.cancel()
+        pendingSave = nil
         guard let quest else { return }
         do {
             self.quest = try await api.saveState(quest) ?? quest

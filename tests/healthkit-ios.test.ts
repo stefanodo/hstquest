@@ -78,3 +78,31 @@ test("privacidad: nada de salud sale del dispositivo ni a terceros", () => {
   assert.match(swiftTests, /HealthKitLogicTests/);
   assert.match(swiftTests, /pesoNoSeDuplica/);
 });
+
+test("éxito de Health visible y verificado, sin duplicar al reintentar", () => {
+  const health = read("ios/HSTQuest/Services/HealthKitManager.swift");
+  // La lectura del último peso se espera de verdad: antes la query
+  // devolvía el control al instante y guardar peso decidía con un
+  // valor viejo.
+  assert.match(health, /withCheckedContinuation/);
+  assert.match(health, /enum WriteResult/);
+  assert.match(health, /lastSuccessMessage = "Apple Health conectado/);
+  assert.match(health, /Peso guardado en Apple Health/);
+  assert.match(health, /Entrenamiento guardado en Apple Health/);
+  assert.match(health, /sin duplicar/);
+  // Comprobación previa por identificador de sincronización.
+  assert.match(health, /predicateForObjects\(\s*withMetadataKey: HKMetadataKeySyncIdentifier/);
+  assert.match(health, /Conectado a medias/);
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  assert.match(ajustes, /lastSuccessMessage/);
+  assert.match(ajustes, /checkmark\.circle\.fill/);
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /lastSuccessMessage/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /Entrenamiento guardado en Apple Health/);
+  assert.match(mision, /celebration\.health\.isSuccess/);
+  const app = read("ios/HSTQuest/AppState.swift");
+  assert.match(app, /health: HealthKitManager\.WriteResult/);
+  const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
+  assert.match(swiftTests, /resultadoDeEscrituraDistingueExito/);
+});

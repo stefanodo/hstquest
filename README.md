@@ -657,6 +657,30 @@ Personal Team gratuito**, así que se prueba en el iPhone sin pagar.
 - **Privacidad**: los datos de salud solo se leen y escriben en el
   dispositivo, contra la app Salud. Nada de salud sale a la API ni a
   terceros, sin publicidad ni minería de datos.
+- **Éxito visible**: conectar, guardar peso y guardar entrenamiento
+  se confirman en pantalla (Ajustes, Héroe y la celebración de
+  Misión); antes de escribir se comprueba por identificador de
+  sincronización que la muestra no exista ya en Salud, y un permiso
+  parcial se anuncia como tal.
+
+### Componentes y rendimiento iOS
+
+La interfaz es SwiftUI nativa con Liquid Glass del sistema: TabView,
+NavigationStack, Picker segmentado, Toggle, Slider, PhotosPicker,
+SignInWithAppleButton, ProgressView, Swift Charts para Actividad y
+la curva de peso, y `.glassEffect`/`.glass`/`.glassProminent` para el
+cristal. Los anillos de Actividad son forma propia porque Apple no
+publica un componente de anillos reutilizable. Sin WebView.
+
+Apariencia: Auto sigue el modo claro u oscuro del iPhone y Claro u
+Oscuro lo fuerzan, al instante desde Ajustes, con paleta Liquid
+Glass clara completa (texto adaptativo `hstPrimary`, fondo ambiental
+por esquema) y el diseño oscuro intacto.
+
+Rendimiento: imágenes remotas con caché en memoria y decodificación
+reducida con ImageIO al tamaño pintado, subidas reducidas antes de
+enviar, listas perezosas, arranque en paralelo y guardado coalescido
+al marcar series.
 
 
 ## Roadmap

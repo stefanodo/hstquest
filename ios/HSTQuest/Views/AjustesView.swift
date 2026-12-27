@@ -32,10 +32,10 @@ struct AjustesView: View {
             ZStack {
                 AmbientBackground()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    LazyVStack(alignment: .leading, spacing: 16) {
                         Eyebrow(text: "Ajustes")
                         Text("Tu ciclo")
-                            .font(.system(size: 40, weight: .black)).foregroundStyle(.white)
+                            .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
                         accountCard
                         if app.quest != nil {
                             cycleForm
@@ -45,7 +45,7 @@ struct AjustesView: View {
                         resetCard
                         healthCard
                         Text("HST Quest v1.1.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
-                            .font(.caption).foregroundStyle(.white.opacity(0.55))
+                            .font(.caption).foregroundStyle(Color.hstPrimary(0.55))
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                     }
@@ -54,7 +54,6 @@ struct AjustesView: View {
                 }
             }
             .navigationTitle("Ajustes")
-            .toolbarColorScheme(.dark, for: .navigationBar)
             .task { loadDraft() }
         }
     }
@@ -82,9 +81,9 @@ struct AjustesView: View {
                 AvatarView(user: app.user, url: app.avatarURL, size: 56)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.user?.name ?? "Sin sesión")
-                        .font(.headline.weight(.bold)).foregroundStyle(.white)
+                        .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                     Text(accountDetail)
-                        .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
                 }
                 Spacer()
                 Button {
@@ -110,7 +109,7 @@ struct AjustesView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     fieldLabel("Nombre del héroe")
                     TextField("Tu nombre de héroe", text: $heroName)
-                        .font(.headline).foregroundStyle(.white)
+                        .font(.headline).foregroundStyle(Color.hstPrimary)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .glassEffect(.regular, in: .rect(cornerRadius: 18))
                 }
@@ -132,7 +131,7 @@ struct AjustesView: View {
                             .tint(.orange)
                     }
                     Text(negativesHelp)
-                        .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     fieldLabel("Desacondicionamiento (días de regeneración)")
@@ -140,10 +139,10 @@ struct AjustesView: View {
                         Slider(value: $decond, in: 9...14, step: 1)
                             .tint(.orange)
                         Text("\(Int(decond))")
-                            .font(.title3.weight(.black)).foregroundStyle(.white)
+                            .font(.title3.weight(.black)).foregroundStyle(Color.hstPrimary)
                     }
                     Text("días, entre 9 y 14 sin entrenar")
-                        .font(.caption).foregroundStyle(.white.opacity(0.62))
+                        .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     fieldLabel("Apariencia")
@@ -153,6 +152,13 @@ struct AjustesView: View {
                         Text("Oscuro").tag("dark")
                     }
                     .pickerStyle(.segmented)
+                    .onChange(of: theme) { _, newTheme in
+                        // Al instante, sin esperar a Guardar cambios:
+                        // Auto sigue el iPhone, Claro/Oscuro fuerzan.
+                        app.previewTheme(newTheme)
+                    }
+                    Text("Auto sigue el modo claro u oscuro de tu iPhone.")
+                        .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
                 }
             }
         }
@@ -166,7 +172,7 @@ struct AjustesView: View {
     }
 
     private func fieldLabel(_ text: String) -> some View {
-        Text(text).font(.subheadline.weight(.bold)).foregroundStyle(.white.opacity(0.85))
+        Text(text).font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary(0.85))
     }
 
     private var exercisesSection: some View {
@@ -178,7 +184,7 @@ struct AjustesView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
                                 TextField("Nombre del ejercicio", text: $draft.name)
-                                    .font(.headline.weight(.bold)).foregroundStyle(.white)
+                                    .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                                 Button(role: .destructive) {
                                     drafts.removeAll { $0.id == draft.id }
                                 } label: {
@@ -194,7 +200,7 @@ struct AjustesView: View {
                             .pickerStyle(.segmented)
                             HStack {
                                 Text("Series").font(.subheadline)
-                                    .foregroundStyle(.white.opacity(0.72))
+                                    .foregroundStyle(Color.hstPrimary(0.72))
                                 Spacer()
                                 Picker("Series", selection: $draft.sets) {
                                     Text("1").tag(1)
@@ -244,7 +250,7 @@ struct AjustesView: View {
                 }
             }
             Text("Los máximos suben solos al empezar el ciclo siguiente: +2,5 kg tren superior, +5 kg tren inferior.")
-                .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
         }
     }
 
@@ -257,7 +263,7 @@ struct AjustesView: View {
                 .padding(.vertical, 10)
                 .glassEffect(.regular, in: .rect(cornerRadius: 16))
             Text("\(label) kg").font(.caption2.weight(.heavy)).tracking(1)
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.hstPrimary(0.55))
         }
         .frame(maxWidth: .infinity)
     }
@@ -302,9 +308,9 @@ struct AjustesView: View {
     private var resetCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Empezar de cero").font(.headline.weight(.bold)).foregroundStyle(.white)
+                Text("Empezar de cero").font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                 Text("Borra ejercicios, sesiones, XP, medallas, peso corporal y fotos de progreso de tu cuenta. No hay vuelta atrás.")
-                    .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 Button(role: .destructive) {
                     confirmReset = true
                 } label: {
@@ -339,19 +345,24 @@ struct AjustesView: View {
                     }
                     .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Apple Health").font(.headline.weight(.bold)).foregroundStyle(.white)
+                        Text("Apple Health").font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                         Text(app.health.statusText)
-                            .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                            .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                     }
                     Spacer()
                     TagPill(text: app.health.isConnected ? "Conectado" : "Sin conectar")
                 }
                 if app.health.isConnected, let kg = app.health.latestWeightKg {
                     Text("Último peso en Salud: \(HSTLogic.fmt(kg)) kg. Al completar una sesión se guarda el entrenamiento en Salud.")
-                        .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+                }
+                if let success = app.health.lastSuccessMessage {
+                    Label(success, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.green)
                 }
                 Text("Solo peso corporal y entrenamiento, solo en tu iPhone: sin publicidad, sin minería de datos y sin enviar datos de salud a ningún servidor.")
-                    .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                    .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
                 if app.health.isAvailable {
                     if app.health.isConnected {
                         Button {
@@ -363,7 +374,7 @@ struct AjustesView: View {
                         .buttonStyle(.glass)
                         .controlSize(.large)
                         Text("Desconectar detiene el uso en la app. Para revocar el permiso del sistema: Ajustes de iOS → Salud → HST Quest.")
-                            .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                            .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
                     } else {
                         Button {
                             Task { await app.health.connect() }

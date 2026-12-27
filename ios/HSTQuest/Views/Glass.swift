@@ -1,26 +1,67 @@
 import SwiftUI
+import UIKit
+
+/// Paleta adaptativa: los mismos papeles en claro y oscuro. El texto
+/// principal es blanco sobre el fondo oscuro de marca y azul tinta
+/// sobre el fondo claro; el cristal de Liquid Glass ya se adapta solo
+/// al esquema. Sin esto, el modo claro pintaba texto blanco sobre
+/// cristal claro, ilegible.
+extension Color {
+    static var hstPrimary: Color {
+        Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? .white
+                : UIColor(red: 0.07, green: 0.09, blue: 0.17, alpha: 1)
+        })
+    }
+
+    static func hstPrimary(_ opacity: Double) -> Color {
+        hstPrimary.opacity(opacity)
+    }
+
+    /// Naranja de marca legible en ambos modos.
+    static var hstAccent: Color {
+        Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 1.0, green: 0.62, blue: 0.10, alpha: 1)
+                : UIColor(red: 0.78, green: 0.36, blue: 0.0, alpha: 1)
+        })
+    }
+}
 
 /// Piezas Liquid Glass del sistema (iOS 26): cristal real de Apple con
 /// `.glassEffect`, contenedores que fusionan formas y botones de cristal,
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.
 struct AmbientBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [
-                    Color(red: 0.10, green: 0.05, blue: 0.04),
-                    Color(red: 0.04, green: 0.05, blue: 0.12),
-                    Color(red: 0.02, green: 0.08, blue: 0.14),
-                ],
+                colors: colorScheme == .dark
+                    ? [
+                        Color(red: 0.10, green: 0.05, blue: 0.04),
+                        Color(red: 0.04, green: 0.05, blue: 0.12),
+                        Color(red: 0.02, green: 0.08, blue: 0.14),
+                    ]
+                    : [
+                        Color(red: 1.00, green: 0.94, blue: 0.86),
+                        Color(red: 0.96, green: 0.92, blue: 0.99),
+                        Color(red: 0.86, green: 0.94, blue: 1.00),
+                    ],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
-            Circle().fill(Color.orange.opacity(0.42)).frame(width: 460).blur(radius: 90)
+            Circle().fill(Color.orange.opacity(colorScheme == .dark ? 0.42 : 0.30))
+                .frame(width: 460).blur(radius: 90)
                 .offset(x: -150, y: -280)
-            Circle().fill(Color.pink.opacity(0.32)).frame(width: 400).blur(radius: 90)
+            Circle().fill(Color.pink.opacity(colorScheme == .dark ? 0.32 : 0.22))
+                .frame(width: 400).blur(radius: 90)
                 .offset(x: 170, y: -130)
-            Circle().fill(Color.blue.opacity(0.36)).frame(width: 460).blur(radius: 100)
+            Circle().fill(Color.blue.opacity(colorScheme == .dark ? 0.36 : 0.20))
+                .frame(width: 460).blur(radius: 100)
                 .offset(x: 30, y: 340)
-            Circle().fill(Color.teal.opacity(0.20)).frame(width: 300).blur(radius: 90)
+            Circle().fill(Color.teal.opacity(colorScheme == .dark ? 0.20 : 0.16))
+                .frame(width: 300).blur(radius: 90)
                 .offset(x: -170, y: 260)
         }
         .ignoresSafeArea()
@@ -43,7 +84,7 @@ struct Eyebrow: View {
         Text(text.uppercased())
             .font(.caption.weight(.heavy))
             .tracking(2)
-            .foregroundStyle(.orange)
+            .foregroundStyle(Color.hstAccent)
     }
 }
 
@@ -58,13 +99,8 @@ struct AvatarView: View {
     var body: some View {
         Group {
             if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                    default:
-                        initials
-                    }
+                CachedRemoteImage(url: url, maxPixelSize: size * 3) {
+                    initials
                 }
             } else {
                 initials
@@ -72,7 +108,7 @@ struct AvatarView: View {
         }
         .frame(width: size, height: size)
         .clipShape(.circle)
-        .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1.5))
+        .overlay(Circle().strokeBorder(Color.hstPrimary(0.35), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
         .accessibilityLabel("Foto de perfil de \(user?.name ?? "héroe")")
     }
@@ -95,7 +131,7 @@ struct TagPill: View {
     var body: some View {
         Text(text)
             .font(.caption.weight(.bold))
-            .foregroundStyle(.white.opacity(0.85))
+            .foregroundStyle(Color.hstPrimary(0.85))
             .padding(.horizontal, 10).padding(.vertical, 5)
             .glassEffect(.regular, in: .capsule)
     }
@@ -106,7 +142,7 @@ struct SectionHead: View {
     var tag: String?
     var body: some View {
         HStack(alignment: .center) {
-            Text(title).font(.title2.weight(.black)).foregroundStyle(.white)
+            Text(title).font(.title2.weight(.black)).foregroundStyle(Color.hstPrimary)
             Spacer()
             if let tag { TagPill(text: tag) }
         }
@@ -114,27 +150,19 @@ struct SectionHead: View {
     }
 }
 
-/// Barra de progreso con degradado de marca, como la de la web.
+/// Barra de progreso del sistema (ProgressView lineal), animada con
+/// spring al cambiar la fracción. Sustituye a la barra dibujada a mano:
+/// mismo dato, componente SwiftUI.
 struct GradientBar: View {
     var fraction: Double
-    @State private var animated = false
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.14))
-                Capsule()
-                    .fill(LinearGradient(
-                        colors: [.orange, .pink],
-                        startPoint: .leading, endPoint: .trailing
-                    ))
-                    .frame(width: max(10, geo.size.width * (animated ? min(1, max(0, fraction)) : 0)))
-            }
-        }
-        .frame(height: 10)
-        .onAppear {
-            withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { animated = true }
-        }
-        .animation(.spring(response: 0.7, dampingFraction: 0.85), value: fraction)
+        ProgressView(value: min(1, max(0, fraction)), total: 1)
+            .progressViewStyle(.linear)
+            .tint(.orange)
+            .scaleEffect(x: 1, y: 2.2, anchor: .center)
+            .frame(height: 10)
+            .animation(.spring(response: 0.7, dampingFraction: 0.85), value: fraction)
+            .accessibilityValue("\(Int(min(1, max(0, fraction)) * 100))%")
     }
 }
 
@@ -143,10 +171,10 @@ struct StatTile: View {
     var label: String
     var body: some View {
         VStack(spacing: 2) {
-            Text(value).font(.title.weight(.black)).foregroundStyle(.white)
+            Text(value).font(.title.weight(.black)).foregroundStyle(Color.hstPrimary)
             Text(label.uppercased())
                 .font(.caption2.weight(.heavy)).tracking(1)
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(Color.hstPrimary(0.6))
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

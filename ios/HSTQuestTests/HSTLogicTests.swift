@@ -121,6 +121,14 @@ struct HealthKitLogicTests {
         #expect(HealthKitManager.estimatedDuration(totalSets: 40) == 75 * 60)
     }
 
+    @Test func resultadoDeEscrituraDistingueExitoDeFallo() {
+        #expect(HealthKitManager.WriteResult.saved.isSuccess)
+        #expect(HealthKitManager.WriteResult.alreadyPresent.isSuccess)
+        #expect(!HealthKitManager.WriteResult.notConnected.isSuccess)
+        #expect(!HealthKitManager.WriteResult.denied.isSuccess)
+        #expect(!HealthKitManager.WriteResult.failed("x").isSuccess)
+    }
+
     @Test func identificadoresDeSincronizacionDeterministas() {
         #expect(HealthKitManager.workoutSyncID(cycle: 1, sessionIndex: 0)
             == "hstquest-workout-c1-s0")

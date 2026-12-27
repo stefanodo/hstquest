@@ -9,6 +9,11 @@ struct APIClient {
     var base: URL = APIClient.productionBase
     var session: URLSession = .shared
 
+    // Codificadores reutilizados: crear JSONEncoder/Decoder por llamada
+    // es trabajo repetido en cada guardado y cada respuesta.
+    private static let encoder = JSONEncoder()
+    private static let decoder = JSONDecoder()
+
     enum APIError: LocalizedError {
         case http(Int, String)
         case network(String)
@@ -29,7 +34,7 @@ struct APIClient {
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let body {
-            req.httpBody = try JSONEncoder().encode(body)
+            req.httpBody = try Self.encoder.encode(body)
         }
         let data: Data
         let response: URLResponse
@@ -40,11 +45,11 @@ struct APIClient {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? JSONDecoder().decode(APIErrorBody.self, from: data))?.error.message
+            let message = (try? Self.decoder.decode(APIErrorBody.self, from: data))?.error.message
                 ?? "Error \(status) del servidor"
             throw APIError.http(status, message)
         }
-        return try JSONDecoder().decode(T.self, from: data)
+        return try Self.decoder.decode(T.self, from: data)
     }
 
     func authConfig() async throws -> AuthConfig {
@@ -124,11 +129,11 @@ struct APIClient {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? JSONDecoder().decode(APIErrorBody.self, from: data))?.error.message
+            let message = (try? Self.decoder.decode(APIErrorBody.self, from: data))?.error.message
                 ?? "Error \(status) del servidor"
             throw APIError.http(status, message)
         }
-        return try JSONDecoder().decode(Response.self, from: data).avatar.url
+        return try Self.decoder.decode(Response.self, from: data).avatar.url
     }
 
     /// Quita la foto propia; si hay foto de Google, vuelve a ser la visible.
@@ -181,11 +186,11 @@ struct APIClient {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? JSONDecoder().decode(APIErrorBody.self, from: data))?.error.message
+            let message = (try? Self.decoder.decode(APIErrorBody.self, from: data))?.error.message
                 ?? "Error \(status) del servidor"
             throw APIError.http(status, message)
         }
-        return try JSONDecoder().decode(Response.self, from: data).photo
+        return try Self.decoder.decode(Response.self, from: data).photo
     }
 
     func deleteProgressPhoto(id: String) async throws {

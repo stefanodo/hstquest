@@ -36,7 +36,22 @@ final class HealthKitManager {
     private(set) var latestWeightDate: Date?
     /// Mensaje honesto para Ajustes/Héroe: conectado, denegado o error.
     private(set) var statusMessage: String?
+    /// Último éxito confirmado en Salud (conexión, peso o
+    /// entrenamiento), visible en Ajustes y Héroe: el éxito se ve,
+    /// no se da por hecho.
+    private(set) var lastSuccessMessage: String?
     private(set) var isRequesting = false
+
+    /// Resultado de escribir en Salud, para confirmarlo en pantalla.
+    enum WriteResult: Equatable {
+        case saved
+        case alreadyPresent
+        case notConnected
+        case denied
+        case failed(String)
+
+        var isSuccess: Bool { self == .saved || self == .alreadyPresent }
+    }
 
     private static let connectedKey = "healthkit.connected"
 
@@ -84,12 +99,21 @@ final class HealthKitManager {
             let workoutWrite = store.authorizationStatus(for: workoutType)
             if weightWrite == .sharingDenied && workoutWrite == .sharingDenied {
                 isConnected = false
+                lastSuccessMessage = nil
                 statusMessage = "Permiso denegado. Puedes activarlo en Ajustes de iOS → Salud → HST Quest; la app sigue funcionando con registro manual."
                 return
             }
             isConnected = true
-            statusMessage = nil
             await refreshLatestWeight()
+            if weightWrite == .sharingAuthorized && workoutWrite == .sharingAuthorized {
+                statusMessage = nil
+                lastSuccessMessage = "Apple Health conectado: peso y entrenamientos se guardarán en Salud."
+            } else {
+                // Permiso parcial: se dice qué falta, no un genérico.
+                let missing = weightWrite != .sharingAuthorized ? "el peso" : "los entrenamientos"
+                statusMessage = "Conectado a medias: falta permiso para guardar \(missing). Actívalo en Ajustes de iOS → Salud → HST Quest."
+                lastSuccessMessage = nil
+            }
         } catch {
             isConnected = false
             statusMessage = "No se pudo conectar con Salud: \(error.localizedDescription)"
@@ -104,41 +128,80 @@ final class HealthKitManager {
         latestWeightKg = nil
         latestWeightDate = nil
         statusMessage = nil
+        lastSuccessMessage = nil
     }
 
     /// Lee el último peso de Salud para precargar el campo de Héroe.
     /// Sin conexión no lee nada; si la lectura fue denegada, Salud
     /// devuelve vacío y la app sigue con el registro manual.
+    /// La función espera a que la query responda: antes devolvía el
+    /// control al instante y quien la esperaba (guardar peso) leía
+    /// un valor viejo al decidir si duplicaba.
     func refreshLatestWeight() async {
         #if canImport(HealthKit)
         guard isAvailable, isConnected else { return }
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-        let query = HKSampleQuery(
-            sampleType: bodyMassType, predicate: nil, limit: 1,
-            sortDescriptors: [sort]
-        ) { [weak self] _, samples, _ in
-            let sample = samples?.first as? HKQuantitySample
-            Task { @MainActor in
-                self?.latestWeightKg = sample?.quantity.doubleValue(for: .gramUnit(with: .kilo))
-                self?.latestWeightDate = sample?.endDate
+        let sample: HKQuantitySample? = await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: bodyMassType, predicate: nil, limit: 1,
+                sortDescriptors: [sort]
+            ) { _, samples, _ in
+                continuation.resume(returning: samples?.first as? HKQuantitySample)
             }
+            store.execute(query)
         }
-        store.execute(query)
+        latestWeightKg = sample?.quantity.doubleValue(for: .gramUnit(with: .kilo))
+        latestWeightDate = sample?.endDate
+        #endif
+    }
+
+    /// ¿Ya existe en Salud una muestra con este identificador de
+    /// sincronización? Comprobación previa para no duplicar peso ni
+    /// entrenamiento aunque se reintente.
+    private func exists(syncID: String, type: HKSampleType) async -> Bool {
+        #if canImport(HealthKit)
+        let predicate = HKQuery.predicateForObjects(
+            withMetadataKey: HKMetadataKeySyncIdentifier,
+            allowedValues: [syncID]
+        )
+        return await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: type, predicate: predicate, limit: 1,
+                sortDescriptors: nil
+            ) { _, samples, _ in
+                continuation.resume(returning: !(samples?.isEmpty ?? true))
+            }
+            store.execute(query)
+        }
+        #else
+        return false
         #endif
     }
 
     /// Escribe el peso registrado en la app, sin duplicar: si Salud ya
     /// tiene el mismo valor en las últimas 12 horas (báscula u otra
-    /// app), no se añade otra muestra.
-    func saveWeight(kg: Double, date: Date = Date()) async {
+    /// app) o ya existe la muestra de hoy con ese valor, no se añade
+    /// otra. Devuelve el resultado para confirmarlo en pantalla.
+    @discardableResult
+    func saveWeight(kg: Double, date: Date = Date()) async -> WriteResult {
         #if canImport(HealthKit)
-        guard isAvailable, isConnected, kg > 0 else { return }
-        guard store.authorizationStatus(for: bodyMassType) == .sharingAuthorized else { return }
+        guard isAvailable, isConnected, kg > 0 else { return .notConnected }
+        guard store.authorizationStatus(for: bodyMassType) == .sharingAuthorized else {
+            statusMessage = "Sin permiso para guardar el peso en Salud. Actívalo en Ajustes de iOS → Salud → HST Quest."
+            return .denied
+        }
         await refreshLatestWeight()
         if !Self.shouldWriteWeight(
             existingKg: latestWeightKg, existingDate: latestWeightDate,
             newKg: kg, now: date
-        ) { return }
+        ) {
+            lastSuccessMessage = "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar."
+            return .alreadyPresent
+        }
+        if await exists(syncID: Self.weightSyncID(kg: kg, date: date), type: bodyMassType) {
+            lastSuccessMessage = "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar."
+            return .alreadyPresent
+        }
         let sample = HKQuantitySample(
             type: bodyMassType,
             quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg),
@@ -152,20 +215,39 @@ final class HealthKitManager {
             try await store.save(sample)
             latestWeightKg = kg
             latestWeightDate = date
+            statusMessage = nil
+            lastSuccessMessage = "Peso guardado en Apple Health: \(Self.fmt(kg)) kg."
+            return .saved
         } catch {
             statusMessage = "No se pudo guardar el peso en Salud: \(error.localizedDescription)"
+            return .failed(error.localizedDescription)
         }
+        #else
+        return .notConnected
         #endif
     }
 
     /// Escribe el entrenamiento al completar una sesión: fuerza
     /// tradicional en interior, con duración estimada por series (la
     /// app no cronometra la sesión) e identificador de sincronización
-    /// por ciclo y sesión, para no duplicarlo si se reintenta.
-    func saveWorkout(cycle: Int, sessionIndex: Int, totalSets: Int, end: Date = Date()) async {
+    /// por ciclo y sesión. Antes de escribir comprueba si ya existe
+    /// ese entrenamiento en Salud, para no duplicarlo al reintentar.
+    /// Devuelve el resultado para confirmarlo en la celebración.
+    @discardableResult
+    func saveWorkout(
+        cycle: Int, sessionIndex: Int, totalSets: Int, end: Date = Date()
+    ) async -> WriteResult {
         #if canImport(HealthKit)
-        guard isAvailable, isConnected else { return }
-        guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else { return }
+        guard isAvailable, isConnected else { return .notConnected }
+        guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else {
+            statusMessage = "Sin permiso para guardar entrenamientos en Salud. Actívalo en Ajustes de iOS → Salud → HST Quest."
+            return .denied
+        }
+        let syncID = Self.workoutSyncID(cycle: cycle, sessionIndex: sessionIndex)
+        if await exists(syncID: syncID, type: workoutType) {
+            lastSuccessMessage = "Entrenamiento ya presente en Apple Health, sin duplicar."
+            return .alreadyPresent
+        }
         let duration = Self.estimatedDuration(totalSets: totalSets)
         let start = end.addingTimeInterval(-duration)
         let configuration = HKWorkoutConfiguration()
@@ -178,14 +260,20 @@ final class HealthKitManager {
             try await builder.beginCollection(at: start)
             try await builder.addMetadata([
                 HKMetadataKeyIndoorWorkout: true,
-                HKMetadataKeySyncIdentifier: Self.workoutSyncID(cycle: cycle, sessionIndex: sessionIndex),
+                HKMetadataKeySyncIdentifier: syncID,
                 HKMetadataKeySyncVersion: 1,
             ])
             try await builder.endCollection(at: end)
             _ = try await builder.finishWorkout()
+            statusMessage = nil
+            lastSuccessMessage = "Entrenamiento guardado en Apple Health."
+            return .saved
         } catch {
             statusMessage = "No se pudo guardar el entrenamiento en Salud: \(error.localizedDescription)"
+            return .failed(error.localizedDescription)
         }
+        #else
+        return .notConnected
         #endif
     }
 
@@ -213,6 +301,10 @@ final class HealthKitManager {
     nonisolated static func weightSyncID(kg: Double, date: Date) -> String {
         let day = ISO8601DateFormatter().string(from: date).prefix(10)
         return "hstquest-weight-\(day)-\(String(format: "%.1f", kg))"
+    }
+
+    nonisolated static func fmt(_ kg: Double) -> String {
+        String(format: "%.1f", kg).replacingOccurrences(of: ".", with: ",")
     }
 
     nonisolated static func workoutSyncID(cycle: Int, sessionIndex: Int) -> String {

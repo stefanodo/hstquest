@@ -11,7 +11,7 @@ struct ContentView: View {
                     VStack(spacing: 14) {
                         Eyebrow(text: "HST Quest")
                         Text("Cargando tu aventura…")
-                            .font(.title.weight(.black)).foregroundStyle(.white)
+                            .font(.title.weight(.black)).foregroundStyle(Color.hstPrimary)
                         ProgressView().tint(.orange)
                     }
                 }
@@ -29,9 +29,11 @@ struct ContentView: View {
                 .tint(.orange)
             }
         }
+        // Auto (nil) sigue el modo claro/oscuro del iPhone; Claro y
+        // Oscuro fuerzan el suyo en toda la app.
         .preferredColorScheme(
-            app.quest?.theme == "light" ? .light
-                : app.quest?.theme == "dark" ? .dark : nil
+            app.effectiveTheme == "light" ? .light
+                : app.effectiveTheme == "dark" ? .dark : nil
         )
         .task { await app.bootstrap() }
         .alert("Algo no salió", isPresented: .constant(app.errorMessage != nil)) {
