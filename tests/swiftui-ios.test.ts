@@ -228,3 +228,27 @@ test("paridad visual con la web: actividad, medallas, peso y jefes RM", () => {
   assert.match(logic, /static func streakWeeks/);
   assert.match(logic, /static func regenStatus/);
 });
+
+test("paridad Ajustes y foto: formulario web, cambiar/quitar foto", () => {
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  for (const text of [
+    "Nombre del héroe", "Variante del ciclo", "Completo 15/10/5", "Corto 10/5",
+    "Bloque de negativas", "Activado", "Desacondicionamiento (días de regeneración)",
+    "días, entre 9 y 14 sin entrenar", "Apariencia", "Auto", "Claro", "Oscuro",
+    "Guardar cambios", "Salir",
+  ]) {
+    assert.match(ajustes, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  assert.match(ajustes, /Slider\(value: \$decond, in: 9\.\.\.14, step: 1\)/);
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /PhotosPicker/);
+  assert.match(heroe, /Cambiar foto/);
+  assert.match(heroe, /Quitar foto/);
+  assert.match(heroe, /Foto propia\. Si la quitas, vuelves a tu foto de Google\./);
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /api\/avatar/);
+  assert.match(api, /multipart\/form-data/);
+  const appState = read("ios/HSTQuest/AppState.swift");
+  assert.match(appState, /func saveSettings/);
+  assert.match(appState, /structureChanged/);
+});

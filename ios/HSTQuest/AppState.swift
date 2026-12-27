@@ -104,6 +104,49 @@ final class AppState {
         await save()
     }
 
+    func uploadAvatar(imageData: Data) async {
+        do {
+            let url = try await api.uploadAvatar(imageData: imageData)
+            user?.avatarUrl = url
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func deleteAvatar() async {
+        do {
+            try await api.deleteAvatar()
+            user?.avatarUrl = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Guardar Ajustes como en la web: si cambia la estructura del
+    /// ciclo (variante o negativas), el progreso se reinicia.
+    func saveSettings(
+        name: String, variant: String, negatives: Bool, decond: Int,
+        theme: String, exercises: [Exercise]
+    ) async {
+        guard var quest else { return }
+        let structureChanged = variant != quest.profile.variant
+            || negatives != quest.profile.negatives
+        quest.profile.name = name.trimmingCharacters(in: .whitespaces).isEmpty
+            ? quest.profile.name : name.trimmingCharacters(in: .whitespaces)
+        quest.profile.variant = variant
+        quest.profile.negatives = negatives
+        quest.profile.decond = min(14, max(9, decond))
+        quest.theme = theme
+        quest.exercises = exercises
+        if structureChanged {
+            quest.progress = Progress(current: 0, completed: [:], checks: [:])
+            quest.phase = "training"
+            quest.regenStart = nil
+        }
+        self.quest = quest
+        await save()
+    }
+
     func addWeight(kg: Double) async {
         guard var quest, kg > 0 else { return }
         quest.weightLogs.append(WeightLog(

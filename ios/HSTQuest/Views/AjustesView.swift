@@ -1,9 +1,30 @@
 import SwiftUI
 
-/// Ajustes: cuenta con foto, tu ciclo y tus ejercicios con máximos,
-/// Apple Health y cierre de sesión, con el detalle de la web.
+/// Ajustes con paridad web: cuenta con foto y Salir, nombre del héroe,
+/// variante del ciclo, bloque de negativas con su explicación, días de
+/// regeneración 9–14, apariencia Auto/Claro/Oscuro y ejercicios
+/// editables debajo, con Guardar cambios.
 struct AjustesView: View {
     @Environment(AppState.self) private var app
+
+    struct ExerciseDraft: Identifiable {
+        var id: String
+        var name: String
+        var group: String
+        var sets: Int
+        var rm15: String
+        var rm10: String
+        var rm5: String
+    }
+
+    @State private var loaded = false
+    @State private var heroName = ""
+    @State private var variant = "full"
+    @State private var negatives = false
+    @State private var decond = 12.0
+    @State private var theme = "auto"
+    @State private var drafts: [ExerciseDraft] = []
+    @State private var saving = false
 
     var body: some View {
         NavigationStack {
@@ -15,19 +36,12 @@ struct AjustesView: View {
                         Text("Tu ciclo")
                             .font(.system(size: 40, weight: .black)).foregroundStyle(.white)
                         accountCard
-                        if let quest = app.quest {
-                            cycleCard(quest: quest)
-                            exercisesSection(quest: quest)
+                        if app.quest != nil {
+                            cycleForm
+                            exercisesSection
+                            saveButton
                         }
                         healthCard
-                        Button(role: .destructive) {
-                            Task { await app.logout() }
-                        } label: {
-                            Text("Cerrar sesión").font(.headline.weight(.bold))
-                                .frame(maxWidth: .infinity).padding(.vertical, 4)
-                        }
-                        .buttonStyle(.glass)
-                        .controlSize(.large)
                         Text("HST Quest v1.1.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
                             .font(.caption).foregroundStyle(.white.opacity(0.55))
                             .frame(maxWidth: .infinity)
@@ -39,6 +53,24 @@ struct AjustesView: View {
             }
             .navigationTitle("Ajustes")
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .task { loadDraft() }
+        }
+    }
+
+    private func loadDraft() {
+        guard !loaded, let quest = app.quest else { return }
+        loaded = true
+        heroName = quest.profile.name
+        variant = quest.profile.variant
+        negatives = quest.profile.negatives
+        decond = Double(quest.profile.decond)
+        theme = quest.theme
+        drafts = quest.exercises.map {
+            ExerciseDraft(
+                id: $0.id, name: $0.name, group: $0.group, sets: $0.sets,
+                rm15: HSTLogic.fmt($0.rm15), rm10: HSTLogic.fmt($0.rm10),
+                rm5: HSTLogic.fmt($0.rm5)
+            )
         }
     }
 
@@ -51,10 +83,15 @@ struct AjustesView: View {
                         .font(.headline.weight(.bold)).foregroundStyle(.white)
                     Text(accountDetail)
                         .font(.subheadline).foregroundStyle(.white.opacity(0.7))
-                    Text("Misma cuenta que en la web; el progreso vive en el servidor.")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.58))
                 }
                 Spacer()
+                Button {
+                    Task { await app.logout() }
+                } label: {
+                    Text("Salir").font(.subheadline.weight(.bold))
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                }
+                .buttonStyle(.glass)
             }
         }
     }
@@ -65,84 +102,160 @@ struct AjustesView: View {
         return "Cuenta demo (sin Google)"
     }
 
-    private func cycleCard(quest: QuestState) -> some View {
+    private var cycleForm: some View {
         GlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-                Eyebrow(text: "Ciclo \(quest.profile.cycle)")
-                row(label: "Héroe", value: quest.profile.name)
-                row(
-                    label: "Variante",
-                    value: quest.profile.variant == "short"
-                        ? "Corta · bloques 10 y 5"
-                        : "Completa · bloques 15, 10 y 5"
-                )
-                row(label: "Negativas", value: quest.profile.negatives ? "Sí, semanas 7–8" : "No")
-                row(label: "Regeneración", value: "\(quest.profile.decond) días")
-                row(
-                    label: "Fase",
-                    value: quest.phase == "regen" ? "Regeneración" : "Entrenamiento"
-                )
-                row(
-                    label: "Progreso",
-                    value: "\(quest.progress.completed.count) de \(app.sessions.count) sesiones · \(quest.xp) XP"
-                )
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
+                    fieldLabel("Nombre del héroe")
+                    TextField("Tu nombre de héroe", text: $heroName)
+                        .font(.headline).foregroundStyle(.white)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    fieldLabel("Variante del ciclo")
+                    Picker("Variante del ciclo", selection: $variant) {
+                        Text("Completo 15/10/5").tag("full")
+                        Text("Corto 10/5").tag("short")
+                    }
+                    .pickerStyle(.segmented)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        fieldLabel("Bloque de negativas")
+                        Spacer()
+                        TagPill(text: negatives ? "Activado" : "Desactivado")
+                        Toggle("", isOn: $negatives)
+                            .labelsHidden()
+                            .tint(.orange)
+                    }
+                    Text(negativesHelp)
+                        .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    fieldLabel("Desacondicionamiento (días de regeneración)")
+                    HStack(spacing: 14) {
+                        Slider(value: $decond, in: 9...14, step: 1)
+                            .tint(.orange)
+                        Text("\(Int(decond))")
+                            .font(.title3.weight(.black)).foregroundStyle(.white)
+                    }
+                    Text("días, entre 9 y 14 sin entrenar")
+                        .font(.caption).foregroundStyle(.white.opacity(0.62))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    fieldLabel("Apariencia")
+                    Picker("Apariencia", selection: $theme) {
+                        Text("Auto").tag("auto")
+                        Text("Claro").tag("light")
+                        Text("Oscuro").tag("dark")
+                    }
+                    .pickerStyle(.segmented)
+                }
             }
         }
     }
 
-    private func row(label: String, value: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.subheadline).foregroundStyle(.white.opacity(0.62))
-            Spacer()
-            Text(value).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                .multilineTextAlignment(.trailing)
-        }
+    private var negativesHelp: String {
+        let weeks = variant == "full" ? "semanas 7–8" : "semanas 5–6"
+        return negatives
+            ? "Al final del ciclo añades las \(weeks) de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración."
+            : "Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración. Actívalo para añadir las \(weeks) de excéntricas."
     }
 
-    private func exercisesSection(quest: QuestState) -> some View {
+    private func fieldLabel(_ text: String) -> some View {
+        Text(text).font(.subheadline.weight(.bold)).foregroundStyle(.white.opacity(0.85))
+    }
+
+    private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHead(title: "Ejercicios", tag: "\(quest.exercises.count)")
+            SectionHead(title: "Ejercicios", tag: "\(drafts.count)")
             VStack(spacing: 10) {
-                ForEach(quest.exercises) { exercise in
+                ForEach($drafts) { $draft in
                     GlassCard {
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            TextField("Nombre del ejercicio", text: $draft.name)
+                                .font(.headline.weight(.bold)).foregroundStyle(.white)
+                            Picker("Tren", selection: $draft.group) {
+                                Text("Tren superior").tag("upper")
+                                Text("Tren inferior").tag("lower")
+                            }
+                            .pickerStyle(.segmented)
                             HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(exercise.name)
-                                        .font(.headline.weight(.bold)).foregroundStyle(.white)
-                                    Text(
-                                        "\(exercise.group == "upper" ? "Tren superior" : "Tren inferior") · "
-                                            + "\(exercise.sets) serie\(exercise.sets > 1 ? "s" : "")"
-                                    )
-                                    .font(.caption).foregroundStyle(.white.opacity(0.62))
-                                }
+                                Text("Series").font(.subheadline)
+                                    .foregroundStyle(.white.opacity(0.72))
                                 Spacer()
-                                TagPill(text: exercise.group == "upper" ? "+2,5 kg" : "+5 kg")
+                                Picker("Series", selection: $draft.sets) {
+                                    Text("1").tag(1)
+                                    Text("2").tag(2)
+                                    Text("3").tag(3)
+                                }
+                                .pickerStyle(.segmented)
+                                .frame(width: 150)
                             }
                             HStack(spacing: 10) {
-                                maxTile(label: "15RM", kg: exercise.rm15)
-                                maxTile(label: "10RM", kg: exercise.rm10)
-                                maxTile(label: "5RM", kg: exercise.rm5)
+                                rmField(label: "15RM", text: $draft.rm15)
+                                rmField(label: "10RM", text: $draft.rm10)
+                                rmField(label: "5RM", text: $draft.rm5)
                             }
                         }
                     }
                 }
             }
-            Text("Los máximos suben solos al empezar el ciclo siguiente. Editarlos sigue en la web por ahora.")
+            Text("Los máximos suben solos al empezar el ciclo siguiente: +2,5 kg tren superior, +5 kg tren inferior.")
                 .font(.footnote).foregroundStyle(.white.opacity(0.58))
         }
     }
 
-    private func maxTile(label: String, kg: Double) -> some View {
-        VStack(spacing: 1) {
-            Text("\(HSTLogic.fmt(kg)) kg")
+    private func rmField(label: String, text: Binding<String>) -> some View {
+        VStack(spacing: 4) {
+            TextField("0", text: text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.center)
                 .font(.headline.weight(.black)).foregroundStyle(.orange)
-            Text(label).font(.caption2.weight(.heavy)).tracking(1)
+                .padding(.vertical, 10)
+                .glassEffect(.regular, in: .rect(cornerRadius: 16))
+            Text("\(label) kg").font(.caption2.weight(.heavy)).tracking(1)
                 .foregroundStyle(.white.opacity(0.55))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+    }
+
+    private var saveButton: some View {
+        Button {
+            let exercises = drafts.compactMap { draft -> Exercise? in
+                let name = draft.name.trimmingCharacters(in: .whitespaces)
+                func kg(_ text: String) -> Double {
+                    Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0
+                }
+                guard !name.isEmpty, kg(draft.rm15) > 0, kg(draft.rm10) > 0, kg(draft.rm5) > 0
+                else { return nil }
+                return Exercise(
+                    id: draft.id, name: name, group: draft.group, sets: draft.sets,
+                    rm15: kg(draft.rm15), rm10: kg(draft.rm10), rm5: kg(draft.rm5)
+                )
+            }
+            guard !exercises.isEmpty else {
+                app.errorMessage = "Deja al menos un ejercicio con sus máximos 15RM, 10RM y 5RM."
+                return
+            }
+            Task {
+                saving = true
+                await app.saveSettings(
+                    name: heroName, variant: variant, negatives: negatives,
+                    decond: Int(decond), theme: theme, exercises: exercises
+                )
+                saving = false
+            }
+        } label: {
+            Label(saving ? "Guardando…" : "Guardar cambios", systemImage: "checkmark")
+                .font(.headline.weight(.bold))
+                .frame(maxWidth: .infinity).padding(.vertical, 6)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(.orange)
+        .controlSize(.large)
+        .disabled(saving)
     }
 
     private var healthCard: some View {

@@ -1,4 +1,6 @@
+import PhotosUI
 import SwiftUI
+import UIKit
 
 /// Héroe: foto de perfil grande, nivel y XP, estadísticas, medallas,
 /// archivo fotográfico con la primera foto fija y peso corporal con
@@ -6,6 +8,8 @@ import SwiftUI
 struct HeroeView: View {
     @Environment(AppState.self) private var app
     @State private var weightText = ""
+    @State private var photoItem: PhotosPickerItem?
+    @State private var uploadingPhoto = false
 
     var body: some View {
         NavigationStack {
@@ -31,24 +35,85 @@ struct HeroeView: View {
 
     private var heroCard: some View {
         GlassCard {
-            HStack(spacing: 18) {
-                AvatarView(user: app.user, url: app.avatarURL, size: 104)
-                VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow(text: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)")
-                    Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
-                        .font(.title.weight(.black)).foregroundStyle(.white)
-                        .lineLimit(2).minimumScaleFactor(0.75)
-                    Text("Nivel \(app.levelInfo.level) · \(app.quest?.xp ?? 0) XP · racha de \(app.streak) semana\(app.streak == 1 ? "" : "s")")
-                        .font(.subheadline).foregroundStyle(.white.opacity(0.75))
-                    if app.user?.avatarUrl != nil {
-                        TagPill(text: "Foto propia")
-                    } else if app.user?.picture != nil {
-                        TagPill(text: "Foto de Google")
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 18) {
+                    AvatarView(user: app.user, url: app.avatarURL, size: 104)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Eyebrow(text: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)")
+                        Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
+                            .font(.title.weight(.black)).foregroundStyle(.white)
+                            .lineLimit(2).minimumScaleFactor(0.75)
+                        Text("Nivel \(app.levelInfo.level) · \(app.quest?.xp ?? 0) XP · racha de \(app.streak) semana\(app.streak == 1 ? "" : "s")")
+                            .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                        if app.user?.avatarUrl != nil {
+                            TagPill(text: "Foto propia")
+                        } else if app.user?.picture != nil {
+                            TagPill(text: "Foto de Google")
+                        }
+                    }
+                    Spacer()
+                }
+                GlassEffectContainer(spacing: 10) {
+                    HStack(spacing: 10) {
+                        PhotosPicker(selection: $photoItem, matching: .images) {
+                            Label(
+                                uploadingPhoto ? "Subiendo…"
+                                    : app.user?.avatarUrl != nil ? "Cambiar foto" : "Añadir foto",
+                                systemImage: "camera.fill"
+                            )
+                            .font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 6).padding(.vertical, 4)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.orange)
+                        .disabled(uploadingPhoto)
+                        if app.user?.avatarUrl != nil {
+                            Button {
+                                Task {
+                                    uploadingPhoto = true
+                                    await app.deleteAvatar()
+                                    uploadingPhoto = false
+                                }
+                            } label: {
+                                Text("Quitar foto").font(.subheadline.weight(.bold))
+                                    .padding(.horizontal, 6).padding(.vertical, 4)
+                            }
+                            .buttonStyle(.glass)
+                            .disabled(uploadingPhoto)
+                        }
+                        Spacer()
                     }
                 }
-                Spacer()
+                Text(photoNote)
+                    .font(.footnote).foregroundStyle(.white.opacity(0.58))
             }
         }
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task {
+                uploadingPhoto = true
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data),
+                   let jpeg = image.jpegData(compressionQuality: 0.9) {
+                    await app.uploadAvatar(imageData: jpeg)
+                } else {
+                    app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
+                }
+                uploadingPhoto = false
+                photoItem = nil
+            }
+        }
+    }
+
+    private var photoNote: String {
+        if app.user?.avatarUrl != nil {
+            return app.user?.picture != nil
+                ? "Foto propia. Si la quitas, vuelves a tu foto de Google."
+                : "Foto propia, guardada optimizada y solo visible para ti."
+        }
+        return app.user?.picture != nil
+            ? "Foto de tu cuenta de Google. Sube una propia cuando quieras."
+            : "Sin foto todavía: sube una y se guarda optimizada, solo para ti."
     }
 
     private var levelCard: some View {

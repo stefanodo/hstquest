@@ -27,6 +27,10 @@ struct ContentView: View {
                 .tint(.orange)
             }
         }
+        .preferredColorScheme(
+            app.quest?.theme == "light" ? .light
+                : app.quest?.theme == "dark" ? .dark : nil
+        )
         .task { await app.bootstrap() }
         .alert("Algo no salió", isPresented: .constant(app.errorMessage != nil)) {
             Button("Vale") { app.errorMessage = nil }

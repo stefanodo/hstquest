@@ -85,6 +85,50 @@ struct APIClient {
         let _: OKResponse = try await request("api/state", method: "DELETE")
     }
 
+    /// Sube la foto propia del héroe al mismo endpoint securizado de
+    /// la web (multipart, campo «avatar»): el servidor valida por magic
+    /// bytes, re-codifica a WebP 512×512 sin EXIF y la guarda privada.
+    func uploadAvatar(imageData: Data) async throws -> String {
+        struct Avatar: Decodable { var url: String }
+        struct Response: Decodable { var avatar: Avatar }
+        let boundary = "hstquest-\(UUID().uuidString)"
+        var req = URLRequest(url: base.appendingPathComponent("api/avatar"))
+        req.httpMethod = "POST"
+        req.setValue(
+            "multipart/form-data; boundary=\(boundary)",
+            forHTTPHeaderField: "Content-Type"
+        )
+        var body = Data()
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data(
+            "Content-Disposition: form-data; name=\"avatar\"; filename=\"avatar.jpg\"\r\n".utf8
+        ))
+        body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
+        body.append(imageData)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        req.httpBody = body
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: req)
+        } catch {
+            throw APIError.network("Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.")
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let message = (try? JSONDecoder().decode(APIErrorBody.self, from: data))?.error.message
+                ?? "Error \(status) del servidor"
+            throw APIError.http(status, message)
+        }
+        return try JSONDecoder().decode(Response.self, from: data).avatar.url
+    }
+
+    /// Quita la foto propia; si hay foto de Google, vuelve a ser la visible.
+    func deleteAvatar() async throws {
+        struct Response: Decodable { var ok: Bool }
+        let _: Response = try await request("api/avatar", method: "DELETE")
+    }
+
     func progressPhotos() async throws -> [ProgressPhoto] {
         let res: ProgressPhotosResponse = try await request("api/progress-photos")
         return res.photos
