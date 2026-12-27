@@ -13,12 +13,14 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Capa | Tecnología |
 | --- | --- |
 | Frontend | React 19 + Vite + TypeScript, diseño Liquid Glass propio |
+| Estado frontend | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio con `computed` y reacciones; hooks propios (`useLocalStorage`, `useMediaQuery`, `useOnlineStatus`, `useDebouncedCallback`) |
+| Rutas | **React Router**: páginas por ruta con **lazy loading** (`React.lazy` + `Suspense`, bundle dividido por ruta), rutas protegidas y menú de navegación como componente |
 | Componentes | **Radix UI** (primitivas accesibles): Toast para notificaciones flotantes, Dialog para la hoja de sesión y la celebración, Switch y Slider en la configuración |
 | Backend | Node + Express + TypeScript, endpoints REST con **DTOs validados con Zod** |
 | Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 69 tests, cobertura medida con umbrales ≥80% |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 108 tests, cobertura medida con umbrales ≥80% |
 | Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
@@ -26,8 +28,11 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 
 ```
 src/                  Frontend React + TypeScript
-  components/         ActivityWidget, ExerciseEditor, NegativesSwitch (Radix Switch+Label), Toasts, Icons
-  pages/              Login, Quest (Mapa / Misión / Héroe / Ajustes)
+  stores/             MobX: RootStore + AuthStore, QuestStore, UiStore, ToastStore, contexto useStores
+  hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
+  components/         ActivityWidget, DraftForm, ExerciseEditor, NavigationMenu, NegativesSwitch, RegenCard, Toasts, Icons
+  pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
+  routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada)
 server/               Backend Express + TypeScript
@@ -39,11 +44,65 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (14) + repositorio Blob (5) + switch de negativas (4)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (14) + repositorio Blob (5) + switch de negativas (4) + stores MobX (21) + hooks (9) + rutas y menú (9)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
 ```
+
+### Arquitectura de estado: MobX + hooks
+
+El estado compartido vive en **stores MobX por dominio** (`src/stores/`), inyectadas con
+contexto React y consumidas con el hook tipado `useStores()`; los componentes que leen
+observables se envuelven en `observer` de `mobx-react-lite`.
+
+| Store | Qué guarda | Derivados / reacciones |
+| --- | --- | --- |
+| `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
+| `QuestStore` | Estado de la aventura y sincronización con el servidor (debounce 350 ms) | `computed`: sesiones, bloques, nivel, racha, medallas, misión actual, % del ciclo |
+| `UiStore` | Pestaña activa, tema, gráfico del widget, hoja de sesión, celebración | `autorun`: persiste preferencias en localStorage, aplica el tema al documento, sincroniza entre pestañas |
+| `ToastStore` | Notificaciones flotantes (Radix Toast solo pinta) | — |
+| `RootStore` | Raíz: crea las stores y las conecta por callbacks (guardado → toast, 401 → cerrar sesión) | `logout()` coordinado |
+
+**Criterio `useState` vs MobX:** si el estado lo leen varias pantallas, sobrevive a la
+navegación entre pestañas o tiene derivados que otros calculan, va a una store. Si es
+efímero y de un solo componente —el borrador del formulario de ejercicios, el peso
+tecleado, el `busy` del login, la animación de entrada de los anillos— se queda en
+`useState`, que es donde menos ceremonia cuesta.
+
+**Hooks propios** (`src/hooks/`), todos usados de verdad en la app:
+
+- `useLocalStorage<T>` — estado persistido y tipado, tolerante a valores corruptos y
+  sincronizado entre pestañas (nombre demo recordado en el login).
+- `useMediaQuery` / `useIsMobile` — pantalla estrecha para compactar el widget Actividad.
+- `useOnlineStatus` — aviso flotante al perder/recuperar la conexión.
+- `useDebouncedCallback` — agrupa llamadas seguidas (guardado en servidor sin ráfagas).
+
+### Rutas y lazy loading (React Router)
+
+Cada pestaña es una ruta real, enlazable y recargable:
+
+| Ruta | Página | Acceso |
+| --- | --- | --- |
+| `/login` | Acceso (Google o demo) | Pública |
+| `/mapa` | Mapa del ciclo y widget Actividad | Protegida |
+| `/mision` | Misión del día | Protegida |
+| `/heroe` | Nivel, medallas y peso | Protegida |
+| `/ajustes` | Cuenta, ciclo y ejercicios | Protegida |
+| `/` y cualquier otra | Redirige a `/mapa` | — |
+
+- **Rutas protegidas:** `RequireAuth` (`src/routes/QuestLayout.tsx`) redirige a `/login`
+  sin sesión, guardando el destino para volver tras entrar; con sesión, `/login`
+  redirige a `/mapa`. Sin quest creada, cualquier ruta protegida muestra la
+  configuración inicial.
+- **Lazy loading:** las cuatro páginas protegidas se importan con `React.lazy` y se
+  renderizan bajo `Suspense`; Vite divide el bundle en un chunk por ruta
+  (`MapaPage`, `MisionPage`, `HeroePage`, `AjustesPage`) que solo se descarga al visitarla.
+- **Menú de navegación:** componente propio `NavigationMenu` (flotante Liquid Glass)
+  con `NavLink`; el estado activo sale de la ruta actual, no de un estado de pestaña.
+- **Rutas directas en Vercel:** `vercel.json` reescribe todo lo que no empieza por
+  `/api/` a `index.html`, así que recargar en `/mision` o compartir el enlace funciona
+  sin romper la API ni Swagger.
 
 ### Flujo de DTOs: backend → Swagger → frontend
 
@@ -107,17 +166,22 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 69 tests: lógica HST + API + repositorio + componentes
+npm test           # 108 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 
-Cobertura medida con Vitest (v8) sobre la lógica (`src/lib/hst.ts`): **100% de líneas y
-100% de funciones** (92,59% de ramas). Conjunto medido (lógica + backend): **82,9% de líneas
-y 87,65% de funciones**, por encima del 80% exigido; `vitest.config.ts` fija umbrales de
-80% en líneas y funciones y la suite falla si se baja de ahí.
+Cobertura medida con Vitest (v8): lógica (`src/lib/hst.ts`) **100% de líneas y 100% de
+funciones**; stores MobX (`src/stores/`) **99,37% de líneas y 98,52% de funciones**; hooks
+(`src/hooks/`) **96,87% de líneas y 92% de funciones**. Conjunto medido (lógica + stores +
+hooks + backend): **90% de líneas y 93,14% de funciones**, por encima del 80% exigido;
+`vitest.config.ts` fija umbrales de 80% en líneas y funciones y la suite falla si se baja
+de ahí. Cada store tiene sus tests dedicados (estado inicial, acciones, `computed` y
+reacciones `autorun`), cada hook los suyos con `renderHook` de Testing Library, y las
+rutas los suyos: redirección a `/login` sin sesión, páginas lazy por ruta y menú con
+estado activo según la ruta.
 
 **Regla del proyecto: todo cambio introducido crea sus tests.** Cada cambio —lógica,
-endpoint, DTO, adaptador de persistencia o componente— lleva sus tests de Vitest en el
+endpoint, DTO, adaptador de persistencia, componente, store, hook o ruta— lleva sus tests de Vitest en el
 mismo commit, manteniendo la cobertura ≥80% de líneas y funciones. Sin tests, no se sube.
 
 ## Activar el login real con Google

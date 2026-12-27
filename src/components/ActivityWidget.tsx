@@ -1,9 +1,12 @@
+import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
+import { useIsMobile } from "../hooks/useMediaQuery";
+import { useStores } from "../stores/context";
+import type { ChartKind } from "../stores/UiStore";
 import { fmt, levelOf, sessionsOf, weekKey } from "../lib/hst";
 import type { QuestState } from "../lib/types";
 import { Seg } from "./ExerciseEditor";
 
-type Chart = "semana" | "ciclo" | "peso";
 
 function Ring({ r, pct, color, w, animate }: { r: number; pct: number; color: string; w: number; animate: boolean }) {
   const c = 2 * Math.PI * r;
@@ -55,9 +58,13 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
   );
 }
 
-/** Widget «Actividad» estilo Salud de Apple: anillos + gráfico animado. */
-export function ActivityWidget({ state }: { state: QuestState }) {
-  const [chart, setChart] = useState<Chart>("semana");
+/** Widget «Actividad» estilo Salud de Apple: anillos + gráfico animado.
+ * El gráfico elegido vive en UiStore (persistido en localStorage);
+ * en pantallas estrechas (useIsMobile) la leyenda se compacta. */
+export const ActivityWidget = observer(function ActivityWidget({ state }: { state: QuestState }) {
+  const { ui } = useStores();
+  const chart = ui.chart;
+  const isMobile = useIsMobile();
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setAnimate(true), 60);
@@ -117,7 +124,7 @@ export function ActivityWidget({ state }: { state: QuestState }) {
           <Ring r={42} pct={thisWeek / 3} color="#ff4d7e" w={13} animate={animate} />
           <Ring r={26} pct={lvl.pct / 100} color="#2ee6c8" w={13} animate={animate} />
         </svg>
-        <div className="ring-legend">
+        <div className={`ring-legend${isMobile ? " compact" : ""}`}>
           <div>
             <i className="dot" style={{ background: "#ff7a00" }} />
             <b className="num">{done}/{sess.length}</b>
@@ -136,13 +143,13 @@ export function ActivityWidget({ state }: { state: QuestState }) {
         </div>
       </div>
       <div className="chart-wrap">
-        <Seg<Chart>
+        <Seg<ChartKind>
           options={[["semana", "Semana"], ["ciclo", "Ciclo"], ["peso", "Peso"]]}
           value={chart}
-          onChange={setChart}
+          onChange={(c) => ui.setChart(c)}
         />
         {chartEl}
       </div>
     </section>
   );
-}
+});

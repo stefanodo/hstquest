@@ -1,7 +1,10 @@
+import { observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "../components/Toasts";
-import type { AuthConfig, User } from "../lib/types";
-import { api, ApiClientError } from "../services/api";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { ApiClientError } from "../services/api";
+import { Navigate, useLocation, useNavigate } from "react-router";
+import { useStores } from "../stores/context";
 
 declare global {
   interface Window {
@@ -19,29 +22,44 @@ declare global {
 /**
  * Página de login. Con GOOGLE_CLIENT_ID configurado muestra el botón real
  * de Google Identity Services; sin él, un modo demo claramente etiquetado
- * (nunca se presenta como Google).
+ * (nunca se presenta como Google). La sesión vive en AuthStore; el nombre
+ * demo se recuerda en localStorage (useLocalStorage) para no reescribirlo.
  */
-export function Login({ config, onLogin }: { config: AuthConfig; onLogin: (u: User) => void }) {
+export const Login = observer(function Login() {
+  const { auth, quest } = useStores();
   const toast = useToast();
-  const [name, setName] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const config = auth.config;
+  const [name, setName] = useLocalStorage<string>("hst-quest:demo-name", "");
   const [busy, setBusy] = useState(false);
   const googleBtn = useRef<HTMLDivElement>(null);
 
+  const afterLogin = async () => {
+    try {
+      await quest.load();
+    } catch (e) {
+      toast("err", e instanceof ApiClientError ? e.message : "No se pudo cargar tu progreso");
+    }
+    const from = (location.state as { from?: string } | null)?.from;
+    navigate(from && from !== "/login" ? from : "/mapa", { replace: true });
+  };
+
   useEffect(() => {
-    if (!config.googleClientId || !googleBtn.current) return;
+    if (!config?.googleClientId || !googleBtn.current) return;
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
     script.onload = () => {
       if (!window.google || !googleBtn.current) return;
       window.google.accounts.id.initialize({
-        client_id: config.googleClientId!,
+        client_id: config!.googleClientId!,
         callback: async ({ credential }) => {
           setBusy(true);
           try {
-            const { user } = await api.loginGoogle(credential);
+            const user = await auth.loginGoogle(credential);
             toast("ok", `Bienvenido, ${user.name}. Tu aventura te espera.`);
-            onLogin(user);
+            await afterLogin();
           } catch (e) {
             toast("err", e instanceof ApiClientError ? e.message : "No se pudo entrar con Google");
           } finally {
@@ -64,7 +82,7 @@ export function Login({ config, onLogin }: { config: AuthConfig; onLogin: (u: Us
       script.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.googleClientId]);
+  }, [config?.googleClientId]);
 
   const demo = async () => {
     if (!name.trim()) {
@@ -73,15 +91,25 @@ export function Login({ config, onLogin }: { config: AuthConfig; onLogin: (u: Us
     }
     setBusy(true);
     try {
-      const { user } = await api.loginDemo(name.trim());
+      const user = await auth.loginDemo(name.trim());
       toast("ok", `Dentro, ${user.name} (modo demo).`);
-      onLogin(user);
+      await afterLogin();
     } catch (e) {
       toast("err", e instanceof ApiClientError ? e.message : "No se pudo entrar");
     } finally {
       setBusy(false);
     }
   };
+
+  if (auth.loading || !config) {
+    return (
+      <div className="fade-in login-wrap" style={{ textAlign: "center" }}>
+        <p className="eyebrow">HST Quest</p>
+        <h1>Cargando tu aventura…</h1>
+      </div>
+    );
+  }
+  if (auth.user) return <Navigate to="/mapa" replace />;
 
   return (
     <div className="fade-in login-wrap">
@@ -139,4 +167,4 @@ export function Login({ config, onLogin }: { config: AuthConfig; onLogin: (u: Us
       </p>
     </div>
   );
-}
+});

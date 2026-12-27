@@ -1,0 +1,368 @@
+// @vitest-environment jsdom
+import { autorun } from "mobx";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { QuestState } from "../src/lib/types.js";
+import { AuthStore } from "../src/stores/AuthStore.js";
+import { QuestStore } from "../src/stores/QuestStore.js";
+import { RootStore } from "../src/stores/RootStore.js";
+import { ToastStore } from "../src/stores/ToastStore.js";
+import { UiStore } from "../src/stores/UiStore.js";
+
+/*
+ * Tests de las stores MobX (regla del proyecto: todo cambio crea sus
+ * tests). La API se simula con fetch falso; localStorage es el de jsdom.
+ */
+
+const user = { id: "demo:stefano", name: "Stefano", provider: "demo" as const };
+
+function questState(patch: Partial<QuestState> = {}): QuestState {
+  return {
+    profile: { name: "Stefano", variant: "full", negatives: true, decond: 12, cycle: 1 },
+    exercises: [
+      { id: "sq", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90 },
+      { id: "bp", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
+    ],
+    progress: { current: 0, completed: {}, checks: {} },
+    xp: 0,
+    weightLogs: [],
+    phase: "training",
+    regenStart: null,
+    theme: "auto",
+    createdAt: "2026-12-27T00:00:00.000Z",
+    ...patch,
+  };
+}
+
+function mockFetch(handler: (url: string, init?: RequestInit) => { status: number; body: unknown }) {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const { status, body } = handler(url, init);
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => body,
+    } as Response;
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe("ToastStore", () => {
+  test("push añade, limita a 4 y dismiss/clear vacían", () => {
+    const toast = new ToastStore();
+    expect(toast.items).toEqual([]);
+    const id = toast.push("ok", "Guardado");
+    toast.push("info", "a");
+    toast.push("info", "b");
+    toast.push("err", "c");
+    toast.push("info", "d");
+    expect(toast.items).toHaveLength(4);
+    expect(toast.items[0].message).toBe("a");
+    toast.dismiss(toast.items[0].id);
+    expect(toast.items).toHaveLength(3);
+    toast.clear();
+    expect(toast.items).toEqual([]);
+    expect(id).toBeGreaterThan(0);
+  });
+
+  test("autorun reacciona a los push", () => {
+    const toast = new ToastStore();
+    const seen: number[] = [];
+    const dispose = autorun(() => seen.push(toast.items.length));
+    toast.push("ok", "uno");
+    toast.push("ok", "dos");
+    dispose();
+    toast.push("ok", "tres");
+    expect(seen).toEqual([0, 1, 2]);
+  });
+});
+
+describe("UiStore", () => {
+  test("estado inicial por defecto y acciones de pestaña/gráfico/hoja/celebración", () => {
+    const ui = new UiStore();
+    expect(ui.tab).toBe("mapa");
+    expect(ui.theme).toBe("auto");
+    expect(ui.chart).toBe("semana");
+    ui.setTab("mision");
+    ui.setChart("peso");
+    ui.openSheet(5);
+    expect(ui.sheetSessionIdx).toBe(5);
+    ui.closeSheet();
+    expect(ui.sheetSessionIdx).toBeNull();
+    ui.showCelebrate({ xp: 250, title: "Jefe derrotado", msg: "Bien" });
+    expect(ui.celebrate?.xp).toBe(250);
+    ui.hideCelebrate();
+    expect(ui.celebrate).toBeNull();
+    ui.dispose();
+  });
+
+  test("las reacciones persisten preferencias en localStorage y aplican el tema", () => {
+    const ui = new UiStore();
+    ui.setTheme("dark");
+    ui.setTab("heroe");
+    ui.setChart("ciclo");
+    expect(JSON.parse(window.localStorage.getItem("hst-quest:theme")!)).toBe("dark");
+    expect(JSON.parse(window.localStorage.getItem("hst-quest:tab")!)).toBe("heroe");
+    expect(JSON.parse(window.localStorage.getItem("hst-quest:chart")!)).toBe("ciclo");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    ui.setTheme("auto");
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    ui.dispose();
+
+    /* Una store nueva lee las preferencias guardadas. */
+    const restored = new UiStore();
+    expect(restored.tab).toBe("heroe");
+    expect(restored.chart).toBe("ciclo");
+    restored.dispose();
+  });
+
+  test("sincroniza preferencias entre pestañas con el evento storage", () => {
+    const ui = new UiStore();
+    window.localStorage.setItem("hst-quest:theme", JSON.stringify("light"));
+    window.dispatchEvent(new StorageEvent("storage", { key: "hst-quest:theme", newValue: '"light"' }));
+    expect(ui.theme).toBe("light");
+    window.localStorage.setItem("hst-quest:tab", JSON.stringify("ajustes"));
+    window.dispatchEvent(new StorageEvent("storage", { key: "hst-quest:tab", newValue: '"ajustes"' }));
+    expect(ui.tab).toBe("ajustes");
+    ui.dispose();
+  });
+
+  test("preferencia corrupta en localStorage vuelve al valor por defecto", () => {
+    window.localStorage.setItem("hst-quest:theme", "{no-json");
+    window.localStorage.setItem("hst-quest:tab", JSON.stringify("inventada"));
+    const ui = new UiStore();
+    expect(ui.theme).toBe("auto");
+    expect(ui.tab).toBe("mapa");
+    ui.dispose();
+  });
+});
+
+describe("AuthStore", () => {
+  test("bootstrap con sesión: config, usuario y computed", async () => {
+    mockFetch((url) =>
+      url.endsWith("/api/auth/config")
+        ? { status: 200, body: { googleClientId: null, demoEnabled: true } }
+        : { status: 200, body: { user } }
+    );
+    const auth = new AuthStore();
+    expect(auth.loading).toBe(true);
+    await auth.bootstrap();
+    expect(auth.loading).toBe(false);
+    expect(auth.isAuthenticated).toBe(true);
+    expect(auth.googleEnabled).toBe(false);
+    expect(auth.demoEnabled).toBe(true);
+    expect(auth.user?.name).toBe("Stefano");
+  });
+
+  test("bootstrap sin sesión (401) deja user a null sin lanzar", async () => {
+    mockFetch((url) =>
+      url.endsWith("/api/auth/config")
+        ? { status: 200, body: { googleClientId: "client-id", demoEnabled: false } }
+        : { status: 401, body: { error: { code: "UNAUTHORIZED", message: "Sin sesión" } } }
+    );
+    const auth = new AuthStore();
+    await auth.bootstrap();
+    expect(auth.user).toBeNull();
+    expect(auth.isAuthenticated).toBe(false);
+    expect(auth.googleEnabled).toBe(true);
+  });
+
+  test("loginDemo, loginGoogle, logout y expireSession", async () => {
+    mockFetch(() => ({ status: 200, body: { user, ok: true } }));
+    const auth = new AuthStore();
+    await auth.loginDemo("Stefano");
+    expect(auth.user?.id).toBe(user.id);
+    await auth.logout();
+    expect(auth.user).toBeNull();
+    await auth.loginGoogle("credencial");
+    expect(auth.isAuthenticated).toBe(true);
+    auth.expireSession();
+    expect(auth.user).toBeNull();
+    auth.setUser(user);
+    expect(auth.isAuthenticated).toBe(true);
+  });
+});
+
+describe("QuestStore", () => {
+  test("computed sin quest: todo a cero y sin misión", () => {
+    const quest = new QuestStore();
+    expect(quest.hasQuest).toBe(false);
+    expect(quest.sessions).toEqual([]);
+    expect(quest.blocks).toEqual([]);
+    expect(quest.level.level).toBe(1);
+    expect(quest.streak).toBe(0);
+    expect(quest.completedCount).toBe(0);
+    expect(quest.medals).toEqual([]);
+    expect(quest.currentSession).toBeNull();
+    expect(quest.cycleProgressPct).toBe(0);
+  });
+
+  test("load trae el estado y los computed derivan sesiones/nivel/medallas", async () => {
+    mockFetch(() => ({ status: 200, body: { state: questState({ xp: 350 }) } }));
+    const quest = new QuestStore();
+    await quest.load();
+    expect(quest.hasQuest).toBe(true);
+    expect(quest.sessions).toHaveLength(24); // completo + negativas
+    expect(quest.blocks).toHaveLength(4);
+    expect(quest.level.level).toBe(2);
+    expect(quest.currentSession?.idx).toBe(0);
+    expect(quest.medals).toHaveLength(6);
+  });
+
+  test("toggleSet marca y desmarca series de la misión actual", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq[0]).toBe(true);
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq[0]).toBe(false);
+    quest.clear();
+  });
+
+  test("completeCurrentSession suma XP, avanza y al final entra en regeneración", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    const first = quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    expect(first).toEqual({ xp: 100, isBoss: false, isLast: false });
+    expect(quest.state.xp).toBe(100);
+    expect(quest.completedCount).toBe(1);
+    expect(quest.currentSession?.idx).toBe(1);
+
+    quest.state = questState({
+      progress: { current: 23, completed: {}, checks: {} },
+      xp: 2000,
+    });
+    const last = quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    expect(last).toEqual({ xp: 250, isBoss: true, isLast: true });
+    expect(quest.state.phase).toBe("regen");
+    expect(quest.state.regenStart).toBe("2026-12-27T10:00:00.000Z");
+    expect(quest.currentSession).toBeNull();
+    quest.clear();
+  });
+
+  test("startNextCycle sube máximos +2,5/+5, ciclo+1 y reinicia progreso", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState({ phase: "regen", progress: { current: 24, completed: { 0: { date: "x", xp: 100 } }, checks: {} } });
+    quest.startNextCycle();
+    expect(quest.state.profile.cycle).toBe(2);
+    expect(quest.state.phase).toBe("training");
+    expect(quest.state.exercises[0].rm5).toBe(95); // tren inferior +5
+    expect(quest.state.exercises[1].rm5).toBe(65); // tren superior +2,5
+    expect(quest.completedCount).toBe(0);
+    quest.clear();
+  });
+
+  test("addWeight y setTheme actualizan el estado; peso inválido se ignora", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    quest.addWeight(78.5, new Date("2026-12-27T10:00:00Z"));
+    quest.addWeight(0);
+    expect(quest.state.weightLogs).toEqual([{ date: "2026-12-27T10:00:00.000Z", kg: 78.5 }]);
+    quest.setTheme("dark");
+    expect(quest.state.theme).toBe("dark");
+    quest.clear();
+  });
+
+  test("apply programa el guardado con debounce y flush avisa del éxito", async () => {
+    vi.useFakeTimers();
+    const fetchMock = mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const onSaved = vi.fn();
+    const quest = new QuestStore({ onSaved });
+    quest.apply(questState(), "Guardado");
+    quest.apply(questState({ xp: 5 }), "Guardado");
+    expect(fetchMock).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(350);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(onSaved).toHaveBeenCalledWith("Guardado");
+    expect(quest.saving).toBe(false);
+  });
+
+  test("flush con 401 expira la sesión; con otro error avisa del mensaje", async () => {
+    const onSessionExpired = vi.fn();
+    const onSaveError = vi.fn();
+    mockFetch(() => ({ status: 401, body: { error: { code: "UNAUTHORIZED", message: "Caducada" } } }));
+    const quest = new QuestStore({ onSessionExpired, onSaveError });
+    quest.state = questState();
+    await quest.flush();
+    expect(onSessionExpired).toHaveBeenCalledTimes(1);
+
+    mockFetch(() => ({ status: 500, body: { error: { code: "INTERNAL", message: "Fallo interno" } } }));
+    await quest.flush();
+    expect(onSaveError).toHaveBeenCalledWith("Fallo interno");
+  });
+
+  test("reset borra el estado en el servidor y en memoria", async () => {
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    await quest.reset();
+    expect(quest.state).toBeNull();
+  });
+
+  test("autorun observa el XP al completar sesiones", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    const seen: number[] = [];
+    const dispose = autorun(() => seen.push(quest.state?.xp ?? -1));
+    quest.completeCurrentSession();
+    dispose();
+    expect(seen).toEqual([0, 100]);
+    quest.clear();
+  });
+});
+
+describe("RootStore", () => {
+  test("conecta quest con toast y auth: guardar avisa, 401 cierra sesión", async () => {
+    const root = new RootStore();
+    root.auth.setUser(user);
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    root.quest.state = questState();
+    root.quest.apply(questState(), "Cambios guardados");
+    await root.quest.flush();
+    expect(root.toast.items.map((t) => t.message)).toContain("Cambios guardados");
+
+    mockFetch(() => ({ status: 401, body: { error: { code: "UNAUTHORIZED", message: "Caducada" } } }));
+    root.quest.state = questState();
+    await root.quest.flush();
+    expect(root.auth.user).toBeNull();
+    expect(root.quest.state).toBeNull();
+    expect(root.toast.items.map((t) => t.message)).toContain("Tu sesión ha caducado. Entra otra vez.");
+    root.ui.dispose();
+  });
+
+  test("logout limpia quest, pestaña, hoja y celebración", async () => {
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const root = new RootStore();
+    root.auth.setUser(user);
+    root.quest.state = questState();
+    root.ui.setTab("ajustes");
+    root.ui.openSheet(3);
+    root.ui.showCelebrate({ xp: 100, title: "x", msg: "y" });
+    await root.logout();
+    expect(root.auth.user).toBeNull();
+    expect(root.quest.state).toBeNull();
+    expect(root.ui.tab).toBe("mapa");
+    expect(root.ui.sheetSessionIdx).toBeNull();
+    expect(root.ui.celebrate).toBeNull();
+    root.ui.dispose();
+  });
+});

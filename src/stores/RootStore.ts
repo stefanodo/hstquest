@@ -1,0 +1,39 @@
+import { AuthStore } from "./AuthStore";
+import { QuestStore } from "./QuestStore";
+import { ToastStore } from "./ToastStore";
+import { UiStore } from "./UiStore";
+
+/*
+ * RootStore — raíz de stores MobX por dominio.
+ *
+ * - auth:  sesión, configuración de acceso (Google/demo), usuario.
+ * - quest: estado de la aventura, derivados computed y sincronización.
+ * - ui:    pestaña, tema, gráfico, hoja de sesión y celebración.
+ * - toast: notificaciones flotantes.
+ *
+ * Las stores se comunican por callbacks inyectados aquí (la quest avisa
+ * a toast y a auth si la sesión caduca), sin importarse entre sí.
+ */
+export class RootStore {
+  readonly toast = new ToastStore();
+  readonly ui = new UiStore();
+  readonly auth = new AuthStore();
+  readonly quest = new QuestStore({
+    onSaved: (msg) => this.toast.push("ok", msg),
+    onSaveError: (msg) => this.toast.push("err", msg),
+    onSessionExpired: () => {
+      this.auth.expireSession();
+      this.quest.clear();
+      this.toast.push("err", "Tu sesión ha caducado. Entra otra vez.");
+    },
+  });
+
+  /** Cierre de sesión completo: servidor, quest en memoria y pestaña. */
+  async logout(): Promise<void> {
+    await this.auth.logout();
+    this.quest.clear();
+    this.ui.setTab("mapa");
+    this.ui.closeSheet();
+    this.ui.hideCelebrate();
+  }
+}
