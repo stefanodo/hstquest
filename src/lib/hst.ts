@@ -46,6 +46,30 @@ export interface Session {
 
 export type CompletedMap = Record<string, { date: string; xp: number }>;
 
+/** Series marcadas por sesión y ejercicio: siempre booleanos densos. */
+export type ChecksMap = Record<string, Record<string, boolean[]>>;
+
+/**
+ * Normaliza los checks a booleanos densos. Un cliente antiguo podía
+ * generar arrays dispersos al marcar la serie 3 sin las anteriores, que
+ * JSON serializa como [null, null, true]; aquí todo lo que no sea
+ * exactamente `true` pasa a `false` y los huecos desaparecen.
+ */
+export function normalizeChecks(checks: unknown): ChecksMap {
+  if (!checks || typeof checks !== "object") return {};
+  const out: ChecksMap = {};
+  for (const [session, perExercise] of Object.entries(checks as Record<string, unknown>)) {
+    if (!perExercise || typeof perExercise !== "object") continue;
+    out[session] = {};
+    for (const [exerciseId, arr] of Object.entries(perExercise as Record<string, unknown>)) {
+      out[session][exerciseId] = Array.isArray(arr)
+        ? Array.from({ length: arr.length }, (_, i) => arr[i] === true)
+        : [];
+    }
+  }
+  return out;
+}
+
 export const LADDER = [70, 76, 82, 88, 94, 100];
 export const SESSIONS_PER_BLOCK = 6;
 export const DECOND_MIN = 9;

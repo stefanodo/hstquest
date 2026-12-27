@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { autorun } from "mobx";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { normalizeChecks } from "../src/lib/hst.js";
 import type { QuestState } from "../src/lib/types.js";
 import { AuthStore } from "../src/stores/AuthStore.js";
 import { QuestStore } from "../src/stores/QuestStore.js";
@@ -228,6 +229,66 @@ describe("QuestStore", () => {
     quest.toggleSet("sq", 0);
     expect(quest.state.progress.checks[0].sq[0]).toBe(false);
     quest.clear();
+  });
+
+  test("toggleSet en la serie 3 sin marcar las anteriores no deja huecos (null al serializar)", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    // Regresión: marcar primero la serie 3 creaba un array disperso
+    // [hueco, hueco, true] que JSON convierte en [null, null, true] y el
+    // DTO del backend rechazaba con «expected boolean, received null».
+    quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0].sq).toEqual([false, false, true]);
+    expect(JSON.parse(JSON.stringify(quest.state.progress.checks))).toEqual({
+      0: { sq: [false, false, true] },
+    });
+    quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0].sq).toEqual([false, false, false]);
+    quest.clear();
+  });
+
+  test("toggleSet recupera checks antiguos con nulls sin propagarlos", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState({
+      progress: {
+        current: 0,
+        completed: {},
+        checks: { 0: { sq: [null, null, true] } },
+      } as unknown as QuestState["progress"],
+    });
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, false, true]);
+    quest.clear();
+  });
+
+  test("load normaliza checks guardados con nulls a booleanos densos", async () => {
+    const legacy = questState({
+      progress: {
+        current: 0,
+        completed: {},
+        checks: { 0: { sq: [null, true] } },
+      } as unknown as QuestState["progress"],
+    });
+    mockFetch(() => ({ status: 200, body: { state: legacy } }));
+    const quest = new QuestStore();
+    await quest.load();
+    expect(quest.state?.progress.checks[0].sq).toEqual([false, true]);
+  });
+
+  test("normalizeChecks descarta basura y densifica nulls y huecos", () => {
+    expect(normalizeChecks(null)).toEqual({});
+    expect(normalizeChecks(undefined)).toEqual({});
+    expect(normalizeChecks("x")).toEqual({});
+    expect(normalizeChecks({ 0: null, 1: { sq: "no-array", bp: [true, null] } })).toEqual({
+      1: { sq: [], bp: [true, false] },
+    });
+    const sparse: boolean[] = [];
+    sparse[2] = true;
+    expect(normalizeChecks({ 0: { sq: sparse } })).toEqual({ 0: { sq: [false, false, true] } });
   });
 
   test("completeCurrentSession suma XP, avanza y al final entra en regeneración", () => {

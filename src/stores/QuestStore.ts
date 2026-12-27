@@ -4,6 +4,7 @@ import {
   levelOf,
   medalsFor,
   nextCycleExercises,
+  normalizeChecks,
   sessionsOf,
   streakWeeksFrom,
   xpForSession,
@@ -88,7 +89,11 @@ export class QuestStore {
   async load(): Promise<void> {
     const { state } = await api.getState();
     runInAction(() => {
-      this.state = state;
+      // Estados guardados por clientes antiguos pueden traer nulls en los
+      // checks; se recuperan como series no hechas, sin romper la carga.
+      this.state = state
+        ? { ...state, progress: { ...state.progress, checks: normalizeChecks(state.progress.checks) } }
+        : state;
     });
   }
 
@@ -103,7 +108,12 @@ export class QuestStore {
   /** Envía ya el estado pendiente (también lo usan los tests). */
   async flush(): Promise<void> {
     if (!this.state) return;
-    const snapshot = toJS(this.state);
+    const raw = toJS(this.state);
+    // Nunca se envía un null donde el DTO espera boolean.
+    const snapshot: QuestState = {
+      ...raw,
+      progress: { ...raw.progress, checks: normalizeChecks(raw.progress.checks) },
+    };
     const toastMsg = this.pendingToast;
     this.pendingToast = undefined;
     runInAction(() => {
@@ -147,14 +157,17 @@ export class QuestStore {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return;
-    const checks = state.progress.checks[current.idx] || {};
-    const arr = [...(checks[exerciseId] || [])];
+    const checks = normalizeChecks(toJS(state.progress.checks));
+    const prev = checks[current.idx]?.[exerciseId] || [];
+    // Array denso siempre: marcar la serie 3 sin las anteriores no debe
+    // crear huecos, que JSON convertiría en null y el DTO rechazaría.
+    const arr = Array.from({ length: Math.max(prev.length, setIndex + 1) }, (_, i) => prev[i] === true);
     arr[setIndex] = !arr[setIndex];
     this.apply({
       ...toJS(state),
       progress: {
         ...toJS(state.progress),
-        checks: { ...toJS(state.progress.checks), [current.idx]: { ...checks, [exerciseId]: arr } },
+        checks: { ...checks, [current.idx]: { ...checks[current.idx], [exerciseId]: arr } },
       },
     });
   }

@@ -379,7 +379,7 @@ export interface paths {
                                     };
                                     checks: {
                                         [key: string]: {
-                                            [key: string]: boolean[];
+                                            [key: string]: (boolean | null)[];
                                         };
                                     };
                                 };
@@ -452,7 +452,7 @@ export interface paths {
                             };
                             checks: {
                                 [key: string]: {
-                                    [key: string]: boolean[];
+                                    [key: string]: (boolean | null)[];
                                 };
                             };
                         };
@@ -511,7 +511,7 @@ export interface paths {
                                     };
                                     checks: {
                                         [key: string]: {
-                                            [key: string]: boolean[];
+                                            [key: string]: (boolean | null)[];
                                         };
                                     };
                                 };
@@ -660,7 +660,7 @@ export interface components {
                 };
                 checks: {
                     [key: string]: {
-                        [key: string]: boolean[];
+                        [key: string]: (boolean | null)[];
                     };
                 };
             };

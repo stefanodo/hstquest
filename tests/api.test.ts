@@ -117,6 +117,26 @@ test("estado con DTO inválido (decond fuera de 9–14) devuelve 400 uniforme", 
   assert.match(body.error.message, /decond/);
 });
 
+test("checks con nulls de clientes antiguos se normalizan a false, no 400", async () => {
+  // Regresión: un cliente antiguo enviaba [null, null, true] al marcar la
+  // serie 3 sin las anteriores y el DTO respondía «expected boolean,
+  // received null». El DTO ahora normaliza null → false al leer.
+  const cookie = await demoCookie("Legacy Checks");
+  const legacy = structuredClone(validState) as typeof validState & {
+    progress: { checks: Record<string, Record<string, (boolean | null)[]>> };
+  };
+  legacy.progress.checks = { 0: { s: [null, null, true] } };
+  const put = await fetch(`${base}/api/state`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", cookie },
+    body: JSON.stringify(legacy),
+  });
+  assert.equal(put.status, 200);
+  const get = await fetch(`${base}/api/state`, { headers: { cookie } });
+  const body = await get.json();
+  assert.deepEqual(body.state.progress.checks, { 0: { s: [false, false, true] } });
+});
+
 test("los datos de una cuenta no se filtran a otra", async () => {
   const a = await demoCookie("Cuenta A");
   await fetch(`${base}/api/state`, {

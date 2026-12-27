@@ -42,7 +42,16 @@ export const QuestStateDto = z.object({
       z.string().regex(/^\d+$/),
       z.object({ date: z.string().datetime(), xp: z.number().int().min(0).max(10000) })
     ),
-    checks: z.record(z.string().regex(/^\d+$/), z.record(z.string().max(64), z.array(z.boolean()).max(3))),
+    // Lector tolerante: clientes antiguos enviaban null en las series no
+    // marcadas ([null, null, true]); se normaliza a false en vez de 400.
+    // El cliente actual siempre envía booleanos densos.
+    checks: z.record(
+      z.string().regex(/^\d+$/),
+      z.record(
+        z.string().max(64),
+        z.array(z.boolean().nullable().transform((v) => v ?? false)).max(3)
+      )
+    ),
   }),
   xp: z.number().int().min(0).max(10_000_000),
   weightLogs: z

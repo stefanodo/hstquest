@@ -20,7 +20,7 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 108 tests, cobertura medida con umbrales ≥80% |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 113 tests, cobertura medida con umbrales ≥80% |
 | Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
@@ -44,7 +44,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (14) + repositorio Blob (5) + switch de negativas (4) + stores MobX (21) + hooks (9) + rutas y menú (9)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
@@ -166,14 +166,14 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 108 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas
+npm test           # 113 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 
 Cobertura medida con Vitest (v8): lógica (`src/lib/hst.ts`) **100% de líneas y 100% de
-funciones**; stores MobX (`src/stores/`) **99,37% de líneas y 98,52% de funciones**; hooks
-(`src/hooks/`) **96,87% de líneas y 92% de funciones**. Conjunto medido (lógica + stores +
-hooks + backend): **90% de líneas y 93,14% de funciones**, por encima del 80% exigido;
+funciones**; stores MobX (`src/stores/`) **99,38% de líneas y 98,55% de funciones**; hooks
+(`src/hooks/`) **96,87% de líneas y 96% de funciones**. Conjunto medido (lógica + stores +
+hooks + backend): **90,23% de líneas y 93,29% de funciones**, por encima del 80% exigido;
 `vitest.config.ts` fija umbrales de 80% en líneas y funciones y la suite falla si se baja
 de ahí. Cada store tiene sus tests dedicados (estado inicial, acciones, `computed` y
 reacciones `autorun`), cada hook los suyos con `renderHook` de Testing Library, y las
