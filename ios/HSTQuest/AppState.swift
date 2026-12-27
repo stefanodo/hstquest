@@ -11,6 +11,13 @@ final class AppState {
     var config: AuthConfig?
     var quest: QuestState?
     var photos: [ProgressPhoto] = []
+
+    /// Todas las fotos en orden cronológico (ciclo y sesión), vengan
+    /// como vengan de la API o de una subida: el archivo de Héroe las
+    /// pinta todas, primera fija y resto en scroll.
+    var sortedPhotos: [ProgressPhoto] {
+        photos.sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
+    }
     var loading = true
     var errorMessage: String?
     /// Preferencia de apariencia aplicada al instante desde Ajustes,
@@ -222,8 +229,12 @@ final class AppState {
         }
     }
 
-    func uploadProgressPhoto(imageData: Data, session: HSTLogic.Session) async {
-        guard let quest else { return }
+    /// Devuelve si la foto quedó guardada: quien llama (celebración,
+    /// detalle del Mapa) confirma el éxito o muestra el error dentro
+    /// de su ventana, sin cerrar ni perder la preview.
+    @discardableResult
+    func uploadProgressPhoto(imageData: Data, session: HSTLogic.Session) async -> Bool {
+        guard let quest else { return false }
         do {
             let photo = try await api.uploadProgressPhoto(
                 imageData: imageData, cycle: quest.profile.cycle,
@@ -231,8 +242,10 @@ final class AppState {
             )
             photos = (photos.filter { $0.id != photo.id } + [photo])
                 .sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
+            return true
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 

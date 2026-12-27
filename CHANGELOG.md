@@ -25,10 +25,21 @@ correcciones, respectivamente.
   1600 px progreso), listas perezosas (`LazyVStack`/`LazyHStack`),
   arranque con config, sesión, aventura y fotos en paralelo, y
   guardado coalescido al marcar series (un PUT tras 600 ms sin
-  toques, no uno por serie). Suite web en **234 tests**.
+  toques, no uno por serie). Suite web en **236 tests**.
 
 ### Corregido
 
+- **Foto de progreso con preview en iOS** (`develop`): al completar
+  una sesión, la celebración muestra la preview de la foto antes de
+  guardarla, con Guardar, Elegir otra y Omitir, igual que el flujo de
+  la web y en el detalle de sesión del Mapa. Si la subida falla, el
+  error se ve dentro de la ventana, la preview se conserva y se
+  reintenta sin volver a elegirla; antes la celebración se cerraba
+  aunque fallara y la foto se perdía sin explicación. La foto se
+  reduce a 1440 px antes de subir, sin superar el límite del
+  servidor. Y en Héroe se ven todas las fotos del archivo, primera
+  fija y resto en scroll: el carril no llevaba ancho y desbordaba la
+  tarjeta, dejando visibles solo la primera y la última.
 - **Modo claro, oscuro y automático en iOS** (`develop`): la app
   forzaba oscuro en el punto de entrada y pisaba la preferencia, y
   todo el texto era blanco fijo. Ahora Auto sigue el modo del

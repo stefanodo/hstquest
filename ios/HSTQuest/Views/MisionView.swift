@@ -1,4 +1,3 @@
-import PhotosUI
 import SwiftUI
 
 /// Misión del día: sesión, escalera, kilos exactos y series marcables,
@@ -6,7 +5,6 @@ import SwiftUI
 struct MisionView: View {
     @Environment(AppState.self) private var app
     @State private var celebration: Celebration?
-    @State private var celebrationPhotoItem: PhotosPickerItem?
     @State private var confirmEarlyCycle = false
 
     struct Celebration: Identifiable {
@@ -221,6 +219,9 @@ struct MisionView: View {
     private func celebrationSheet(celebration: Celebration) -> some View {
         ZStack {
             AmbientBackground()
+            // Desplazable: con la preview de la foto, la celebración
+            // ya no cabe siempre en el detent medio.
+            ScrollView {
             VStack(spacing: 16) {
                 Eyebrow(text: "HST Quest")
                 Image(systemName: celebration.isBoss ? "crown.fill" : "bolt.fill")
@@ -254,14 +255,13 @@ struct MisionView: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Color.hstPrimary(0.75))
                 }
-                PhotosPicker(selection: $celebrationPhotoItem, matching: .images) {
-                    Label("Tomar foto de progreso", systemImage: "camera.fill")
-                        .font(.headline.weight(.bold))
-                        .frame(maxWidth: .infinity).padding(.vertical, 6)
-                }
-                .buttonStyle(.glassProminent)
-                .tint(.orange)
-                .controlSize(.large)
+                ProgressPhotoCaptureView(
+                    session: celebration.session,
+                    existingPhoto: app.photos.first {
+                        $0.cycle == app.quest?.profile.cycle
+                            && $0.session == celebration.session.idx
+                    }
+                )
                 Button {
                     self.celebration = nil
                 } label: {
@@ -272,22 +272,8 @@ struct MisionView: View {
                 .controlSize(.large)
             }
             .padding(24)
-        }
-        .presentationDetents([.medium, .large])
-        .onChange(of: celebrationPhotoItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self),
-                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1600) {
-                    await app.uploadProgressPhoto(
-                        imageData: jpeg, session: celebration.session
-                    )
-                    self.celebration = nil
-                } else {
-                    app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
-                }
-                celebrationPhotoItem = nil
             }
         }
+        .presentationDetents([.medium, .large])
     }
 }

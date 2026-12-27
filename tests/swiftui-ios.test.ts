@@ -280,12 +280,12 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   }
   const mapa = read("ios/HSTQuest/Views/MapaView.swift");
   assert.match(mapa, /sessionDetail/);
-  assert.match(mapa, /Añadir foto de esta sesión/);
+  assert.match(read("ios/HSTQuest/Views/ProgressPhotoFlow.swift"), /Tomar foto de progreso/);
   assert.match(mapa, /Empezar el ciclo/);
   assert.match(mapa, /Terminar la regeneración antes/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /Jefe derrotado/);
-  assert.match(mision, /Tomar foto de progreso/);
+  assert.match(mision, /ProgressPhotoCaptureView/);
   const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
   assert.match(heroe, /PhotoViewerView/);
   assert.match(heroe, /Exportar historial CSV/);
@@ -348,8 +348,11 @@ test("optimización iOS: imágenes con caché, listas perezosas y guardado coale
     const src = read(`ios/HSTQuest/Views/${view}.swift`);
     assert.doesNotMatch(src, /AsyncImage\(/, view);
     assert.doesNotMatch(src, /jpegData\(compressionQuality: 0\.9\)/, view);
-    assert.match(src, /ImagePipeline\.jpegData/, view);
   }
+  // La reducción antes de subir vive en el flujo de foto compartido
+  // y en la foto de perfil de Héroe.
+  assert.match(read("ios/HSTQuest/Views/ProgressPhotoFlow.swift"), /ImagePipeline\.jpegData/);
+  assert.match(read("ios/HSTQuest/Views/HeroeView.swift"), /ImagePipeline\.jpegData/);
   for (const view of ["MapaView", "MisionView", "HeroeView", "AjustesView"]) {
     assert.match(read(`ios/HSTQuest/Views/${view}.swift`), /LazyVStack/, view);
   }
@@ -391,9 +394,50 @@ test("apariencia Auto/Claro/Oscuro: Auto sigue el iPhone y la paleta clara es le
   for (const view of ["MapaView", "MisionView", "HeroeView", "AjustesView", "LoginView", "SetupView"]) {
     const src = read(`ios/HSTQuest/Views/${view}.swift`);
     assert.doesNotMatch(src, /toolbarColorScheme\(\.dark/, view);
-    assert.doesNotMatch(src, /foregroundStyle\(\.white\)/, view);
+    // Blanco solo sobre degradado de marca o rosa (medalla, corazón).
+    assert.doesNotMatch(src.replace(/heart\.fill"\)\.foregroundStyle\(\.white\)/g, ""), /foregroundStyle\(\.white\)/, view);
     assert.doesNotMatch(src, /\.white\.opacity\(/, view);
   }
   const login = read("ios/HSTQuest/Views/LoginView.swift");
   assert.match(login, /signInWithAppleButtonStyle\(colorScheme == \.dark \? \.white : \.black\)/);
+});
+
+test("foto de progreso con preview antes de guardar y reintento sin perderla", () => {
+  // Fallo real: la tercera foto de progreso falló y no salió ventana
+  // de preview al terminar la sesión. La celebración subía la foto al
+  // elegirla y se cerraba aunque la subida fallara, con el error
+  // oculto tras la hoja. Ahora hay preview, guardar/omitir/elegir
+  // otra, error dentro de la ventana y reintento con la misma foto.
+  const flow = read("ios/HSTQuest/Views/ProgressPhotoFlow.swift");
+  assert.match(flow, /Preview · Sesión/);
+  assert.match(flow, /Guardar foto/);
+  assert.match(flow, /Elegir otra/);
+  assert.match(flow, /Omitir esta foto/);
+  assert.match(flow, /Reintentar/);
+  assert.match(flow, /Foto de progreso guardada/);
+  assert.match(flow, /maxPixelSize: 1440/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /ProgressPhotoCaptureView\(/);
+  assert.doesNotMatch(mision, /celebrationPhotoItem/);
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /ProgressPhotoCaptureView\(/);
+  assert.doesNotMatch(mapa, /detailPhotoItem/);
+  const app = read("ios/HSTQuest/AppState.swift");
+  assert.match(app, /func uploadProgressPhoto\(imageData: Data, session: HSTLogic\.Session\) async -> Bool/);
+});
+
+test("archivo fotográfico: todas las fotos, primera fija y resto en scroll", () => {
+  // Fallo real: en Héroe solo se veían la primera y la última. El
+  // ScrollView horizontal dentro del HStack no llevaba ancho y
+  // tomaba el de su contenido, desbordando la tarjeta. Ahora el
+  // carril tiene ancho explícito y la lista va ordenada por ciclo y
+  // sesión, con todas las fotos tras la primera fija.
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /app\.sortedPhotos\.dropFirst\(\)/);
+  assert.match(heroe, /Primera · Sesión/);
+  assert.match(heroe, /Desliza para ver las/);
+  assert.match(heroe, /\.frame\(maxWidth: \.infinity, alignment: \.leading\)\s*\.clipped\(\)/);
+  const app = read("ios/HSTQuest/AppState.swift");
+  assert.match(app, /var sortedPhotos: \[ProgressPhoto\]/);
+  assert.match(app, /\(\$0\.cycle, \$0\.session\) < \(\$1\.cycle, \$1\.session\)/);
 });

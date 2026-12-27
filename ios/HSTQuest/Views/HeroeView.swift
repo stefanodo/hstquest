@@ -204,7 +204,7 @@ struct HeroeView: View {
                 tag: app.photos.isEmpty ? nil : "\(app.photos.count) \(app.photos.count == 1 ? "foto" : "fotos")"
             )
             GlassCard {
-                if app.photos.isEmpty {
+                if app.sortedPhotos.isEmpty {
                     HStack(spacing: 16) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 18)
@@ -217,30 +217,51 @@ struct HeroeView: View {
                             .foregroundStyle(Color.hstPrimary(0.8))
                     }
                 } else {
-                    // Primera foto fija al inicio y las siguientes en scroll
-                    // junto a ella, para comparar siempre contra la primera.
-                    HStack(alignment: .top, spacing: 12) {
-                        Button { viewerIndex = 0 } label: {
-                            photoTile(photo: app.photos[0], caption: "Primera · Sesión \(app.photos[0].session + 1)")
-                        }
-                        .buttonStyle(.plain)
-                        if app.photos.count > 1 {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                LazyHStack(spacing: 12) {
-                                    ForEach(Array(app.photos.dropFirst().enumerated()), id: \.element.id) { offset, photo in
-                                        Button { viewerIndex = offset + 1 } label: {
-                                            photoTile(
-                                                photo: photo,
-                                                caption: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)"
-                                            )
+                    // Todas las fotos: la primera fija al inicio y las
+                    // demás en su carril de scroll junto a ella, para
+                    // comparar siempre contra la primera, como en la
+                    // web. El carril lleva ancho explícito: sin él, el
+                    // ScrollView horizontal dentro del HStack tomaba
+                    // el ancho de su contenido, desbordaba la tarjeta
+                    // y solo se veían la primera y la última.
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top, spacing: 12) {
+                            Button { viewerIndex = 0 } label: {
+                                photoTile(
+                                    photo: app.sortedPhotos[0],
+                                    caption: "Primera · Sesión \(app.sortedPhotos[0].session + 1)"
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .frame(width: 120)
+                            if app.sortedPhotos.count > 1 {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    LazyHStack(alignment: .top, spacing: 12) {
+                                        ForEach(
+                                            Array(app.sortedPhotos.dropFirst().enumerated()),
+                                            id: \.element.id
+                                        ) { offset, photo in
+                                            Button { viewerIndex = offset + 1 } label: {
+                                                photoTile(
+                                                    photo: photo,
+                                                    caption: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)"
+                                                )
+                                            }
+                                            .buttonStyle(.plain)
                                         }
-                                        .buttonStyle(.plain)
                                     }
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .clipped()
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        if app.sortedPhotos.count > 2 {
+                            Text("Desliza para ver las \(app.sortedPhotos.count) fotos; la primera queda fija para comparar.")
+                                .font(.caption)
+                                .foregroundStyle(Color.hstPrimary(0.62))
+                        }
                     }
-                }
             }
         }
     }
@@ -430,11 +451,11 @@ struct PhotoViewerView: View {
     var body: some View {
         ZStack {
             AmbientBackground()
-            if app.photos.indices.contains(index) {
-                let photo = app.photos[index]
+            if app.sortedPhotos.indices.contains(index) {
+                let photo = app.sortedPhotos[index]
                 VStack(spacing: 16) {
                     HStack {
-                        Text("\(index + 1) / \(app.photos.count)")
+                        Text("\(index + 1) / \(app.sortedPhotos.count)")
                             .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                         Spacer()
                         Button {
@@ -472,10 +493,10 @@ struct PhotoViewerView: View {
                             Button(role: .destructive) {
                                 Task {
                                     await app.deleteProgressPhoto(id: photo.id)
-                                    if app.photos.isEmpty {
+                                    if app.sortedPhotos.isEmpty {
                                         dismiss()
                                     } else {
-                                        index = min(index, app.photos.count - 1)
+                                        index = min(index, app.sortedPhotos.count - 1)
                                     }
                                 }
                             } label: {
@@ -485,14 +506,14 @@ struct PhotoViewerView: View {
                             }
                             .buttonStyle(.glass)
                             Button {
-                                index = min(app.photos.count - 1, index + 1)
+                                index = min(app.sortedPhotos.count - 1, index + 1)
                             } label: {
                                 Label("Siguiente", systemImage: "chevron.right")
                                     .font(.subheadline.weight(.bold))
                                     .padding(.horizontal, 6).padding(.vertical, 4)
                             }
                             .buttonStyle(.glass)
-                            .disabled(index >= app.photos.count - 1)
+                            .disabled(index >= app.sortedPhotos.count - 1)
                         }
                     }
                 }

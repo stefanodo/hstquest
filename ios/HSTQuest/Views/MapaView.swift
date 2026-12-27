@@ -1,5 +1,4 @@
 import Charts
-import PhotosUI
 import SwiftUI
 
 /// Mapa: héroe con foto, widget Actividad (anillos + gráfico
@@ -10,7 +9,6 @@ struct MapaView: View {
     @State private var chart = "semana"
     @State private var chartAnimated = false
     @State private var selectedSession: HSTLogic.Session?
-    @State private var detailPhotoItem: PhotosPickerItem?
     @State private var confirmEarlyCycle = false
 
     var body: some View {
@@ -361,29 +359,10 @@ struct MapaView: View {
                         GlassCard {
                             VStack(alignment: .leading, spacing: 12) {
                                 Eyebrow(text: "Foto de progreso")
-                                if let existingPhoto {
-                                    CachedRemoteImage(
-                                        url: app.assetURL(existingPhoto.url),
-                                        maxPixelSize: 960
-                                    ) {
-                                        Color.hstPrimary(0.08)
-                                    }
-                                    .frame(height: 220)
-                                    .clipShape(.rect(cornerRadius: 18))
-                                }
-                                PhotosPicker(selection: $detailPhotoItem, matching: .images) {
-                                    Label(
-                                        existingPhoto == nil
-                                            ? "Añadir foto de esta sesión"
-                                            : "Sustituir foto de esta sesión",
-                                        systemImage: "camera.fill"
-                                    )
-                                    .font(.subheadline.weight(.bold))
-                                    .frame(maxWidth: .infinity).padding(.vertical, 4)
-                                }
-                                .buttonStyle(.glassProminent)
-                                .tint(.orange)
-                                .controlSize(.large)
+                                ProgressPhotoCaptureView(
+                                    session: session,
+                                    existingPhoto: existingPhoto
+                                )
                             }
                         }
                     }
@@ -392,17 +371,5 @@ struct MapaView: View {
             }
         }
         .presentationDetents([.large])
-        .onChange(of: detailPhotoItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self),
-                   let jpeg = ImagePipeline.jpegData(from: data, maxPixelSize: 1600) {
-                    await app.uploadProgressPhoto(imageData: jpeg, session: session)
-                } else {
-                    app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
-                }
-                detailPhotoItem = nil
-            }
-        }
     }
 }
