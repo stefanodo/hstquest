@@ -117,6 +117,7 @@ struct SectionHead: View {
 /// Barra de progreso con degradado de marca, como la de la web.
 struct GradientBar: View {
     var fraction: Double
+    @State private var animated = false
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
@@ -126,10 +127,14 @@ struct GradientBar: View {
                         colors: [.orange, .pink],
                         startPoint: .leading, endPoint: .trailing
                     ))
-                    .frame(width: max(10, geo.size.width * min(1, max(0, fraction))))
+                    .frame(width: max(10, geo.size.width * (animated ? min(1, max(0, fraction)) : 0)))
             }
         }
         .frame(height: 10)
+        .onAppear {
+            withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { animated = true }
+        }
+        .animation(.spring(response: 0.7, dampingFraction: 0.85), value: fraction)
     }
 }
 
@@ -156,14 +161,19 @@ struct ActivityRing: View {
     var color: Color
     var diameter: CGFloat
     var lineWidth: CGFloat = 13
+    @State private var animated = false
     var body: some View {
         ZStack {
             Circle().stroke(color.opacity(0.18), lineWidth: lineWidth)
             Circle()
-                .trim(from: 0, to: min(1, max(0, fraction)))
+                .trim(from: 0, to: animated ? min(1, max(0, fraction)) : 0)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: diameter, height: diameter)
+        .onAppear {
+            withAnimation(.spring(response: 1.1, dampingFraction: 0.85)) { animated = true }
+        }
+        .animation(.spring(response: 0.8, dampingFraction: 0.85), value: fraction)
     }
 }

@@ -1,4 +1,6 @@
+import PhotosUI
 import SwiftUI
+import UIKit
 
 /// Mapa: héroe con foto, widget Actividad (anillos + gráfico
 /// Semana · Ciclo · Peso) y sendero de sesiones con jefes RM,
@@ -6,6 +8,10 @@ import SwiftUI
 struct MapaView: View {
     @Environment(AppState.self) private var app
     @State private var chart = "semana"
+    @State private var chartAnimated = false
+    @State private var selectedSession: HSTLogic.Session?
+    @State private var detailPhotoItem: PhotosPickerItem?
+    @State private var confirmEarlyCycle = false
 
     var body: some View {
         NavigationStack {
@@ -32,6 +38,9 @@ struct MapaView: View {
                     .padding(20)
                     .padding(.bottom, 24)
                 }
+            }
+            .sheet(item: $selectedSession) { session in
+                sessionDetail(session: session)
             }
             .navigationTitle("Mapa")
             .toolbarColorScheme(.dark, for: .navigationBar)
@@ -166,7 +175,7 @@ struct MapaView: View {
                                 startPoint: .bottom, endPoint: .top
                             ))
                             : AnyShapeStyle(Color.white.opacity(0.16)))
-                        .frame(height: max(6, CGFloat((values[index] - minValue) / span) * 92))
+                        .frame(height: chartAnimated ? max(6, CGFloat((values[index] - minValue) / span) * 92) : 6)
                     Text(labels[index])
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.white.opacity(0.6))
@@ -176,6 +185,10 @@ struct MapaView: View {
             }
         }
         .frame(height: 118, alignment: .bottom)
+        .onAppear {
+            withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { chartAnimated = true }
+        }
+        .animation(.spring(response: 0.7, dampingFraction: 0.85), value: chart)
     }
 
     private func regenCard(quest: QuestState) -> some View {
@@ -190,6 +203,39 @@ struct MapaView: View {
                 GradientBar(fraction: status?.pct ?? 0)
                 Text("Al volver: +2,5 kg tren superior, +5 kg tren inferior sobre tus máximos.")
                     .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                Button {
+                    Task { await app.startNextCycle() }
+                } label: {
+                    Text(status?.done == true
+                        ? "Empezar el ciclo \(quest.profile.cycle + 1)"
+                        : "Aún regenerando…")
+                        .font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(.orange)
+                .controlSize(.large)
+                .disabled(status?.done != true)
+                if status?.done != true {
+                    Button {
+                        confirmEarlyCycle = true
+                    } label: {
+                        Text("Terminar la regeneración antes")
+                            .font(.subheadline.weight(.bold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .confirmationDialog(
+                        "¿Terminar la regeneración antes de tiempo y empezar el ciclo \(quest.profile.cycle + 1) con +2,5/+5 kg?",
+                        isPresented: $confirmEarlyCycle, titleVisibility: .visible
+                    ) {
+                        Button("Empezar el ciclo \(quest.profile.cycle + 1)") {
+                            Task { await app.startNextCycle() }
+                        }
+                        Button("Cancelar", role: .cancel) {}
+                    }
+                }
             }
         }
     }
@@ -205,7 +251,10 @@ struct MapaView: View {
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
                     ForEach(sessions) { session in
-                        sessionRow(session: session, quest: quest)
+                        Button { selectedSession = session } label: {
+                            sessionRow(session: session, quest: quest)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -257,5 +306,92 @@ struct MapaView: View {
         .accessibilityLabel(
             "Sesión \(session.step + 1) de 6, \(session.pct)%\(done ? ", completada" : "")\(current ? ", sesión de hoy" : "")"
         )
+    }
+
+    private func sessionDetail(session: HSTLogic.Session) -> some View {
+        let quest = app.quest
+        let completed = quest?.progress.completed[String(session.idx)]
+        let existingPhoto = app.photos.first {
+            $0.cycle == quest?.profile.cycle && $0.session == session.idx
+        }
+        return ZStack {
+            AmbientBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Eyebrow(text: "Bloque \(session.block + 1) · \(session.label)")
+                    Text(session.isBoss ? session.boss : "Sesión \(session.step + 1) de 6")
+                        .font(.largeTitle.weight(.black)).foregroundStyle(.white)
+                    Text("\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM")
+                        .foregroundStyle(.white.opacity(0.78))
+                    if let completed {
+                        TagPill(text: "Completada · +\(completed.xp) XP")
+                    }
+                    if let quest {
+                        ForEach(quest.exercises) { exercise in
+                            GlassCard {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(exercise.name)
+                                            .font(.headline.weight(.bold)).foregroundStyle(.white)
+                                        Text("\(exercise.sets) serie\(exercise.sets > 1 ? "s" : "") × \(session.reps)")
+                                            .font(.caption).foregroundStyle(.white.opacity(0.62))
+                                    }
+                                    Spacer()
+                                    Text("\(HSTLogic.fmt(HSTLogic.kg(for: exercise, session: session))) kg")
+                                        .font(.title3.weight(.black)).foregroundStyle(.orange)
+                                }
+                            }
+                        }
+                    }
+                    if completed != nil {
+                        GlassCard {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Eyebrow(text: "Foto de progreso")
+                                if let existingPhoto {
+                                    AsyncImage(url: app.assetURL(existingPhoto.url)) { phase in
+                                        switch phase {
+                                        case .success(let image):
+                                            image.resizable().scaledToFill()
+                                        default:
+                                            Color.white.opacity(0.08)
+                                        }
+                                    }
+                                    .frame(height: 220)
+                                    .clipShape(.rect(cornerRadius: 18))
+                                }
+                                PhotosPicker(selection: $detailPhotoItem, matching: .images) {
+                                    Label(
+                                        existingPhoto == nil
+                                            ? "Añadir foto de esta sesión"
+                                            : "Sustituir foto de esta sesión",
+                                        systemImage: "camera.fill"
+                                    )
+                                    .font(.subheadline.weight(.bold))
+                                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+                                }
+                                .buttonStyle(.glassProminent)
+                                .tint(.orange)
+                                .controlSize(.large)
+                            }
+                        }
+                    }
+                }
+                .padding(20)
+            }
+        }
+        .presentationDetents([.large])
+        .onChange(of: detailPhotoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data),
+                   let jpeg = image.jpegData(compressionQuality: 0.9) {
+                    await app.uploadProgressPhoto(imageData: jpeg, session: session)
+                } else {
+                    app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
+                }
+                detailPhotoItem = nil
+            }
+        }
     }
 }

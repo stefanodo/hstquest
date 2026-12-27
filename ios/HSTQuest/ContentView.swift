@@ -17,6 +17,8 @@ struct ContentView: View {
                 }
             } else if app.user == nil {
                 LoginView()
+            } else if app.quest == nil {
+                SetupView()
             } else {
                 TabView {
                     Tab("Mapa", systemImage: "map") { MapaView() }

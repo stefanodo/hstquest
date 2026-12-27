@@ -88,8 +88,10 @@ final class AppState {
         await save()
     }
 
-    func completeCurrentSession() async {
-        guard var quest, let session = currentSession else { return }
+    @discardableResult
+    func completeCurrentSession() async
+        -> (xp: Int, isBoss: Bool, isLast: Bool, session: HSTLogic.Session)? {
+        guard var quest, let session = currentSession else { return nil }
         quest.progress.completed[String(session.idx)] = CompletedSession(
             date: ISO8601DateFormatter().string(from: Date()),
             xp: HSTLogic.xp(for: session)
@@ -102,6 +104,83 @@ final class AppState {
         }
         self.quest = quest
         await save()
+        return (
+            xp: HSTLogic.xp(for: session), isBoss: session.isBoss,
+            isLast: session.idx == sessions.count - 1, session: session
+        )
+    }
+
+    func createQuest(
+        name: String, variant: String, negatives: Bool, decond: Int,
+        exercises: [Exercise]
+    ) async {
+        quest = QuestState(
+            profile: Profile(
+                name: name.trimmingCharacters(in: .whitespaces).isEmpty
+                    ? "Héroe" : name.trimmingCharacters(in: .whitespaces),
+                variant: variant, negatives: negatives,
+                decond: min(14, max(9, decond)), cycle: 1
+            ),
+            exercises: exercises,
+            progress: Progress(current: 0, completed: [:], checks: [:]),
+            xp: 0, weightLogs: [], phase: "training", regenStart: nil,
+            theme: "auto",
+            createdAt: ISO8601DateFormatter().string(from: Date())
+        )
+        await save()
+    }
+
+    /// Ciclo siguiente tras regenerar: +2,5 kg tren superior, +5 kg
+    /// tren inferior, conservando héroe, XP, peso e historial.
+    func startNextCycle() async {
+        guard var quest else { return }
+        quest.exercises = quest.exercises.map { exercise in
+            var next = exercise
+            let bump = exercise.group == "upper" ? 2.5 : 5.0
+            if next.rm15 > 0 { next.rm15 += bump }
+            if next.rm10 > 0 { next.rm10 += bump }
+            if next.rm5 > 0 { next.rm5 += bump }
+            return next
+        }
+        quest.profile.cycle += 1
+        quest.phase = "training"
+        quest.regenStart = nil
+        quest.progress = Progress(current: 0, completed: [:], checks: [:])
+        self.quest = quest
+        await save()
+    }
+
+    func resetQuest() async {
+        do {
+            try await api.deleteState()
+            quest = nil
+            photos = []
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func uploadProgressPhoto(imageData: Data, session: HSTLogic.Session) async {
+        guard let quest else { return }
+        do {
+            let photo = try await api.uploadProgressPhoto(
+                imageData: imageData, cycle: quest.profile.cycle,
+                block: session.block, session: session.idx
+            )
+            photos = (photos.filter { $0.id != photo.id } + [photo])
+                .sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func deleteProgressPhoto(id: String) async {
+        do {
+            try await api.deleteProgressPhoto(id: id)
+            photos.removeAll { $0.id == id }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     func uploadAvatar(imageData: Data) async {

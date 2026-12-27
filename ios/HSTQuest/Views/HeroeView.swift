@@ -10,6 +10,8 @@ struct HeroeView: View {
     @State private var weightText = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var uploadingPhoto = false
+    @State private var chartAnimated = false
+    @State private var viewerIndex: Int?
 
     var body: some View {
         NavigationStack {
@@ -27,6 +29,12 @@ struct HeroeView: View {
                     .padding(20)
                     .padding(.bottom, 24)
                 }
+            }
+            .fullScreenCover(item: Binding(
+                get: { viewerIndex.map { ViewerSelection(index: $0) } },
+                set: { viewerIndex = $0?.index }
+            )) { selection in
+                photoViewer(start: selection.index)
             }
             .navigationTitle("Héroe")
             .toolbarColorScheme(.dark, for: .navigationBar)
@@ -208,15 +216,21 @@ struct HeroeView: View {
                     // Primera foto fija al inicio y las siguientes en scroll
                     // junto a ella, para comparar siempre contra la primera.
                     HStack(alignment: .top, spacing: 12) {
-                        photoTile(photo: app.photos[0], caption: "Primera · Sesión \(app.photos[0].session + 1)")
+                        Button { viewerIndex = 0 } label: {
+                            photoTile(photo: app.photos[0], caption: "Primera · Sesión \(app.photos[0].session + 1)")
+                        }
+                        .buttonStyle(.plain)
                         if app.photos.count > 1 {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 12) {
-                                    ForEach(Array(app.photos.dropFirst())) { photo in
-                                        photoTile(
-                                            photo: photo,
-                                            caption: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)"
-                                        )
+                                    ForEach(Array(app.photos.dropFirst().enumerated()), id: \.element.id) { offset, photo in
+                                        Button { viewerIndex = offset + 1 } label: {
+                                            photoTile(
+                                                photo: photo,
+                                                caption: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)"
+                                            )
+                                        }
+                                        .buttonStyle(.plain)
                                     }
                                 }
                             }
@@ -306,6 +320,15 @@ struct HeroeView: View {
                             }
                         }
                     }
+                    if let logs = app.quest?.weightLogs, !logs.isEmpty {
+                        ShareLink(item: csvText(logs)) {
+                            Label("Exportar historial CSV", systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.bold))
+                                .frame(maxWidth: .infinity).padding(.vertical, 4)
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                    }
                     Text("Apple Health se conectará en esta versión nativa para peso y entrenamiento.")
                         .font(.footnote).foregroundStyle(.white.opacity(0.58))
                 }
@@ -332,12 +355,29 @@ struct HeroeView: View {
                             colors: [.teal, .blue],
                             startPoint: .bottom, endPoint: .top
                         ))
-                        .frame(height: 14 + CGFloat((values[index] - minValue) / span) * 78)
+                        .frame(height: chartAnimated ? 14 + CGFloat((values[index] - minValue) / span) * 78 : 14)
                         .frame(maxWidth: .infinity)
                 }
             }
             .frame(height: 96, alignment: .bottom)
+            .onAppear {
+                withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { chartAnimated = true }
+            }
         }
+    }
+
+    private struct ViewerSelection: Identifiable {
+        var index: Int
+        var id: Int { index }
+    }
+
+    private func photoViewer(start: Int) -> some View {
+        PhotoViewerView(start: start)
+    }
+
+    private func csvText(_ logs: [WeightLog]) -> String {
+        "fecha,peso_kg\n" + logs.map { "\(String($0.date.prefix(10))),\($0.kg)" }
+            .joined(separator: "\n")
     }
 
     private func dateLabel(_ iso: String) -> String {
@@ -346,5 +386,91 @@ struct HeroeView: View {
         formatter.locale = Locale(identifier: "es_ES")
         formatter.dateFormat = "d MMM yyyy"
         return formatter.string(from: date)
+    }
+}
+
+/// Visor de fotos de progreso a pantalla completa, con anterior,
+/// siguiente, contador y borrado, como en la web.
+struct PhotoViewerView: View {
+    @Environment(AppState.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var index: Int
+
+    init(start: Int) { _index = State(initialValue: start) }
+
+    var body: some View {
+        ZStack {
+            AmbientBackground()
+            if app.photos.indices.contains(index) {
+                let photo = app.photos[index]
+                VStack(spacing: 16) {
+                    HStack {
+                        Text("\(index + 1) / \(app.photos.count)")
+                            .font(.headline.weight(.bold)).foregroundStyle(.white)
+                        Spacer()
+                        Button {
+                            dismiss()
+                        } label: {
+                            Image(systemName: "xmark").font(.headline.weight(.bold))
+                                .padding(8)
+                        }
+                        .buttonStyle(.glass)
+                        .accessibilityLabel("Cerrar visor")
+                    }
+                    AsyncImage(url: app.assetURL(photo.url)) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image.resizable().scaledToFit()
+                        default:
+                            ZStack {
+                                Color.white.opacity(0.08)
+                                Image(systemName: "photo").foregroundStyle(.white.opacity(0.5))
+                            }
+                        }
+                    }
+                    .clipShape(.rect(cornerRadius: 24))
+                    Text("Ciclo \(photo.cycle) · Bloque \(photo.block + 1) · Sesión \(photo.session + 1)")
+                        .font(.headline.weight(.bold)).foregroundStyle(.white)
+                    GlassEffectContainer(spacing: 12) {
+                        HStack(spacing: 12) {
+                            Button {
+                                index = max(0, index - 1)
+                            } label: {
+                                Label("Anterior", systemImage: "chevron.left")
+                                    .font(.subheadline.weight(.bold))
+                                    .padding(.horizontal, 6).padding(.vertical, 4)
+                            }
+                            .buttonStyle(.glass)
+                            .disabled(index == 0)
+                            Button(role: .destructive) {
+                                Task {
+                                    await app.deleteProgressPhoto(id: photo.id)
+                                    if app.photos.isEmpty {
+                                        dismiss()
+                                    } else {
+                                        index = min(index, app.photos.count - 1)
+                                    }
+                                }
+                            } label: {
+                                Label("Borrar", systemImage: "trash")
+                                    .font(.subheadline.weight(.bold))
+                                    .padding(.horizontal, 6).padding(.vertical, 4)
+                            }
+                            .buttonStyle(.glass)
+                            Button {
+                                index = min(app.photos.count - 1, index + 1)
+                            } label: {
+                                Label("Siguiente", systemImage: "chevron.right")
+                                    .font(.subheadline.weight(.bold))
+                                    .padding(.horizontal, 6).padding(.vertical, 4)
+                            }
+                            .buttonStyle(.glass)
+                            .disabled(index >= app.photos.count - 1)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+        }
     }
 }

@@ -252,3 +252,38 @@ test("paridad Ajustes y foto: formulario web, cambiar/quitar foto", () => {
   assert.match(appState, /func saveSettings/);
   assert.match(appState, /structureChanged/);
 });
+
+test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, reinicio y animación", () => {
+  const setup = read("ios/HSTQuest/Views/SetupView.swift");
+  for (const text of ["Prepara la aventura.", "Empezar la aventura", "Probar primero con el ejemplo", "Sentadilla", "Peso muerto"]) {
+    assert.match(setup, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  const content = read("ios/HSTQuest/ContentView.swift");
+  assert.match(content, /app\.quest == nil \{\s*SetupView\(\)/);
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /uploadProgressPhoto/);
+  assert.match(api, /deleteProgressPhoto/);
+  const appState = read("ios/HSTQuest/AppState.swift");
+  for (const fn of ["createQuest", "startNextCycle", "resetQuest", "uploadProgressPhoto", "deleteProgressPhoto"]) {
+    assert.match(appState, new RegExp(`func ${fn}`));
+  }
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /sessionDetail/);
+  assert.match(mapa, /Añadir foto de esta sesión/);
+  assert.match(mapa, /Empezar el ciclo/);
+  assert.match(mapa, /Terminar la regeneración antes/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /Jefe derrotado/);
+  assert.match(mision, /Tomar foto de progreso/);
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /PhotoViewerView/);
+  assert.match(heroe, /Exportar historial CSV/);
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  assert.match(ajustes, /Reiniciar HST Quest/);
+  assert.match(ajustes, /Ejercicio propio/);
+  assert.match(ajustes, /Quitar ejercicio/);
+  // Gráficos animados estilo Fitness: anillos y barras con spring.
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /withAnimation\(\.spring/);
+  assert.match(mapa, /chartAnimated/);
+});

@@ -134,6 +134,54 @@ struct APIClient {
         return res.photos
     }
 
+    /// Sube la foto de progreso de una sesión (multipart, campo
+    /// «photo» + cycle/block/session), mismo endpoint que la web.
+    func uploadProgressPhoto(
+        imageData: Data, cycle: Int, block: Int, session: Int
+    ) async throws -> ProgressPhoto {
+        struct Response: Decodable { var photo: ProgressPhoto }
+        let boundary = "hstquest-\(UUID().uuidString)"
+        var req = URLRequest(url: base.appendingPathComponent("api/progress-photos"))
+        req.httpMethod = "POST"
+        req.setValue(
+            "multipart/form-data; boundary=\(boundary)",
+            forHTTPHeaderField: "Content-Type"
+        )
+        var body = Data()
+        for (name, value) in [("cycle", cycle), ("block", block), ("session", session)] {
+            body.append(Data("--\(boundary)\r\n".utf8))
+            body.append(Data("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n".utf8))
+            body.append(Data("\(value)\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data(
+            "Content-Disposition: form-data; name=\"photo\"; filename=\"progreso.jpg\"\r\n".utf8
+        ))
+        body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
+        body.append(imageData)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        req.httpBody = body
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: req)
+        } catch {
+            throw APIError.network("Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.")
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let message = (try? JSONDecoder().decode(APIErrorBody.self, from: data))?.error.message
+                ?? "Error \(status) del servidor"
+            throw APIError.http(status, message)
+        }
+        return try JSONDecoder().decode(Response.self, from: data).photo
+    }
+
+    func deleteProgressPhoto(id: String) async throws {
+        struct Response: Decodable { var ok: Bool }
+        let _: Response = try await request("api/progress-photos/\(id)", method: "DELETE")
+    }
+
     /// URL absoluta de un asset servido por la API (avatar, fotos).
     func assetURL(_ path: String?) -> URL? {
         guard let path, path.hasPrefix("/") else { return path.flatMap(URL.init(string:)) }

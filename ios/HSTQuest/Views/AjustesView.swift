@@ -25,6 +25,7 @@ struct AjustesView: View {
     @State private var theme = "auto"
     @State private var drafts: [ExerciseDraft] = []
     @State private var saving = false
+    @State private var confirmReset = false
 
     var body: some View {
         NavigationStack {
@@ -41,6 +42,7 @@ struct AjustesView: View {
                             exercisesSection
                             saveButton
                         }
+                        resetCard
                         healthCard
                         Text("HST Quest v1.1.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
                             .font(.caption).foregroundStyle(.white.opacity(0.55))
@@ -174,8 +176,17 @@ struct AjustesView: View {
                 ForEach($drafts) { $draft in
                     GlassCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            TextField("Nombre del ejercicio", text: $draft.name)
-                                .font(.headline.weight(.bold)).foregroundStyle(.white)
+                            HStack {
+                                TextField("Nombre del ejercicio", text: $draft.name)
+                                    .font(.headline.weight(.bold)).foregroundStyle(.white)
+                                Button(role: .destructive) {
+                                    drafts.removeAll { $0.id == draft.id }
+                                } label: {
+                                    Image(systemName: "trash")
+                                }
+                                .buttonStyle(.glass)
+                                .accessibilityLabel("Quitar ejercicio")
+                            }
                             Picker("Tren", selection: $draft.group) {
                                 Text("Tren superior").tag("upper")
                                 Text("Tren inferior").tag("lower")
@@ -200,6 +211,36 @@ struct AjustesView: View {
                             }
                         }
                     }
+                }
+            }
+            let presets = ["Sentadilla", "Press banca", "Peso muerto", "Remo con barra",
+                           "Press militar", "Dominadas", "Curl de bíceps",
+                           "Prensa de piernas", "Fondos en paralelas", "Gemelos de pie"]
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(presets.filter { preset in !drafts.contains { $0.name == preset } }, id: \.self) { preset in
+                        Button {
+                            drafts.append(ExerciseDraft(
+                                id: UUID().uuidString, name: preset, group: "upper",
+                                sets: 2, rm15: "", rm10: "", rm5: ""
+                            ))
+                        } label: {
+                            Text("+ \(preset)").font(.subheadline.weight(.bold))
+                                .padding(.horizontal, 6).padding(.vertical, 4)
+                        }
+                        .buttonStyle(.glass)
+                    }
+                    Button {
+                        drafts.append(ExerciseDraft(
+                            id: UUID().uuidString, name: "", group: "upper",
+                            sets: 2, rm15: "", rm10: "", rm5: ""
+                        ))
+                    } label: {
+                        Text("+ Ejercicio propio").font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 6).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(.orange)
                 }
             }
             Text("Los máximos suben solos al empezar el ciclo siguiente: +2,5 kg tren superior, +5 kg tren inferior.")
@@ -256,6 +297,33 @@ struct AjustesView: View {
         .tint(.orange)
         .controlSize(.large)
         .disabled(saving)
+    }
+
+    private var resetCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Empezar de cero").font(.headline.weight(.bold)).foregroundStyle(.white)
+                Text("Borra ejercicios, sesiones, XP, medallas, peso corporal y fotos de progreso de tu cuenta. No hay vuelta atrás.")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                Button(role: .destructive) {
+                    confirmReset = true
+                } label: {
+                    Text("Reiniciar HST Quest").font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+            }
+        }
+        .confirmationDialog(
+            "¿Reiniciar HST Quest y borrar todo tu progreso de la cuenta?",
+            isPresented: $confirmReset, titleVisibility: .visible
+        ) {
+            Button("Reiniciar HST Quest", role: .destructive) {
+                Task { await app.resetQuest() }
+            }
+            Button("Cancelar", role: .cancel) {}
+        }
     }
 
     private var healthCard: some View {

@@ -1,9 +1,22 @@
+import PhotosUI
 import SwiftUI
+import UIKit
 
 /// Misión del día: sesión, escalera, kilos exactos y series marcables,
 /// con la misma jerarquía que la web. Completar exige todas las series.
 struct MisionView: View {
     @Environment(AppState.self) private var app
+    @State private var celebration: Celebration?
+    @State private var celebrationPhotoItem: PhotosPickerItem?
+    @State private var confirmEarlyCycle = false
+
+    struct Celebration: Identifiable {
+        var xp: Int
+        var isBoss: Bool
+        var isLast: Bool
+        var session: HSTLogic.Session
+        var id: Int { session.idx }
+    }
 
     var body: some View {
         NavigationStack {
@@ -34,6 +47,9 @@ struct MisionView: View {
                     .padding(.bottom, 24)
                 }
             }
+            .sheet(item: $celebration) { celebration in
+                celebrationSheet(celebration: celebration)
+            }
             .navigationTitle("Misión")
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
@@ -63,7 +79,14 @@ struct MisionView: View {
             exerciseCard(exercise: exercise, session: session, quest: quest)
         }
         Button {
-            Task { await app.completeCurrentSession() }
+            Task {
+                if let result = await app.completeCurrentSession() {
+                    celebration = Celebration(
+                        xp: result.xp, isBoss: result.isBoss,
+                        isLast: result.isLast, session: result.session
+                    )
+                }
+            }
         } label: {
             Label(
                 "\(session.isBoss ? "Derrotar al jefe" : "Completar misión") · +\(HSTLogic.xp(for: session)) XP",
@@ -101,6 +124,39 @@ struct MisionView: View {
                             + "+5 kg tren inferior."
                     )
                     .foregroundStyle(.white.opacity(0.78))
+                }
+            }
+            Button {
+                Task { await app.startNextCycle() }
+            } label: {
+                Text(status?.done == true
+                    ? "Empezar el ciclo \(quest.profile.cycle + 1)"
+                    : "Aún regenerando…")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.orange)
+            .controlSize(.large)
+            .disabled(status?.done != true)
+            if status?.done != true {
+                Button {
+                    confirmEarlyCycle = true
+                } label: {
+                    Text("Terminar la regeneración antes")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                .confirmationDialog(
+                    "¿Terminar la regeneración antes de tiempo y empezar el ciclo \(quest.profile.cycle + 1) con +2,5/+5 kg?",
+                    isPresented: $confirmEarlyCycle, titleVisibility: .visible
+                ) {
+                    Button("Empezar el ciclo \(quest.profile.cycle + 1)") {
+                        Task { await app.startNextCycle() }
+                    }
+                    Button("Cancelar", role: .cancel) {}
                 }
             }
             Text("La misión vuelve cuando acabe la regeneración.")
@@ -158,6 +214,63 @@ struct MisionView: View {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private func celebrationSheet(celebration: Celebration) -> some View {
+        ZStack {
+            AmbientBackground()
+            VStack(spacing: 16) {
+                Eyebrow(text: "HST Quest")
+                Image(systemName: celebration.isBoss ? "crown.fill" : "bolt.fill")
+                    .font(.system(size: 54)).foregroundStyle(.orange)
+                Text(celebration.isBoss ? "Jefe derrotado" : "Misión completada")
+                    .font(.largeTitle.weight(.black)).foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                Text("+\(celebration.xp) XP")
+                    .font(.title.weight(.black)).foregroundStyle(.orange)
+                Text(celebration.isLast
+                    ? "Ciclo terminado. Empieza la regeneración: \(app.quest?.profile.decond ?? 12) días de descanso total."
+                    : celebration.isBoss
+                        ? "Has llegado a tu \(celebration.session.reps)RM. El siguiente bloque sube la apuesta."
+                        : "La escalera sube: la próxima sesión carga un escalón más.")
+                    .foregroundStyle(.white.opacity(0.78))
+                    .multilineTextAlignment(.center)
+                PhotosPicker(selection: $celebrationPhotoItem, matching: .images) {
+                    Label("Tomar foto de progreso", systemImage: "camera.fill")
+                        .font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(.orange)
+                .controlSize(.large)
+                Button {
+                    self.celebration = nil
+                } label: {
+                    Text("Cerrar").font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+            }
+            .padding(24)
+        }
+        .presentationDetents([.medium, .large])
+        .onChange(of: celebrationPhotoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data),
+                   let jpeg = image.jpegData(compressionQuality: 0.9) {
+                    await app.uploadProgressPhoto(
+                        imageData: jpeg, session: celebration.session
+                    )
+                    self.celebration = nil
+                } else {
+                    app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
+                }
+                celebrationPhotoItem = nil
             }
         }
     }
