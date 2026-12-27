@@ -1,0 +1,52 @@
+import AuthenticationServices
+import SwiftUI
+
+struct LoginView: View {
+    @Environment(AppState.self) private var app
+    @State private var notice: String?
+
+    var body: some View {
+        ZStack {
+            AmbientBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Eyebrow(text: "01 · Método HST de Bryan Haycock")
+                    Text("Tu ciclo,\ncomo aventura.")
+                        .font(.system(size: 44, weight: .black))
+                        .foregroundStyle(.white)
+                    Text("Full-body tres veces por semana. Bloques de dos semanas que suben la escalera del 70% al 100% hasta el jefe RM, y una fase de regeneración que casi nadie respeta. Aquí sí.")
+                        .foregroundStyle(.white.opacity(0.75))
+                    GlassCard {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("Entra en tu cuenta").font(.headline).foregroundStyle(.white)
+                            Text("Tu progreso se guarda en el servidor, asociado a tu cuenta. La misma cuenta que en la web.")
+                                .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                            SignInWithAppleButton(.continue) { request in
+                                request.requestedScopes = [.fullName, .email]
+                            } onCompletion: { _ in
+                                notice = "Sign in with Apple se activa con la cuenta de pago de Apple Developer."
+                            }
+                            .signInWithAppleButtonStyle(.white)
+                            .frame(height: 52)
+                            .clipShape(.rect(cornerRadius: 999))
+                            Button {
+                                notice = "Google nativo se integra en la siguiente fase con el SDK oficial."
+                            } label: {
+                                Text("Continuar con Google").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glass)
+                            .controlSize(.large)
+                            if let notice {
+                                Text(notice).font(.footnote).foregroundStyle(.orange)
+                            }
+                        }
+                    }
+                    Text("Sin sesión no se accede a la aventura ni a tus datos.")
+                        .font(.caption).foregroundStyle(.white.opacity(0.55))
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(20)
+            }
+        }
+    }
+}

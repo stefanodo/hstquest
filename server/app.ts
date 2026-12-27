@@ -6,7 +6,6 @@ import {
   clearSessionCookie,
   demoEnabled,
   googleClientId,
-  nativeAppCors,
   requireAuth,
   setSessionCookie,
   verifyGoogleCredential,
@@ -49,7 +48,6 @@ const wrap =
 export function createApp(repo: Repository = createRepository()): express.Express {
   const app = express();
   app.disable("x-powered-by");
-  app.use(nativeAppCors);
   app.use(express.json({ limit: "1mb" }));
 
   /** URL versionada de la foto: al cambiarla, el navegador no sirve la vieja. */
@@ -139,7 +137,7 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       const dto = GoogleLoginDto.parse(req.body);
       const user = await verifyGoogleCredential(dto.credential);
       await repo.upsertUser(user);
-      setSessionCookie(res, user, req);
+      setSessionCookie(res, user);
       res.json({ user: await withAvatar(user) });
     })
   );
@@ -155,14 +153,14 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       const id = "demo:" + createHash("sha256").update(dto.name.toLowerCase()).digest("hex").slice(0, 24);
       const user: UserDto = { id, name: dto.name, email: null, picture: null, avatarUrl: null, provider: "demo" };
       await repo.upsertUser(user);
-      setSessionCookie(res, user, req);
+      setSessionCookie(res, user);
       // La foto también funciona en demo: misma cuenta, misma foto.
       res.json({ user: await withAvatar(user) });
     })
   );
 
-  api.post("/auth/logout", (req, res) => {
-    clearSessionCookie(res, req);
+  api.post("/auth/logout", (_req, res) => {
+    clearSessionCookie(res);
     res.json({ ok: true });
   });
 

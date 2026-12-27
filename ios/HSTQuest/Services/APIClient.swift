@@ -1,0 +1,87 @@
+import Foundation
+
+/// Cliente de la misma API de Vercel que usa la web.
+/// URLSession nativo: sin CORS (eso es cosa de navegadores) y con el
+/// almacén de cookies compartido, así la sesión httpOnly del backend
+/// persiste entre lanzamientos igual que en la web.
+struct APIClient {
+    static let productionBase = URL(string: "https://hst-quest.vercel.app")!
+    var base: URL = APIClient.productionBase
+    var session: URLSession = .shared
+
+    enum APIError: LocalizedError {
+        case http(Int, String)
+        case network(String)
+        var errorDescription: String? {
+            switch self {
+            case .http(_, let message): return message
+            case .network(let message): return message
+            }
+        }
+    }
+
+    private func request<T: Decodable>(
+        _ path: String,
+        method: String = "GET",
+        body: (some Encodable)? = nil as String?
+    ) async throws -> T {
+        var req = URLRequest(url: base.appendingPathComponent(path))
+        req.httpMethod = method
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let body {
+            req.httpBody = try JSONEncoder().encode(body)
+        }
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: req)
+        } catch {
+            throw APIError.network("Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.")
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let message = (try? JSONDecoder().decode(APIErrorBody.self, from: data))?.error.message
+                ?? "Error \(status) del servidor"
+            throw APIError.http(status, message)
+        }
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    func authConfig() async throws -> AuthConfig {
+        try await request("api/auth/config")
+    }
+
+    func me() async throws -> User {
+        let res: UserResponse = try await request("api/auth/me")
+        return res.user
+    }
+
+    func logout() async throws {
+        let _: OKResponse = try await request("api/auth/logout", method: "POST")
+    }
+
+    func state() async throws -> QuestState? {
+        let res: StateResponse = try await request("api/state")
+        return res.state
+    }
+
+    func saveState(_ state: QuestState) async throws -> QuestState? {
+        let res: StateResponse = try await request("api/state", method: "PUT", body: state)
+        return res.state
+    }
+
+    func deleteState() async throws {
+        let _: OKResponse = try await request("api/state", method: "DELETE")
+    }
+
+    func progressPhotos() async throws -> [ProgressPhoto] {
+        let res: ProgressPhotosResponse = try await request("api/progress-photos")
+        return res.photos
+    }
+
+    /// URL absoluta de un asset servido por la API (avatar, fotos).
+    func assetURL(_ path: String?) -> URL? {
+        guard let path, path.hasPrefix("/") else { return path.flatMap(URL.init(string:)) }
+        return URL(string: path, relativeTo: base)?.absoluteURL
+    }
+}

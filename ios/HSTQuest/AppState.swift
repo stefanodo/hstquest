@@ -1,0 +1,93 @@
+import Foundation
+import Observation
+
+/// Estado de la app: sesión, aventura y fotos, contra la API de Vercel.
+/// Espejo de las stores MobX de la web (AuthStore + QuestStore +
+/// ProgressPhotosStore) en un solo objeto observable nativo.
+@MainActor
+@Observable
+final class AppState {
+    var user: User?
+    var config: AuthConfig?
+    var quest: QuestState?
+    var photos: [ProgressPhoto] = []
+    var loading = true
+    var errorMessage: String?
+
+    private let api = APIClient()
+    let auth = AuthService()
+    let health = HealthKitManager()
+
+    var sessions: [HSTLogic.Session] { HSTLogic.sessions(profile: quest?.profile) }
+    var currentSession: HSTLogic.Session? {
+        guard let quest else { return nil }
+        return sessions.first { $0.idx == quest.progress.current }
+    }
+    var levelInfo: (level: Int, into: Int, need: Int) {
+        HSTLogic.level(xp: quest?.xp ?? 0)
+    }
+
+    func bootstrap() async {
+        loading = true
+        defer { loading = false }
+        do {
+            config = try await api.authConfig()
+            user = try await api.me()
+            quest = try await api.state()
+            photos = (try? await api.progressPhotos()) ?? []
+        } catch {
+            // Sin sesión la API responde 401: es el estado normal al abrir.
+            user = nil
+            quest = nil
+        }
+    }
+
+    func logout() async {
+        try? await api.logout()
+        user = nil
+        quest = nil
+        photos = []
+    }
+
+    func toggleSet(session: Int, exerciseId: String, setIndex: Int, sets: Int) async {
+        guard var quest else { return }
+        let key = String(session)
+        var perExercise = quest.progress.checks[key] ?? [:]
+        var checks = perExercise[exerciseId] ?? Array(repeating: false, count: sets)
+        if checks.count < sets {
+            checks += Array(repeating: false, count: sets - checks.count)
+        }
+        checks[setIndex].toggle()
+        perExercise[exerciseId] = checks
+        quest.progress.checks[key] = perExercise
+        self.quest = quest
+        await save()
+    }
+
+    func completeCurrentSession() async {
+        guard var quest, let session = currentSession else { return }
+        quest.progress.completed[String(session.idx)] = CompletedSession(
+            date: ISO8601DateFormatter().string(from: Date()),
+            xp: HSTLogic.xp(for: session)
+        )
+        quest.xp += HSTLogic.xp(for: session)
+        quest.progress.current = min(session.idx + 1, sessions.count)
+        if quest.progress.current >= sessions.count {
+            quest.phase = "regen"
+            quest.regenStart = ISO8601DateFormatter().string(from: Date())
+        }
+        self.quest = quest
+        await save()
+    }
+
+    private func save() async {
+        guard let quest else { return }
+        do {
+            self.quest = try await api.saveState(quest) ?? quest
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func assetURL(_ path: String?) -> URL? { api.assetURL(path) }
+}

@@ -1,0 +1,95 @@
+/*
+ * Tests de la app iOS SwiftUI nativa y de su no-conflicto con la web:
+ * proyecto Xcode presente, Liquid Glass del sistema, misma API de
+ * Vercel, sin Capacitor y sin que ios/ entre en el despliegue web.
+ */
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const exists = (path: string) => existsSync(new URL(`../${path}`, import.meta.url));
+
+test("no queda Capacitor: ni dependencias ni configuración", () => {
+  const pkg = JSON.parse(read("package.json")) as {
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+  };
+  assert.equal(pkg.dependencies["@capacitor/core"], undefined);
+  assert.equal(pkg.dependencies["@capacitor/ios"], undefined);
+  assert.equal(pkg.devDependencies["@capacitor/cli"], undefined);
+  assert.equal(exists("capacitor.config.ts"), false);
+  assert.equal(exists("ios/App"), false);
+});
+
+test("proyecto Xcode SwiftUI con bundle ID y Liquid Glass del sistema", () => {
+  const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+  assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = com\.stefanodo\.hstquest;/);
+  assert.match(pbx, /MARKETING_VERSION = 1\.1\.0;/);
+  assert.match(pbx, /IPHONEOS_DEPLOYMENT_TARGET = 26\.0;/);
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /\.glassEffect\(/);
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /GlassEffectContainer/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /\.buttonStyle\(\.glassProminent\)/);
+});
+
+test("la app consume la misma API de Vercel con los DTO existentes", () => {
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /https:\/\/hst-quest\.vercel\.app/);
+  assert.match(api, /api\/auth\/me/);
+  assert.match(api, /api\/state/);
+  assert.match(api, /api\/progress-photos/);
+  const models = read("ios/HSTQuest/Models/Models.swift");
+  assert.match(models, /struct QuestState/);
+  assert.match(models, /struct ProgressPhoto/);
+});
+
+test("Sign in with Apple y HealthKit previstos sin romper la firma gratuita", () => {
+  const login = read("ios/HSTQuest/Views/LoginView.swift");
+  assert.match(login, /SignInWithAppleButton/);
+  const auth = read("ios/HSTQuest/Services/AuthService.swift");
+  assert.match(auth, /cuenta de pago/);
+  assert.match(auth, /una sola cuenta HST Quest con proveedores enlazados/);
+  const health = read("ios/HSTQuest/Services/HealthKitManager.swift");
+  assert.match(health, /HKHealthStore/);
+  // Sin entitlement de Sign in with Apple: el Personal Team gratuito no
+  // puede firmarlo; se añade al pagar la membresía.
+  const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+  assert.doesNotMatch(pbx, /com\.apple\.developer\.appleid/);
+  const plist = read("ios/HSTQuest/Info.plist");
+  assert.match(plist, /NSHealthShareUsageDescription/);
+  assert.match(plist, /NSCameraUsageDescription/);
+});
+
+test("pantallas principales y tests Swift de la lógica HST", () => {
+  for (const view of ["LoginView", "MapaView", "MisionView", "HeroeView", "AjustesView"]) {
+    assert.equal(exists(`ios/HSTQuest/Views/${view}.swift`), true, view);
+  }
+  const logic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(logic, /\[70, 76, 82, 88, 94, 100\]/);
+  const tests = read("ios/HSTQuestTests/HSTLogicTests.swift");
+  assert.match(tests, /cicloCompletoTiene18Sesiones/);
+});
+
+test("Vercel no despliega la app iOS: ios/ fuera del build web", () => {
+  assert.match(read(".vercelignore"), /^ios\/$/m);
+  const vercel = JSON.parse(read("vercel.json")) as {
+    buildCommand: string;
+    outputDirectory: string;
+  };
+  assert.equal(vercel.buildCommand, "npm run build");
+  assert.equal(vercel.outputDirectory, "dist");
+  assert.match(read(".dockerignore"), /^ios$/m);
+});
+
+test("el README documenta SwiftUI, cuenta gratuita y Sign in with Apple", () => {
+  const readme = read("README.md");
+  assert.match(readme, /## App iOS SwiftUI nativa/);
+  assert.match(readme, /com\.stefanodo\.hstquest/);
+  assert.match(readme, /7 días/);
+  assert.match(readme, /Sign in with Apple/);
+  assert.match(readme, /Liquid Glass del sistema/);
+  assert.doesNotMatch(readme, /Capacitor/);
+});

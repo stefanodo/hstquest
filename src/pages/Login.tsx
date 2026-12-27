@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "../components/Toasts";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { ApiClientError, IS_NATIVE_APP } from "../services/api";
+import { ApiClientError } from "../services/api";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useStores } from "../stores/context";
 
@@ -63,7 +63,7 @@ export const Login = observer(function Login() {
    * pronto, sale sin hacer nada y el botón nunca se pinta.
    */
   useEffect(() => {
-    if (IS_NATIVE_APP || !config?.googleClientId || auth.loading || !googleBtn.current) return;
+    if (!config?.googleClientId || auth.loading || !googleBtn.current) return;
     const clientId = config.googleClientId;
     let cancelled = false;
     const render = () => {
@@ -185,14 +185,7 @@ export const Login = observer(function Login() {
               Tu progreso se guarda en el servidor, asociado a tu cuenta.
             </p>
           </div>
-          {IS_NATIVE_APP ? (
-            <p className="small" style={{ margin: 0 }}>
-              En la app iOS el acceso será con Sign in with Apple y Google
-              nativo, en la siguiente fase. El botón web de Google no
-              funciona dentro del WebView de la app, así que no se muestra
-              para no prometer un acceso que hoy no entra.
-            </p>
-          ) : config.googleClientId ? (
+          {config.googleClientId ? (
             <div className="g-btn" ref={googleBtn} aria-label="Continuar con Google" />
           ) : (
             <p className="small" style={{ margin: 0 }}>
