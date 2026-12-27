@@ -137,11 +137,24 @@ describe("ProgressPhotosSection: carrusel y visor", () => {
     );
   });
 
-  test("sin fotos: estado vacío honesto del carrusel y del antes/después", () => {
+  test("sin fotos: el mismo cuadro con el texto del archivo fotográfico, sin hueco vacío", () => {
     renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, []);
-    expect(screen.getByText(/Aún no hay fotos de progreso/)).toBeTruthy();
-    expect(screen.getByText(/Cuando termines el ciclo 1/)).toBeTruthy();
+    expect(screen.getByText("Tu archivo fotográfico empieza aquí")).toBeTruthy();
+    expect(
+      screen.getByText(/Al finalizar tu sesión podrás agregar la foto de fin de sesión/)
+    ).toBeTruthy();
+    expect(screen.getByText(/mantener un archivo fotográfico de progreso/)).toBeTruthy();
+    expect(document.querySelector(".progress-empty-frame")).toBeTruthy();
+    expect(screen.queryByLabelText("Carrusel de fotos de progreso")).toBeNull();
+    expect(screen.getByText(/Al terminar el ciclo 1, aquí verás la primera y la última/)).toBeTruthy();
     expect(screen.getByText("0 fotos")).toBeTruthy();
+  });
+
+  test("con fotos: se ve el carrusel y no el texto del estado vacío", () => {
+    renderWithStore(<ProgressPhotosSection cycle={1} cycleFinished={false} />, photos);
+    expect(screen.getByLabelText("Carrusel de fotos de progreso")).toBeTruthy();
+    expect(screen.queryByText("Tu archivo fotográfico empieza aquí")).toBeNull();
+    expect(screen.queryByText(/Al finalizar tu sesión podrás agregar/)).toBeNull();
   });
 });
 

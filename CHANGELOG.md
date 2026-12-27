@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- Estado vacío de las fotos de progreso en Héroe: sin ninguna foto, la
+  sección ya no queda como un hueco; muestra el mismo cuadro con un marco
+  vacío y el texto de que al finalizar la sesión podrás agregar la foto
+  de fin de sesión y mantener un archivo fotográfico de progreso. El
+  antes y después sin fotos se acorta para no duplicar el mensaje. Tests
+  del estado vacío y de su ausencia con fotos; suite en 200 tests.
+
+### Añadido
+
 - Foto de progreso desde el Mapa: el detalle de una sesión ya completada
   ofrece añadir su foto de progreso de cuerpo completo o sustituir la
   existente, con el mismo flujo securizado de la celebración; en sesiones

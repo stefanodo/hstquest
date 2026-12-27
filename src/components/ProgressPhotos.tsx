@@ -257,11 +257,20 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
             </button>
           </>
         ) : photos.length === 0 ? (
-          <p className="small" style={{ margin: 0 }}>
-            Aún no hay fotos de progreso. Al completar cada sesión podrás tomar una de cuerpo
-            completo; aquí se irán montando en orden para ver tu evolución ciclo a ciclo. Solo
-            las ves tú.
-          </p>
+          <div className="progress-empty">
+            <div className="progress-empty-frame" aria-hidden="true">
+              <IconCamera />
+              <span>Foto de fin de sesión</span>
+            </div>
+            <div className="progress-empty-copy">
+              <b>Tu archivo fotográfico empieza aquí</b>
+              <p className="small">
+                Al finalizar tu sesión podrás agregar la foto de fin de sesión y mantener un
+                archivo fotográfico de progreso, en orden, para ver tu evolución ciclo a ciclo.
+                Solo las ves tú.
+              </p>
+            </div>
+          </div>
         ) : (
           <div className="progress-carousel" aria-label="Carrusel de fotos de progreso">
             {photos.map((photo) => (
@@ -315,7 +324,7 @@ export const ProgressPhotosSection = observer(function ProgressPhotosSection({
           <p className="small" style={{ margin: 0 }}>
             {comparison.first
               ? `El ciclo ${comparison.cycle} aún no ha terminado. Al finalizarlo, aquí verás la primera y la última foto lado a lado.`
-              : `Cuando termines el ciclo ${comparison.cycle} y tengas fotos de sus sesiones, aquí verás la primera y la última lado a lado.`}
+              : `Al terminar el ciclo ${comparison.cycle}, aquí verás la primera y la última foto lado a lado.`}
           </p>
         )}
       </section>
