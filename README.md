@@ -21,7 +21,7 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
 | Foto del héroe | Subida securizada y optimizada: recorte cuadrado y compresión en el navegador, validación por **magic bytes** y re-codificación a **WebP 512×512 sin EXIF** con **sharp** en el servidor, guardada en privado por cuenta |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 145 tests, cobertura medida con umbrales ≥80% |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 148 tests, cobertura medida con umbrales ≥80% |
 | Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
@@ -47,7 +47,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6) + foto del héroe servidor (11) + foto del héroe cliente (10)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6) + foto del héroe servidor (11) + foto del héroe cliente (10) + login Google (5) + .gitignore (3)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
@@ -208,7 +208,7 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 145 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas + foto del héroe
+npm test           # 148 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas + foto del héroe
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 
