@@ -27,6 +27,15 @@ test("proyecto Xcode SwiftUI con bundle ID y Liquid Glass del sistema", () => {
   assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = com\.stefanodo\.hstquest;/);
   assert.match(pbx, /MARKETING_VERSION = 1\.1\.0;/);
   assert.match(pbx, /IPHONEOS_DEPLOYMENT_TARGET = 26\.0;/);
+  // App iPhone en vertical: familia iPhone (1) y solo retrato. Con
+  // iPad en la familia, Xcode avisa «all interface orientations must
+  // be supported» por la multitarea de iPad.
+  assert.equal(pbx.match(/TARGETED_DEVICE_FAMILY = 1;/g)?.length, 2);
+  assert.doesNotMatch(pbx, /TARGETED_DEVICE_FAMILY = "1,2";/);
+  const plist = read("ios/HSTQuest/Info.plist");
+  assert.match(plist, /UISupportedInterfaceOrientations/);
+  assert.match(plist, /UIInterfaceOrientationPortrait/);
+  assert.doesNotMatch(plist, /UIInterfaceOrientationLandscape/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /\.glassEffect\(/);
   const mapa = read("ios/HSTQuest/Views/MapaView.swift");

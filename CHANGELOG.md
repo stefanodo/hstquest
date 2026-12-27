@@ -28,6 +28,10 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- Aviso de Xcode «all interface orientations must be supported»: el
+  target declaraba familia iPhone+iPad y en iPad la multitarea exige
+  todas las orientaciones. HST Quest es app iPhone en vertical:
+  `TARGETED_DEVICE_FAMILY = 1` y solo retrato en `Info.plist`.
 - Icono iOS: el PNG del appiconset clásico no viajaba en el repo y
   Xcode avisaba al clonar de que `AppIcon-1024.png` no existía. El
   icono es ahora un paquete Icon Composer versionado
