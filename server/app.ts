@@ -13,13 +13,22 @@ import {
 import {
   DemoLoginDto,
   GoogleLoginDto,
+  ProgressPhotoIdDto,
+  ProgressPhotoUploadDto,
   QuestStateDto,
+  progressPhotoId,
   type AuthConfigDto,
   type AvatarDto,
+  type ProgressPhotoDto,
   type UserDto,
 } from "./dtos.js";
 import { ApiError, errorHandler, notFound, unauthorized } from "./errors.js";
 import { openApiDocument, swaggerUiHtml } from "./openapi.js";
+import {
+  PROGRESS_MAX_BYTES,
+  PROGRESS_MAX_PHOTOS,
+  processProgressPhotoUpload,
+} from "./progress-photo.js";
 import { createRepository, type Repository } from "./repository.js";
 
 /*
@@ -56,22 +65,52 @@ export function createApp(repo: Repository = createRepository()): express.Expres
    * El nombre y el tipo declarados por el cliente se ignoran; la
    * validación real (magic bytes + re-codificación) vive en avatar.ts.
    */
-  const uploadAvatar = multer({
-    storage: multer.memoryStorage(),
-    limits: { fileSize: AVATAR_MAX_BYTES, files: 1 },
-  }).single("avatar");
-
-  const avatarUpload: express.RequestHandler = (req, res, next) => {
-    uploadAvatar(req, res, (err: unknown) => {
-      if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
-        return next(new ApiError(413, "AVATAR_TOO_LARGE", "La foto supera el tamaño máximo de 5 MB"));
-      }
-      if (err) {
-        return next(new ApiError(400, "AVATAR_UPLOAD_ERROR", "No se pudo leer la foto subida"));
-      }
-      next();
-    });
+  const makeUpload = (field: string, maxBytes: number, tooLarge: ApiError, readError: ApiError) => {
+    const upload = multer({
+      storage: multer.memoryStorage(),
+      limits: { fileSize: maxBytes, files: 1 },
+    }).single(field);
+    const handler: express.RequestHandler = (req, res, next) => {
+      upload(req, res, (err: unknown) => {
+        if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+          return next(tooLarge);
+        }
+        if (err) {
+          return next(readError);
+        }
+        next();
+      });
+    };
+    return handler;
   };
+
+  const avatarUpload = makeUpload(
+    "avatar",
+    AVATAR_MAX_BYTES,
+    new ApiError(413, "AVATAR_TOO_LARGE", "La foto supera el tamaño máximo de 5 MB"),
+    new ApiError(400, "AVATAR_UPLOAD_ERROR", "No se pudo leer la foto subida")
+  );
+
+  const progressUpload = makeUpload(
+    "photo",
+    PROGRESS_MAX_BYTES,
+    new ApiError(413, "PROGRESS_PHOTO_TOO_LARGE", "La foto supera el tamaño máximo de 8 MB"),
+    new ApiError(400, "PROGRESS_PHOTO_UPLOAD_ERROR", "No se pudo leer la foto subida")
+  );
+
+  /** URL versionada de una foto de progreso (solo para su dueño). */
+  const progressUrl = (meta: ProgressPhotoDto): string =>
+    `/api/progress-photos/${meta.id}?v=${Date.parse(meta.updatedAt)}`;
+
+  const withProgressUrl = (meta: ProgressPhotoDto): ProgressPhotoDto => ({
+    ...meta,
+    url: progressUrl(meta),
+  });
+
+  const sortProgress = (photos: ProgressPhotoDto[]): ProgressPhotoDto[] =>
+    [...photos].sort(
+      (a, b) => a.cycle - b.cycle || a.session - b.session || a.createdAt.localeCompare(b.createdAt)
+    );
 
   const api = express.Router();
 
@@ -170,6 +209,10 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     requireAuth,
     wrap(async (req, res) => {
       await repo.deleteState(req.session!.sub);
+      // Empezar de cero también borra las fotos de progreso: pertenecen
+      // a la aventura reiniciada, no a la cuenta (la foto del héroe sí
+      // se conserva).
+      await repo.deleteAllProgressPhotos(req.session!.sub);
       res.json({ ok: true });
     })
   );
@@ -225,6 +268,97 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     wrap(async (req, res) => {
       await repo.deleteAvatar(req.session!.sub);
       res.json({ ok: true, avatar: null });
+    })
+  );
+
+  /* ---------- Fotos de progreso de cuerpo completo ---------- */
+
+  api.get(
+    "/progress-photos",
+    requireAuth,
+    wrap(async (req, res) => {
+      const photos = sortProgress(await repo.listProgressPhotos(req.session!.sub)).map(
+        withProgressUrl
+      );
+      res.json({ photos });
+    })
+  );
+
+  api.post(
+    "/progress-photos",
+    requireAuth,
+    progressUpload,
+    wrap(async (req, res) => {
+      if (!req.file) {
+        throw new ApiError(
+          400,
+          "PROGRESS_PHOTO_MISSING",
+          "Falta la foto: envíala en el campo «photo»"
+        );
+      }
+      const dto = ProgressPhotoUploadDto.parse(req.body);
+      const userId = req.session!.sub;
+      const id = progressPhotoId(dto.cycle, dto.session);
+      const existing = await repo.listProgressPhotos(userId);
+      const previous = existing.find((m) => m.id === id);
+      if (!previous && existing.length >= PROGRESS_MAX_PHOTOS) {
+        throw new ApiError(
+          409,
+          "PROGRESS_PHOTO_LIMIT",
+          `Has alcanzado el máximo de ${PROGRESS_MAX_PHOTOS} fotos de progreso`
+        );
+      }
+      const processed = await processProgressPhotoUpload(req.file.buffer);
+      const now = new Date().toISOString();
+      const meta: ProgressPhotoDto = {
+        id,
+        cycle: dto.cycle,
+        block: dto.block,
+        session: dto.session,
+        url: "",
+        contentType: processed.contentType,
+        width: processed.width,
+        height: processed.height,
+        size: processed.size,
+        // Sustituir la foto del hueco conserva la fecha original.
+        createdAt: previous?.createdAt ?? now,
+        updatedAt: now,
+      };
+      meta.url = progressUrl(meta);
+      const saved = await repo.saveProgressPhoto(userId, { meta, data: processed.data });
+      res.json({ photo: withProgressUrl(saved) });
+    })
+  );
+
+  api.get(
+    "/progress-photos/:id",
+    requireAuth,
+    wrap(async (req, res) => {
+      // Solo su dueño autenticado: la foto no tiene URL pública.
+      const id = ProgressPhotoIdDto.parse(req.params.id);
+      const photo = await repo.getProgressPhoto(req.session!.sub, id);
+      if (!photo) throw notFound("Esa foto de progreso no existe");
+      const etag = `"${createHash("sha256").update(photo.data).digest("hex").slice(0, 32)}"`;
+      res.setHeader("ETag", etag);
+      res.setHeader("Cache-Control", "private, max-age=86400");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Disposition", "inline");
+      if (req.headers["if-none-match"] === etag) {
+        res.status(304).end();
+        return;
+      }
+      res.type(photo.meta.contentType).send(photo.data);
+    })
+  );
+
+  api.delete(
+    "/progress-photos/:id",
+    requireAuth,
+    wrap(async (req, res) => {
+      const id = ProgressPhotoIdDto.parse(req.params.id);
+      const deleted = await repo.deleteProgressPhoto(req.session!.sub, id);
+      if (!deleted) throw notFound("Esa foto de progreso no existe");
+      res.json({ ok: true });
     })
   );
 

@@ -1,6 +1,12 @@
 import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { AvatarDto, DemoLoginDto, GoogleLoginDto, QuestStateDto } from "./dtos.js";
+import {
+  AvatarDto,
+  DemoLoginDto,
+  GoogleLoginDto,
+  ProgressPhotoDto,
+  QuestStateDto,
+} from "./dtos.js";
 
 /*
  * Especificación OpenAPI generada desde los mismos DTOs Zod que validan
@@ -44,6 +50,7 @@ registry.register("Avatar", AvatarDto);
 registry.register("GoogleLogin", GoogleLoginDto);
 registry.register("DemoLogin", DemoLoginDto);
 registry.register("QuestState", QuestStateDto);
+registry.register("ProgressPhoto", ProgressPhotoDto);
 
 registry.registerComponent("securitySchemes", "sessionCookie", {
   type: "apiKey",
@@ -217,13 +224,91 @@ registry.registerPath({
   },
 });
 
+registry.registerPath({
+  method: "get",
+  path: "/api/progress-photos",
+  tags: ["Progreso"],
+  summary:
+    "Fotos de progreso de cuerpo completo de la cuenta, en orden cronológico (ciclo y sesión)",
+  security: secured,
+  responses: {
+    200: {
+      description: "Fotos de progreso (metadatos; los bytes van por su ruta)",
+      ...json(z.object({ photos: z.array(ProgressPhotoDto) })),
+    },
+    401: errors[401],
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/progress-photos",
+  tags: ["Progreso"],
+  summary:
+    "Subir la foto de progreso de una sesión (multipart, campo «photo» + cycle/block/session). Una por hueco ciclo+sesión: subir otra la sustituye. Se valida por magic bytes (JPEG/PNG/WebP, máx. 8 MB), se re-codifica a WebP sin EXIF encajada en 1080×1440 y se guarda en privado por cuenta",
+  security: secured,
+  request: {
+    body: {
+      content: {
+        "multipart/form-data": {
+          schema: z.object({
+            photo: z.string().openapi({ type: "string", format: "binary" }),
+            cycle: z.number().int().min(1).max(999),
+            block: z.number().int().min(0).max(3),
+            session: z.number().int().min(0).max(23),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: { description: "Foto optimizada y guardada", ...json(z.object({ photo: ProgressPhotoDto })) },
+    400: { description: "Falta la foto, la imagen no es válida o el hueco no casa", ...json(ErrorDto) },
+    401: errors[401],
+    409: { description: "Máximo de fotos por cuenta alcanzado", ...json(ErrorDto) },
+    413: { description: "Foto demasiado grande (máx. 8 MB / 40 MP)", ...json(ErrorDto) },
+    415: { description: "Formato no admitido (solo JPEG, PNG o WebP reales)", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/progress-photos/{id}",
+  tags: ["Progreso"],
+  summary: "Foto de progreso de la cuenta (solo su dueño autenticado; sin URL pública)",
+  security: secured,
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: {
+      description: "Imagen WebP encajada en 1080×1440",
+      content: { "image/webp": { schema: z.string().openapi({ type: "string", format: "binary" }) } },
+    },
+    401: errors[401],
+    404: { description: "Esa foto no existe", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/api/progress-photos/{id}",
+  tags: ["Progreso"],
+  summary: "Borrar una foto de progreso",
+  security: secured,
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: { description: "Foto borrada", ...json(z.object({ ok: z.boolean() })) },
+    401: errors[401],
+    404: { description: "Esa foto no existe", ...json(ErrorDto) },
+  },
+});
+
 export function openApiDocument(): Record<string, unknown> {
   const generator = new OpenApiGeneratorV3(registry.definitions);
   return generator.generateDocument({
     openapi: "3.0.3",
     info: {
       title: "HST Quest API",
-      version: "1.0.0",
+      version: "1.1.0",
       description:
         "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",
     },

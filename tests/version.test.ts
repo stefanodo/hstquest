@@ -34,6 +34,13 @@ describe("versión del release (SemVer, única fuente de verdad)", () => {
     expect(changelog).toContain(`## [${pkg.version}] - 2026-12-27`);
   });
 
+  test("CHANGELOG deja [Unreleased] vacío sobre la versión publicada", () => {
+    const changelog = read("CHANGELOG.md");
+    const unreleased = changelog.split(`## [${pkg.version}]`)[0];
+    expect(unreleased).toContain("## [Unreleased]");
+    expect(unreleased.split("## [Unreleased]")[1].trim()).toBe("");
+  });
+
   test("README anuncia la misma versión", () => {
     expect(read("README.md")).toContain(`v${pkg.version}`);
   });

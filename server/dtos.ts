@@ -93,3 +93,48 @@ export interface AuthConfigDto {
   googleClientId: string | null;
   demoEnabled: boolean;
 }
+
+/**
+ * Foto de progreso de cuerpo completo asociada a una sesión concreta
+ * del ciclo. Una foto por hueco (ciclo + sesión): subir otra para el
+ * mismo hueco la sustituye. El id lo genera el servidor a partir del
+ * hueco (`c<ciclo>-s<sesión>`), nunca el nombre del archivo.
+ */
+export const ProgressPhotoDto = z.object({
+  id: z.string().regex(/^c\d{1,3}-s\d{1,2}$/),
+  cycle: z.number().int().min(1).max(999),
+  block: z.number().int().min(0).max(3),
+  session: z.number().int().min(0).max(23),
+  url: z.string(),
+  contentType: z.literal("image/webp"),
+  width: z.number().int(),
+  height: z.number().int(),
+  size: z.number().int(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type ProgressPhotoDto = z.infer<typeof ProgressPhotoDto>;
+
+/**
+ * Campos de texto del multipart de subida. Llegan como strings y se
+ * fuerzan a entero; el bloque debe casar con la sesión (6 por bloque).
+ */
+export const ProgressPhotoUploadDto = z
+  .object({
+    cycle: z.coerce.number().int().min(1).max(999),
+    block: z.coerce.number().int().min(0).max(3),
+    session: z.coerce.number().int().min(0).max(23),
+  })
+  .refine((v) => Math.floor(v.session / 6) === v.block, {
+    message: "El bloque no corresponde a la sesión",
+    path: ["block"],
+  });
+export type ProgressPhotoUploadDto = z.infer<typeof ProgressPhotoUploadDto>;
+
+/** Id de foto de progreso válido, tal como lo genera el servidor. */
+export const ProgressPhotoIdDto = z.string().regex(/^c\d{1,3}-s\d{1,2}$/);
+
+/** Id determinista del hueco ciclo+sesión. */
+export function progressPhotoId(cycle: number, session: number): string {
+  return `c${cycle}-s${session}`;
+}

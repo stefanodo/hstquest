@@ -80,4 +80,27 @@ export const api = {
   },
   deleteAvatar: () =>
     request<JsonResponse<"/api/avatar", "delete">>("/api/avatar", { method: "DELETE" }),
+  /** Fotos de progreso de la cuenta, en orden cronológico. */
+  listProgressPhotos: () =>
+    request<JsonResponse<"/api/progress-photos", "get">>("/api/progress-photos"),
+  /** Sube la foto de progreso de una sesión ya comprimida en el navegador. */
+  uploadProgressPhoto: (
+    blob: Blob,
+    slot: { cycle: number; block: number; session: number }
+  ) => {
+    const form = new FormData();
+    form.append("photo", blob, "progreso.webp");
+    form.append("cycle", String(slot.cycle));
+    form.append("block", String(slot.block));
+    form.append("session", String(slot.session));
+    return request<JsonResponse<"/api/progress-photos", "post">>("/api/progress-photos", {
+      method: "POST",
+      body: form,
+    });
+  },
+  deleteProgressPhoto: (id: string) =>
+    request<JsonResponse<"/api/progress-photos/{id}", "delete">>(
+      `/api/progress-photos/${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    ),
 };

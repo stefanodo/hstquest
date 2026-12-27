@@ -7,6 +7,7 @@ import type { components } from "../services/api-types";
 
 export type User = components["schemas"]["User"];
 export type Avatar = components["schemas"]["Avatar"];
+export type ProgressPhoto = components["schemas"]["ProgressPhoto"];
 export type AuthConfig = components["schemas"]["AuthConfig"];
 export type QuestState = components["schemas"]["QuestState"];
 export type ApiErrorBody = components["schemas"]["Error"];
