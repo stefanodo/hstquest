@@ -29,6 +29,28 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Guardado iOS que se cancelaba a sí mismo, apariencia local y
+  aviso de concurrencia** (`develop`): al marcar una serie como
+  Hecha o cambiar de oscuro a claro saltaba «Algo no salió: Sin
+  conexión con el servidor». La causa raíz no era la red ni la API
+  (ruta, método, cuerpo y cookie son los mismos que en la web, y
+  cargar y entrar funcionaban): el guardado coalescido se cancelaba
+  a sí mismo, porque la tarea que tras 600 ms llama a guardar era
+  la misma que guardar cancela, y URLSession abortaba el PUT. La
+  tarea deja de ser el guardado pendiente antes de guardar, una
+  cancelación ya no alerta, y el cliente solo dice «sin conexión»
+  ante un fallo de transporte, con su código; si el servidor
+  responde, manda su estado y su mensaje, y una respuesta ilegible
+  se dice como tal. Además, la apariencia ahora
+  es una preferencia local persistida en el iPhone (UserDefaults,
+  como la preferencia local de la web), manda sobre la copia de la
+  cuenta y su copia al servidor viaja en silencio: sin red se queda
+  aplicada, sin alerta, y al reabrir no la pisa un tema viejo del
+  servidor. Y la etiqueta de `PhotosPicker` en Héroe ya no
+  referencia `app.user` dentro de su clausura `Sendable` (aviso
+  «Main actor-isolated property 'user'…» de Xcode): título y estado
+  se calculan fuera y la clausura solo captura valores simples.
+  Suite web en **240 tests**.
 - **Compilación iOS de Misión y foto de progreso** (`develop`): tras
   borrar DerivedData y resetear paquetes, Xcode fallaba compilando
   `MisionView.swift` y `ProgressPhotoFlow.swift` con «SwiftCompile

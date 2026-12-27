@@ -65,7 +65,9 @@ struct AjustesView: View {
         variant = quest.profile.variant
         negatives = quest.profile.negatives
         decond = Double(quest.profile.decond)
-        theme = quest.theme
+        // La apariencia efectiva: la preferencia local de este
+        // iPhone manda sobre la copia de la cuenta.
+        theme = app.effectiveTheme
         drafts = quest.exercises.map {
             ExerciseDraft(
                 id: $0.id, name: $0.name, group: $0.group, sets: $0.sets,

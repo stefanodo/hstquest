@@ -47,7 +47,15 @@ struct HeroeView: View {
     }
 
     private var heroCard: some View {
-        GlassCard {
+        // La etiqueta de PhotosPicker es una clausura Sendable: no
+        // puede referenciar `app.user`, aislado al actor principal.
+        // Título y estado se calculan aquí y la clausura solo
+        // captura valores simples.
+        let hasOwnPhoto = app.user?.avatarUrl != nil
+        let photoButtonTitle = uploadingPhoto
+            ? "Subiendo…"
+            : hasOwnPhoto ? "Cambiar foto" : "Añadir foto"
+        return GlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 18) {
                     AvatarView(user: app.user, url: app.avatarURL, size: 104)
@@ -69,18 +77,14 @@ struct HeroeView: View {
                 GlassEffectContainer(spacing: 10) {
                     HStack(spacing: 10) {
                         PhotosPicker(selection: $photoItem, matching: .images) {
-                            Label(
-                                uploadingPhoto ? "Subiendo…"
-                                    : app.user?.avatarUrl != nil ? "Cambiar foto" : "Añadir foto",
-                                systemImage: "camera.fill"
-                            )
+                            Label(photoButtonTitle, systemImage: "camera.fill")
                             .font(.subheadline.weight(.bold))
                             .padding(.horizontal, 6).padding(.vertical, 4)
                         }
                         .buttonStyle(.glassProminent)
                         .tint(.orange)
                         .disabled(uploadingPhoto)
-                        if app.user?.avatarUrl != nil {
+                        if hasOwnPhoto {
                             Button {
                                 Task {
                                     uploadingPhoto = true

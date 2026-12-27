@@ -20,21 +20,48 @@ final class AppState {
     }
     var loading = true
     var errorMessage: String?
-    /// Preferencia de apariencia aplicada al instante desde Ajustes,
-    /// antes de Guardar cambios. Sin ella manda la guardada en la
-    /// aventura; sin aventura, Auto (el modo del iPhone).
+    /// Preferencia de apariencia de este iPhone, aplicada al instante
+    /// desde Ajustes y persistida en local (UserDefaults), como la
+    /// preferencia local de la web. Manda sobre la guardada en la
+    /// aventura: cambiar de claro a oscuro no depende del servidor.
+    /// Sin preferencia local manda la de la cuenta; sin aventura,
+    /// Auto (el modo del iPhone).
     var themeOverride: String?
+
+    private static let themeDefaultsKey = "hst-quest:theme"
+
+    init() {
+        let stored = UserDefaults.standard.string(forKey: Self.themeDefaultsKey)
+        themeOverride = ["auto", "light", "dark"].contains(stored ?? "")
+            ? stored : nil
+    }
 
     var effectiveTheme: String { themeOverride ?? quest?.theme ?? "auto" }
 
+    private func persistLocalTheme(_ theme: String) {
+        UserDefaults.standard.set(theme, forKey: Self.themeDefaultsKey)
+    }
+
+    /// La preferencia local se refleja en la aventura en memoria para
+    /// que cualquier guardado posterior la lleve a la cuenta sin que
+    /// un tema viejo del servidor la pise al abrir la app.
+    private func applyLocalThemeToQuest() {
+        guard let themeOverride, var quest, quest.theme != themeOverride else { return }
+        quest.theme = themeOverride
+        self.quest = quest
+    }
+
     /// Auto sigue el modo del iPhone, Claro y Oscuro fuerzan el suyo.
-    /// Se aplica en el acto y se guarda coalescido en la cuenta.
+    /// Se aplica y se persiste en local en el acto; la copia en la
+    /// cuenta viaja coalescida y en silencio: si el servidor no
+    /// responde, la apariencia se queda aplicada sin alerta.
     func previewTheme(_ theme: String) {
         themeOverride = theme
+        persistLocalTheme(theme)
         if var quest {
             quest.theme = theme
             self.quest = quest
-            scheduleSave()
+            scheduleSave(silentOnFailure: true)
         }
     }
 
@@ -75,6 +102,7 @@ final class AppState {
             async let photosTask = try? await api.progressPhotos()
             user = try await userTask
             quest = try await questTask
+            applyLocalThemeToQuest()
             photos = (await photosTask) ?? []
             // Sin pedir permiso: solo lee si ya estaba conectado.
             await health.refreshLatestWeight()
@@ -91,6 +119,7 @@ final class AppState {
         async let questTask = api.state()
         async let photosTask = try? await api.progressPhotos()
         quest = try await questTask
+        applyLocalThemeToQuest()
         photos = (await photosTask) ?? []
     }
 
@@ -138,13 +167,26 @@ final class AppState {
     /// completo por serie. Las acciones importantes (completar,
     /// ajustes, peso) guardan al instante con save().
     private var pendingSave: Task<Void, Never>?
+    /// Si algún cambio coalescido debe avisar si el guardado falla
+    /// (marcar series), el aviso se conserva aunque después llegue
+    /// un cambio silencioso (la apariencia) al mismo guardado.
+    private var pendingSaveReportsFailure = false
 
-    private func scheduleSave() {
+    private func scheduleSave(silentOnFailure: Bool = false) {
+        pendingSaveReportsFailure = pendingSaveReportsFailure || !silentOnFailure
         pendingSave?.cancel()
         pendingSave = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(600))
-            guard !Task.isCancelled else { return }
-            await self?.save()
+            guard !Task.isCancelled, let self else { return }
+            let reportsFailure = pendingSaveReportsFailure
+            pendingSaveReportsFailure = false
+            // Esta tarea deja de ser el guardado pendiente antes de
+            // guardar: save() cancela pendingSave, y si siguiera
+            // apuntando a esta tarea se cancelaría a sí misma,
+            // abortando el PUT en URLSession («sin conexión» falso
+            // al marcar una serie o cambiar la apariencia).
+            pendingSave = nil
+            await save(silentOnFailure: !reportsFailure)
         }
     }
 
@@ -193,7 +235,7 @@ final class AppState {
             exercises: exercises,
             progress: Progress(current: 0, completed: [:], checks: [:]),
             xp: 0, weightLogs: [], phase: "training", regenStart: nil,
-            theme: "auto",
+            theme: effectiveTheme,
             createdAt: ISO8601DateFormatter().string(from: Date())
         )
         await save()
@@ -224,6 +266,8 @@ final class AppState {
             try await api.deleteState()
             quest = nil
             photos = []
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -243,6 +287,8 @@ final class AppState {
             photos = (photos.filter { $0.id != photo.id } + [photo])
                 .sorted { ($0.cycle, $0.session) < ($1.cycle, $1.session) }
             return true
+        } catch is CancellationError {
+            return false
         } catch {
             errorMessage = error.localizedDescription
             return false
@@ -253,6 +299,8 @@ final class AppState {
         do {
             try await api.deleteProgressPhoto(id: id)
             photos.removeAll { $0.id == id }
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -262,6 +310,8 @@ final class AppState {
         do {
             let url = try await api.uploadAvatar(imageData: imageData)
             user?.avatarUrl = url
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -271,6 +321,8 @@ final class AppState {
         do {
             try await api.deleteAvatar()
             user?.avatarUrl = nil
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -292,6 +344,7 @@ final class AppState {
         quest.profile.decond = min(14, max(9, decond))
         quest.theme = theme
         themeOverride = theme
+        persistLocalTheme(theme)
         quest.exercises = exercises
         if structureChanged {
             quest.progress = Progress(current: 0, completed: [:], checks: [:])
@@ -314,14 +367,25 @@ final class AppState {
         return await health.saveWeight(kg: kg)
     }
 
-    private func save() async {
+    /// `silentOnFailure` es solo para la copia de la apariencia en
+    /// la cuenta: es una preferencia local ya aplicada y persistida,
+    /// y un fallo de red no debe convertirse en alerta. El resto de
+    /// guardados avisa como siempre.
+    private func save(silentOnFailure: Bool = false) async {
         pendingSave?.cancel()
         pendingSave = nil
+        pendingSaveReportsFailure = false
         guard let quest else { return }
         do {
             self.quest = try await api.saveState(quest) ?? quest
+            applyLocalThemeToQuest()
+        } catch is CancellationError {
+            // Cancelado por un guardado más nuevo: no es un error.
+            return
         } catch {
-            errorMessage = error.localizedDescription
+            if !silentOnFailure {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 

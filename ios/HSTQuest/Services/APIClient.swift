@@ -17,11 +17,49 @@ struct APIClient {
     enum APIError: LocalizedError {
         case http(Int, String)
         case network(String)
+        case invalidResponse(String)
         var errorDescription: String? {
             switch self {
             case .http(_, let message): return message
             case .network(let message): return message
+            case .invalidResponse(let message): return message
             }
+        }
+    }
+
+    /// Ejecuta la petición y devuelve cuerpo y estado. Solo un fallo
+    /// de transporte es «sin conexión» (con su código URLError para
+    /// poder diagnosticarlo); una cancelación no es un error de red
+    /// y se propaga como CancellationError, sin alerta. Si el
+    /// servidor responde, manda su estado y su mensaje.
+    private func perform(_ req: URLRequest) async throws -> (Data, Int) {
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: req)
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch let error as URLError {
+            throw APIError.network(
+                "Sin conexión con el servidor (código \(error.code.rawValue)). Revisa tu red e inténtalo otra vez."
+            )
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            throw APIError.http(status, Self.errorMessage(status: status, data: data))
+        }
+        return (data, status)
+    }
+
+    /// Decodifica la respuesta: si el servidor respondió pero el
+    /// cuerpo no encaja, se dice eso, no «sin conexión».
+    private func decode<T: Decodable>(_ type: T.Type, from data: Data, status: Int) throws -> T {
+        do {
+            return try Self.decoder.decode(type, from: data)
+        } catch {
+            throw APIError.invalidResponse(
+                "El servidor respondió (\(status)), pero su respuesta no se pudo leer. Inténtalo otra vez."
+            )
         }
     }
 
@@ -46,18 +84,8 @@ struct APIClient {
         if let body {
             req.httpBody = try Self.encoder.encode(body)
         }
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: req)
-        } catch {
-            throw APIError.network("Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.")
-        }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else {
-            throw APIError.http(status, Self.errorMessage(status: status, data: data))
-        }
-        return try Self.decoder.decode(T.self, from: data)
+        let (data, status) = try await perform(req)
+        return try decode(T.self, from: data, status: status)
     }
 
     func authConfig() async throws -> AuthConfig {
@@ -128,18 +156,8 @@ struct APIClient {
         body.append(imageData)
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
         req.httpBody = body
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: req)
-        } catch {
-            throw APIError.network("Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.")
-        }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else {
-            throw APIError.http(status, Self.errorMessage(status: status, data: data))
-        }
-        return try Self.decoder.decode(Response.self, from: data).avatar.url
+        let (data, status) = try await perform(req)
+        return try decode(Response.self, from: data, status: status).avatar.url
     }
 
     /// Quita la foto propia; si hay foto de Google, vuelve a ser la visible.
@@ -183,18 +201,8 @@ struct APIClient {
         body.append(imageData)
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
         req.httpBody = body
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: req)
-        } catch {
-            throw APIError.network("Sin conexión con el servidor. Revisa tu red e inténtalo otra vez.")
-        }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else {
-            throw APIError.http(status, Self.errorMessage(status: status, data: data))
-        }
-        return try Self.decoder.decode(Response.self, from: data).photo
+        let (data, status) = try await perform(req)
+        return try decode(Response.self, from: data, status: status).photo
     }
 
     func deleteProgressPhoto(id: String) async throws {

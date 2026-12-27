@@ -361,7 +361,7 @@ test("optimización iOS: imágenes con caché, listas perezosas y guardado coale
   // Arranque en paralelo y un solo PUT tras marcar series seguidas.
   assert.match(app, /async let userTask = api\.me\(\)/);
   assert.match(app, /async let questTask = api\.state\(\)/);
-  assert.match(app, /func scheduleSave\(\)/);
+  assert.match(app, /func scheduleSave\(silentOnFailure: Bool = false\)/);
   assert.match(app, /milliseconds\(600\)/);
   assert.match(app, /pendingSave\?\.cancel\(\)/);
   const api = read("ios/HSTQuest/Services/APIClient.swift");
@@ -582,4 +582,61 @@ test("Misión y foto descompuestas: el type-checker no se ahoga", () => {
   assert.match(readme, /Reset Package Caches/);
   assert.match(readme, /Report Navigator/);
   assert.match(readme, /xcodebuild -project ios\/HSTQuest\.xcodeproj/);
+});
+
+test("apariencia local sin alerta de red y PhotosPicker sin captura aislada", () => {
+  // Fallos reales en el iPhone de Stefano (27 dic 2026): al cambiar
+  // de oscuro a claro el tema cambiaba, pero saltaba «Algo no salió:
+  // Sin conexión con el servidor», porque previewTheme guardaba la
+  // aventura entera con el guardado que avisa de errores. La
+  // apariencia es una preferencia local: se persiste en
+  // UserDefaults, manda sobre la copia de la cuenta y su copia al
+  // servidor viaja en silencio. Y Xcode avisaba «Main actor-isolated
+  // property 'user' can not be referenced from a Sendable closure»
+  // en la etiqueta de PhotosPicker de Héroe, que referenciaba
+  // app.user dentro de la clausura.
+  const state = read("ios/HSTQuest/AppState.swift");
+  assert.match(state, /UserDefaults\.standard\.string\(forKey: Self\.themeDefaultsKey\)/);
+  assert.match(state, /UserDefaults\.standard\.set\(theme, forKey: Self\.themeDefaultsKey\)/);
+  assert.match(state, /func previewTheme\(_ theme: String\) \{[^}]*persistLocalTheme\(theme\)/s);
+  assert.match(state, /scheduleSave\(silentOnFailure: true\)/);
+  assert.match(state, /func save\(silentOnFailure: Bool = false\)/);
+  assert.match(state, /if !silentOnFailure \{\s*errorMessage = error\.localizedDescription/);
+  // Un cambio que sí debe avisar (marcar series) conserva su aviso
+  // aunque la apariencia se sume al mismo guardado coalescido.
+  assert.match(state, /pendingSaveReportsFailure = pendingSaveReportsFailure \|\| !silentOnFailure/);
+  assert.match(state, /applyLocalThemeToQuest\(\)/);
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  assert.match(ajustes, /theme = app\.effectiveTheme/);
+  const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
+  assert.match(heroe, /let hasOwnPhoto = app\.user\?\.avatarUrl != nil/);
+  assert.match(heroe, /let photoButtonTitle =/);
+  assert.match(heroe, /Label\(photoButtonTitle, systemImage: "camera\.fill"\)/);
+  // Causa raíz del «sin conexión» al marcar una serie como Hecha:
+  // el guardado coalescido se cancelaba a sí mismo. scheduleSave
+  // crea la tarea que tras 600 ms llama a save(), y save() cancela
+  // pendingSave, que era esa misma tarea: URLSession abortaba el
+  // PUT y el cliente lo traducía a error de red. Ruta, método,
+  // cuerpo y cookie son los mismos que en la web (PUT /api/state),
+  // por eso cargar y entrar funcionaban. La tarea deja de ser el
+  // guardado pendiente antes de guardar, y el cliente solo dice
+  // «sin conexión» ante un fallo de transporte, con su código;
+  // una cancelación no alerta y una respuesta ilegible se dice
+  // como tal, con su estado.
+  assert.match(state, /pendingSave = nil\s*\n\s*await save\(silentOnFailure: !reportsFailure\)/);
+  assert.match(state, /catch is CancellationError/);
+  const api = read("ios/HSTQuest/Services/APIClient.swift");
+  assert.match(api, /request\("api\/state", method: "PUT", body: state\)/);
+  assert.match(api, /error\.code == \.cancelled/);
+  assert.match(api, /throw CancellationError\(\)/);
+  assert.match(api, /Sin conexión con el servidor \(código \\\(error\.code\.rawValue\)\)/);
+  assert.match(api, /case invalidResponse\(String\)/);
+  assert.match(api, /El servidor respondió \(\\\(status\)\), pero su respuesta no se pudo leer/);
+  assert.equal(api.match(/Sin conexión con el servidor/g)?.length, 1);
+  const pickerLabel = heroe.slice(
+    heroe.indexOf("PhotosPicker(selection: $photoItem"),
+    heroe.indexOf(".buttonStyle(.glassProminent)", heroe.indexOf("PhotosPicker(selection: $photoItem"))
+  );
+  assert.doesNotMatch(pickerLabel, /app\.user/);
+  assert.doesNotMatch(pickerLabel, /uploadingPhoto \?/);
 });
