@@ -159,10 +159,11 @@ Postgres sin tocar los endpoints cuando el volumen lo pida.
 Proyecto `hst-quest`: Vite compila el frontend a `dist/` y las funciones `api/*.ts` sirven el backend
 como funciones serverless, todo bajo https://hst-quest.vercel.app.
 
-El código vive en el repo privado `stefanodo/hstquest`. Para despliegues automáticos al hacer
-push, conecta el repo en el panel de Vercel (paso manual, una sola vez): proyecto `hst-quest`
-→ Settings → Git → Connect Git Repository → `stefanodo/hstquest`, rama de producción `main`.
-La configuración de build ya está en `vercel.json`, así que no hay que tocar nada más.
+El código vive en el repo privado `stefanodo/hstquest`, conectado al proyecto de Vercel
+desde el 27 de diciembre de 2026: **despliegue continuo activo**, cada push a la rama de
+producción `main` despliega automáticamente en https://hst-quest.vercel.app (configuración
+de build en `vercel.json`). Este párrafo llegó con el commit de prueba que verificó el
+despliegue automático desde GitHub.
 
 ## Versiones del proyecto
 
