@@ -39,6 +39,12 @@ Reglas:
 - Cada push a cualquier rama distinta de `main` genera un despliegue
   **Preview** en Vercel con su URL propia, para probar el cambio en un
   entorno real antes de fusionarlo. Producción solo despliega desde `main`.
+- El login de Google en Preview exige que el origen esté autorizado en
+  Google Cloud Console (orígenes de JavaScript del cliente OAuth). El
+  alias estable de `develop`,
+  `https://hst-quest-git-develop-stefano-dos-projects.vercel.app`, debe
+  estar en esa lista; las URL únicas por despliegue no se autorizan. Sin
+  el origen, Google responde `Error 400: origin_mismatch`.
 
 ## Versionado
 

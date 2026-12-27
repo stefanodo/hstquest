@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- Documentados los orígenes de JavaScript a autorizar en Google Cloud
+  Console para el login en Preview: sin el alias estable de `develop`
+  (`https://hst-quest-git-develop-stefano-dos-projects.vercel.app`) en la
+  lista, Google bloquea el acceso con `Error 400: origin_mismatch`. Las
+  URL únicas por despliegue no se autorizan. README y CONTRIBUTING lo
+  explican, con test de regresión documental; suite en 195 tests.
+
 ### Añadido
 
 - Fotos de progreso de cuerpo completo: al completar cada sesión, la
