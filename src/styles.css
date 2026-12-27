@@ -85,6 +85,9 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 @media (prefers-reduced-motion:reduce){.neg-thumb,.neg-switch,.neg-toggle,.neg-state{transition:none}}
 /* Actividad */
 .act-top{display:flex;gap:18px;align-items:center}
+.act-top.compact .rings{width:96px;height:96px}
+.act-top.compact .ring-legend{gap:7px}
+.act-top.compact .ring-legend b{font-size:16px}
 .rings{flex:0 0 auto;width:138px;height:138px}
 .rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)}
 .ring-legend{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}

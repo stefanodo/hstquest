@@ -280,7 +280,8 @@ test("paridad visual con la web: actividad, medallas, peso y jefes RM", () => {
   assert.match(mapa, /Text\("Semana"\)/);
   assert.match(mapa, /Text\("Ciclo"\)/);
   assert.match(mapa, /Text\("Peso"\)/);
-  assert.match(mapa, /sesiones del ciclo/);
+  // La leyenda vive en el componente compartido ActivityRingsView.
+  assert.match(read("ios/HSTQuest/Views/Glass.swift"), /sesiones del ciclo/);
   assert.match(mapa, /Racha de/);
   const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
   assert.match(heroe, /SectionHead\(\s*title: "Medallas"/);
@@ -751,7 +752,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /244 tests/);
+  assert.match(readme, /247 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -838,4 +839,39 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
   const readme = read("README.md");
   assert.match(readme, /\*\*asa de arrastre del sistema\*\*/);
   assert.match(readme, /detalle de sesión\s*en Mapa \(detents medio y grande, abre en grande, con aire generoso/);
+});
+
+test("anillos de Actividad en tiempo real por serie, en iOS y en la web", () => {
+  // Stefano: el círculo de Actividad solo actualizaba al terminar
+  // la sesión; cada «Hecha» en Misión debe moverlo al instante.
+  // La fracción de la sesión en curso se calcula en la lógica pura
+  // de ambas plataformas (activityProgressOf / activityProgress),
+  // sin otorgar XP ni tocar el guardado fiable, y los anillos se
+  // ven también en Misión, junto a las series que se marcan.
+  const logic = read("src/lib/hst.ts");
+  assert.match(logic, /export function activityProgressOf\(/);
+  assert.match(logic, /currentFraction/);
+  const widget = read("src/components/ActivityWidget.tsx");
+  assert.match(widget, /export function ActivityRings\(/);
+  assert.match(widget, /pct=\{activity\.cycleFraction\}/);
+  assert.match(widget, /pct=\{activity\.weekFraction\}/);
+  assert.match(widget, /pct=\{activity\.levelFraction\}/);
+  const misionWeb = read("src/pages/MisionPage.tsx");
+  assert.match(misionWeb, /<ActivityRings state=\{state\} compact \/>/);
+  const swiftLogic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(swiftLogic, /static func activityProgress\(quest: QuestState/);
+  assert.match(swiftLogic, /currentFraction/);
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /struct ActivityRingsView: View/);
+  assert.match(glass, /fraction: activity\.cycleFraction/);
+  assert.match(glass, /fraction: activity\.weekFraction/);
+  assert.match(glass, /fraction: activity\.levelFraction/);
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /ActivityRingsView\(quest: quest\)/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
+  const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
+  assert.match(swiftTests, /anillosDeActividadPorSerieSinCompletar/);
+  const readme = read("README.md");
+  assert.match(readme, /cada serie marcada\s*mueve los anillos al instante/);
 });

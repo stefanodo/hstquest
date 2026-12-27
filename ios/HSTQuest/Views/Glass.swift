@@ -206,6 +206,86 @@ struct ActivityRing: View {
     }
 }
 
+/// Anillos de Actividad (ciclo, semana, nivel) en tiempo real:
+/// cada serie marcada en Misión los mueve al instante por la
+/// fracción de la sesión en curso, sin esperar a completarla.
+/// Se reutiliza en Mapa (grande, con gráfico) y en Misión
+/// (compacto, junto a las series que se están marcando).
+struct ActivityRingsView: View {
+    var quest: QuestState
+    var compact: Bool = false
+
+    private var activity: HSTLogic.ActivityProgress {
+        HSTLogic.activityProgress(quest: quest)
+    }
+
+    private var outer: CGFloat { compact ? 96 : 132 }
+    private var middle: CGFloat { compact ? 70 : 96 }
+    private var inner: CGFloat { compact ? 44 : 60 }
+    private var lineWidth: CGFloat { compact ? 10 : 13 }
+
+    private var cycleLabel: String {
+        if activity.doneSets > 0 {
+            return "sesiones del ciclo · \(activity.doneSets)/\(activity.totalSets) series"
+        }
+        return "sesiones del ciclo"
+    }
+
+    private var weekLabel: String {
+        activity.doneSets > 0 ? "esta semana · en curso" : "esta semana"
+    }
+
+    var body: some View {
+        HStack(spacing: 20) {
+            ZStack {
+                ActivityRing(
+                    fraction: activity.cycleFraction, color: .orange,
+                    diameter: outer, lineWidth: lineWidth
+                )
+                ActivityRing(
+                    fraction: activity.weekFraction, color: .pink,
+                    diameter: middle, lineWidth: lineWidth
+                )
+                ActivityRing(
+                    fraction: activity.levelFraction,
+                    color: Color(red: 0.18, green: 0.90, blue: 0.78),
+                    diameter: inner, lineWidth: lineWidth
+                )
+            }
+            VStack(alignment: .leading, spacing: compact ? 7 : 12) {
+                legend(
+                    color: .orange,
+                    value: "\(activity.completed)/\(activity.totalSessions)",
+                    label: cycleLabel
+                )
+                legend(
+                    color: .pink,
+                    value: "\(activity.thisWeek)/3",
+                    label: weekLabel
+                )
+                legend(
+                    color: Color(red: 0.18, green: 0.90, blue: 0.78),
+                    value: "Nv \(activity.level)",
+                    label: "\(activity.levelInto)/\(activity.levelNeed) XP"
+                )
+            }
+            Spacer()
+        }
+    }
+
+    private func legend(color: Color, value: String, label: String) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(color).frame(width: 10, height: 10)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value)
+                    .font(compact ? .subheadline.weight(.black) : .headline.weight(.black))
+                    .foregroundStyle(Color.hstPrimary)
+                Text(label).font(.caption).foregroundStyle(Color.hstPrimary(0.65))
+            }
+        }
+    }
+}
+
 /// Indicador discreto de guardado: ProgressView del sistema y
 /// «Guardando…» en una cápsula de cristal, mientras el guardado
 /// viaja al servidor y llega su confirmación. No bloquea toques

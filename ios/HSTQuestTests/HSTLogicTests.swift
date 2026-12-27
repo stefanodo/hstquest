@@ -76,6 +76,40 @@ struct HSTLogicTests {
         #expect(none.initials == "SD")
     }
 
+    @Test func anillosDeActividadPorSerieSinCompletar() {
+        // Cada «Hecha» mueve los tres anillos por la fracción de la
+        // sesión en curso, sin esperar a completarla y sin otorgar
+        // XP: espejo de activityProgressOf en la web.
+        let exercises = [
+            Exercise(id: "b", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5),
+            Exercise(id: "s", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90),
+        ]
+        let now = HSTLogic.parseDate("2026-12-27T12:00:00.000Z")!
+        var quest = QuestState(
+            profile: profile(), exercises: exercises,
+            progress: Progress(
+                current: 1,
+                completed: ["0": CompletedSession(date: "2026-12-21T10:00:00.000Z", xp: 100)],
+                checks: ["1": ["b": [true, false], "s": [true, false]]]
+            ),
+            xp: 100, weightLogs: [], phase: "training", regenStart: nil,
+            theme: "dark", createdAt: "2026-12-27T10:00:00.000Z"
+        )
+        let activity = HSTLogic.activityProgress(quest: quest, now: now)
+        #expect(activity.doneSets == 2)
+        #expect(activity.currentFraction == 0.5)
+        #expect(activity.cycleFraction == 1.5 / 18)
+        #expect(activity.weekFraction == 0.5)
+        #expect(activity.levelFraction == 0.5)
+        #expect(activity.level == 1)
+        // Sin doble conteo: sesión actual ya completada, fracción 0.
+        quest.progress.completed["1"] = CompletedSession(
+            date: "2026-12-23T10:00:00.000Z", xp: 100)
+        let done = HSTLogic.activityProgress(quest: quest, now: now)
+        #expect(done.currentFraction == 0)
+        #expect(done.cycleFraction == 2.0 / 18)
+    }
+
     @Test func medallasRachaYFormatoComoEnLaWeb() {
         #expect(HSTLogic.fmt(42.5) == "42,5")
         #expect(HSTLogic.fmt(42) == "42")

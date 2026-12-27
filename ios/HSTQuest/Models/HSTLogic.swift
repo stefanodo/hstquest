@@ -123,6 +123,80 @@ enum HSTLogic {
         }.count
     }
 
+    /// Progreso de los anillos de Actividad en tiempo real (espejo
+    /// de activityProgressOf en la web): cada serie marcada mueve
+    /// los anillos al instante, sin esperar a completar la sesión.
+    /// La sesión actual cuenta por la fracción de series hechas en
+    /// ciclo y semana, y su XP se anticipa en proporción en el
+    /// anillo de nivel con tope en el nivel actual: el XP real y el
+    /// nivel solo cambian al completar. Solo suma fracción la
+    /// sesión actual en entrenamiento y aún no completada, para no
+    /// contar dos veces una sesión cuyos checks siguen guardados.
+    /// Es presentación: no muta el estado ni toca el guardado.
+    struct ActivityProgress: Equatable {
+        var doneSets: Int
+        var totalSets: Int
+        var currentFraction: Double
+        var currentIdx: Int?
+        var completed: Int
+        var totalSessions: Int
+        var thisWeek: Int
+        var level: Int
+        var levelInto: Int
+        var levelNeed: Int
+        var cycleFraction: Double
+        var weekFraction: Double
+        var levelFraction: Double
+    }
+
+    static func activityProgress(quest: QuestState, now: Date = Date()) -> ActivityProgress {
+        let all = sessions(profile: quest.profile)
+        let completed = quest.progress.completed.count
+        let week = sessionsThisWeek(completed: quest.progress.completed, now: now)
+        let levelInfo = level(xp: quest.xp)
+        var current: Session?
+        if quest.phase == "training",
+           all.indices.contains(quest.progress.current),
+           quest.progress.completed[String(quest.progress.current)] == nil {
+            current = all[quest.progress.current]
+        }
+        let totalSets = quest.exercises.reduce(0) { $0 + max(0, $1.sets) }
+        var doneSets = 0
+        if let current {
+            let checks = quest.progress.checks[String(current.idx)] ?? [:]
+            for exercise in quest.exercises {
+                let marks = checks[exercise.id] ?? []
+                doneSets += marks.prefix(max(0, exercise.sets)).filter { $0 }.count
+            }
+        }
+        let currentFraction: Double = totalSets > 0
+            ? min(1, Double(doneSets) / Double(totalSets)) : 0
+        let cycleFraction: Double = all.isEmpty
+            ? 0 : min(1, max(0, (Double(completed) + currentFraction) / Double(all.count)))
+        let weekFraction: Double = min(1, max(0, (Double(week) + currentFraction) / 3))
+        let pendingXP: Double = current.map { Double(xp(for: $0)) } ?? 0
+        let levelFraction: Double = min(
+            1,
+            max(0, (Double(levelInfo.into) + currentFraction * pendingXP)
+                / Double(max(1, levelInfo.need)))
+        )
+        return ActivityProgress(
+            doneSets: doneSets,
+            totalSets: totalSets,
+            currentFraction: currentFraction,
+            currentIdx: current?.idx,
+            completed: completed,
+            totalSessions: all.count,
+            thisWeek: week,
+            level: levelInfo.level,
+            levelInto: levelInfo.into,
+            levelNeed: levelInfo.need,
+            cycleFraction: cycleFraction,
+            weekFraction: weekFraction,
+            levelFraction: levelFraction
+        )
+    }
+
     struct Medal: Equatable, Identifiable {
         var name: String
         var desc: String

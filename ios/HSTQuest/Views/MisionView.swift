@@ -128,6 +128,14 @@ struct MissionContentView: View {
             Text("\(doneSets) de \(totalSets) series hechas")
                 .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.65))
         }
+        // Anillos de Actividad en tiempo real: cada «Hecha» los
+        // mueve al instante, sin esperar a completar la sesión.
+        GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Eyebrow(text: "Actividad")
+                ActivityRingsView(quest: quest, compact: true)
+            }
+        }
         ForEach(quest.exercises) { exercise in
             ExerciseMissionCard(
                 exercise: exercise,

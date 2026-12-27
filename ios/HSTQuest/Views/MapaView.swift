@@ -68,34 +68,10 @@ struct MapaView: View {
     }
 
     private func activityCard(quest: QuestState) -> some View {
-        let total = max(app.sessions.count, 1)
-        let done = quest.progress.completed.count
-        let thisWeek = HSTLogic.sessionsThisWeek(completed: quest.progress.completed)
-        let levelFraction = Double(app.levelInfo.into) / Double(max(app.levelInfo.need, 1))
-        return GlassCard {
+        GlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 Eyebrow(text: "Actividad")
-                HStack(spacing: 20) {
-                    ZStack {
-                        ActivityRing(fraction: Double(done) / Double(total), color: .orange, diameter: 132)
-                        ActivityRing(fraction: Double(thisWeek) / 3, color: .pink, diameter: 96)
-                        ActivityRing(
-                            fraction: levelFraction,
-                            color: Color(red: 0.18, green: 0.90, blue: 0.78),
-                            diameter: 60
-                        )
-                    }
-                    VStack(alignment: .leading, spacing: 12) {
-                        legend(color: .orange, value: "\(done)/\(total)", label: "sesiones del ciclo")
-                        legend(color: .pink, value: "\(thisWeek)/3", label: "esta semana")
-                        legend(
-                            color: Color(red: 0.18, green: 0.90, blue: 0.78),
-                            value: "Nv \(app.levelInfo.level)",
-                            label: "\(app.levelInfo.into)/\(app.levelInfo.need) XP"
-                        )
-                    }
-                    Spacer()
-                }
+                ActivityRingsView(quest: quest)
                 Picker("Gráfico", selection: $chart) {
                     Text("Semana").tag("semana")
                     Text("Ciclo").tag("ciclo")
@@ -103,16 +79,6 @@ struct MapaView: View {
                 }
                 .pickerStyle(.segmented)
                 chartView(quest: quest)
-            }
-        }
-    }
-
-    private func legend(color: Color, value: String, label: String) -> some View {
-        HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 10, height: 10)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value).font(.headline.weight(.black)).foregroundStyle(Color.hstPrimary)
-                Text(label).font(.caption).foregroundStyle(Color.hstPrimary(0.65))
             }
         }
     }
@@ -136,7 +102,7 @@ struct MapaView: View {
             }
         } else if chart == "ciclo" {
             bars(
-                values: app.sessions.map { quest.progress.completed[String($0.idx)] != nil ? 1 : 0 },
+                values: cycleValues(quest: quest),
                 labels: app.sessions.map { $0.isBoss ? "RM" : "\($0.step + 1)" },
                 normalizeFromMin: false
             )
@@ -152,10 +118,28 @@ struct MapaView: View {
             }
             let letters = ["D", "L", "M", "X", "J", "V", "S"]
             bars(
-                values: counts.map(Double.init),
+                values: weekValues(counts: counts, quest: quest),
                 labels: days.map { letters[Calendar.current.component(.weekday, from: $0) - 1] },
                 normalizeFromMin: false
             )
+        }
+    }
+
+    /// Barras del ciclo: completada entera y la sesión en curso por
+    /// su fracción de series, para que se mueva con cada «Hecha».
+    private func cycleValues(quest: QuestState) -> [Double] {
+        let activity = HSTLogic.activityProgress(quest: quest)
+        return app.sessions.map { session in
+            if quest.progress.completed[String(session.idx)] != nil { return 1 }
+            return session.idx == activity.currentIdx ? activity.currentFraction : 0
+        }
+    }
+
+    /// Barras de la semana: hoy suma la fracción de la sesión en curso.
+    private func weekValues(counts: [Int], quest: QuestState) -> [Double] {
+        let activity = HSTLogic.activityProgress(quest: quest)
+        return counts.enumerated().map { index, count in
+            Double(count) + (index == counts.count - 1 ? activity.currentFraction : 0)
         }
     }
 

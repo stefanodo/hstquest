@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 244 tests con umbrales de
+Docker, despliegue continuo y una suite de 247 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -65,7 +65,11 @@ sueltas:
   completar cada sesión.
 - **Widget «Actividad»** estilo Salud de Apple: tres anillos animados
   (ciclo, semana y nivel/XP) y gráfico animado Semana · Ciclo · Peso,
-  calculado desde las sesiones y registros reales.
+  calculado desde las sesiones y registros reales. En tiempo real:
+  cada serie marcada mueve los anillos al instante por la fracción
+  de la sesión en curso (también en Misión, en compacto junto a las
+  series), sin esperar a completar la sesión; el XP real y el nivel
+  solo cambian al completar, como siempre.
 - **Héroe**: nivel, medallas, historial y registro manual de peso corporal
   con su curva; foto del héroe propia o la de tu cuenta de Google.
 - **Fotos de progreso de cuerpo completo**: al completar cada sesión, la
@@ -103,7 +107,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 244 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 247 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -346,7 +350,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (244 tests) |
+| `npm test` | Suite completa de Vitest (247 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -355,7 +359,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 244 tests
+npm test           # 247 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -365,7 +369,7 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**92,72 % de líneas y 95,36 % de funciones** en el conjunto medido; la lógica
+**92,85 % de líneas y 95,45 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
 stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
@@ -487,7 +491,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                244 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                247 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -505,9 +509,11 @@ La versión iOS es **SwiftUI nativa** (`ios/HSTQuest.xcodeproj`), con el
 `GlassEffectContainer`, botones `.glass` y `.glassProminent`, TabView y
 toolbar del sistema— y las capacidades de Apple, en vez de una web
 envuelta. Paridad con la web: login; Mapa con foto de perfil, racha,
-widget Actividad (anillos ciclo/semana/nivel y gráfico Semana · Ciclo ·
-Peso) y sendero de sesiones con jefes RM; Misión con kilos exactos,
-series marcables y completar solo con todas las series hechas; Héroe
+widget Actividad (anillos ciclo/semana/nivel en tiempo real por
+serie marcada y gráfico Semana · Ciclo · Peso) y sendero de sesiones
+con jefes RM; Misión con kilos exactos, anillos de Actividad
+compactos que se mueven con cada «Hecha», series marcables y
+completar solo con todas las series hechas; Héroe
 con foto grande, nivel y XP, estadísticas, medallas, archivo
 fotográfico con la primera foto fija y peso corporal con curva,
 registro e historial; Ajustes con cuenta, ciclo y ejercicios con sus

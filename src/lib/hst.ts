@@ -273,3 +273,88 @@ export function medalsFor(
     { name: "Renacido", desc: "Empieza un segundo ciclo tras regenerar", got: !!profile && profile.cycle >= 2 },
   ];
 }
+
+export interface ActivityProgress {
+  /** Series marcadas de la sesión actual y total de esa sesión. */
+  doneSets: number;
+  totalSets: number;
+  /** Fracción de la sesión actual ya marcada (0–1). */
+  currentFraction: number;
+  currentIdx: number | null;
+  completed: number;
+  totalSessions: number;
+  thisWeek: number;
+  level: { level: number; into: number; need: number; pct: number };
+  /** Fracciones 0–1 de los tres anillos de Actividad. */
+  cycleFraction: number;
+  weekFraction: number;
+  levelFraction: number;
+}
+
+/**
+ * Progreso de los anillos de Actividad en tiempo real: cada serie
+ * marcada («Hecha») mueve los anillos al instante, sin esperar a
+ * completar la sesión. La sesión actual cuenta por la fracción de
+ * series hechas en los anillos de ciclo y semana, y su XP se
+ * anticipa en proporción en el anillo de nivel (tope en el nivel
+ * actual: el XP real y el nivel solo cambian al completar, como
+ * siempre). Solo la sesión actual en fase de entrenamiento suma
+ * fracción: una sesión ya completada cuenta entera una sola vez,
+ * aunque sus checks sigan guardados, y en regeneración no hay
+ * fracción que anticipar. Es cálculo de presentación: no muta el
+ * estado, no otorga XP y no toca el guardado.
+ */
+export function activityProgressOf(
+  state: {
+    profile: Profile;
+    exercises: Exercise[];
+    progress: {
+      current: number;
+      completed: CompletedMap;
+      // El DTO admite nulls de clientes antiguos; solo true cuenta.
+      checks: Record<string, Record<string, (boolean | null)[]>>;
+    };
+    xp: number;
+    phase: string;
+  },
+  now: Date = new Date()
+): ActivityProgress {
+  const sessions = sessionsOf(state.profile);
+  const completed = Object.keys(state.progress.completed).length;
+  const wk = weekKey(now);
+  const thisWeek = Object.values(state.progress.completed).filter(
+    (c) => weekKey(c.date) === wk
+  ).length;
+  const level = levelOf(state.xp);
+  const current =
+    state.phase === "training" ? sessions[state.progress.current] : undefined;
+  const inProgress = current && !state.progress.completed[current.idx] ? current : undefined;
+  const totalSets = state.exercises.reduce((acc, e) => acc + Math.max(0, e.sets), 0);
+  const checks = inProgress ? state.progress.checks[inProgress.idx] || {} : {};
+  const doneSets = inProgress
+    ? state.exercises.reduce(
+        (acc, e) =>
+          acc + (checks[e.id] || []).slice(0, Math.max(0, e.sets)).filter(Boolean).length,
+        0
+      )
+    : 0;
+  const currentFraction = totalSets > 0 ? Math.min(1, doneSets / totalSets) : 0;
+  const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+  return {
+    doneSets,
+    totalSets,
+    currentFraction,
+    currentIdx: inProgress ? inProgress.idx : null,
+    completed,
+    totalSessions: sessions.length,
+    thisWeek,
+    level,
+    cycleFraction: sessions.length
+      ? clamp01((completed + currentFraction) / sessions.length)
+      : 0,
+    weekFraction: clamp01((thisWeek + currentFraction) / 3),
+    levelFraction: clamp01(
+      (level.into + currentFraction * xpForSession(inProgress)) / Math.max(1, level.need)
+    ),
+  };
+}

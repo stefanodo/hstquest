@@ -11,6 +11,18 @@ correcciones, respectivamente.
 
 ### Mejorado
 
+- **Anillos de Actividad en tiempo real por serie, en iOS y en la
+  web** (`develop`): el círculo de Actividad solo actualizaba al
+  terminar la sesión. Ahora cada «Hecha» en Misión mueve los tres
+  anillos al instante por la fracción de la sesión en curso
+  (ciclo, semana y XP anticipado en proporción con tope en el
+  nivel actual), también visibles en Misión en compacto junto a
+  las series, y las barras de Semana/Ciclo suman esa fracción.
+  Cálculo de presentación en la lógica pura de ambas plataformas
+  (`activityProgressOf` / `HSTLogic.activityProgress`): no otorga
+  XP, no cuenta dos veces una sesión completada y no toca el
+  guardado fiable. Suite web en **247 tests**.
+
 - **Icono iOS claro predeterminado y oscuro según el sistema**
   (`develop`): el icono era el diseño oscuro por defecto y no
   reflejaba el modo del iPhone. Ahora la variante clara es la

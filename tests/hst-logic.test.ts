@@ -388,3 +388,98 @@ test("el ciclo completo con negativas exige las 24 sesiones", () => {
   assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(18), 0), "Ciclo completo"), false);
   assert.equal(got(HST.medalsFor(fullNeg, completedUpTo(24), 0), "Ciclo completo"), true);
 });
+
+/* ---------- Anillos de Actividad en tiempo real ---------- */
+
+test("activityProgressOf: cada serie marcada mueve los tres anillos sin completar", () => {
+  const now = new Date(2026, 11, 27, 12);
+  const base = {
+    profile: { ...full, name: "Héroe" },
+    exercises: [bench, squat],
+    xp: 100,
+    phase: "training",
+    progress: {
+      current: 1,
+      completed: { 0: { date: new Date(2026, 11, 21, 10).toISOString(), xp: 100 } },
+      checks: { 1: { b: [true, false], s: [true, false] } },
+    },
+  };
+  const activity = HST.activityProgressOf(base, now);
+  assert.equal(activity.doneSets, 2);
+  assert.equal(activity.totalSets, 4);
+  assert.equal(activity.currentFraction, 0.5);
+  assert.equal(activity.currentIdx, 1);
+  // Ciclo: 1 sesión entera + media en curso, sobre 18.
+  assert.equal(activity.cycleFraction, 1.5 / 18);
+  // Semana: 1 completada esta semana + media en curso, sobre 3.
+  assert.equal(activity.weekFraction, 1.5 / 3);
+  // Nivel: 100 XP reales + media sesión anticipada (50), sobre 300.
+  assert.equal(activity.levelFraction, 150 / 300);
+  assert.equal(activity.level.level, 1);
+  // Una serie más mueve los tres anillos; desmarcar los devuelve.
+  const more = HST.activityProgressOf(
+    { ...base, progress: { ...base.progress, checks: { 1: { b: [true, true], s: [true, false] } } } },
+    now
+  );
+  assert.ok(more.cycleFraction > activity.cycleFraction);
+  assert.ok(more.weekFraction > activity.weekFraction);
+  assert.ok(more.levelFraction > activity.levelFraction);
+  const none = HST.activityProgressOf(
+    { ...base, progress: { ...base.progress, checks: {} } },
+    now
+  );
+  assert.equal(none.currentFraction, 0);
+  assert.equal(none.cycleFraction, 1 / 18);
+});
+
+test("activityProgressOf: sin doble conteo ni fracción en regeneración", () => {
+  const now = new Date(2026, 11, 27, 12);
+  const completed = {
+    0: { date: new Date(2026, 11, 21, 10).toISOString(), xp: 100 },
+    1: { date: new Date(2026, 11, 23, 10).toISOString(), xp: 100 },
+  };
+  // La sesión actual ya completada cuenta entera una sola vez,
+  // aunque sus checks sigan guardados.
+  const done = HST.activityProgressOf(
+    {
+      profile: { ...full, name: "Héroe" },
+      exercises: [bench, squat],
+      xp: 200,
+      phase: "training",
+      progress: { current: 1, completed, checks: { 1: { b: [true, true], s: [true, true] } } },
+    },
+    now
+  );
+  assert.equal(done.currentFraction, 0);
+  assert.equal(done.currentIdx, null);
+  assert.equal(done.cycleFraction, 2 / 18);
+  // En regeneración no hay fracción que anticipar.
+  const regen = HST.activityProgressOf(
+    {
+      profile: { ...full, name: "Héroe" },
+      exercises: [bench, squat],
+      xp: 200,
+      phase: "regen",
+      progress: { current: 2, completed, checks: { 2: { b: [true, true] } } },
+    },
+    now
+  );
+  assert.equal(regen.currentFraction, 0);
+  // Checks de más (ejercicio editado) se recortan a las series reales.
+  const capped = HST.activityProgressOf(
+    {
+      profile: { ...full, name: "Héroe" },
+      exercises: [bench, squat],
+      xp: 0,
+      phase: "training",
+      progress: {
+        current: 0,
+        completed: {},
+        checks: { 0: { b: [true, true, true], s: [true, true], otro: [true] } },
+      },
+    },
+    now
+  );
+  assert.equal(capped.doneSets, 4);
+  assert.equal(capped.currentFraction, 1);
+});
