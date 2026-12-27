@@ -40,7 +40,7 @@ export const QuestStateDto = z.object({
     current: z.number().int().min(0).max(100),
     completed: z.record(
       z.string().regex(/^\d+$/),
-      z.object({ date: z.string().datetime(), xp: z.number().int().min(0).max(10000) })
+      z.object({ date: z.iso.datetime(), xp: z.number().int().min(0).max(10000) })
     ),
     // Lector tolerante: clientes antiguos enviaban null en las series no
     // marcadas ([null, null, true]); se normaliza a false en vez de 400.
@@ -55,12 +55,12 @@ export const QuestStateDto = z.object({
   }),
   xp: z.number().int().min(0).max(10_000_000),
   weightLogs: z
-    .array(z.object({ date: z.string().datetime(), kg: z.number().positive().max(500) }))
+    .array(z.object({ date: z.iso.datetime(), kg: z.number().positive().max(500) }))
     .max(5000),
   phase: z.enum(["training", "regen"]),
-  regenStart: z.string().datetime().nullable(),
+  regenStart: z.iso.datetime().nullable(),
   theme: z.enum(["auto", "light", "dark"]),
-  createdAt: z.string().datetime(),
+  createdAt: z.iso.datetime(),
 });
 export type QuestStateDto = z.infer<typeof QuestStateDto>;
 
@@ -85,7 +85,7 @@ export const AvatarDto = z.object({
   width: z.number().int(),
   height: z.number().int(),
   size: z.number().int(),
-  updatedAt: z.string().datetime(),
+  updatedAt: z.iso.datetime(),
 });
 export type AvatarDto = z.infer<typeof AvatarDto>;
 

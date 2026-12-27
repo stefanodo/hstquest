@@ -15,7 +15,7 @@ const ErrorDto = registry.register(
   z.object({
     error: z.object({
       code: z.string().openapi({ example: "VALIDATION_ERROR" }),
-      message: z.string().openapi({ example: "profile.decond: Number must be less than or equal to 14" }),
+      message: z.string().openapi({ example: "profile.decond: Too big: expected number to be <=14" }),
     }),
   })
 );
@@ -52,7 +52,7 @@ registry.registerComponent("securitySchemes", "sessionCookie", {
   description: "JWT de sesión (HS256) en cookie httpOnly, emitido al entrar con Google o en modo demo.",
 });
 
-const json = (schema: z.ZodTypeAny) => ({ content: { "application/json": { schema } } });
+const json = (schema: z.ZodType) => ({ content: { "application/json": { schema } } });
 const errors = {
   400: { description: "DTO de entrada no válido", ...json(ErrorDto) },
   401: { description: "Sin sesión o sesión caducada", ...json(ErrorDto) },

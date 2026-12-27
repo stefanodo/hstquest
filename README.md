@@ -16,12 +16,12 @@ con +2,5 kg en tren superior / +5 kg en tren inferior. XP, niveles, medallas, ra
 | Estado frontend | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio con `computed` y reacciones; hooks propios (`useLocalStorage`, `useMediaQuery`, `useOnlineStatus`, `useDebouncedCallback`) |
 | Rutas | **React Router**: páginas por ruta con **lazy loading** (`React.lazy` + `Suspense`, bundle dividido por ruta), rutas protegidas y menú de navegación como componente |
 | Componentes | **Radix UI** (primitivas accesibles): Toast para notificaciones flotantes, Dialog para la hoja de sesión y la celebración, Switch y Slider en la configuración. Animaciones con **CSS puro** (`translate3d` + opacity, easing suave, `prefers-reduced-motion`): sin librería de animación, el centrado de la hoja vive fuera de `transform` para que la entrada no salte |
-| Backend | Node + Express + TypeScript, endpoints REST con **DTOs validados con Zod** |
+| Backend | Node + Express + TypeScript, endpoints REST con **DTOs validados con Zod 4** |
 | Documentación API | **Swagger / OpenAPI 3** generado desde los DTOs (`/api/docs`, `/api/openapi.json`) |
 | Tipos frontend | Generados desde OpenAPI con **openapi-typescript** (`npm run generate:api`) |
 | Auth | Google Identity Services (verificación del ID token contra el JWKS de Google) + sesión propia JWT HS256 en cookie httpOnly; modo demo etiquetado mientras no haya Client ID |
 | Foto del héroe | Subida securizada y optimizada: recorte cuadrado y compresión en el navegador, validación por **magic bytes** y re-codificación a **WebP 512×512 sin EXIF** con **sharp** en el servidor, guardada en privado por cuenta |
-| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 148 tests, cobertura medida con umbrales ≥80% |
+| Tests | **Vitest** + `@vitest/coverage-v8` + Testing Library, 150 tests, cobertura medida con umbrales ≥80% |
 | Persistencia | **Vercel Blob** privado en producción (gratuito en Hobby), archivo JSON en Docker, memoria en local |
 | Despliegue | Vercel (frontend estático + funciones serverless `api/`) y Docker (imagen única) |
 
@@ -47,7 +47,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                Lógica HST (46) + API/DTO/auth/Swagger (15) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6) + foto del héroe servidor (11) + foto del héroe cliente (10) + login Google (5) + .gitignore (3)
+tests/                Lógica HST (46) + API/DTO/auth/Swagger (17) + repositorio Blob (5) + switch de negativas (4) + stores MobX (25) + hooks (9) + rutas y menú (9) + hoja de sesión (6) + foto del héroe servidor (11) + foto del héroe cliente (10) + login Google (5) + .gitignore (3)
 scripts/              write-openapi.ts (paso 1 del codegen)
 openapi.json          Especificación generada (versionada)
 Dockerfile            Imagen única frontend + backend
@@ -140,7 +140,7 @@ Si cambias un DTO en el backend, ejecuta `npm run generate:api` y el frontend qu
 Errores siempre con el mismo formato y código HTTP correcto:
 
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "profile.decond: Number must be less than or equal to 14" } }
+{ "error": { "code": "VALIDATION_ERROR", "message": "profile.decond: Too big: expected number to be <=14" } }
 ```
 
 El cliente muestra esos errores (y los éxitos) como **notificaciones flotantes** (toasts Radix).
@@ -208,7 +208,7 @@ docker compose up --build
 ## Tests y cobertura
 
 ```bash
-npm test           # 148 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas + foto del héroe
+npm test           # 150 tests: lógica HST + API + repositorio + componentes + stores MobX + hooks + rutas + foto del héroe
 npm run coverage   # cobertura Vitest (v8) con umbrales ≥80%
 ```
 

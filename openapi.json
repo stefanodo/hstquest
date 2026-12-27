@@ -33,7 +33,7 @@
               },
               "message": {
                 "type": "string",
-                "example": "profile.decond: Number must be less than or equal to 14"
+                "example": "profile.decond: Too big: expected number to be <=14"
               }
             },
             "required": [

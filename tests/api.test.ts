@@ -117,6 +117,50 @@ test("estado con DTO inválido (decond fuera de 9–14) devuelve 400 uniforme", 
   assert.match(body.error.message, /decond/);
 });
 
+test("regresión Zod 4: array sobredimensionado se rechaza con 400 sin acumular issues", async () => {
+  // GHSA-mrhx-c7xc-m3w5 (zod 3): validar colecciones grandes sin tope
+  // acumulaba un issue por elemento y agotaba la memoria. Con Zod 4 y los
+  // topes de los DTOs, el rechazo es un único 400 acotado.
+  const cookie = await demoCookie("Sobredimensionado");
+  const huge = structuredClone(validState) as typeof validState & {
+    weightLogs: { date: string; kg: number }[];
+  };
+  huge.weightLogs = Array.from({ length: 5001 }, () => ({
+    date: new Date().toISOString(),
+    kg: 80,
+  }));
+  const res = await fetch(`${base}/api/state`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", cookie },
+    body: JSON.stringify(huge),
+  });
+  const body = await res.json();
+  assert.equal(res.status, 400);
+  assert.equal(body.error.code, "VALIDATION_ERROR");
+  assert.match(body.error.message, /weightLogs/);
+});
+
+test("regresión Zod 4: 10.000 ejercicios inválidos no disparan los issues", () => {
+  const huge = {
+    ...validState,
+    exercises: Array.from({ length: 10_000 }, () => ({
+      id: "",
+      name: "",
+      group: "upper",
+      sets: 99,
+      rm15: -1,
+      rm10: -1,
+      rm5: -1,
+    })),
+  };
+  const result = QuestStateDto.safeParse(huge);
+  assert.equal(result.success, false);
+  if (!result.success) {
+    // El tope .max(30) corta en seco: un puñado de issues, no decenas de miles.
+    assert.ok(result.error.issues.length <= 5, `issues: ${result.error.issues.length}`);
+  }
+});
+
 test("checks con nulls de clientes antiguos se normalizan a false, no 400", async () => {
   // Regresión: un cliente antiguo enviaba [null, null, true] al marcar la
   // serie 3 sin las anteriores y el DTO respondía «expected boolean,

@@ -777,7 +777,7 @@ export interface components {
             error: {
                 /** @example VALIDATION_ERROR */
                 code: string;
-                /** @example profile.decond: Number must be less than or equal to 14 */
+                /** @example profile.decond: Too big: expected number to be <=14 */
                 message: string;
             };
         };
