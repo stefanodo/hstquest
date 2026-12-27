@@ -37,9 +37,9 @@ describe("flujo de ramas documentado (develop / feature / release / hotfix)", ()
     expect(contributing).toContain("Versionado Semántico");
   });
 
-  test("CHANGELOG [Unreleased] registra el cambio de proceso", () => {
+  test("CHANGELOG registra en la release el cambio de proceso", () => {
     const unreleased = changelog.split("## [1.0.0]")[0];
-    expect(unreleased).toContain("Flujo de ramas tipo GitFlow");
+    expect(unreleased).toContain("Flujo de ramas");
     expect(unreleased).toContain("`develop`");
     expect(unreleased).toContain("`release/x.y.z`");
   });

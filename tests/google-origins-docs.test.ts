@@ -28,7 +28,7 @@ describe("orígenes de Google autorizados para producción y Preview", () => {
     expect(contributing).toContain("origin_mismatch");
   });
 
-  test("CHANGELOG [Unreleased] registra la corrección documental", () => {
+  test("CHANGELOG registra en la release la corrección documental", () => {
     const unreleased = changelog.split("## [1.0.0]")[0];
     expect(unreleased).toContain("origin_mismatch");
     expect(unreleased).toContain(PREVIEW_ORIGIN);
