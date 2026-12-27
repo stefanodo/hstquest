@@ -38,6 +38,9 @@ function sign(payload: Record<string, unknown>): string {
 export interface SessionPayload {
   sub: string;
   provider: "google" | "demo";
+  name: string;
+  email: string | null;
+  picture: string | null;
   exp: number;
 }
 
@@ -57,9 +60,14 @@ export function verifySession(token: string): SessionPayload | null {
 }
 
 export function setSessionCookie(res: Response, user: UserDto): void {
+  // La sesión lleva el perfil: en serverless cada función puede ser una
+  // instancia distinta, así /api/auth/me no depende de memoria compartida.
   const token = sign({
     sub: user.id,
     provider: user.provider,
+    name: user.name,
+    email: user.email,
+    picture: user.picture,
     exp: Math.floor(Date.now() / 1000) + MAX_AGE_S,
   });
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";

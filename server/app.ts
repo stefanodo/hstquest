@@ -87,8 +87,10 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     "/auth/me",
     requireAuth,
     wrap(async (req, res) => {
-      const user = await repo.getUser(req.session!.sub);
-      if (!user) throw unauthorized();
+      const s = req.session!;
+      const user =
+        (await repo.getUser(s.sub)) ??
+        ({ id: s.sub, name: s.name, email: s.email, picture: s.picture, provider: s.provider } as UserDto);
       res.json({ user });
     })
   );
