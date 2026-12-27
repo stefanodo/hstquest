@@ -9,6 +9,7 @@ struct MapaView: View {
     @State private var chart = "semana"
     @State private var chartAnimated = false
     @State private var selectedSession: HSTLogic.Session?
+    @State private var sessionDetent: PresentationDetent = .large
     @State private var confirmEarlyCycle = false
 
     var body: some View {
@@ -263,7 +264,10 @@ struct MapaView: View {
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
                     ForEach(sessions) { session in
-                        Button { selectedSession = session } label: {
+                        Button {
+                            sessionDetent = .large
+                            selectedSession = session
+                        } label: {
                             sessionRow(session: session, quest: quest)
                         }
                         .buttonStyle(.plain)
@@ -368,8 +372,13 @@ struct MapaView: View {
                     }
                 }
                 .padding(20)
+                .padding(.top, 8)
             }
         }
-        .presentationDetents([.large])
+        // Asa de arrastre del sistema: la rayita arriba avisa de que
+        // la hoja se cierra arrastrando hacia abajo. Abre en grande
+        // y puede bajarse al detent medio antes de cerrarse.
+        .presentationDetents([.medium, .large], selection: $sessionDetent)
+        .presentationDragIndicator(.visible)
     }
 }

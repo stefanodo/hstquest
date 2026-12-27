@@ -688,7 +688,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /242 tests/);
+  assert.match(readme, /243 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -728,4 +728,45 @@ test("encuadre de foto de perfil en iOS como en la web", () => {
   const readme = read("README.md");
   assert.match(readme, /diálogo \*\*«Encuadra tu foto»\*\*/);
   assert.match(readme, /recorte cuadrado con arrastre para mover, pinza y slider/);
+});
+
+test("asa de arrastre del sistema en todas las hojas iOS", () => {
+  // Stefano: en la ventana emergente de detalle de sesión faltaba
+  // el diseño recomendado de SwiftUI, la rayita arriba, para saber
+  // que se puede arrastrar con el dedo hacia abajo para cerrar.
+  // Todas las hojas que se cierran arrastrando llevan el asa del
+  // sistema con sus detents; el visor de fotos es a pantalla
+  // completa con su botón de cerrar y no es una hoja.
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /\.sheet\(item: \$selectedSession\)/);
+  assert.match(
+    mapa,
+    /\.presentationDetents\(\[\.medium, \.large\], selection: \$sessionDetent\)\s*\.presentationDragIndicator\(\.visible\)/,
+  );
+  // Abre en grande, como antes, y puede bajarse al medio.
+  assert.match(mapa, /@State private var sessionDetent: PresentationDetent = \.large/);
+  assert.match(mapa, /sessionDetent = \.large\s*selectedSession = session/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /\.sheet\(item: \$celebration\)/);
+  assert.match(
+    mision,
+    /\.presentationDetents\(\[\.medium, \.large\]\)\s*\.presentationDragIndicator\(\.visible\)/,
+  );
+  const crop = read("ios/HSTQuest/Views/AvatarCropView.swift");
+  assert.match(
+    crop,
+    /\.presentationDetents\(\[\.large\]\)\s*\.presentationDragIndicator\(\.visible\)/,
+  );
+  // Ninguna hoja sin asa: tres hojas, tres asas.
+  const views = ["MapaView", "MisionView", "HeroeView", "AvatarCropView"]
+    .map((name) => read(`ios/HSTQuest/Views/${name}.swift`))
+    .join("\n");
+  assert.equal(views.match(/\.sheet\(/g)?.length, 3);
+  assert.equal(
+    views.match(/\.presentationDragIndicator\(\.visible\)/g)?.length,
+    3,
+  );
+  const readme = read("README.md");
+  assert.match(readme, /\*\*asa de arrastre del sistema\*\*/);
+  assert.match(readme, /detalle de sesión\s*en Mapa \(detents medio y grande, abre en grande\)/);
 });

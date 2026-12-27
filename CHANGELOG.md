@@ -11,6 +11,17 @@ correcciones, respectivamente.
 
 ### Mejorado
 
+- **Asa de arrastre en las hojas iOS** (`develop`): la ventana
+  emergente de detalle de sesión no llevaba el diseño recomendado
+  de SwiftUI, la rayita arriba que avisa de que se puede arrastrar
+  con el dedo hacia abajo para cerrar. Ahora todas las hojas que
+  se cierran arrastrando llevan el asa del sistema
+  (`presentationDragIndicator(.visible)`): detalle de sesión en
+  Mapa, con detents medio y grande abriendo en grande; celebración
+  al completar la sesión, con su foto de progreso, en medio y
+  grande; y «Encuadra tu foto», que ya la llevaba, en grande.
+  Suite web en **243 tests**.
+
 - **Auditoría SwiftUI y optimización iOS** (`develop`): confirmado con
   evidencia que la interfaz es SwiftUI nativa con Liquid Glass del
   sistema (TabView, NavigationStack, Picker, Toggle, Slider,
