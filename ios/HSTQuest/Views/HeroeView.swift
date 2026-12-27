@@ -25,6 +25,12 @@ struct HeroeView: View {
                         medalsSection
                         progressPhotos
                         weightSection
+                            .task {
+                                await app.health.refreshLatestWeight()
+                                if weightText.isEmpty, let kg = app.health.latestWeightKg {
+                                    weightText = HSTLogic.fmt(kg)
+                                }
+                            }
                     }
                     .padding(20)
                     .padding(.bottom, 24)
@@ -266,7 +272,7 @@ struct HeroeView: View {
 
     private var weightSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHead(title: "Peso corporal", tag: "Manual")
+            SectionHead(title: "Peso corporal", tag: app.health.isConnected ? "Apple Health" : "Manual")
             GlassCard {
                 VStack(alignment: .leading, spacing: 14) {
                     if let last = app.quest?.weightLogs.last {
@@ -329,8 +335,13 @@ struct HeroeView: View {
                         .buttonStyle(.glass)
                         .controlSize(.large)
                     }
-                    Text("Apple Health se conectará en esta versión nativa para peso y entrenamiento.")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                    if app.health.isConnected, let kg = app.health.latestWeightKg {
+                        Text("Último peso en Apple Health: \(HSTLogic.fmt(kg)) kg, precargado en el campo. Al registrar, también se guarda en Salud.")
+                            .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                    } else if app.health.isAvailable {
+                        Text("Conecta Apple Health en Ajustes para precargar tu peso y guardar peso y entrenamientos en Salud.")
+                            .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                    }
                 }
             }
         }

@@ -162,7 +162,7 @@ test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.
   // Info.plist fuera de Copy Bundle Resources: el grupo sincronizado lo
   // incluía como recurso pese a ser el INFOPLIST_FILE del target.
   assert.match(pbx, /PBXFileSystemSynchronizedBuildFileExceptionSet/);
-  assert.match(pbx, /membershipExceptions = \(\s*Info\.plist,\s*\);/);
+  assert.match(pbx, /membershipExceptions = \(\s*HSTQuest\.entitlements,\s*Info\.plist,\s*\);/);
   assert.match(pbx, /INFOPLIST_FILE = HSTQuest\/Info\.plist;/);
   // La firma no se versiona: DEVELOPMENT_TEAM vacío a propósito, cada
   // Mac elige su Personal Team (paso exacto en el README).

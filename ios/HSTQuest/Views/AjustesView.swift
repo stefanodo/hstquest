@@ -326,22 +326,61 @@ struct AjustesView: View {
         }
     }
 
+    /// Apple Health: estado, conectar y desconectar. El permiso del
+    /// sistema se pide solo al tocar Conectar; si se deniega, la app
+    /// sigue con el registro manual. Nada de salud sale del iPhone.
     private var healthCard: some View {
         GlassCard {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle().fill(.pink.opacity(0.85))
-                    Image(systemName: "heart.fill").foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().fill(.pink.opacity(0.85))
+                        Image(systemName: "heart.fill").foregroundStyle(.white)
+                    }
+                    .frame(width: 48, height: 48)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Apple Health").font(.headline.weight(.bold)).foregroundStyle(.white)
+                        Text(app.health.statusText)
+                            .font(.subheadline).foregroundStyle(.white.opacity(0.72))
+                    }
+                    Spacer()
+                    TagPill(text: app.health.isConnected ? "Conectado" : "Sin conectar")
                 }
-                .frame(width: 48, height: 48)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Apple Health").font(.headline.weight(.bold)).foregroundStyle(.white)
-                    Text(app.health.isAvailable
-                        ? "Disponible en este iPhone. Se activará para peso y entrenamiento."
-                        : "No disponible en este dispositivo.")
+                if app.health.isConnected, let kg = app.health.latestWeightKg {
+                    Text("Último peso en Salud: \(HSTLogic.fmt(kg)) kg. Al completar una sesión se guarda el entrenamiento en Salud.")
                         .font(.subheadline).foregroundStyle(.white.opacity(0.72))
                 }
-                Spacer()
+                Text("Solo peso corporal y entrenamiento, solo en tu iPhone: sin publicidad, sin minería de datos y sin enviar datos de salud a ningún servidor.")
+                    .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                if app.health.isAvailable {
+                    if app.health.isConnected {
+                        Button {
+                            app.health.disconnect()
+                        } label: {
+                            Text("Desconectar Apple Health").font(.headline.weight(.bold))
+                                .frame(maxWidth: .infinity).padding(.vertical, 4)
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                        Text("Desconectar detiene el uso en la app. Para revocar el permiso del sistema: Ajustes de iOS → Salud → HST Quest.")
+                            .font(.footnote).foregroundStyle(.white.opacity(0.58))
+                    } else {
+                        Button {
+                            Task { await app.health.connect() }
+                        } label: {
+                            Label(
+                                app.health.isRequesting ? "Conectando…" : "Conectar con Apple Health",
+                                systemImage: "heart.fill"
+                            )
+                            .font(.headline.weight(.bold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 4)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.pink)
+                        .controlSize(.large)
+                        .disabled(app.health.isRequesting)
+                    }
+                }
             }
         }
     }

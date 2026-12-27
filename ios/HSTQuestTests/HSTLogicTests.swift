@@ -97,3 +97,35 @@ struct HSTLogicTests {
         #expect(regen?.done == false)
     }
 }
+
+/// Lógica pura de Apple Health: sin duplicados de peso, duración
+/// estimada del entrenamiento e identificadores de sincronización.
+struct HealthKitLogicTests {
+    @Test func pesoNoSeDuplicaSiSaludYaTieneElMismoValorReciente() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let haceUnaHora = now.addingTimeInterval(-3600)
+        let haceUnDia = now.addingTimeInterval(-25 * 3600)
+        #expect(!HealthKitManager.shouldWriteWeight(
+            existingKg: 78.5, existingDate: haceUnaHora, newKg: 78.5, now: now))
+        #expect(HealthKitManager.shouldWriteWeight(
+            existingKg: 78.5, existingDate: haceUnDia, newKg: 78.5, now: now))
+        #expect(HealthKitManager.shouldWriteWeight(
+            existingKg: 78.5, existingDate: haceUnaHora, newKg: 79.0, now: now))
+        #expect(HealthKitManager.shouldWriteWeight(
+            existingKg: nil, existingDate: nil, newKg: 78.5, now: now))
+    }
+
+    @Test func duracionEstimadaPorSeriesEntre30Y75Minutos() {
+        #expect(HealthKitManager.estimatedDuration(totalSets: 12) == 48 * 60)
+        #expect(HealthKitManager.estimatedDuration(totalSets: 2) == 30 * 60)
+        #expect(HealthKitManager.estimatedDuration(totalSets: 40) == 75 * 60)
+    }
+
+    @Test func identificadoresDeSincronizacionDeterministas() {
+        #expect(HealthKitManager.workoutSyncID(cycle: 1, sessionIndex: 0)
+            == "hstquest-workout-c1-s0")
+        let fecha = ISO8601DateFormatter().date(from: "2026-12-27T18:00:00Z")!
+        #expect(HealthKitManager.weightSyncID(kg: 78.5, date: fecha)
+            == "hstquest-weight-2026-12-27-78.5")
+    }
+}

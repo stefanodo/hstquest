@@ -627,12 +627,34 @@ enlazar entrando también con Google. En la web seguirá el login de
 Google; en iOS, Sign in with Apple junto a Google, como exige Apple
 cuando hay login de terceros.
 
-HealthKit está previsto en la arquitectura
-(`ios/HSTQuest/Services/HealthKitManager.swift`: peso corporal y
-entrenamiento completado). A diferencia de Sign in with Apple, su
-capability sí puede firmarse con cuenta gratuita, así que se podrá
-probar en el iPhone antes de pagar añadiéndola en Signing &
-Capabilities.
+### Apple Health conectado (HealthKit)
+
+La conexión con la app Salud está integrada
+(`ios/HSTQuest/Services/HealthKitManager.swift`): capability y
+entitlement (`ios/HSTQuest/HSTQuest.entitlements`) en el proyecto,
+que a diferencia de Sign in with Apple **sí se firman con el
+Personal Team gratuito**, así que se prueba en el iPhone sin pagar.
+
+- El permiso se pide **solo al tocar «Conectar con Apple Health» en
+  Ajustes**, nunca al abrir la app. La hoja del sistema pide leer el
+  peso corporal y guardar peso y entrenamientos, con los textos de
+  propósito de `Info.plist` en español. Si se deniega, la app sigue
+  igual con el registro manual.
+- **Peso**: el último peso de Salud precarga el campo de Héroe, y el
+  peso registrado en la app se guarda también en Salud, sin
+  duplicar (identificador de sincronización determinista y no se
+  reescribe si Salud ya tiene el mismo valor en las últimas 12 h).
+- **Entrenamiento**: al completar una sesión se guarda en Salud como
+  fuerza tradicional en interior, con duración estimada por series
+  (4 min por serie, entre 30 y 75 min; la app no cronometra) e
+  identificador por ciclo y sesión para no duplicarlo.
+- **Ajustes** muestra el estado y permite conectar y desconectar.
+  Desconectar detiene el uso en la app; revocar el permiso del
+  sistema se hace en Ajustes de iOS → Salud → HST Quest (Apple no
+  permite hacerlo desde la app).
+- **Privacidad**: los datos de salud solo se leen y escriben en el
+  dispositivo, contra la app Salud. Nada de salud sale a la API ni a
+  terceros, sin publicidad ni minería de datos.
 
 
 ## Roadmap
@@ -644,9 +666,9 @@ HST Quest existe en tres versiones:
 - **Web (este repositorio)**: https://hst-quest.vercel.app
 - **App Store (en preparación)**: app iOS SwiftUI nativa con Liquid
   Glass del sistema (ver «App iOS SwiftUI nativa»), primero en el
-  iPhone con cuenta gratuita, después TestFlight y tienda con Sign in
-  with Apple y HealthKit. La web no puede leer Health; la app lo
-  sincronizará.
+  iPhone con cuenta gratuita —con Apple Health ya conectado—,
+  después TestFlight y tienda con Sign in with Apple. La web no
+  puede leer Health; la app sí.
 
 En la web, los siguientes pasos naturales son migrar la persistencia a
 Postgres cuando el volumen lo pida (la interfaz `Repository` ya lo permite

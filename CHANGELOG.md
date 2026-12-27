@@ -9,6 +9,25 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Conexión con Apple Health en la app iOS** (`develop`): HealthKit
+  de verdad, con capability y entitlement
+  (`ios/HSTQuest/HSTQuest.entitlements`) firmables con el Personal
+  Team gratuito. El permiso se pide solo al tocar «Conectar con
+  Apple Health» en Ajustes (leer peso; guardar peso y
+  entrenamientos), con textos de propósito en español, y la app
+  sigue con registro manual si se deniega. El último peso de Salud
+  precarga el campo de Héroe y el peso registrado se guarda en
+  Salud sin duplicados (identificador de sincronización y mismo
+  valor reciente). Al completar una sesión se guarda el
+  entrenamiento en Salud (fuerza tradicional en interior, duración
+  estimada por series, sin duplicar por ciclo y sesión). Ajustes
+  muestra estado y conectar/desconectar. Nada de salud sale del
+  dispositivo: sin publicidad, sin minería de datos y sin enviar
+  datos de salud a ningún servidor. Suite web en **230 tests**, más
+  los tests Swift de la lógica de Health.
+
 ### Corregido
 
 - **Guardado iOS y paridad visual con la web** (`develop`): al tocar

@@ -46,6 +46,8 @@ final class AppState {
             user = try await api.me()
             quest = try await api.state()
             photos = (try? await api.progressPhotos()) ?? []
+            // Sin pedir permiso: solo lee si ya estaba conectado.
+            await health.refreshLatestWeight()
         } catch {
             // Sin sesión la API responde 401: es el estado normal al abrir.
             user = nil
@@ -110,6 +112,13 @@ final class AppState {
         }
         self.quest = quest
         await save()
+        // Entrenamiento a Apple Health si está conectado; un fallo de
+        // Salud nunca bloquea completar la sesión.
+        let totalSets = quest.exercises.reduce(0) { $0 + $1.sets }
+        await health.saveWorkout(
+            cycle: quest.profile.cycle, sessionIndex: session.idx,
+            totalSets: totalSets
+        )
         return (
             xp: HSTLogic.xp(for: session), isBoss: session.isBoss,
             isLast: session.idx == sessions.count - 1, session: session
@@ -239,6 +248,8 @@ final class AppState {
         ))
         self.quest = quest
         await save()
+        // Copia local en Apple Health si está conectado, sin duplicar.
+        await health.saveWeight(kg: kg)
     }
 
     private func save() async {
