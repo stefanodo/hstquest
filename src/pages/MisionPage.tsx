@@ -3,10 +3,13 @@ import { ActivityRings } from "../components/ActivityWidget";
 import { IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { fmt, kgFor, xpForSession } from "../lib/hst";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 
 /** Página Misión (/mision): la sesión del día con sus kilos y series. */
 export const MisionPage = observer(function MisionPage() {
+  const { t, i18n } = useTranslation("app");
   const { quest, ui } = useStores();
   const state = quest.state!;
   const sess = quest.sessions;
@@ -16,13 +19,13 @@ export const MisionPage = observer(function MisionPage() {
     mision = (
       <>
         <RegenCard />
-        <p className="small" style={{ textAlign: "center" }}>La misión vuelve cuando acabe la regeneración.</p>
+        <p className="small" style={{ textAlign: "center" }}>{t("mision.regenReturn")}</p>
       </>
     );
   } else if (!current) {
     mision = (
       <section className="glass card">
-        <h2>Ciclo completado</h2>
+        <h2>{t("mision.cycleCompleted")}</h2>
       </section>
     );
   } else {
@@ -36,21 +39,22 @@ export const MisionPage = observer(function MisionPage() {
       ui.showCelebrate({
         xp: result.xp,
         photo: { cycle: state.profile.cycle, block: current.block, session: current.idx },
-        title: result.isBoss ? "Jefe derrotado" : "Misión completada",
+        title: result.isBoss ? t("mision.bossDefeated") : t("mision.missionCompleted"),
         msg: result.isLast
-          ? `Ciclo terminado. Empieza la regeneración: ${state.profile.decond} días de descanso total.`
+          ? t("mision.cycleFinished", { days: state.profile.decond })
           : result.isBoss
-            ? `Has llegado a tu ${current.reps}RM. El siguiente bloque sube la apuesta.`
-            : "La escalera sube: la próxima sesión carga un escalón más.",
+            ? t("mision.bossReached", { reps: current.reps })
+            : t("mision.ladderUp"),
       });
     };
     mision = (
       <>
-        <p className="eyebrow">Misión del día · Bloque {current.block + 1}</p>
-        <h1>{current.isBoss ? current.boss : `Sesión ${current.step + 1}`}</h1>
+        <p className="eyebrow">{t("mision.eyebrow", { block: current.block + 1 })}</p>
+        <h1>{current.isBoss ? (current.neg ? t("blocks.bossNegatives") : t("blocks.boss", { reps: current.reps })) : t("blocks.session", { step: current.step + 1 })}</h1>
         <p>
-          {current.reps} repeticiones por serie · escalera al <b className="num">{current.pct}%</b> de tu{" "}
-          {current.reps}RM{current.neg ? " · solo fase excéntrica, baja lento" : ""}
+          {t("mision.repsPerSetPrefix", { reps: current.reps })}{" "}
+          <b className="num">{current.pct}%</b> {t("mision.repsPerSetSuffix", { reps: current.reps })}
+          {current.neg ? t("mision.negativesSuffix") : ""}
         </p>
         <div className="progress" style={{ margin: "4px 0 18px" }}>
           <i style={{ width: (totalSets ? (doneSets / totalSets) * 100 : 0) + "%" }} />
@@ -58,7 +62,7 @@ export const MisionPage = observer(function MisionPage() {
         {/* Anillos de Actividad en tiempo real: cada «Hecha» los
             mueve al instante, sin esperar a completar la sesión. */}
         <section className="glass card">
-          <p className="eyebrow">Actividad</p>
+          <p className="eyebrow">{t("activity.title")}</p>
           <ActivityRings state={state} compact />
         </section>
         {state.exercises.map((e) => {
@@ -69,15 +73,19 @@ export const MisionPage = observer(function MisionPage() {
                 <div>
                   <h3>{e.name}</h3>
                   <p className="small" style={{ margin: 0 }}>
-                    {e.group === "upper" ? "Tren superior" : "Tren inferior"} · {e.sets} serie{e.sets > 1 ? "s" : ""} × {current.reps}
+                    {e.group === "upper" ? t("mision.upperBody") : t("mision.lowerBody")} ·{" "}
+                    {t(e.sets > 1 ? "mision.setsOther" : "mision.setsOne", {
+                      count: e.sets,
+                      reps: current.reps,
+                    })}
                   </p>
                 </div>
-                <div className="kg num">{fmt(kgFor(e, current))} <small>kg</small></div>
+                <div className="kg num">{fmt(kgFor(e, current)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} <small>kg</small></div>
               </div>
               <div className="sets">
                 {Array.from({ length: e.sets }, (_, i) => (
                   <button key={i} type="button" className={`set${c[i] ? " on" : ""}`} onClick={() => toggleSet(e.id, i)}>
-                    {c[i] ? "Hecha" : `Serie ${i + 1}`}
+                    {c[i] ? t("mision.done") : t("mision.set", { number: i + 1 })}
                   </button>
                 ))}
               </div>
@@ -85,10 +93,10 @@ export const MisionPage = observer(function MisionPage() {
           );
         })}
         <button type="button" className="btn" disabled={doneSets < totalSets} onClick={complete}>
-          <IconMision /> {current.isBoss ? "Derrotar al jefe" : "Completar misión"} · +{xpForSession(current)} XP
+          <IconMision /> {current.isBoss ? t("mision.defeatBoss") : t("mision.completeMission")} · +{xpForSession(current)} XP
         </button>
         <p className="tiny" style={{ textAlign: "center", marginTop: 12 }}>
-          Marca cada serie al terminarla; se guarda en tu cuenta aunque cierres la app.
+          {t("mision.markSetsNote")}
         </p>
       </>
     );

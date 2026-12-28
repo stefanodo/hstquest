@@ -110,7 +110,7 @@ struct AvatarView: View {
         .clipShape(.circle)
         .overlay(Circle().strokeBorder(Color.hstPrimary(0.35), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
-        .accessibilityLabel("Foto de perfil de \(user?.name ?? "héroe")")
+        .accessibilityLabel("Foto de perfil de \(user?.name ?? String(localized: "héroe", bundle: .hstLocalized, locale: .app))")
     }
 
     private var initials: some View {
@@ -226,13 +226,15 @@ struct ActivityRingsView: View {
 
     private var cycleLabel: String {
         if activity.doneSets > 0 {
-            return "sesiones del ciclo · \(activity.doneSets)/\(activity.totalSets) series"
+            return String(localized: "sesiones del ciclo · \(activity.doneSets)/\(activity.totalSets) series", bundle: .hstLocalized, locale: .app)
         }
-        return "sesiones del ciclo"
+        return String(localized: "sesiones del ciclo", bundle: .hstLocalized, locale: .app)
     }
 
     private var weekLabel: String {
-        activity.doneSets > 0 ? "esta semana · en curso" : "esta semana"
+        activity.doneSets > 0
+            ? String(localized: "esta semana · en curso", bundle: .hstLocalized, locale: .app)
+            : String(localized: "esta semana", bundle: .hstLocalized, locale: .app)
     }
 
     var body: some View {
@@ -265,7 +267,7 @@ struct ActivityRingsView: View {
                 )
                 legend(
                     color: Color(red: 0.18, green: 0.90, blue: 0.78),
-                    value: "Nv \(activity.level)",
+                    value: String(localized: "Nv \(activity.level)", bundle: .hstLocalized, locale: .app),
                     label: "\(activity.levelInto)/\(activity.levelNeed) XP"
                 )
             }

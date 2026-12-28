@@ -13,7 +13,7 @@ struct LoginView: View {
             AmbientBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Eyebrow(text: "01 · Método HST de Bryan Haycock")
+                    Eyebrow(text: String(localized: "01 · Método HST de Bryan Haycock", bundle: .hstLocalized, locale: .app))
                     Text("Tu ciclo,\ncomo aventura.")
                         .font(.system(size: 44, weight: .black))
                         .foregroundStyle(Color.hstPrimary)
@@ -27,7 +27,7 @@ struct LoginView: View {
                             SignInWithAppleButton(.continue) { request in
                                 request.requestedScopes = [.fullName, .email]
                             } onCompletion: { _ in
-                                notice = "Sign in with Apple se activa con la cuenta de pago de Apple Developer."
+                                notice = String(localized: "Sign in with Apple se activa con la cuenta de pago de Apple Developer.", bundle: .hstLocalized, locale: .app)
                             }
                             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
                             .frame(height: 52)

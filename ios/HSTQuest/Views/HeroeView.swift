@@ -30,7 +30,7 @@ struct HeroeView: View {
                             .task {
                                 await app.health.refreshLatestWeight()
                                 if weightText.isEmpty, let kg = app.health.latestWeightKg {
-                                    weightText = HSTLogic.fmt(kg)
+                                    weightText = HSTLogic.fmt(kg, locale: .app)
                                 }
                             }
                     }
@@ -60,22 +60,22 @@ struct HeroeView: View {
         // Título y estado se calculan aquí y la clausura solo
         // captura valores simples.
         let hasOwnPhoto = app.user?.avatarUrl != nil
-        let photoButtonTitle = hasOwnPhoto ? "Cambiar foto" : "Añadir foto"
+        let photoButtonTitle = hasOwnPhoto ? String(localized: "Cambiar foto", bundle: .hstLocalized, locale: .app) : String(localized: "Añadir foto", bundle: .hstLocalized, locale: .app)
         return GlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 18) {
                     AvatarView(user: app.user, url: app.avatarURL, size: 104)
                     VStack(alignment: .leading, spacing: 6) {
-                        Eyebrow(text: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)")
-                        Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
+                        Eyebrow(text: String(localized: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)", bundle: .hstLocalized, locale: .app))
+                        Text(app.quest?.profile.name ?? app.user?.name ?? String(localized: "Héroe", bundle: .hstLocalized, locale: .app))
                             .font(.title.weight(.black)).foregroundStyle(Color.hstPrimary)
                             .lineLimit(2).minimumScaleFactor(0.75)
                         Text("Nivel \(app.levelInfo.level) · \(app.quest?.xp ?? 0) XP · racha de \(app.streak) semana\(app.streak == 1 ? "" : "s")")
                             .font(.subheadline).foregroundStyle(Color.hstPrimary(0.75))
                         if app.user?.avatarUrl != nil {
-                            TagPill(text: "Foto propia")
+                            TagPill(text: String(localized: "Foto propia", bundle: .hstLocalized, locale: .app))
                         } else if app.user?.picture != nil {
-                            TagPill(text: "Foto de Google")
+                            TagPill(text: String(localized: "Foto de Google", bundle: .hstLocalized, locale: .app))
                         }
                     }
                     Spacer()
@@ -121,7 +121,7 @@ struct HeroeView: View {
                    let image = ImagePipeline.downsampledImage(data: data, maxPixelSize: 2048) {
                     cropImage = AvatarCropImage(image: image)
                 } else {
-                    app.errorMessage = "No se pudo leer esa imagen. Prueba con otra."
+                    app.errorMessage = String(localized: "No se pudo leer esa imagen. Prueba con otra.", bundle: .hstLocalized, locale: .app)
                 }
                 photoItem = nil
             }
@@ -131,12 +131,12 @@ struct HeroeView: View {
     private var photoNote: String {
         if app.user?.avatarUrl != nil {
             return app.user?.picture != nil
-                ? "Foto propia. Si la quitas, vuelves a tu foto de Google."
-                : "Foto propia, guardada optimizada y solo visible para ti."
+                ? String(localized: "Foto propia. Si la quitas, vuelves a tu foto de Google.", bundle: .hstLocalized, locale: .app)
+                : String(localized: "Foto propia, guardada optimizada y solo visible para ti.", bundle: .hstLocalized, locale: .app)
         }
         return app.user?.picture != nil
-            ? "Foto de tu cuenta de Google. Sube una propia cuando quieras."
-            : "Sin foto todavía: sube una y se guarda optimizada, solo para ti."
+            ? String(localized: "Foto de tu cuenta de Google. Sube una propia cuando quieras.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Sin foto todavía: sube una y se guarda optimizada, solo para ti.", bundle: .hstLocalized, locale: .app)
     }
 
     private var levelCard: some View {
@@ -160,9 +160,9 @@ struct HeroeView: View {
 
     private var statsRow: some View {
         HStack(spacing: 12) {
-            StatTile(value: "\(app.quest?.progress.completed.count ?? 0)", label: "Sesiones")
-            StatTile(value: "\(app.streak)", label: "Semanas racha")
-            StatTile(value: "\(app.quest?.profile.cycle ?? 1)", label: "Ciclo")
+            StatTile(value: "\(app.quest?.progress.completed.count ?? 0)", label: String(localized: "Sesiones", bundle: .hstLocalized, locale: .app))
+            StatTile(value: "\(app.streak)", label: String(localized: "Semanas racha", bundle: .hstLocalized, locale: .app))
+            StatTile(value: "\(app.quest?.profile.cycle ?? 1)", label: String(localized: "Ciclo", bundle: .hstLocalized, locale: .app))
         }
     }
 
@@ -172,7 +172,7 @@ struct HeroeView: View {
     private var medalsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHead(
-                title: "Medallas",
+                title: String(localized: "Medallas", bundle: .hstLocalized, locale: .app),
                 tag: "\(app.medals.filter { $0.got }.count) / \(app.medals.count)"
             )
             LazyVGrid(
@@ -213,8 +213,12 @@ struct HeroeView: View {
     private var progressPhotos: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHead(
-                title: "Archivo fotográfico",
-                tag: app.photos.isEmpty ? nil : "\(app.photos.count) \(app.photos.count == 1 ? "foto" : "fotos")"
+                title: String(localized: "Archivo fotográfico", bundle: .hstLocalized, locale: .app),
+                tag: app.photos.isEmpty
+                    ? nil
+                    : (app.photos.count == 1
+                        ? String(localized: "\(app.photos.count) foto", bundle: .hstLocalized, locale: .app)
+                        : String(localized: "\(app.photos.count) fotos", bundle: .hstLocalized, locale: .app))
             )
             GlassCard {
                 if app.sortedPhotos.isEmpty {
@@ -242,7 +246,7 @@ struct HeroeView: View {
                             Button { viewerIndex = 0 } label: {
                                 photoTile(
                                     photo: app.sortedPhotos[0],
-                                    caption: "Primera · Sesión \(app.sortedPhotos[0].session + 1)"
+                                    caption: String(localized: "Primera · Sesión \(app.sortedPhotos[0].session + 1)", bundle: .hstLocalized, locale: .app)
                                 )
                             }
                             .buttonStyle(.plain)
@@ -257,7 +261,7 @@ struct HeroeView: View {
                                             Button { viewerIndex = offset + 1 } label: {
                                                 photoTile(
                                                     photo: photo,
-                                                    caption: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)"
+                                                    caption: String(localized: "Ciclo \(photo.cycle) · Sesión \(photo.session + 1)", bundle: .hstLocalized, locale: .app)
                                                 )
                                             }
                                             .buttonStyle(.plain)
@@ -300,18 +304,19 @@ struct HeroeView: View {
 
     private var weightSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHead(title: "Peso corporal", tag: app.health.isConnected ? "Apple Health" : "Manual")
+            SectionHead(title: String(localized: "Peso corporal", bundle: .hstLocalized, locale: .app), tag: app.health.isConnected ? "Apple Health" : String(localized: "Manual", bundle: .hstLocalized, locale: .app))
             GlassCard {
                 VStack(alignment: .leading, spacing: 14) {
                     if let last = app.quest?.weightLogs.last {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(HSTLogic.fmt(last.kg))
+                            Text(HSTLogic.fmt(last.kg, locale: .app))
                                 .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
                             Text("kg").font(.headline.weight(.bold)).foregroundStyle(.orange)
                             Spacer()
                             if let logs = app.quest?.weightLogs, logs.count > 1, let first = logs.first {
                                 let delta = last.kg - first.kg
-                                TagPill(text: "\(delta >= 0 ? "+" : "")\(HSTLogic.fmt(delta)) kg en el ciclo")
+                                let sign = delta >= 0 ? "+" : ""
+                                TagPill(text: String(localized: "\(sign)\(HSTLogic.fmt(delta, locale: .app)) kg en el ciclo", bundle: .hstLocalized, locale: .app))
                             }
                         }
                     }
@@ -326,7 +331,7 @@ struct HeroeView: View {
                         Button {
                             let value = Double(weightText.replacingOccurrences(of: ",", with: "."))
                             guard let value, value > 0 else {
-                                app.errorMessage = "Escribe tu peso en kilos, por ejemplo 78,5."
+                                app.errorMessage = String(localized: "Escribe tu peso en kilos, por ejemplo 78,5.", bundle: .hstLocalized, locale: .app)
                                 return
                             }
                             weightText = ""
@@ -343,7 +348,7 @@ struct HeroeView: View {
                         VStack(spacing: 0) {
                             ForEach(Array(logs.reversed().prefix(8).enumerated()), id: \.offset) { _, log in
                                 HStack {
-                                    Text("\(HSTLogic.fmt(log.kg)) kg")
+                                    Text("\(HSTLogic.fmt(log.kg, locale: .app)) kg")
                                         .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                                     Spacer()
                                     Text(dateLabel(log.date))
@@ -369,7 +374,7 @@ struct HeroeView: View {
                             .foregroundStyle(.green)
                     }
                     if app.health.isConnected, let kg = app.health.latestWeightKg {
-                        Text("Último peso en Apple Health: \(HSTLogic.fmt(kg)) kg, precargado en el campo. Al registrar, también se guarda en Salud.")
+                        Text("Último peso en Apple Health: \(HSTLogic.fmt(kg, locale: .app)) kg, precargado en el campo. Al registrar, también se guarda en Salud.")
                             .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
                     } else if app.health.isAvailable {
                         Text("Conecta Apple Health en Ajustes para precargar tu peso y guardar peso y entrenamientos en Salud.")
@@ -440,14 +445,15 @@ struct HeroeView: View {
     }
 
     private func csvText(_ logs: [WeightLog]) -> String {
-        "fecha,peso_kg\n" + logs.map { "\(String($0.date.prefix(10))),\($0.kg)" }
-            .joined(separator: "\n")
+        String(localized: "fecha,peso_kg", bundle: .hstLocalized, locale: .app) + "\n"
+            + logs.map { "\(String($0.date.prefix(10))),\($0.kg)" }
+                .joined(separator: "\n")
     }
 
     private func dateLabel(_ iso: String) -> String {
         guard let date = HSTLogic.parseDate(iso) else { return String(iso.prefix(10)) }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_ES")
+        formatter.locale = .app
         formatter.dateFormat = "d MMM yyyy"
         return formatter.string(from: date)
     }

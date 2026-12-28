@@ -6,8 +6,8 @@ import { describe, expect, test } from "vitest";
 /*
  * Tests de SEO sobre hstquest.com: robots.txt y sitemap.xml
  * apuntando al dominio propio, página pública estática del
- * método HST enlazada desde la landing, verificación de Google
- * Search Console puesta y hueco de Bing preparado.
+ * método HST enlazada desde la landing y huecos preparados
+ * para pegar la verificación de Google y Bing.
  */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +46,8 @@ describe("SEO en hstquest.com", () => {
 
   test("la landing enlaza la página del método y Vercel la sirve sin SPA", () => {
     const landing = read("src/pages/Landing.tsx");
-    expect(landing).toContain('href="/metodo-hst"');
+    expect(landing).toContain('"/metodo-hst"');
+    expect(landing).toContain('"/en/hst-method"');
     const vercel = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string; destination: string }[];
     };
@@ -54,13 +55,12 @@ describe("SEO en hstquest.com", () => {
       source: "/metodo-hst",
       destination: "/metodo-hst.html",
     });
-    expect(vercel.rewrites[1].source).toContain("robots");
-    expect(vercel.rewrites[1].source).toContain("sitemap");
+    expect(vercel.rewrites[2].source).toContain("robots");
+    expect(vercel.rewrites[2].source).toContain("sitemap");
   });
 
   test("verificación de Google puesta y hueco de Bing listo para pegar", () => {
     const html = read("index.html");
-    // La etiqueta de Google va activa, fuera de cualquier comentario.
     const sinComentarios = html.replace(/<!--[\s\S]*?-->/g, "");
     expect(sinComentarios).toContain(
       '<meta name="google-site-verification" content="w2OI6ViK-J7WN__YLLjyr7RvRIaICQ2cFjAwOfsJk1Y">',

@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { BrowserRouter, useNavigate, useRoutes } from "react-router";
+import i18n from "./i18n";
 import { ToastProvider } from "./components/Toasts";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { routes } from "./routes/routes";
@@ -27,7 +28,7 @@ const Shell = observer(function Shell() {
       } catch (e) {
         toast.push(
           "err",
-          e instanceof ApiClientError ? e.message : "No se pudo contactar con el servidor"
+          e instanceof ApiClientError ? e.message : i18n.t("connection.serverError")
         );
       }
     })();
@@ -64,9 +65,9 @@ const Shell = observer(function Shell() {
   /* Aviso flotante si se pierde/recupera la conexión. */
   useEffect(() => {
     if (!online && wasOnline.current) {
-      toast.push("err", "Sin conexión: los cambios no se guardarán hasta que vuelva la red.");
+      toast.push("err", i18n.t("connection.offline"));
     } else if (online && !wasOnline.current) {
-      toast.push("ok", "Conexión recuperada.");
+      toast.push("ok", i18n.t("connection.online"));
     }
     wasOnline.current = online;
     // eslint-disable-next-line react-hooks/exhaustive-deps

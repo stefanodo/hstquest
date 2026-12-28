@@ -11,6 +11,8 @@ const ProgressPhotoButton = lazy(() =>
 );
 import { fmt, kgFor } from "../lib/hst";
 import { SetupPage } from "../pages/SetupPage";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 
 /*
@@ -20,6 +22,8 @@ import { useStores } from "../stores/context";
  * la configuración inicial en cualquier ruta protegida.
  */
 export const QuestLayout = observer(function QuestLayout() {
+  const { t, i18n } = useTranslation("app");
+  const { t: tc } = useTranslation("common");
   const { quest, ui } = useStores();
   const location = useLocation();
   const state = quest.state;
@@ -58,7 +62,7 @@ export const QuestLayout = observer(function QuestLayout() {
           fallback={(
             <div className="login-wrap" style={{ textAlign: "center" }}>
               <p className="eyebrow">HST Quest</p>
-              <h1>Cargando…</h1>
+              <h1>{tc("loading.plain")}</h1>
             </div>
           )}
         >
@@ -73,17 +77,20 @@ export const QuestLayout = observer(function QuestLayout() {
             {shownSheetSession && (
               <>
                 <div className="grab" />
-                <p className="eyebrow">Bloque {shownSheetSession.block + 1} · {shownSheetSession.label}</p>
+                <p className="eyebrow">{t("layout.sheetEyebrow", { block: shownSheetSession.block + 1, label: shownSheetSession.neg ? t("blocks.negativesLabel") : t("blocks.repsLabel", { reps: shownSheetSession.reps }) })}</p>
                 <Dialog.Title asChild>
-                  <h2>{shownSheetSession.isBoss ? shownSheetSession.boss : `Sesión ${shownSheetSession.step + 1} de 6`}</h2>
+                  <h2>{shownSheetSession.isBoss ? (shownSheetSession.neg ? t("blocks.bossNegatives") : t("blocks.boss", { reps: shownSheetSession.reps })) : t("blocks.sessionOf", { step: shownSheetSession.step + 1 })}</h2>
                 </Dialog.Title>
                 <p>
-                  Escalera al {shownSheetSession.pct}% del {shownSheetSession.reps}RM
+                  {t("layout.ladder", { pct: shownSheetSession.pct, reps: shownSheetSession.reps })}
                   {state.progress.completed[shownSheetSession.idx]
-                    ? " · completada el " +
-                      new Date(state.progress.completed[shownSheetSession.idx].date).toLocaleDateString("es-ES", {
-                        day: "numeric",
-                        month: "long",
+                    ? t("layout.completedOn", {
+                        date: new Date(
+                          state.progress.completed[shownSheetSession.idx].date
+                        ).toLocaleDateString(
+                          i18n.language?.startsWith("en") ? "en-GB" : "es-ES",
+                          { day: "numeric", month: "long" }
+                        ),
                       })
                     : ""}
                 </p>
@@ -92,7 +99,7 @@ export const QuestLayout = observer(function QuestLayout() {
                     <span>
                       {e.name} <span className="small">· {e.sets}×{shownSheetSession.reps}</span>
                     </span>
-                    <b className="num">{fmt(kgFor(e, shownSheetSession))} kg</b>
+                    <b className="num">{fmt(kgFor(e, shownSheetSession)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} kg</b>
                   </div>
                 ))}
                 {/*
@@ -116,7 +123,7 @@ export const QuestLayout = observer(function QuestLayout() {
                   </div>
                 )}
                 <Dialog.Close asChild>
-                  <button type="button" className="btn ghost" style={{ marginTop: 18 }}>Cerrar</button>
+                  <button type="button" className="btn ghost" style={{ marginTop: 18 }}>{tc("actions.close")}</button>
                 </Dialog.Close>
               </>
             )}
@@ -153,7 +160,7 @@ export const QuestLayout = observer(function QuestLayout() {
                   </Suspense>
                 )}
                 <Dialog.Close asChild>
-                  <button type="button" className="btn">Seguir la aventura</button>
+                  <button type="button" className="btn">{t("layout.continueAdventure")}</button>
                 </Dialog.Close>
               </>
             )}
@@ -166,13 +173,14 @@ export const QuestLayout = observer(function QuestLayout() {
 
 /** Ruta protegida: sin sesión redirige a /login guardando el destino. */
 export const RequireAuth = observer(function RequireAuth() {
+  const { t: tc } = useTranslation("common");
   const { auth } = useStores();
   const location = useLocation();
   if (auth.loading || !auth.config) {
     return (
       <div className="fade-in login-wrap" style={{ textAlign: "center" }}>
         <p className="eyebrow">HST Quest</p>
-        <h1>Cargando tu aventura…</h1>
+        <h1>{tc("loading.adventure")}</h1>
       </div>
     );
   }

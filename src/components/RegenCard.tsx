@@ -1,6 +1,8 @@
 import { observer } from "mobx-react-lite";
 import { useNavigate } from "react-router";
 import { regenStatus } from "../lib/hst";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 
 /*
@@ -9,6 +11,7 @@ import { useStores } from "../stores/context";
  * La muestran Mapa y Misión cuando la quest está en fase regen.
  */
 export const RegenCard = observer(function RegenCard() {
+  const { t } = useTranslation("app");
   const { quest } = useStores();
   const navigate = useNavigate();
   const state = quest.state;
@@ -21,18 +24,15 @@ export const RegenCard = observer(function RegenCard() {
   if (!regen) return null;
   return (
     <section className="glass card">
-      <p className="eyebrow">Fase de regeneración</p>
-      <h2>Desacondicionamiento</h2>
-      <p>
-        Descanso total: sin pesas. El músculo pierde resistencia al daño y vuelve sensible a cargas
-        menores. Al reiniciar, +2,5 kg en tren superior y +5 kg en tren inferior.
-      </p>
-      <p className="kg num">{regen.left} <small>días restantes</small></p>
+      <p className="eyebrow">{t("regen.eyebrow")}</p>
+      <h2>{t("regen.title")}</h2>
+      <p>{t("regen.help")}</p>
+      <p className="kg num">{regen.left} <small>{t("regen.daysLeft")}</small></p>
       <div className="progress" style={{ margin: "14px 0" }}>
         <i style={{ width: regen.pct + "%" }} />
       </div>
       <button type="button" className="btn" disabled={regen.left > 0} onClick={startNewCycle}>
-        {regen.left > 0 ? "Aún regenerando…" : `Empezar el ciclo ${state.profile.cycle + 1}`}
+        {regen.left > 0 ? t("regen.stillRegenerating") : t("regen.startCycle", { cycle: state.profile.cycle + 1 })}
       </button>
       {regen.left > 0 && (
         <button
@@ -40,11 +40,11 @@ export const RegenCard = observer(function RegenCard() {
           className="btn ghost"
           style={{ marginTop: 10 }}
           onClick={() => {
-            if (confirm(`¿Terminar la regeneración antes de tiempo y empezar el ciclo ${state.profile.cycle + 1} con +2,5/+5 kg?`))
+            if (confirm(t("regen.confirmEarly", { cycle: state.profile.cycle + 1 })))
               startNewCycle();
           }}
         >
-          Terminar la regeneración antes
+          {t("regen.finishEarly")}
         </button>
       )}
     </section>

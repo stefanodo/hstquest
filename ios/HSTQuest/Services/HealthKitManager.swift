@@ -75,11 +75,13 @@ final class HealthKitManager {
     /// si la lectura fue denegada, así que se informa del interruptor
     /// propio y, si consta, del permiso de escritura.
     var statusText: String {
-        guard isAvailable else { return "No disponible en este dispositivo." }
+        guard isAvailable else {
+            return String(localized: "No disponible en este dispositivo.", bundle: .hstLocalized, locale: .app)
+        }
         if let statusMessage { return statusMessage }
         return isConnected
-            ? "Conectado: peso y entrenamientos se guardan en Salud."
-            : "Sin conectar. Tu peso se registra a mano, como en la web."
+            ? String(localized: "Conectado: peso y entrenamientos se guardan en Salud.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Sin conectar. Tu peso se registra a mano, como en la web.", bundle: .hstLocalized, locale: .app)
     }
 
     /// Pide el permiso al sistema. Solo desde el botón de Ajustes.
@@ -100,23 +102,25 @@ final class HealthKitManager {
             if weightWrite == .sharingDenied && workoutWrite == .sharingDenied {
                 isConnected = false
                 lastSuccessMessage = nil
-                statusMessage = "Permiso denegado. Puedes activarlo en Ajustes de iOS → Salud → HST Quest; la app sigue funcionando con registro manual."
+                statusMessage = String(localized: "Permiso denegado. Puedes activarlo en Ajustes de iOS → Salud → HST Quest; la app sigue funcionando con registro manual.", bundle: .hstLocalized, locale: .app)
                 return
             }
             isConnected = true
             await refreshLatestWeight()
             if weightWrite == .sharingAuthorized && workoutWrite == .sharingAuthorized {
                 statusMessage = nil
-                lastSuccessMessage = "Apple Health conectado: peso y entrenamientos se guardarán en Salud."
+                lastSuccessMessage = String(localized: "Apple Health conectado: peso y entrenamientos se guardarán en Salud.", bundle: .hstLocalized, locale: .app)
             } else {
                 // Permiso parcial: se dice qué falta, no un genérico.
-                let missing = weightWrite != .sharingAuthorized ? "el peso" : "los entrenamientos"
-                statusMessage = "Conectado a medias: falta permiso para guardar \(missing). Actívalo en Ajustes de iOS → Salud → HST Quest."
+                let missing = weightWrite != .sharingAuthorized
+                    ? String(localized: "el peso", bundle: .hstLocalized, locale: .app)
+                    : String(localized: "los entrenamientos", bundle: .hstLocalized, locale: .app)
+                statusMessage = String(localized: "Conectado a medias: falta permiso para guardar \(missing). Actívalo en Ajustes de iOS → Salud → HST Quest.", bundle: .hstLocalized, locale: .app)
                 lastSuccessMessage = nil
             }
         } catch {
             isConnected = false
-            statusMessage = "No se pudo conectar con Salud: \(error.localizedDescription)"
+            statusMessage = String(localized: "No se pudo conectar con Salud: \(error.localizedDescription)", bundle: .hstLocalized, locale: .app)
         }
         #endif
     }
@@ -187,7 +191,7 @@ final class HealthKitManager {
         #if canImport(HealthKit)
         guard isAvailable, isConnected, kg > 0 else { return .notConnected }
         guard store.authorizationStatus(for: bodyMassType) == .sharingAuthorized else {
-            statusMessage = "Sin permiso para guardar el peso en Salud. Actívalo en Ajustes de iOS → Salud → HST Quest."
+            statusMessage = String(localized: "Sin permiso para guardar el peso en Salud. Actívalo en Ajustes de iOS → Salud → HST Quest.", bundle: .hstLocalized, locale: .app)
             return .denied
         }
         await refreshLatestWeight()
@@ -195,11 +199,11 @@ final class HealthKitManager {
             existingKg: latestWeightKg, existingDate: latestWeightDate,
             newKg: kg, now: date
         ) {
-            lastSuccessMessage = "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar."
+            lastSuccessMessage = String(localized: "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar.", bundle: .hstLocalized, locale: .app)
             return .alreadyPresent
         }
         if await exists(syncID: Self.weightSyncID(kg: kg, date: date), type: bodyMassType) {
-            lastSuccessMessage = "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar."
+            lastSuccessMessage = String(localized: "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar.", bundle: .hstLocalized, locale: .app)
             return .alreadyPresent
         }
         let sample = HKQuantitySample(
@@ -216,10 +220,10 @@ final class HealthKitManager {
             latestWeightKg = kg
             latestWeightDate = date
             statusMessage = nil
-            lastSuccessMessage = "Peso guardado en Apple Health: \(Self.fmt(kg)) kg."
+            lastSuccessMessage = String(localized: "Peso guardado en Apple Health: \(Self.fmt(kg)) kg.", bundle: .hstLocalized, locale: .app)
             return .saved
         } catch {
-            statusMessage = "No se pudo guardar el peso en Salud: \(error.localizedDescription)"
+            statusMessage = String(localized: "No se pudo guardar el peso en Salud: \(error.localizedDescription)", bundle: .hstLocalized, locale: .app)
             return .failed(error.localizedDescription)
         }
         #else
@@ -240,12 +244,12 @@ final class HealthKitManager {
         #if canImport(HealthKit)
         guard isAvailable, isConnected else { return .notConnected }
         guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else {
-            statusMessage = "Sin permiso para guardar entrenamientos en Salud. Actívalo en Ajustes de iOS → Salud → HST Quest."
+            statusMessage = String(localized: "Sin permiso para guardar entrenamientos en Salud. Actívalo en Ajustes de iOS → Salud → HST Quest.", bundle: .hstLocalized, locale: .app)
             return .denied
         }
         let syncID = Self.workoutSyncID(cycle: cycle, sessionIndex: sessionIndex)
         if await exists(syncID: syncID, type: workoutType) {
-            lastSuccessMessage = "Entrenamiento ya presente en Apple Health, sin duplicar."
+            lastSuccessMessage = String(localized: "Entrenamiento ya presente en Apple Health, sin duplicar.", bundle: .hstLocalized, locale: .app)
             return .alreadyPresent
         }
         let duration = Self.estimatedDuration(totalSets: totalSets)
@@ -266,10 +270,10 @@ final class HealthKitManager {
             try await builder.endCollection(at: end)
             _ = try await builder.finishWorkout()
             statusMessage = nil
-            lastSuccessMessage = "Entrenamiento guardado en Apple Health."
+            lastSuccessMessage = String(localized: "Entrenamiento guardado en Apple Health.", bundle: .hstLocalized, locale: .app)
             return .saved
         } catch {
-            statusMessage = "No se pudo guardar el entrenamiento en Salud: \(error.localizedDescription)"
+            statusMessage = String(localized: "No se pudo guardar el entrenamiento en Salud: \(error.localizedDescription)", bundle: .hstLocalized, locale: .app)
             return .failed(error.localizedDescription)
         }
         #else
@@ -304,7 +308,9 @@ final class HealthKitManager {
     }
 
     nonisolated static func fmt(_ kg: Double) -> String {
-        String(format: "%.1f", kg).replacingOccurrences(of: ".", with: ",")
+        let separator = AppLocale.code == "en" ? "." : ","
+        return String(format: "%.1f", kg)
+            .replacingOccurrences(of: ".", with: separator)
     }
 
     nonisolated static func workoutSyncID(cycle: Int, sessionIndex: Int) -> String {

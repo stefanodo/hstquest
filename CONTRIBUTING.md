@@ -52,7 +52,11 @@ Reglas:
 Un cambio incompatible de la API o del formato de datos sube la mayor;
 funcionalidad nueva compatible, la menor; correcciones, el parche. La
 versión vive en `package.json` como única fuente de verdad y se refleja en
-la página de Ajustes y en la especificación OpenAPI. El historial se lleva
+la página de Ajustes y en la especificación OpenAPI. **Las versiones de
+web e iOS van siempre sincronizadas** (regla de Stefano): al subir la
+versión se actualizan `package.json` y el `MARKETING_VERSION` de iOS en
+todas sus configuraciones, y Ajustes en ambas plataformas la muestra
+desde ahí, nunca escrita a mano. Un test de la suite lo vigila. El historial se lleva
 en [CHANGELOG.md](CHANGELOG.md) con formato Keep a Changelog: todo cambio
 relevante entra en `[Unreleased]` en el mismo commit que lo introduce.
 
