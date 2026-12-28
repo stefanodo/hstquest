@@ -26,6 +26,7 @@ struct HeroeView: View {
                         statsRow
                         medalsSection
                         progressPhotos
+                        PlusHistorySection()
                         weightSection
                             .task {
                                 await app.health.refreshLatestWeight()

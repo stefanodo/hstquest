@@ -284,3 +284,20 @@ struct HealthKitLogicTests {
             == "hstquest-weight-2026-12-27-78.5")
     }
 }
+
+/// Lógica pura del freemium simulado (HST Quest Plus): el corte
+/// llega tras el primer ciclo y la simulación apagada no enseña nada.
+struct FreemiumLogicTests {
+    @Test func freemiumSimuladoCortaTrasElPrimerCiclo() {
+        #expect(!HSTLogic.hasPlusHistory(cycle: 1, completed: 17, totalSessions: 18, phase: "training"))
+        #expect(HSTLogic.hasPlusHistory(cycle: 1, completed: 18, totalSessions: 18, phase: "regen"))
+        #expect(HSTLogic.hasPlusHistory(cycle: 2, completed: 0, totalSessions: 18, phase: "training"))
+        #expect(HSTLogic.plusAccess(mode: "off", history: true) == "hidden")
+        #expect(HSTLogic.plusAccess(mode: "free", history: true) == "locked")
+        #expect(HSTLogic.plusAccess(mode: "free", history: false) == "unlocked")
+        #expect(HSTLogic.plusAccess(mode: "plus", history: true) == "unlocked")
+        #expect(HSTLogic.plusMonthlyEur == 5.99)
+        #expect(HSTLogic.plusYearlyEur == 39.99)
+        #expect(HSTLogic.plusTrialDays == 14)
+    }
+}

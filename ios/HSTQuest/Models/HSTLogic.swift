@@ -311,4 +311,27 @@ enum HSTLogic {
         let pct = min(1, max(0, 1 - end.timeIntervalSince(now) / (Double(total) * 86_400)))
         return (total, left, pct, left == 0)
     }
+
+    // MARK: - HST Quest Plus (simulación freemium, espejo web)
+
+    /// Precio propuesto de Plus y prueba: sin cobro real todavía.
+    static let plusMonthlyEur = 5.99
+    static let plusYearlyEur = 39.99
+    static let plusTrialDays = 14
+
+    /// Hay historia que guardar cuando el primer ciclo terminó:
+    /// regeneración tras completarlo o ciclo 2 ya empezado.
+    static func hasPlusHistory(cycle: Int, completed: Int, totalSessions: Int, phase: String) -> Bool {
+        if cycle >= 2 { return true }
+        return totalSessions > 0 && completed >= totalSessions && phase == "regen"
+    }
+
+    /// Qué se ve de Plus según el modo local de simulación:
+    /// "off" nada (como hoy), "plus" desbloqueado, "free" el corte
+    /// solo si ya hay historia; sin historia, adelanto desbloqueado.
+    static func plusAccess(mode: String, history: Bool) -> String {
+        if mode == "off" { return "hidden" }
+        if mode == "plus" { return "unlocked" }
+        return history ? "locked" : "unlocked"
+    }
 }

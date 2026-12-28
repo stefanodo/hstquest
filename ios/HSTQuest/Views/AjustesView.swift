@@ -47,6 +47,7 @@ struct AjustesView: View {
                             exercisesSection
                             saveButton
                         }
+                        PlusSettingsCard()
                         resetCard
                         healthCard
                         Text("HST Quest v1.2.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")

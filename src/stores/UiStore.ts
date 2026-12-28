@@ -1,5 +1,6 @@
 import { autorun, makeAutoObservable } from "mobx";
 import type { QuestState } from "../lib/types";
+import { FREEMIUM_MODES, type FreemiumMode } from "../lib/freemium";
 
 export type Tab = "mapa" | "mision" | "heroe" | "ajustes";
 export type ThemePref = QuestState["theme"];
@@ -8,6 +9,7 @@ export type ChartKind = "semana" | "ciclo" | "peso";
 const THEME_KEY = "hst-quest:theme";
 const TAB_KEY = "hst-quest:tab";
 const CHART_KEY = "hst-quest:chart";
+const FREEMIUM_KEY = "hst-quest:freemium-simulation";
 
 function readPref<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -42,6 +44,9 @@ export class UiStore {
   tab: Tab = readPref<Tab>(TAB_KEY, ["mapa", "mision", "heroe", "ajustes"], "mapa");
   theme: ThemePref = readPref<ThemePref>(THEME_KEY, ["auto", "light", "dark"], "auto");
   chart: ChartKind = readPref<ChartKind>(CHART_KEY, ["semana", "ciclo", "peso"], "semana");
+  /** Simulación freemium local, apagada por defecto: con "off" la
+   * app se comporta como siempre, sin ningún corte visible. */
+  freemiumMode: FreemiumMode = readPref<FreemiumMode>(FREEMIUM_KEY, FREEMIUM_MODES, "off");
   sheetSessionIdx: number | null = null;
   celebrate: {
     xp: number;
@@ -60,6 +65,7 @@ export class UiStore {
       autorun(() => writePref(THEME_KEY, this.theme)),
       autorun(() => writePref(TAB_KEY, this.tab)),
       autorun(() => writePref(CHART_KEY, this.chart)),
+      autorun(() => writePref(FREEMIUM_KEY, this.freemiumMode)),
       autorun(() => {
         if (this.theme === "light" || this.theme === "dark") {
           document.documentElement.dataset.theme = this.theme;
@@ -75,6 +81,7 @@ export class UiStore {
     if (e.key === THEME_KEY) this.theme = readPref(THEME_KEY, ["auto", "light", "dark"], this.theme);
     if (e.key === TAB_KEY) this.tab = readPref(TAB_KEY, ["mapa", "mision", "heroe", "ajustes"], this.tab);
     if (e.key === CHART_KEY) this.chart = readPref(CHART_KEY, ["semana", "ciclo", "peso"], this.chart);
+    if (e.key === FREEMIUM_KEY) this.freemiumMode = readPref(FREEMIUM_KEY, FREEMIUM_MODES, this.freemiumMode);
   };
 
   setTab(tab: Tab): void {
@@ -87,6 +94,10 @@ export class UiStore {
 
   setChart(chart: ChartKind): void {
     this.chart = chart;
+  }
+
+  setFreemiumMode(mode: FreemiumMode): void {
+    this.freemiumMode = mode;
   }
 
   openSheet(sessionIdx: number): void {

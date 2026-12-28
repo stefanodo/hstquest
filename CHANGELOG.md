@@ -11,8 +11,20 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **HST Quest Plus, paywall freemium simulado** (rama
+  `feature/freemium-paywall`, sin fusionar a `develop` ni a `main`):
+  el método HST completo gratis para siempre y Plus para la historia
+  —archivo multiciclo con comparativa, planificador de sesiones,
+  Foto Lab lado a lado y estadísticas históricas—, con el corte al
+  terminar el primer ciclo y precio propuesto de 5,99 €/mes o
+  39,99 €/año con 14 días de prueba. Sin cobro real: simulación local
+  en Ajustes, apagada por defecto (apagada, web e iOS se comportan
+  como hoy), paywall «Tu historia» en Héroe y botón «Simular Plus»
+  que desbloquea sin pagar, misma lógica pura en web
+  (`src/lib/freemium.ts`) e iOS (`HSTLogic`). Suite web en
+  **283 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (278 tests) y los builds web y servidor en cada pull request
+  completa (283 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.

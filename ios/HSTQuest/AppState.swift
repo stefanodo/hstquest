@@ -45,10 +45,22 @@ final class AppState {
 
     private static let themeDefaultsKey = "hst-quest:theme"
 
+    /// Simulación freemium local (HST Quest Plus), apagada por
+    /// defecto: "off" la app de siempre, "free" el corte visible,
+    /// "plus" Plus simulado sin cobro. Vive solo en este iPhone.
+    var freemiumMode: String {
+        didSet { UserDefaults.standard.set(freemiumMode, forKey: Self.freemiumDefaultsKey) }
+    }
+
+    private static let freemiumDefaultsKey = "hst-quest:freemium-simulation"
+
     init() {
         let stored = UserDefaults.standard.string(forKey: Self.themeDefaultsKey)
         themeOverride = ["auto", "light", "dark"].contains(stored ?? "")
             ? stored : nil
+        let storedMode = UserDefaults.standard.string(forKey: Self.freemiumDefaultsKey)
+        freemiumMode = ["off", "free", "plus"].contains(storedMode ?? "")
+            ? (storedMode ?? "off") : "off"
     }
 
     var effectiveTheme: String { themeOverride ?? quest?.theme ?? "auto" }
