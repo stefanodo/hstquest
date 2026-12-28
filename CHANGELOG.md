@@ -21,7 +21,15 @@ correcciones, respectivamente.
   se activa con un proveedor transaccional (`RESEND_API_KEY` +
   `EMAIL_FROM` en Vercel), aún sin contratar; hasta entonces no se
   envía nada y el borrado nunca depende del correo.
-  Suite web en **316 tests**.
+  Suite web en **317 tests**.
+
+### Corregido
+
+- **Diálogo de borrado centrado en altura**: dejaba de ser hoja
+  inferior pegada abajo, donde el teclado del móvil lo tapaba al
+  escribir BORRAR CUENTA; ahora va centrado verticalmente con
+  altura máxima según el viewport dinámico y el viewport
+  redimensiona con el teclado (`interactive-widget=resizes-content`).
 
 ## [1.6.1] - 2026-12-28
 

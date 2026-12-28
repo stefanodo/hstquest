@@ -265,6 +265,35 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     store.ui.dispose();
   });
 
+  test("el diálogo va centrado en altura para que el teclado no lo tape", async () => {
+    const store = guestStore();
+    store.auth.user = {
+      id: "demo:stefano",
+      name: "Stefano",
+      email: null,
+      picture: null,
+      avatarUrl: null,
+      provider: "demo",
+    };
+    store.quest.state = state;
+    renderPath(store, "/ajustes");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Eliminar mi cuenta y mis datos" }));
+    const dialog = await screen.findByRole("dialog");
+    /* Centrado, no hoja inferior pegada abajo. */
+    expect(dialog.className).toContain("delete-account-dialog");
+    expect(dialog.className).not.toContain("radix-sheet");
+    expect(dialog.className).not.toContain("sheet");
+    const css = read("src/styles.css");
+    expect(css).toContain(".delete-account-dialog{position:fixed;left:0;right:0;top:50%;translate:0 -50%");
+    expect(css).toContain("max-height:calc(100dvh - 32px)");
+    /* El teclado redimensiona el área visible y el diálogo
+       centrado queda dentro de ella. */
+    expect(read("index.html")).toContain("interactive-widget=resizes-content");
+    expect(read("en.html")).toContain("interactive-widget=resizes-content");
+    store.ui.dispose();
+  });
+
   test("iOS lleva el mismo diálogo en la sección de reinicios", () => {
     const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
     expect(ajustes).toContain("deleteAccountSection");

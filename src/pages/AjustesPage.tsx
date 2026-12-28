@@ -234,7 +234,7 @@ export const AjustesPage = observer(function AjustesPage() {
           >
             <Dialog.Portal>
               <Dialog.Overlay className="sheet-back" />
-              <Dialog.Content className="glass sheet radix-sheet" aria-describedby={undefined}>
+              <Dialog.Content className="glass delete-account-dialog" aria-describedby={undefined}>
                 <Dialog.Title asChild>
                   <h3 style={{ marginTop: 0 }}>{t("ajustes.deleteTitle")}</h3>
                 </Dialog.Title>
