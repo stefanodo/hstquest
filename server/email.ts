@@ -93,7 +93,7 @@ function deletionHtml(language: "es" | "en", name: string, date: string, origin:
   return (
     `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#161a2e">` +
     `<div style="text-align:center;margin:0 0 24px">` +
-    `<img src="https://hstquest.com/api/medal" alt="${medalAlt}" width="220" style="width:220px;max-width:70%;height:auto">` +
+    `<img src="${origin}/api/medal" alt="${medalAlt}" width="220" style="width:220px;max-width:70%;height:auto">` +
     `<p style="margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a4a00">${medalCaption}</p></div>` +
     paragraphs +
     `</div>`
