@@ -73,7 +73,7 @@ describe("Página 404", () => {
     const code = container.querySelector(".notfound-code");
     expect(code).toBeTruthy();
     const children = [...(code?.children ?? [])];
-    expect(children.map((el) => el.className)).toEqual([
+    expect(children.map((el) => el.getAttribute("class"))).toEqual([
       "notfound-digit num",
       "notfound-rings",
       "notfound-digit num",
