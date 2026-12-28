@@ -68,6 +68,36 @@ struct AjustesView: View {
             }
             .navigationTitle("Ajustes")
             .task { loadDraft() }
+            // Diálogo de borrado en la raíz de la vista: lo abren
+            // la tarjeta de cuenta (arriba) y la sección de
+            // reinicios, y presenta aunque el LazyVStack aún no
+            // haya creado la tarjeta de reinicios al final.
+            .alert(
+                "Eliminar mi cuenta y mis datos",
+                isPresented: $confirmingDeleteAccount
+            ) {
+                TextField("BORRAR CUENTA", text: $deleteWord)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                Button(role: .destructive) {
+                    deletingAccount = true
+                    Task {
+                        await app.deleteAccount()
+                        deletingAccount = false
+                        deleteWord = ""
+                    }
+                } label: {
+                    Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
+                }
+                .disabled(
+                    deletingAccount
+                        || deleteWord.trimmingCharacters(in: .whitespaces)
+                            != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
+                )
+                Button("Cancelar", role: .cancel) { deleteWord = "" }
+            } message: {
+                Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
+            }
         }
     }
 
@@ -144,6 +174,7 @@ struct AjustesView: View {
 
     private var accountCard: some View {
         GlassCard {
+            VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 AvatarView(user: app.user, url: app.avatarURL, size: 56)
                 VStack(alignment: .leading, spacing: 3) {
@@ -160,6 +191,22 @@ struct AjustesView: View {
                         .padding(.horizontal, 8).padding(.vertical, 4)
                 }
                 .buttonStyle(.glass)
+            }
+            Divider()
+            // Borrado visible desde la cuenta, sin bajar hasta el
+            // final de Ajustes tras los ejercicios: abre el mismo
+            // diálogo BORRAR CUENTA que la sección de reinicios.
+            Button(role: .destructive) {
+                deleteWord = ""
+                confirmingDeleteAccount = true
+            } label: {
+                Label("Eliminar mi cuenta y mis datos", systemImage: "trash")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            .disabled(app.isResetting)
             }
         }
     }
@@ -490,32 +537,6 @@ struct AjustesView: View {
             .buttonStyle(.glass)
             .controlSize(.large)
             .disabled(app.isResetting)
-        }
-        .alert(
-            "Eliminar mi cuenta y mis datos",
-            isPresented: $confirmingDeleteAccount
-        ) {
-            TextField("BORRAR CUENTA", text: $deleteWord)
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-            Button(role: .destructive) {
-                deletingAccount = true
-                Task {
-                    await app.deleteAccount()
-                    deletingAccount = false
-                    deleteWord = ""
-                }
-            } label: {
-                Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
-            }
-            .disabled(
-                deletingAccount
-                    || deleteWord.trimmingCharacters(in: .whitespaces)
-                        != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
-            )
-            Button("Cancelar", role: .cancel) { deleteWord = "" }
-        } message: {
-            Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
         }
     }
 
