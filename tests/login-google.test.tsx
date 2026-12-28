@@ -32,7 +32,7 @@ function renderLogin(store: RootStore) {
   return render(
     <StoresProvider store={store}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/login"]}>
+        <MemoryRouter initialEntries={[{ pathname: "/login", state: { entrar: true } }]}>
           <Login />
         </MemoryRouter>
       </ToastProvider>

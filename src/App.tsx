@@ -40,10 +40,23 @@ const Shell = observer(function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quest.state?.theme]);
 
-  /* Al cerrar sesión (o caducar), de vuelta a /login. */
+  /*
+   * Flujo exacto: al salir (o caducar la sesión) se vuelve a la
+   * landing, no al login. Solo reacciona a la transición de dentro
+   * a fuera; quien llega sin sesión a una ruta protegida lo manda
+   * RequireAuth al login con su destino, y quien llega a la raíz
+   * se queda en la landing.
+   */
+  const wasAuthenticated = useRef(false);
   useEffect(() => {
-    if (!auth.loading && !auth.user && window.location.pathname !== "/login") {
-      navigate("/login", { replace: true });
+    if (auth.user) {
+      wasAuthenticated.current = true;
+      return;
+    }
+    if (!auth.loading && wasAuthenticated.current) {
+      wasAuthenticated.current = false;
+      const path = window.location.pathname;
+      if (path !== "/" && path !== "/login") navigate("/", { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.loading, auth.user]);

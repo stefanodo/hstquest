@@ -9,16 +9,43 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.2.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release de la landing pública: «HST sin la libreta» como primera vista
+antes de la app, con el flujo de entrada exacto, la CI de GitHub Actions
+con check obligatorio y el README bilingüe. Suite web en **289 tests**,
+cobertura medida **93,81 % de líneas y 95,59 % de funciones**.
+
 ### Añadido
 
+- **Landing pública en la raíz**: primera vista antes de la app con el
+  pitch «HST sin la libreta» —hero asimétrico con el móvil, kilos
+  calculados, ciclo gamificado y Apple Health, comparativa libreta
+  contra app y precios con Gratis destacado y Plus (5,99 €/mes o
+  39,99 €/año) después, sin empujar—, botón «Entrar a entrenar», SEO y
+  metadatos sociales. Con sesión, la raíz va directa a la misión sin
+  pasar por la landing. Suite web en **289 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (278 tests) y los builds web y servidor en cada pull request
+  completa (289 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.
 - **README bilingüe**: `README.md` en inglés como principal y
   `README.es.md` en español, enlazados entre sí al principio de cada
   uno, con la misma versión, número de tests y cobertura en ambos.
+
+### Corregido
+
+- **Flujo de entrada exacto**: la primera página es la landing, el
+  login va después de pulsar «Entrar a entrenar», con sesión la
+  persona se mantiene en la app y al salir vuelve a la landing.
+  Llegar a `/login` sin pulsar el botón (historial o pestaña
+  restaurada) y las rutas desconocidas caen en la landing, nunca en
+  el login; cerrar sesión ya no aterriza en el login por el guard
+  de rutas protegidas. Cinco tests nuevos del flujo completo con la
+  App entera.
 
 ## [1.2.0] - 2026-12-28
 
@@ -577,7 +604,8 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
-[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.3.0
 [1.2.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.2.0
 [1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
 [1.0.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.0.0

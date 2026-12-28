@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.2.0** · [Live demo](https://hst-quest.vercel.app) ·
+**Current version: v1.3.0** · [Live demo](https://hst-quest.vercel.app) ·
 [API and Swagger](https://hst-quest.vercel.app/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 278 tests with coverage thresholds —
+continuous deployment and a suite of 289 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -57,6 +57,11 @@ sessions:
 
 ## What the app does
 
+- **Public landing** as the first view before the app — "HST without the
+  notebook": calculated loads, gamified cycle and Apple Health, a
+  notebook-versus-app comparison, the free plan up front and Plus after
+  it, with SEO and social metadata. Signed-in users skip it and land
+  straight on their mission.
 - **Hero and cycle setup**: exercises with their 15RM/10RM/5RM maximums,
   full or short variant, negatives on/off, regeneration days and sets per
   exercise, with a built-in example to get started.
@@ -138,7 +143,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 278 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 289 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ## Architecture
@@ -382,7 +387,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (278 tests) |
+| `npm test` | Full Vitest suite (289 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -391,7 +396,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 278 tests
+npm test           # 289 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -403,10 +408,10 @@ no push. GitHub Actions CI (`.github/workflows/ci.yml`, check
 every pull request to `main` and `develop` and on every push to `develop`.
 
 Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
-**93.45 % of lines and 95.23 % of functions** across the measured set; the
+**93.81 % of lines and 95.59 % of functions** across the measured set; the
 pure method logic (`src/lib/hst.ts`) and the progress-photo logic
 (`src/lib/progress-photos.ts`) are at **100 % of lines and functions**, the
-MobX stores at 99.20 % / 97.93 % and the hooks at 96.87 % / 96 %.
+MobX stores at 99.30 % / 97.14 % and the hooks at 100 % / 100 %.
 `vitest.config.ts` sets 80 % thresholds on lines and functions.
 
 The suite covers, by area: HST method logic (ladder, blocks, cycles,
@@ -462,7 +467,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.2.0`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.3.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -475,7 +480,14 @@ major; fixes, the patch. **v1.2.0** (28 December 2026) is the native SwiftUI
 iOS app release with Liquid Glass — Google sign-in, Apple Health, rotatable
 3D medals with engraved backs, soft/hard reset and real-time Activity rings
 on iOS and web — compatible new functionality with no breaking API changes,
-and therefore bumps the minor version. Full history in
+and therefore bumps the minor version. **v1.3.0** (28 December 2026) is
+the public landing release: "HST without the notebook" as the first view
+before the app, with the exact entry flow — landing first, login only
+after "Entrar a entrenar", session stays in the app and signing out
+returns to the landing — plus GitHub Actions CI with the mandatory
+**Tests and builds** check and the bilingual README. Compatible new
+functionality with no breaking API changes, and therefore bumps the
+minor version. Full history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
@@ -525,7 +537,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                278 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                289 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)
