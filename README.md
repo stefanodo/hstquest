@@ -518,7 +518,9 @@ their regression tests.
   `nosniff`, frame denial, a trimmed referrer, closed browser
   permissions and a closed CSP (Swagger gets its own for its CDN);
   the static site carries its own in `vercel.json`, opening Google
-  only for sign-in. Per-IP in-memory limits: 300 requests/minute on
+  only for sign-in. Its COOP is `same-origin-allow-popups`: plain
+  `same-origin` severs the Google sign-in popup on browsers without
+  FedCM (Safari on iPhone) and the credential never returns. Per-IP in-memory limits: 300 requests/minute on
   the API, 20/minute on sign-in, `429` with `Retry-After` beyond.
 - **Daily automatic backup**: a Vercel cron (03:00 UTC) calls
   `/api/cron/backup`, guarded by the `CRON_SECRET` bearer; it copies

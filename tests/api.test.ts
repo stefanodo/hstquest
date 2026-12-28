@@ -284,6 +284,7 @@ test("en producción /api/docs y /api/openapi.json exigen sesión; en Preview, a
   }
 });
 
+import { readFileSync } from "node:fs";
 import { createRateLimiter } from "../server/security.ts";
 import { runDailyBackup, type BackupClient } from "../server/backup.ts";
 
@@ -296,6 +297,21 @@ test("cabeceras de seguridad en la API y CSP propia en Swagger", async () => {
   assert.match(res.headers.get("content-security-policy") ?? "", /default-src 'none'/);
   const docs = await fetch(`${base}/api/docs`);
   assert.match(docs.headers.get("content-security-policy") ?? "", /cdn\.jsdelivr\.net/);
+  /*
+   * Regresión login móvil (28 dic 2026): el sitio estático no puede
+   * llevar COOP `same-origin`, porque corta `window.opener` del popup
+   * de Google en navegadores sin FedCM (Safari en iPhone) y la
+   * credencial nunca vuelve a la página: el login se queda en
+   * silencio. `same-origin-allow-popups` mantiene el aislamiento y
+   * deja pasar el popup de login.
+   */
+  const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+    headers: { headers: { key: string; value: string }[] }[];
+  };
+  const coop = vercel.headers
+    .flatMap((h) => h.headers)
+    .find((h) => h.key === "Cross-Origin-Opener-Policy");
+  assert.equal(coop?.value, "same-origin-allow-popups");
 });
 
 test("límite de peticiones por IP: al superar el máximo, 429 con Retry-After", () => {

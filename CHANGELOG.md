@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Login de Google en el móvil**: el sitio estático llevaba la
+  cabecera COOP `same-origin`, que corta `window.opener` del popup
+  de Google en navegadores sin FedCM (Safari en iPhone): el usuario
+  elegía cuenta y la credencial nunca volvía a la página, así que
+  el login no hacía nada. Ahora es `same-origin-allow-popups`, que
+  mantiene el aislamiento y deja pasar el popup de login, con test
+  de regresión sobre `vercel.json`.
+
 ## [1.8.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.7.0, sin cambios incompatibles
