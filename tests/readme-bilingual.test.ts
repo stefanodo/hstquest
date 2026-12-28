@@ -31,9 +31,9 @@ describe("README bilingüe (inglés principal, español enlazado)", () => {
       [...text.matchAll(/(\d+) tests/g)].map((m) => m[1]);
     expect(testCounts(en).length).toBeGreaterThan(0);
     expect(new Set(testCounts(en))).toEqual(new Set(testCounts(es)));
-    expect(en).toContain("93.83 %");
+    expect(en).toContain("93.87 %");
     expect(en).toContain("95.60 %");
-    expect(es).toContain("93,83 %");
+    expect(es).toContain("93,87 %");
     expect(es).toContain("95,60 %");
   });
 

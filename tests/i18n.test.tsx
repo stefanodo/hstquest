@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation, useRoutes } from "react-router";
 import { afterEach, describe, expect, test } from "vitest";
 import { LanguageSelector } from "../src/components/LanguageSelector.js";
 import i18n, { LANGUAGE_STORAGE_KEY, resources } from "../src/i18n/index.js";
 import { Landing } from "../src/pages/Landing.js";
+import { routes } from "../src/routes/routes.js";
+import { RootStore } from "../src/stores/RootStore.js";
+import { StoresProvider } from "../src/stores/context.js";
 
 /*
  * Tests de i18n: paridad de claves es/en, selector manual que
@@ -73,7 +76,37 @@ describe("i18n", () => {
       </MemoryRouter>
     );
     expect(document.body.textContent).toMatch(/without\s*the\s*notebook/i);
-    expect(document.body.textContent).not.toMatch(/sin la libreta/i);
+    expect(document.body.textContent).not.toMatch(/sin\s*la libreta/i);
+  });
+
+  test("el selector de la landing lleva a la URL de cada idioma", async () => {
+    const user = userEvent.setup();
+    const store = new RootStore();
+    store.auth.loading = false;
+    function Probe() {
+      return <output data-testid="ruta">{useLocation().pathname}</output>;
+    }
+    function TestApp() {
+      return (
+        <>
+          <Probe />
+          {useRoutes(routes)}
+        </>
+      );
+    }
+    render(
+      <StoresProvider store={store}>
+        <MemoryRouter initialEntries={["/"]}>
+          <TestApp />
+        </MemoryRouter>
+      </StoresProvider>
+    );
+    await user.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByTestId("ruta").textContent).toBe("/en");
+    expect(document.body.textContent).toMatch(/without\s*the\s*notebook/i);
+    await user.click(screen.getByRole("button", { name: "Español" }));
+    expect(screen.getByTestId("ruta").textContent).toBe("/");
+    expect(document.body.textContent).toMatch(/sin\s*la libreta/i);
   });
 
   test("la landing enlaza al método en el idioma activo", async () => {
