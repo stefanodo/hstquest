@@ -345,6 +345,12 @@ describe("Confirmación por correo tras el borrado", () => {
     expect(png.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     // Remitente con nombre y logo incrustado en la cabecera.
     expect(payload.from).toBe("HST Quest Support <support@hstquest.com>");
+    /* Cabeceras limpias: solo el usuario, sin cc/bcc, y responder
+       a support@hstquest.com, nada de «Responder a» raro. */
+    expect(payload.to).toEqual(["a@b.es"]);
+    expect(payload.cc).toBeUndefined();
+    expect(payload.bcc).toBeUndefined();
+    expect(payload.reply_to).toBe("support@hstquest.com");
     expect(calls[0].body).toContain("cid:logo-hst-quest");
     expect(payload.attachments).toHaveLength(2);
     expect(payload.attachments[1].content_id).toBe("logo-hst-quest");
@@ -358,6 +364,23 @@ describe("Confirmación por correo tras el borrado", () => {
     expect(calls[1].body).toContain("ya no consta ningún dato tuyo");
     expect(calls[1].body).toContain("la puerta queda abierta de par en par");
     expect(calls[1].body).toContain("Medalla de participación");
+    expect(JSON.parse(calls[1].body).reply_to).toBe("support@hstquest.com");
+    expect(JSON.parse(calls[1].body).to).toEqual(["a@b.es"]);
+    /* Si EMAIL_FROM ya trae nombre, responder sigue yendo a la
+       dirección pelada de soporte. */
+    const senderConNombre = createDeletionEmailSender(
+      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "HST Quest Support <support@hstquest.com>" },
+      fakeFetch
+    );
+    expect(
+      await senderConNombre.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "es" })
+    ).toBe("sent");
+    const payloadConNombre = JSON.parse(calls[2].body);
+    expect(payloadConNombre.from).toBe("HST Quest Support <support@hstquest.com>");
+    expect(payloadConNombre.reply_to).toBe("support@hstquest.com");
+    expect(payloadConNombre.to).toEqual(["a@b.es"]);
+    expect(payloadConNombre.cc).toBeUndefined();
+    expect(payloadConNombre.bcc).toBeUndefined();
     // La medalla es SVG de formas, sin texto que el servidor no pueda pintar.
     const { participationMedalSvg } = await import("../server/medal-card.ts");
     expect(participationMedalSvg()).toContain("<svg");
