@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.4.0** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.4.1** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -490,7 +490,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.4.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.4.1`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 

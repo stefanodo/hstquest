@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-28
+
+### Corregido
+
+- **Texto de la tarjeta social en producción**: el servidor de
+  Vercel no tiene fuentes y el texto del SVG salía en cajitas.
+  La tarjeta lleva ahora el texto convertido a trazados
+  vectoriales, idéntica en cualquier servidor.
+
 ## [1.4.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.3.0, sin cambios incompatibles

@@ -1,6 +1,6 @@
 {
   "name": "hst-quest",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "HST Quest — app gamificada del método HST. Frontend React + Vite, backend Express con DTOs (Zod), login con Google y modo demo.",
   "type": "module",
