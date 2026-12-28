@@ -11,6 +11,13 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Documentación de la API protegida en producción**: `/api/docs`
+  y `/api/openapi.json` exigen sesión iniciada en producción y
+  quedan abiertos en el Preview de develop y en local,
+  automáticamente por entorno (`VERCEL_ENV` de cada despliegue;
+  fuera de Vercel, `NODE_ENV`), sin tocar nada a mano al publicar.
+  Suite web en **323 tests**.
+
 - **Página 404 propia en español e inglés**: la ruta desconocida
   deja de caer en la landing y muestra «Esta serie no existe» /
   "This set doesn't exist", con el cero del 404 hecho con los tres

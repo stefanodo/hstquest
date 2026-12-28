@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 321 tests with coverage thresholds —
+continuous deployment and a suite of 323 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -177,7 +177,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 321 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 323 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -294,7 +294,10 @@ sharing the link works without breaking the API or Swagger.
    validates every request with them. They are the API's source of truth.
 2. `server/openapi.ts` generates the **OpenAPI** specification from those
    same DTOs (`@asteasolutions/zod-to-openapi`); the **Swagger** UI lives
-   at `/api/docs` and the specification at `/api/openapi.json`.
+   at `/api/docs` and the specification at `/api/openapi.json`. Both are
+   protected in production (signed-in session required) and open in
+   Preview/local, automatically by environment (`VERCEL_ENV`, falling
+   back to `NODE_ENV` outside Vercel).
 3. `npm run generate:api` writes `openapi.json` (versioned) and regenerates
    the frontend TypeScript types in `src/services/api-types.ts` with
    **openapi-typescript**. The client (`src/services/api.ts`) consumes
@@ -348,8 +351,8 @@ sharing the link works without breaking the API or Swagger.
 | Method | Route | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/health` | — | Service status |
-| GET | `/api/docs` | — | Swagger UI |
-| GET | `/api/openapi.json` | — | OpenAPI specification |
+| GET | `/api/docs` | Cookie in production | Swagger UI (open in Preview/local) |
+| GET | `/api/openapi.json` | Cookie in production | OpenAPI specification (open in Preview/local) |
 | GET | `/api/auth/config` | — | Google Client ID and whether demo is active |
 | POST | `/api/auth/google` | — | Sign in with Google (`{ credential }`) |
 | POST | `/api/auth/demo` | — | Sign in in demo mode (`{ name }`, only if active) |
@@ -456,7 +459,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (321 tests) |
+| `npm test` | Full Vitest suite (323 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -465,7 +468,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 321 tests
+npm test           # 323 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -612,7 +615,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                321 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                323 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

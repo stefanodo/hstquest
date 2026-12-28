@@ -5,7 +5,7 @@
 import { test, beforeAll as before, afterAll as after } from "vitest";
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
-import { createApp } from "../server/app.ts";
+import { createApp, docsRequireAuth } from "../server/app.ts";
 import { MemoryRepository } from "../server/repository.ts";
 import { DemoLoginDto, QuestStateDto } from "../server/dtos.ts";
 import { openApiDocument } from "../server/openapi.ts";
@@ -252,4 +252,34 @@ test("GET /api/openapi.json y /api/docs (Swagger UI) responden", async () => {
   const docs = await fetch(`${base}/api/docs`);
   assert.equal(docs.status, 200);
   assert.match(await docs.text(), /swagger-ui/i);
+});
+
+test("docsRequireAuth: producción protege, Preview y local abren", () => {
+  assert.equal(docsRequireAuth({ VERCEL_ENV: "production" }), true);
+  assert.equal(docsRequireAuth({ VERCEL_ENV: "preview", NODE_ENV: "production" }), false);
+  assert.equal(docsRequireAuth({ VERCEL_ENV: "development" }), false);
+  assert.equal(docsRequireAuth({ NODE_ENV: "production" }), true);
+  assert.equal(docsRequireAuth({}), false);
+});
+
+test("en producción /api/docs y /api/openapi.json exigen sesión; en Preview, abiertos", async () => {
+  const previous = process.env.VERCEL_ENV;
+  try {
+    process.env.VERCEL_ENV = "production";
+    assert.equal((await fetch(`${base}/api/docs`)).status, 401);
+    assert.equal((await fetch(`${base}/api/openapi.json`)).status, 401);
+    const cookie = await demoCookie("Docs");
+    const docs = await fetch(`${base}/api/docs`, { headers: { Cookie: cookie } });
+    assert.equal(docs.status, 200);
+    assert.match(await docs.text(), /swagger-ui/i);
+    const spec = await fetch(`${base}/api/openapi.json`, { headers: { Cookie: cookie } });
+    assert.equal(spec.status, 200);
+
+    process.env.VERCEL_ENV = "preview";
+    assert.equal((await fetch(`${base}/api/docs`)).status, 200);
+    assert.equal((await fetch(`${base}/api/openapi.json`)).status, 200);
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  }
 });

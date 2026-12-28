@@ -51,6 +51,22 @@ const wrap =
     fn(req, res).catch(next);
   };
 
+/*
+ * Documentación de la API protegida en producción, abierta en
+ * desarrollo, automáticamente por entorno y sin tocar nada a mano:
+ * Vercel declara VERCEL_ENV en cada despliegue (production en
+ * main, preview en develop y en las ramas), así que en producción
+ * /api/docs y /api/openapi.json exigen sesión iniciada y en el
+ * Preview de develop quedan abiertos. Fuera de Vercel (Docker),
+ * manda NODE_ENV: production protege, el resto abre. Ojo:
+ * NODE_ENV vale "production" también en los Preview de Vercel,
+ * por eso VERCEL_ENV tiene prioridad cuando existe.
+ */
+export function docsRequireAuth(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.VERCEL_ENV) return env.VERCEL_ENV === "production";
+  return env.NODE_ENV === "production";
+}
+
 export function createApp(
   repo: Repository = createRepository(),
   emailSender: DeletionEmailSender = createDeletionEmailSender()
@@ -123,11 +139,16 @@ export function createApp(
 
   const api = express.Router();
 
-  api.get("/openapi.json", (_req, res) => {
+  /* Puerta de la documentación: sesión en producción, abierta en
+     develop/Preview y en local (ver docsRequireAuth). */
+  const docsGate: express.RequestHandler = (req, res, next) =>
+    docsRequireAuth() ? requireAuth(req, res, next) : next();
+
+  api.get("/openapi.json", docsGate, (_req, res) => {
     res.json(openApiDocument());
   });
 
-  api.get("/docs", (_req, res) => {
+  api.get("/docs", docsGate, (_req, res) => {
     res.type("html").send(swaggerUiHtml);
   });
 
