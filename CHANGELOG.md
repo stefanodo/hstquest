@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Tarjeta social al compartir `hstquest.com`**: imagen Open Graph
+  grande (1200×630, PNG generado en el servidor desde SVG con
+  sharp en `/api/og`) con el pitch «HST sin la libreta», los
+  anillos de actividad y «GRATIS · hstquest.com», en la landing y
+  en la página del método, con `twitter:summary_large_image`.
+  Canonical, `og:url` e imagen en el dominio propio: al compartir
+  el enlace ya no aparece `vercel.app` por ninguna parte.
+  Suite web en **297 tests**.
+
 - **SEO en `hstquest.com`**: `robots.txt` (lo público abierto, la app
   y la API cerradas a los robots) y `sitemap.xml` apuntando al dominio
   propio, canonical y metadatos sociales ya en el dominio nuevo, y

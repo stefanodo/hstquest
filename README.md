@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 294 tests with coverage thresholds —
+continuous deployment and a suite of 297 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -63,7 +63,10 @@ sessions:
   it, with SEO and social metadata. Signed-in users skip it and land
   straight on their mission.
 - **SEO on hstquest.com**: `robots.txt` and `sitemap.xml` point at the
-  own domain, canonical and social metadata live there too, and a
+  own domain, canonical and social metadata live there too — sharing the
+  link shows a large Open Graph card ("HST without the notebook",
+  generated at `https://hstquest.com/api/og`) with no trace of the
+  Vercel alias — and a
   static public page explains the HST method at
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
   from the landing. To verify the site in Google Search Console and
@@ -152,7 +155,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 294 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 297 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ## Architecture
@@ -397,7 +400,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (294 tests) |
+| `npm test` | Full Vitest suite (297 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -406,7 +409,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 294 tests
+npm test           # 297 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -548,7 +551,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                294 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                297 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)
