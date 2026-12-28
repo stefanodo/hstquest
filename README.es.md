@@ -69,11 +69,12 @@ sueltas:
   del alias de Vercel— y una
   página pública estática explica el método HST en
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), enlazada
-  desde la landing. Para verificar el sitio en Google Search Console y
-  Bing Webmaster Tools, pega en `index.html` las etiquetas meta que te
-  den, sustituyendo los huecos comentados
-  (`google-site-verification` / `msvalidate.01`), y envía
-  `https://hstquest.com/sitemap.xml` en ambos.
+  desde la landing. La etiqueta de verificación de Google Search
+  Console (`google-site-verification`) ya está puesta en
+  `index.html`; Bing Webmaster Tools conserva su hueco comentado
+  (`msvalidate.01`) para sustituirlo por la etiqueta que te dé.
+  Cuando el release con la etiqueta esté en producción, verifica la
+  propiedad y envía `https://hstquest.com/sitemap.xml` en ambos.
 - **Configuración del héroe y del ciclo**: ejercicios con sus máximos
   15RM/10RM/5RM, variante completa o corta, negativas sí/no, días de
   regeneración y series por ejercicio, con un ejemplo incluido para empezar.
