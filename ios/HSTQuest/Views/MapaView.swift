@@ -116,17 +116,25 @@ struct MapaView: View {
                     return Calendar.current.isDate(date, inSameDayAs: day)
                 }.count
             }
-            // Iniciales de día en el idioma elegido (domingo primero).
-            let weekdayFormatter = DateFormatter()
-            weekdayFormatter.locale = .app
-            let letters = weekdayFormatter.veryShortWeekdaySymbols
-                ?? ["D", "L", "M", "X", "J", "V", "S"]
+            // Iniciales de día en el idioma elegido (domingo primero),
+            // calculadas fuera del ViewBuilder: una asignación suelta
+            // dentro se interpreta como vista «()» y Xcode falla con
+            // «Type '()' cannot conform to 'View'».
+            let letters = weekdayLetters()
             bars(
                 values: weekValues(counts: counts, quest: quest),
                 labels: days.map { letters[Calendar.current.component(.weekday, from: $0) - 1] },
                 normalizeFromMin: false
             )
         }
+    }
+
+    /// Iniciales de día (domingo primero) en el idioma elegido.
+    private func weekdayLetters() -> [String] {
+        let formatter = DateFormatter()
+        formatter.locale = .app
+        return formatter.veryShortWeekdaySymbols
+            ?? ["D", "L", "M", "X", "J", "V", "S"]
     }
 
     /// Barras del ciclo: completada entera y la sesión en curso por

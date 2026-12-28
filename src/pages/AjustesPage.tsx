@@ -112,7 +112,7 @@ export const AjustesPage = observer(function AjustesPage() {
           theme={state.theme}
           setTheme={(t) => { ui.setTheme(t); quest.setTheme(t); }}
         />
-        <section className="glass card">
+        <section className="glass card" style={{ marginTop: 16 }}>
           <h3>{tc("language.label")}</h3>
           <LanguageSelector />
         </section>

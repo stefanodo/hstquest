@@ -9,6 +9,21 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-28
+
+### Corregido
+
+- **Compilación iOS en `MapaView`**: Xcode fallaba con «Type '()'
+  cannot conform to 'View'» en `chartView`, al configurar el
+  `DateFormatter` de las iniciales de día con una asignación suelta
+  dentro del `@ViewBuilder` (se interpreta como vista de tipo `()`).
+  Las iniciales se calculan ahora en la función auxiliar
+  `weekdayLetters()`, fuera del builder, con test de regresión.
+- **Espaciado en Ajustes web**: la tarjeta de Idioma tocaba la de
+  arriba (los chips de ejercicios), sin separación; lleva ahora el
+  margen superior de 16 px del ritmo entre tarjetas, con test
+  renderizado. Suite web en **308 tests**.
+
 ## [1.6.0] - 2026-12-28
 
 ### Añadido
