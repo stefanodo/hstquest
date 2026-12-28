@@ -485,10 +485,11 @@ no push. GitHub Actions CI (`.github/workflows/ci.yml`, check
 every pull request to `main` and `develop` and on every push to `develop`.
 
 Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
-**93.87 % of lines and 95.60 % of functions** across the measured set; the
-pure method logic (`src/lib/hst.ts`) and the progress-photo logic
-(`src/lib/progress-photos.ts`) are at **100 % of lines and functions**, the
-MobX stores at 99.30 % / 97.14 % and the hooks at 100 % / 100 %.
+**93.05 % of lines and 94.24 % of functions** across the measured set
+(measured on v1.8.2); the pure method logic (`src/lib/hst.ts`) and the
+progress-photo logic (`src/lib/progress-photos.ts`) are at **100 % of
+lines and functions**, the MobX stores at 99.32 % / 97.22 % and the
+hooks at 100 % / 100 %.
 `vitest.config.ts` sets 80 % thresholds on lines and functions.
 
 The suite covers, by area: HST method logic (ladder, blocks, cycles,
@@ -548,9 +549,7 @@ https://hst-quest.vercel.app as the Vercel production alias; configuration in
 push, to test the change in a real environment before merging it; production
 never deploys from a branch other than `main`. In production, data lives in
 **Vercel Blob** (private store `hst-quest-data`, region `fra1`): progress
-survives cold starts and redeploys. On the Hobby plan Blob is free within
-its limits with no overage billing: if they are exceeded, access is blocked
-until the next cycle, not charged.
+survives cold starts and redeploys.
 
 ## Versioning and releases
 
@@ -582,7 +581,24 @@ release: hstquest.com as the canonical home, SEO (robots, sitemap
 and the static HST method page) and a large Open Graph social card
 so sharing the link shows "HST without the notebook" with no trace
 of the Vercel alias. Compatible new functionality with no breaking
-API changes, and therefore bumps the minor version. Full history in
+API changes, and therefore bumps the minor version. **v1.4.1** (28 December 2026) fixes the social-card text
+in production (vector paths, no server fonts). **v1.5.0** (28 December
+2026) adds Spanish and English across landing, web app and iOS, with
+auto-detection and a manual selector, and locks web/iOS versions in sync.
+**v1.6.0** (28 December 2026) adds the English landing at `/en` with its
+own social card, canonical and `hreflang`. **v1.6.1** (28 December 2026)
+fixes an iOS compile error and Settings spacing. **v1.7.0** (28 December
+2026) adds the bilingual 404, security headers and rate limiting,
+production-protected API docs, the daily automatic backup and account
+deletion from Settings on web and iOS (type **BORRAR CUENTA** /
+**DELETE ACCOUNT**). **v1.8.0** (28 December 2026) adds the official
+support email support@hstquest.com and the deletion-receipt email with
+its participation medal, sent for real through Resend. **v1.8.1**
+(28 December 2026) keeps the iOS delete-account entry only in the reset
+section, never in the account card. **v1.8.2** (28 December 2026, current
+in production) fixes Google sign-in on mobile: the static site's COOP is
+`same-origin-allow-popups` so the Google popup can return the credential
+on browsers without FedCM. Full history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
@@ -614,7 +630,9 @@ src/                  React + TypeScript frontend
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
                       NegativesSwitch, ProgressPhotos, RegenCard, Toasts, Icons
-  pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy per route)
+  pages/              Landing, Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage,
+                      NotFound (bilingual 404); lazy per route
+  i18n/               i18next config + typed ES/EN resources (common, landing, app)
   routes/             routes.tsx (route map) + QuestLayout (secured layout, RequireAuth, dialogs)
   services/           api.ts (typed client) + api-types.ts (GENERATED from OpenAPI)
   lib/hst.ts          Pure HST method logic (shared and 100 % tested)
@@ -628,10 +646,17 @@ server/               Express + TypeScript backend
   avatar.ts           Hero photo: magic bytes, limits and sharp re-encoding without EXIF
   progress-photo.ts   Progress photo: same pattern, WebP fitted into 1080×1440 without cropping
   repository.ts       Swappable repository (Vercel Blob / file / memory; Postgres without touching endpoints)
+  email.ts            Deletion-receipt email via Resend (embedded medal/logo, named sender, reply-to)
+  backup.ts           Daily Blob backup copy + 14-day pruning (cron, CRON_SECRET-guarded)
+  security.ts         API security headers, CSP and per-IP rate limiting
+  medal-card.ts       Participation-medal PNG generated server-side (sharp)
+  og-card.ts          Social card PNG (ES/EN) generated server-side
   errors.ts           Uniform errors { error: { code, message } }
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
-api/*.ts              Vercel serverless entries (one per route, same Express)
+api/*.ts              Vercel serverless entries (one per route, same Express): auth, state,
+                      account, avatar, progress-photos, og, medal, docs, health, cron/backup
+public/               Static per-language landing/method pages, robots.txt, sitemap.xml
 tests/                333 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
