@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Cambiado
+
+- **Dominio propio `hstquest.com`**: canonical, `og:url` y datos
+  estructurados de la landing apuntan al dominio nuevo, y el README
+  bilingüe enlaza la demo y la API en `https://hstquest.com`, con
+  `https://hst-quest.vercel.app` como alias de producción de Vercel.
+  El login con Google exige añadir `https://hstquest.com` a los
+  orígenes autorizados de JavaScript en Google Cloud Console.
+
 ## [1.3.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.2.0, sin cambios incompatibles

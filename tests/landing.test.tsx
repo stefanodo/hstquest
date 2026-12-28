@@ -142,10 +142,12 @@ describe("Landing pública en la raíz", () => {
     expect(html).toContain("El método HST completo, gratis");
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:description"');
-    expect(html).toContain('property="og:url" content="https://hst-quest.vercel.app/"');
+    expect(html).toContain('property="og:url" content="https://hstquest.com/"');
     expect(html).toContain('name="twitter:card"');
-    expect(html).toContain('rel="canonical" href="https://hst-quest.vercel.app/"');
+    expect(html).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(html).toContain('"@type":"SoftwareApplication"');
+    expect(html).toContain('"url":"https://hstquest.com/"');
+    expect(html).not.toContain("hst-quest.vercel.app");
   });
 
   test("sin emoticonos en el diseño, asimétrica, con animación y cursor estándar", () => {

@@ -15,7 +15,8 @@ const PREVIEW_ORIGIN =
 describe("orígenes de Google autorizados para producción y Preview", () => {
   test("README lista producción, alias de develop y localhost como orígenes", () => {
     expect(readme).toContain("orígenes autorizados de JavaScript");
-    expect(readme).toContain("`https://hst-quest.vercel.app` (producción)");
+    expect(readme).toContain("`https://hstquest.com` (producción)");
+    expect(readme).toContain("`https://hst-quest.vercel.app`");
     expect(readme).toContain(PREVIEW_ORIGIN);
     expect(readme).toContain("`http://localhost:5173`");
     expect(readme).toContain("`http://localhost:3001`");
