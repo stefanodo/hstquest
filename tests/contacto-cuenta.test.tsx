@@ -325,7 +325,11 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
       ajustes.indexOf("private var healthCard")
     );
     expect(resetCard).toContain("deleteAccountSection");
-    expect(resetCard.match(/deleteAccountSection/g)).toHaveLength(1);
+    const resetCardBody = ajustes.slice(
+      ajustes.indexOf("private var resetCard"),
+      ajustes.indexOf("private var resetConfirmationTitle")
+    );
+    expect(resetCardBody.match(/deleteAccountSection/g)).toHaveLength(1);
     const body = ajustes.slice(
       ajustes.indexOf("var body: some View"),
       ajustes.indexOf("private var appVersion")
