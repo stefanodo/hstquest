@@ -883,7 +883,10 @@ touching endpoints) and continuing to iterate the Liquid Glass design.
 Questions or problems: [support@hstquest.com](mailto:support@hstquest.com).
 The same address is linked from the landing footer, the HST method pages,
 the 404 page and Settings on web and iOS, in a link colour that adapts to
-light and dark mode instead of the browser default.
+light and dark mode instead of the browser default. The header's HST
+method link uses the same pill without the dot the other links carry:
+the dot is only generated on links without the `no-dot` class, so it
+cannot reappear through specificity or rule order.
 Deleting an account emails a proof of closure stating that, at the
 user's request, their data is no longer in the database, with a warm
 invitation to return whenever they wish, with a participation medal

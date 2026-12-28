@@ -918,7 +918,11 @@ sin tocar endpoints) y seguir iterando el diseño Liquid Glass.
 Dudas o problemas: [support@hstquest.com](mailto:support@hstquest.com).
 La misma dirección se enlaza desde el pie de la landing, las páginas del
 método HST, la página 404 y Ajustes en web e iOS, con un color de enlace
-que se adapta al modo claro y oscuro en vez del del navegador.
+que se adapta al modo claro y oscuro en vez del del navegador. El
+enlace del método HST de la cabecera usa la misma pastilla sin el
+punto que llevan los demás: el punto solo se genera en enlaces sin la
+clase `no-dot`, así que no puede reaparecer por especificidad ni por
+orden de reglas.
 Al eliminar la cuenta se envía un justificante de baja que deja
 constancia de que, a petición del usuario, sus datos ya no constan en
 la base de datos, con una invitación animosa a regresar cuando desee
