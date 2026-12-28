@@ -5312,6 +5312,22 @@
           }
         }
       }
+    },
+    "Soporte: support@hstquest.com": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support: support@hstquest.com"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soporte: support@hstquest.com"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

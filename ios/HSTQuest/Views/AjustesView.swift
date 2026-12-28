@@ -580,6 +580,15 @@ struct AjustesView: View {
                     }
                 }
             }
+
+            // Soporte oficial: correo del dominio, sin contacto personal.
+            Link(destination: URL(string: "mailto:support@hstquest.com")!) {
+                Label("Soporte: support@hstquest.com", systemImage: "envelope")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
         }
     }
 }

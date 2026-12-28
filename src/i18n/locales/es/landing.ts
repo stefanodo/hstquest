@@ -123,6 +123,7 @@ export const landing = {
     brand: "HST Quest · Método HST de Bryan Haycock",
     method: "Qué es el método HST",
     enterApp: "Entrar a la app",
+    support: "Soporte",
   },
   loading: "Cargando tu aventura…",
   notFound: {
@@ -132,5 +133,6 @@ export const landing = {
     body: "La página que buscas no está en tu ciclo. Vuelve a la misión y sigue entrenando.",
     back: "Volver a entrenar",
     method: "Ver el método HST",
+    support: "¿Necesitas ayuda? Escríbenos a",
   },
 } as const;

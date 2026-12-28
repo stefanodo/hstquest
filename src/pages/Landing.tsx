@@ -2,6 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { LanguageSelector } from "../components/LanguageSelector";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
 import { useStores } from "../stores/context";
 
 /*
@@ -208,6 +209,7 @@ export function Landing() {
       <footer className="landing-footer">
         <span>{t("footer.brand")}</span>
         <a href={methodHref}>{t("footer.method")}</a>
+        <a href={SUPPORT_MAILTO}>{t("footer.support")}: {SUPPORT_EMAIL}</a>
         <Link to="/login" state={{ entrar: true }}>{t("footer.enterApp")}</Link>
       </footer>
     </main>

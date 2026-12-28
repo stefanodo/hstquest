@@ -37,7 +37,7 @@ const copy = {
       "del héroe y tus fotos de progreso. No queda nada que recuperar.\n\n" +
       "Gracias por entrenar con HST Quest. Si algún día quieres volver, " +
       "entra en https://hstquest.com y empezarás de cero.\n\n" +
-      "— Stefano, HST Quest",
+      "— HST Quest · support@hstquest.com",
   },
   en: {
     subject: "Your HST Quest account has been deleted",
@@ -49,7 +49,7 @@ const copy = {
       "to recover.\n\n" +
       "Thanks for training with HST Quest. If you ever want to come back, " +
       "go to https://hstquest.com and you'll start from zero.\n\n" +
-      "— Stefano, HST Quest",
+      "— HST Quest · support@hstquest.com",
   },
 } as const;
 
