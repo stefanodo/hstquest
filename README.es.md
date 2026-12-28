@@ -157,6 +157,8 @@ sueltas:
   85 % de sesiones): media subida; ciclo flojo: repetir máximos—,
   visible y editable en regeneración, en web e iOS, y aplicado solo
   con confirmación. El arranque clásico gratuito no cambia.
+  Decisión de Stefano: **exportar datos es de Plus** — anotado aquí,
+  sin implementar todavía y sin cambios en producción.
 - **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
   especulares, fondo ambiental, navegación flotante, cajas alineadas a un
   mismo margen y modos claro y oscuro.

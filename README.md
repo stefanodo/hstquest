@@ -149,7 +149,9 @@ sessions:
   +2.5/+5 kg bump; solid cycle (at least 85 % of sessions): half
   bump; weak cycle: repeat the maximums — shown editable in
   regeneration, on web and iOS, and applied only on confirmation.
-  The free classic start never changes.
+  The free classic start never changes. Decided by Stefano:
+  **data export belongs to Plus** — noted here only, not implemented
+  yet and nothing changes in production.
 - **Own Liquid Glass design**: translucent surfaces with blur, specular
   highlights, ambient background, floating navigation, boxes aligned to a
   single margin and light and dark modes.
