@@ -530,7 +530,9 @@ de regresión.
   con `nosniff`, marcos denegados, referrer recortado, permisos del
   navegador cerrados y CSP cerrada (Swagger con la suya para su
   CDN); el sitio estático lleva las suyas en `vercel.json`, abriendo
-  Google solo para el login. Límites por IP en memoria: 300
+  Google solo para el login. Su COOP es `same-origin-allow-popups`:
+  el `same-origin` a secas corta el popup de Google en navegadores
+  sin FedCM (Safari en iPhone) y la credencial nunca vuelve. Límites por IP en memoria: 300
   peticiones/minuto en la API y 20/minuto en el login, con `429` y
   `Retry-After` al superarlo.
 - **Copia de seguridad diaria automática**: un cron de Vercel
