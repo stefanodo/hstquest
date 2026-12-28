@@ -66,7 +66,7 @@ export function NotFound() {
         </div>
         <p className="small notfound-support">
           {t("notFound.support")}{" "}
-          <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+          <a className="support-link" href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
         </p>
       </section>
     </main>

@@ -79,7 +79,7 @@ export function Landing() {
         </span>
         <nav aria-label={t("nav.ariaLabel")}>
           <a href="#como">{t("nav.howItWorks")}</a>
-          <a href={methodHref}>{t("nav.method")}</a>
+          <a className="support-link" href={methodHref}>{t("nav.method")}</a>
           <a href="#planes">{t("nav.plans")}</a>
         </nav>
         <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
@@ -208,9 +208,9 @@ export function Landing() {
 
       <footer className="landing-footer">
         <span>{t("footer.brand")}</span>
-        <a href={methodHref}>{t("footer.method")}</a>
-        <a href={SUPPORT_MAILTO}>{t("footer.support")}: {SUPPORT_EMAIL}</a>
-        <Link to="/login" state={{ entrar: true }}>{t("footer.enterApp")}</Link>
+        <a className="support-link" href={methodHref}>{t("footer.method")}</a>
+        <a className="support-link" href={SUPPORT_MAILTO}>{t("footer.support")}: {SUPPORT_EMAIL}</a>
+        <Link className="support-link" to="/login" state={{ entrar: true }}>{t("footer.enterApp")}</Link>
       </footer>
     </main>
   );
