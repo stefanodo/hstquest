@@ -97,6 +97,15 @@ export function senderFrom(emailFrom: string): string {
   return emailFrom.includes("<") ? emailFrom : `HST Quest Support <${emailFrom}>`;
 }
 
+/* Responder a: siempre el buzón de soporte, explícito en el envío.
+   Sin reply_to, el cliente de correo puede mostrar un «Responder a»
+   raro heredado del hilo; con él, responder va a support@hstquest.com.
+   Se extrae la dirección pelada de EMAIL_FROM, traiga nombre o no. */
+export function replyToAddress(emailFrom: string): string {
+  const match = emailFrom.match(/<([^>]+)>/);
+  return (match ? match[1] : emailFrom).trim();
+}
+
 /* Logo de la app (el anillo ámbar sobre tinta de resources/icon.svg,
    con esquinas redondeadas) como SVG de formas, sin texto. */
 function logoSvg(): string {
@@ -205,7 +214,9 @@ export function createDeletionEmailSender(
           },
           body: JSON.stringify({
             from: senderFrom(env.EMAIL_FROM!),
+            /* Solo el usuario: sin cc ni bcc. Y responder, a soporte. */
             to: [to],
+            reply_to: replyToAddress(env.EMAIL_FROM!),
             subject,
             text: text(name, date),
             html: deletionHtml(language, name, date, medalSrc, logoSrc),

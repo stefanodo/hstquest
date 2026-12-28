@@ -931,7 +931,8 @@ la base de datos, con una invitación animosa a regresar cuando desee
 y una medalla de participación incrustada en el propio correo
 (adjunto inline CID, sin URL de imagen externa que se rompa)
 como recuerdo, bajo el logo de la app y enviado como
-**HST Quest Support** <support@hstquest.com>.
+**HST Quest Support** <support@hstquest.com>, solo al usuario
+(sin cc ni bcc) y con las respuestas a support@hstquest.com.
 
 ## Licencia
 
