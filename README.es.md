@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.7.0** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.0** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 327 tests con umbrales de
+Docker, despliegue continuo y una suite de 333 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -37,6 +37,7 @@ cobertura— construido como producto real en producción y escaparate técnico.
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [App iOS SwiftUI nativa](#app-ios-swiftui-nativa)
 - [Roadmap](#roadmap)
+- [Soporte](#soporte)
 - [Licencia](#licencia)
 
 ## El método HST
@@ -164,8 +165,10 @@ sueltas:
   (`DELETE /api/account`) y cierra la sesión, sin vuelta atrás. La
   confirmación por correo al titular queda preparada
   (`server/email.ts`): se activa configurando un proveedor transaccional
-  (`RESEND_API_KEY` + `EMAIL_FROM` en Vercel); hasta entonces no se
-  envía nada y el borrado nunca depende del correo.
+  (`RESEND_API_KEY` + `EMAIL_FROM` en Vercel y redeploy después: los
+  despliegues anteriores nunca ven las variables nuevas); hasta
+  entonces no se envía nada y el borrado nunca depende del correo.
+  Un envío fallido o sin configurar deja su motivo en los logs.
 - **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
   especulares, fondo ambiental, navegación flotante, cajas alineadas a un
   mismo margen y modos claro y oscuro.
@@ -184,7 +187,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 327 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 333 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -466,7 +469,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (327 tests) |
+| `npm test` | Suite completa de Vitest (333 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -475,7 +478,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 327 tests
+npm test           # 333 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -563,7 +566,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.7.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.0`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -640,7 +643,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                327 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                333 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -911,6 +914,25 @@ HST Quest existe en tres versiones:
 En la web, los siguientes pasos naturales son migrar la persistencia a
 Postgres cuando el volumen lo pida (la interfaz `Repository` ya lo permite
 sin tocar endpoints) y seguir iterando el diseño Liquid Glass.
+
+## Soporte
+
+Dudas o problemas: [support@hstquest.com](mailto:support@hstquest.com).
+La misma dirección se enlaza desde el pie de la landing, las páginas del
+método HST, la página 404 y Ajustes en web e iOS, con un color de enlace
+que se adapta al modo claro y oscuro en vez del del navegador. El
+enlace del método HST de la cabecera usa la misma pastilla sin el
+punto que llevan los demás: el punto solo se genera en enlaces sin la
+clase `no-dot`, así que no puede reaparecer por especificidad ni por
+orden de reglas.
+Al eliminar la cuenta se envía un justificante de baja que deja
+constancia de que, a petición del usuario, sus datos ya no constan en
+la base de datos, con una invitación animosa a regresar cuando desee
+y una medalla de participación incrustada en el propio correo
+(adjunto inline CID, sin URL de imagen externa que se rompa)
+como recuerdo, bajo el logo de la app y enviado como
+**HST Quest Support** <support@hstquest.com>, solo al usuario
+(sin cc ni bcc) y con las respuestas a support@hstquest.com.
 
 ## Licencia
 

@@ -68,6 +68,36 @@ struct AjustesView: View {
             }
             .navigationTitle("Ajustes")
             .task { loadDraft() }
+            // Diálogo de borrado en la raíz de la vista: lo abre
+            // la sección de reinicios (abajo, sin fila agresiva en
+            // la tarjeta de cuenta) y presenta aunque el
+            // LazyVStack aún no haya creado esa tarjeta al final.
+            .alert(
+                "Eliminar mi cuenta y mis datos",
+                isPresented: $confirmingDeleteAccount
+            ) {
+                TextField("BORRAR CUENTA", text: $deleteWord)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                Button(role: .destructive) {
+                    deletingAccount = true
+                    Task {
+                        await app.deleteAccount()
+                        deletingAccount = false
+                        deleteWord = ""
+                    }
+                } label: {
+                    Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
+                }
+                .disabled(
+                    deletingAccount
+                        || deleteWord.trimmingCharacters(in: .whitespaces)
+                            != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
+                )
+                Button("Cancelar", role: .cancel) { deleteWord = "" }
+            } message: {
+                Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
+            }
         }
     }
 
@@ -144,6 +174,7 @@ struct AjustesView: View {
 
     private var accountCard: some View {
         GlassCard {
+            VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 AvatarView(user: app.user, url: app.avatarURL, size: 56)
                 VStack(alignment: .leading, spacing: 3) {
@@ -160,6 +191,7 @@ struct AjustesView: View {
                         .padding(.horizontal, 8).padding(.vertical, 4)
                 }
                 .buttonStyle(.glass)
+            }
             }
         }
     }
@@ -491,32 +523,6 @@ struct AjustesView: View {
             .controlSize(.large)
             .disabled(app.isResetting)
         }
-        .alert(
-            "Eliminar mi cuenta y mis datos",
-            isPresented: $confirmingDeleteAccount
-        ) {
-            TextField("BORRAR CUENTA", text: $deleteWord)
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-            Button(role: .destructive) {
-                deletingAccount = true
-                Task {
-                    await app.deleteAccount()
-                    deletingAccount = false
-                    deleteWord = ""
-                }
-            } label: {
-                Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
-            }
-            .disabled(
-                deletingAccount
-                    || deleteWord.trimmingCharacters(in: .whitespaces)
-                        != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
-            )
-            Button("Cancelar", role: .cancel) { deleteWord = "" }
-        } message: {
-            Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
-        }
     }
 
     /// Apple Health: estado, conectar y desconectar. El permiso del
@@ -580,6 +586,15 @@ struct AjustesView: View {
                     }
                 }
             }
+
+            // Soporte oficial: correo del dominio, sin contacto personal.
+            Link(destination: URL(string: "mailto:support@hstquest.com")!) {
+                Label("Soporte: support@hstquest.com", systemImage: "envelope")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
         }
     }
 }

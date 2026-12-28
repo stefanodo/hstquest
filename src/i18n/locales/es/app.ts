@@ -150,6 +150,7 @@ export const app = {
     logoutDone: "Sesión cerrada. Tu progreso queda guardado en tu cuenta.",
     footer:
       "HST Quest v{{version}} · Tu progreso vive en el servidor, asociado a tu cuenta. API documentada en /api/docs.",
+    support: "Soporte",
   },
   setup: {
     eyebrow: "02 · Tu héroe y tu ciclo",

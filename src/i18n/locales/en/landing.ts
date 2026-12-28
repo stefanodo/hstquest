@@ -125,6 +125,7 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     brand: "HST Quest · Bryan Haycock's HST method",
     method: "What is the HST method",
     enterApp: "Open the app",
+    support: "Support",
   },
   loading: "Loading your adventure…",
   notFound: {
@@ -134,5 +135,6 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     body: "The page you're looking for isn't in your cycle. Head back to the mission and keep training.",
     back: "Back to training",
     method: "See the HST method",
+    support: "Need help? Write to us at",
   },
 };

@@ -305,6 +305,29 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     expect(ajustes).toContain('Button(role: .destructive)');
     expect(read("ios/HSTQuest/Services/APIClient.swift")).toContain("api/account?lang=");
     expect(read("ios/HSTQuest/AppState.swift")).toContain("func deleteAccount()");
+    /* Solo abajo, en la sección de reinicios: en la tarjeta de
+       cuenta, arriba del todo, la fila resultaba muy agresiva y
+       se quitó. La alerta vive en la raíz de la vista para que
+       presente aunque el LazyVStack aún no haya creado la
+       tarjeta de reinicios. */
+    const accountCard = ajustes.slice(
+      ajustes.indexOf("private var accountCard"),
+      ajustes.indexOf("private var accountDetail")
+    );
+    expect(accountCard).not.toContain("Eliminar mi cuenta y mis datos");
+    expect(accountCard).not.toContain("confirmingDeleteAccount = true");
+    const resetCard = ajustes.slice(
+      ajustes.indexOf("private var resetCard"),
+      ajustes.indexOf("private var healthCard")
+    );
+    expect(resetCard).toContain("deleteAccountSection");
+    const body = ajustes.slice(
+      ajustes.indexOf("var body: some View"),
+      ajustes.indexOf("private var appVersion")
+    );
+    expect(body).toContain(".alert(");
+    expect(body).toContain('TextField("BORRAR CUENTA", text: $deleteWord)');
+    expect(body).toContain("resetCard");
   });
 });
 
@@ -324,7 +347,7 @@ describe("Confirmación por correo tras el borrado", () => {
       return { ok: true } as Response;
     }) as typeof fetch;
     const sender = createDeletionEmailSender(
-      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "HST Quest <hola@hstquest.com>" },
+      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "support@hstquest.com" },
       fakeFetch
     );
     expect(emailConfirmationConfigured({ RESEND_API_KEY: "x", EMAIL_FROM: "y" })).toBe(true);
@@ -332,8 +355,99 @@ describe("Confirmación por correo tras el borrado", () => {
       await sender.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "en" })
     ).toBe("sent");
     expect(calls[0].url).toBe("https://api.resend.com/emails");
-    expect(calls[0].body).toContain("Your HST Quest account has been deleted");
+    expect(calls[0].body).toContain("Proof of closure");
+    expect(calls[0].body).toContain("none of your data remains in our live systems");
+    expect(calls[0].body).toContain("the door stays wide open");
+    /* La medalla va incrustada (CID), no como URL: una URL al
+       Preview cae tras el SSO de Vercel y Mail la muestra rota. */
+    expect(calls[0].body).toContain("cid:medalla-participacion");
+    expect(calls[0].body).toContain('"content_id":"medalla-participacion"');
+    expect(calls[0].body).not.toContain("/api/medal");
+    const payload = JSON.parse(calls[0].body);
+    const png = Buffer.from(payload.attachments[0].content, "base64");
+    expect(png.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    // Remitente con nombre y logo incrustado en la cabecera.
+    expect(payload.from).toBe("HST Quest Support <support@hstquest.com>");
+    /* Cabeceras limpias: solo el usuario, sin cc/bcc, y responder
+       a support@hstquest.com, nada de «Responder a» raro. */
+    expect(payload.to).toEqual(["a@b.es"]);
+    expect(payload.cc).toBeUndefined();
+    expect(payload.bcc).toBeUndefined();
+    expect(payload.reply_to).toBe("support@hstquest.com");
+    expect(calls[0].body).toContain("cid:logo-hst-quest");
+    expect(payload.attachments).toHaveLength(2);
+    expect(payload.attachments[1].content_id).toBe("logo-hst-quest");
+    expect(calls[0].body).toContain("Participation medal");
     expect(calls[0].body).toContain("a@b.es");
+    // El justificante en español dice lo mismo y invita a volver.
+    expect(
+      await sender.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "es" })
+    ).toBe("sent");
+    expect(calls[1].body).toContain("Justificante de baja");
+    expect(calls[1].body).toContain("ya no consta ningún dato tuyo");
+    expect(calls[1].body).toContain("la puerta queda abierta de par en par");
+    expect(calls[1].body).toContain("Medalla de participación");
+    expect(JSON.parse(calls[1].body).reply_to).toBe("support@hstquest.com");
+    expect(JSON.parse(calls[1].body).to).toEqual(["a@b.es"]);
+    /* Si EMAIL_FROM ya trae nombre, responder sigue yendo a la
+       dirección pelada de soporte. */
+    const senderConNombre = createDeletionEmailSender(
+      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "HST Quest Support <support@hstquest.com>" },
+      fakeFetch
+    );
+    expect(
+      await senderConNombre.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "es" })
+    ).toBe("sent");
+    const payloadConNombre = JSON.parse(calls[2].body);
+    expect(payloadConNombre.from).toBe("HST Quest Support <support@hstquest.com>");
+    expect(payloadConNombre.reply_to).toBe("support@hstquest.com");
+    expect(payloadConNombre.to).toEqual(["a@b.es"]);
+    expect(payloadConNombre.cc).toBeUndefined();
+    expect(payloadConNombre.bcc).toBeUndefined();
+    // La medalla es SVG de formas, sin texto que el servidor no pueda pintar.
+    const { participationMedalSvg } = await import("../server/medal-card.ts");
+    expect(participationMedalSvg()).toContain("<svg");
+    expect(participationMedalSvg()).not.toContain("<text");
+  });
+
+  test("si Resend rechaza, lo dice en logs y la medalla va incrustada, sin URL del Preview", async () => {
+    const bodies: string[] = [];
+    const fakeFetch = (async (_url: string, init: RequestInit) => {
+      bodies.push(String(init.body));
+      return {
+        ok: false,
+        status: 403,
+        text: async () => "domain is not verified",
+      } as Response;
+    }) as typeof fetch;
+    const sender = createDeletionEmailSender(
+      { RESEND_API_KEY: "re_test", EMAIL_FROM: "support@hstquest.com" },
+      fakeFetch
+    );
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => errors.push(args.join(" "));
+    try {
+      expect(
+        await sender.sendDeletionConfirmation({
+          to: "a@b.es",
+          name: "Ana",
+          language: "es",
+          origin: "https://hst-quest-git-develop-stefano-dos-projects.vercel.app",
+        })
+      ).toBe("failed");
+    } finally {
+      console.error = original;
+    }
+    // El motivo queda en logs, sin la clave ni el correo del usuario.
+    expect(errors.join(" ")).toContain("403");
+    expect(errors.join(" ")).toContain("domain is not verified");
+    expect(errors.join(" ")).not.toContain("re_test");
+    expect(errors.join(" ")).not.toContain("a@b.es");
+    // La medalla va incrustada: ninguna URL del Preview (tras el
+    // SSO de Vercel) llega al correo, salga de donde salga.
+    expect(bodies[0]).toContain("cid:medalla-participacion");
+    expect(bodies[0]).not.toContain("vercel.app");
   });
 
   test("el endpoint confirma por correo tras borrar y lo reporta", async () => {

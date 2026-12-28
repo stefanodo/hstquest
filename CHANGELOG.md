@@ -9,6 +9,68 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.7.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del correo propio: soporte oficial en `support@hstquest.com`
+enlazado donde hace falta y justificante de baja por correo con medalla
+de participación, enviado de verdad con Resend. Suite web en **333 tests**.
+
+### Añadido
+
+- **Correo de soporte oficial**: `support@hstquest.com` (Zoho Mail
+  sobre el dominio propio) enlazado donde hace falta, en español e
+  inglés y sin página de contacto personal: pie de la landing,
+  páginas del método HST, página 404, Ajustes en web e iOS, datos
+  estructurados de la landing, contacto de OpenAPI y firma del
+  correo de confirmación de borrado. Suite web en **333 tests**.
+
+- **Justificante de baja por correo**: la confirmación de borrado es
+  ahora un justificante en español e inglés que deja constancia de
+  que, a petición del usuario, su cuenta y sus datos ya no constan
+  en la base de datos (con la purga de copias de seguridad en 14
+  días), le invita a regresar cuando desee, con la puerta abierta,
+  y lleva dentro una medalla de participación como recuerdo.
+
+### Corregido
+
+- **Cabeceras del justificante de baja**: el correo lleva ahora
+  `reply_to` explícito a `support@hstquest.com`, para que responder
+  vaya al buzón de soporte y no salga un «Responder a» raro en el
+  cliente de correo; va solo al usuario, sin cc ni bcc.
+
+- **Medalla del justificante incrustada en el correo**: la imagen
+  de la medalla de participación salía rota en Mail porque el
+  correo la pedía por URL al Preview de develop, que está tras el
+  SSO de Vercel. Ahora el PNG se genera en el servidor y viaja
+  dentro del propio correo como adjunto inline (CID de Resend),
+  sin depender de ninguna URL ni de que producción sirva
+  `/api/medal`; esa ruta pública se conserva. Si la generación
+  fallara, el correo sale igual con la URL pública de respaldo.
+  El remitente se presenta como **HST Quest Support**
+  <support@hstquest.com> y la cabecera del correo lleva el logo
+  de la app, también incrustado.
+
+- **Justificante de baja diagnosticable**: si el proveedor de correo
+  no está configurado en el despliegue que atiende el borrado (las
+  variables creadas en Vercel no llegan a despliegues anteriores:
+  hay que redeployar) o Resend rechaza el envío (p. ej. dominio sin
+  verificar), el motivo queda ahora en los logs del servidor, sin
+  datos del usuario ni la clave; antes el fallo era silencioso.
+
+- **Color del enlace de soporte según el modo**: el hipervínculo
+  `support@hstquest.com` de Ajustes, la landing y la 404 ya no usa
+  el azul/morado por defecto del navegador, que se perdía sobre el
+  fondo claro y sobre el oscuro; ahora es ámbar en oscuro y naranja
+  oscuro en claro, también tras visitarlo, y sin el subrayado
+  clásico: pastilla de cristal con borde y fondo de ese color.
+  El enlace «El método HST» de la cabecera va sin el punto amarillo;
+  los demás enlaces lo conservan. El punto solo se genera en enlaces
+  sin la clase `no-dot` (sin `::before` que ocultar después) y la
+  pastilla va en fila, sin heredar la columna del menú flotante que
+  apilaba el punto sobre el texto.
+
 ## [1.7.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.6.1, sin cambios incompatibles
