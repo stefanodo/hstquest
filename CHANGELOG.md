@@ -27,6 +27,11 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Cabeceras del justificante de baja**: el correo lleva ahora
+  `reply_to` explícito a `support@hstquest.com`, para que responder
+  vaya al buzón de soporte y no salga un «Responder a» raro en el
+  cliente de correo; va solo al usuario, sin cc ni bcc.
+
 - **Medalla del justificante incrustada en el correo**: la imagen
   de la medalla de participación salía rota en Mail porque el
   correo la pedía por URL al Preview de develop, que está tras el
