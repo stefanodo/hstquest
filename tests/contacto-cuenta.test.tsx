@@ -8,6 +8,10 @@ import { MemoryRouter, useRoutes } from "react-router";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createApp } from "../server/app.ts";
+import {
+  createDeletionEmailSender,
+  emailConfirmationConfigured,
+} from "../server/email.ts";
 import { BlobRepository, MemoryRepository, type BlobClient } from "../server/repository.ts";
 import { ToastProvider } from "../src/components/Toasts.js";
 import i18n from "../src/i18n/index.js";
@@ -248,7 +252,7 @@ describe("Supresión de cuenta en el servidor", () => {
 });
 
 describe("Botón de eliminar cuenta en Ajustes", () => {
-  test("exige escribir ELIMINAR y al confirmar llama al servidor y sale", async () => {
+  test("exige escribir ELIMINAR y marcar que está de acuerdo antes de borrar", async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
       status: 200,
@@ -271,21 +275,98 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     const confirm = screen.getByRole("button", { name: "Sí, eliminar todo" });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
     await user.type(screen.getByLabelText(/Escribe ELIMINAR/), "ELIMINAR");
+    /* El texto solo no basta: falta marcar «Estoy de acuerdo». */
+    expect((confirm as HTMLButtonElement).disabled).toBe(true);
+    await user.click(screen.getByLabelText(/Estoy de acuerdo/));
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
     await user.click(confirm);
     await waitFor(() => expect(store.auth.user).toBeNull());
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/account",
+      "/api/account?lang=es",
       expect.objectContaining({ method: "DELETE" })
     );
     store.ui.dispose();
   });
 
-  test("iOS lleva el mismo botón con confirmación destructiva", () => {
+  test("iOS lleva el mismo borrado con confirmación escrita y acuerdo", () => {
     const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
     expect(ajustes).toContain("deleteAccountCard");
-    expect(ajustes).toContain('Button("Sí, eliminar todo", role: .destructive)');
-    expect(read("ios/HSTQuest/Services/APIClient.swift")).toContain('"api/account"');
+    expect(ajustes).toContain('TextField("ELIMINAR", text: $deleteWord)');
+    expect(ajustes).toContain("Toggle(isOn: $deleteAgreed)");
+    expect(ajustes).toContain('Button(role: .destructive)');
+    expect(read("ios/HSTQuest/Services/APIClient.swift")).toContain("api/account?lang=");
     expect(read("ios/HSTQuest/AppState.swift")).toContain("func deleteAccount()");
+  });
+});
+
+describe("Confirmación por correo tras el borrado", () => {
+  test("sin proveedor configurado no envía y lo dice, sin bloquear", async () => {
+    expect(emailConfirmationConfigured({})).toBe(false);
+    const sender = createDeletionEmailSender({});
+    expect(
+      await sender.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "es" })
+    ).toBe("not_configured");
+  });
+
+  test("con proveedor envía el correo en el idioma del usuario", async () => {
+    const calls: { url: string; body: string }[] = [];
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: String(init.body) });
+      return { ok: true } as Response;
+    }) as typeof fetch;
+    const sender = createDeletionEmailSender(
+      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "HST Quest <hola@hstquest.com>" },
+      fakeFetch
+    );
+    expect(emailConfirmationConfigured({ RESEND_API_KEY: "x", EMAIL_FROM: "y" })).toBe(true);
+    expect(
+      await sender.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "en" })
+    ).toBe("sent");
+    expect(calls[0].url).toBe("https://api.resend.com/emails");
+    expect(calls[0].body).toContain("Your HST Quest account has been deleted");
+    expect(calls[0].body).toContain("a@b.es");
+  });
+
+  test("el endpoint confirma por correo tras borrar y lo reporta", async () => {
+    const repo = new MemoryRepository();
+    const sent: string[] = [];
+    const server: Server = createApp(repo, {
+      async sendDeletionConfirmation({ to, language }) {
+        sent.push(`${to}:${language}`);
+        return "sent";
+      },
+    }).listen(0);
+    await new Promise<void>((r) => server.once("listening", r));
+    const addr = server.address();
+    const base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+    try {
+      await repo.upsertUser({
+        id: "google:123",
+        name: "Ana",
+        email: "ana@example.com",
+        picture: null,
+        avatarUrl: null,
+        provider: "google",
+      });
+      const login = await fetch(`${base}/api/auth/demo`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Con Correo" }),
+      });
+      const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
+      const { user } = await login.json();
+      await repo.upsertUser({ ...user, email: "con@correo.es" });
+      const res = await fetch(`${base}/api/account?lang=en`, {
+        method: "DELETE",
+        headers: { cookie },
+      });
+      const body = await res.json();
+      expect(res.status).toBe(200);
+      expect(body.emailConfirmation).toBe("sent");
+      expect(sent).toEqual(["con@correo.es:en"]);
+      expect(await repo.getUser(user.id)).toBeNull();
+    } finally {
+      server.close();
+    }
   });
 });

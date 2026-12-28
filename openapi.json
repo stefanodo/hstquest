@@ -97,12 +97,16 @@
           },
           "demoEnabled": {
             "type": "boolean"
+          },
+          "emailConfirmation": {
+            "type": "boolean"
           }
         },
         "required": [
           "googleClientId",
           "googleIosClientId",
-          "demoEnabled"
+          "demoEnabled",
+          "emailConfirmation"
         ]
       },
       "Avatar": {
@@ -789,7 +793,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Cuenta y datos eliminados",
+            "description": "Cuenta y datos eliminados; emailConfirmation dice si la confirmación por correo se envió, no hay proveedor configurado, la cuenta no tenía correo o el envío falló",
             "content": {
               "application/json": {
                 "schema": {
@@ -797,10 +801,20 @@
                   "properties": {
                     "ok": {
                       "type": "boolean"
+                    },
+                    "emailConfirmation": {
+                      "type": "string",
+                      "enum": [
+                        "sent",
+                        "not_configured",
+                        "no_email",
+                        "failed"
+                      ]
                     }
                   },
                   "required": [
-                    "ok"
+                    "ok",
+                    "emailConfirmation"
                   ]
                 }
               }

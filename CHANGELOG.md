@@ -17,11 +17,15 @@ correcciones, respectivamente.
   La Torre del Amanecer y GitHub), enlazada desde la navegación y el
   pie de la landing y anunciada en el sitemap con `hreflang` cruzado.
 - **Eliminar mi cuenta y mis datos** en Ajustes, web e iOS: con
-  confirmación clara (escribir ELIMINAR/DELETE en web, diálogo
-  destructivo en iOS), `DELETE /api/account` borra en el servidor el
+  confirmación clara (escribir ELIMINAR/DELETE y marcar la casilla de acuerdo,
+  igual en web e iOS), `DELETE /api/account` borra en el servidor el
   usuario, el estado de la quest, la foto del héroe y las fotos de
   progreso de quien lo solicite y cierra su sesión, sin vuelta atrás.
-  Suite web en **315 tests**.
+  Confirmación por correo al titular preparada (`server/email.ts`):
+  se activa con un proveedor transaccional (`RESEND_API_KEY` +
+  `EMAIL_FROM` en Vercel), aún sin contratar; hasta entonces no se
+  envía nada y el borrado nunca depende del correo.
+  Suite web en **318 tests**.
 
 ## [1.6.1] - 2026-12-28
 

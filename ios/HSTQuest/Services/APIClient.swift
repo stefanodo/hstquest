@@ -139,7 +139,8 @@ struct APIClient {
     /// Supresión de la cuenta y todos sus datos en el servidor
     /// (usuario, estado, foto del héroe y fotos de progreso).
     func deleteAccount() async throws {
-        let _: OKResponse = try await request("api/account", method: "DELETE")
+        let lang = Locale.app.language.languageCode?.identifier == "en" ? "en" : "es"
+        let _: OKResponse = try await request("api/account?lang=\(lang)", method: "DELETE")
     }
 
     /// Sube la foto propia del héroe al mismo endpoint securizado de

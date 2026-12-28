@@ -139,11 +139,14 @@ export const app = {
     deleteButton: "Eliminar mi cuenta y mis datos",
     deleteKeyword: "ELIMINAR",
     deleteTypeLabel: "Escribe ELIMINAR para confirmar",
+    deleteAgree:
+      "Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás.",
     deleteConfirmButton: "Sí, eliminar todo",
     deleteCancel: "Cancelar",
     deleting: "Eliminando…",
     deleteDone: "Cuenta y datos eliminados. Gracias por entrenar con HST Quest.",
     deleteError: "No se pudo eliminar la cuenta",
+    deleteEmailNote: "Al terminar te enviaremos una confirmación por correo.",
     logoutDone: "Sesión cerrada. Tu progreso queda guardado en tu cuenta.",
     footer:
       "HST Quest v{{version}} · Tu progreso vive en el servidor, asociado a tu cuenta. API documentada en /api/docs.",

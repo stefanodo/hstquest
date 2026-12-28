@@ -36,6 +36,8 @@ struct AjustesView: View {
 
     @State private var resetConfirmation: ResetConfirmation?
     @State private var confirmingDeleteAccount = false
+    @State private var deleteWord = ""
+    @State private var deleteAgreed = false
     @State private var deletingAccount = false
 
     var body: some View {
@@ -464,7 +466,8 @@ struct AjustesView: View {
     }
 
     /// Supresión de la cuenta y todos sus datos en el servidor,
-    /// con confirmación destructiva clara: sin vuelta atrás.
+    /// igual que en la web: escribir ELIMINAR y marcar que está
+    /// de acuerdo antes de ejecutar el borrado, sin vuelta atrás.
     private var deleteAccountCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -472,31 +475,61 @@ struct AjustesView: View {
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                 Text("Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
-                Button(role: .destructive) {
-                    confirmingDeleteAccount = true
-                } label: {
-                    Text(deletingAccount ? "Eliminando…" : "Eliminar mi cuenta y mis datos")
+                if app.config?.emailConfirmation == true {
+                    Text("Al terminar te enviaremos una confirmación por correo.")
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+                }
+                if !confirmingDeleteAccount {
+                    Button(role: .destructive) {
+                        confirmingDeleteAccount = true
+                    } label: {
+                        Text("Eliminar mi cuenta y mis datos")
+                            .font(.headline.weight(.bold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                } else {
+                    Text("Escribe ELIMINAR para confirmar")
+                        .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+                    TextField("ELIMINAR", text: $deleteWord)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
                         .font(.headline.weight(.bold))
-                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                        .padding(12)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+                    Toggle(isOn: $deleteAgreed) {
+                        Text("Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás.")
+                            .font(.subheadline).foregroundStyle(Color.hstPrimary(0.85))
+                    }
+                    Button(role: .destructive) {
+                        deletingAccount = true
+                        Task {
+                            await app.deleteAccount()
+                            deletingAccount = false
+                        }
+                    } label: {
+                        Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
+                            .font(.headline.weight(.bold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .disabled(
+                        deletingAccount || !deleteAgreed
+                            || deleteWord.trimmingCharacters(in: .whitespaces).uppercased()
+                                != String(localized: "ELIMINAR", bundle: .hstLocalized, locale: .app)
+                    )
+                    Button("Cancelar") {
+                        confirmingDeleteAccount = false
+                        deleteWord = ""
+                        deleteAgreed = false
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .disabled(deletingAccount)
                 }
-                .buttonStyle(.glass)
-                .controlSize(.large)
-                .disabled(deletingAccount)
             }
-        }
-        .confirmationDialog(
-            String(localized: "¿Eliminar tu cuenta y todos tus datos? Se borran tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso del servidor, y se cierra tu sesión. No hay vuelta atrás.", bundle: .hstLocalized, locale: .app),
-            isPresented: $confirmingDeleteAccount,
-            titleVisibility: .visible
-        ) {
-            Button("Sí, eliminar todo", role: .destructive) {
-                deletingAccount = true
-                Task {
-                    await app.deleteAccount()
-                    deletingAccount = false
-                }
-            }
-            Button("Cancelar", role: .cancel) { confirmingDeleteAccount = false }
         }
     }
 

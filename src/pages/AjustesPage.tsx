@@ -30,6 +30,7 @@ export const AjustesPage = observer(function AjustesPage() {
      palabra clave del idioma activo, para que no sea un toque. */
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteWord, setDeleteWord] = useState("");
+  const [deleteAgreed, setDeleteAgreed] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const onSoftReset = async () => {
@@ -210,6 +211,9 @@ export const AjustesPage = observer(function AjustesPage() {
           <section className="glass card" style={{ margin: 0 }}>
             <h3>{t("ajustes.deleteTitle")}</h3>
             <p className="small" style={{ marginTop: 0 }}>{t("ajustes.deleteHelp")}</p>
+            {auth.config?.emailConfirmation && (
+              <p className="small">{t("ajustes.deleteEmailNote")}</p>
+            )}
             {!confirmingDelete ? (
               <button
                 type="button"
@@ -230,10 +234,23 @@ export const AjustesPage = observer(function AjustesPage() {
                   autoComplete="off"
                   onChange={(e) => setDeleteWord(e.target.value)}
                 />
+                <label className="small" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                  <input
+                    type="checkbox"
+                    checked={deleteAgreed}
+                    onChange={(e) => setDeleteAgreed(e.target.checked)}
+                    style={{ marginTop: 3 }}
+                  />
+                  <span>{t("ajustes.deleteAgree")}</span>
+                </label>
                 <button
                   type="button"
                   className="btn danger"
-                  disabled={deleting || deleteWord.trim().toUpperCase() !== t("ajustes.deleteKeyword")}
+                  disabled={
+                    deleting ||
+                    !deleteAgreed ||
+                    deleteWord.trim().toUpperCase() !== t("ajustes.deleteKeyword")
+                  }
                   onClick={onDeleteAccount}
                 >
                   {deleting ? t("ajustes.deleting") : t("ajustes.deleteConfirmButton")}
@@ -245,6 +262,7 @@ export const AjustesPage = observer(function AjustesPage() {
                   onClick={() => {
                     setConfirmingDelete(false);
                     setDeleteWord("");
+                    setDeleteAgreed(false);
                   }}
                 >
                   {t("ajustes.deleteCancel")}

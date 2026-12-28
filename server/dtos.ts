@@ -109,6 +109,9 @@ export interface AuthConfigDto {
   /** Cliente OAuth iOS para la app SwiftUI (identificador público). */
   googleIosClientId: string | null;
   demoEnabled: boolean;
+  /** Confirmación por correo tras borrar la cuenta: activa solo
+   *  si hay proveedor configurado (RESEND_API_KEY + EMAIL_FROM). */
+  emailConfirmation: boolean;
 }
 
 /**
