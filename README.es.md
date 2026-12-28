@@ -159,7 +159,9 @@ sueltas:
   Ningún guardado en vuelo puede resucitar el progreso borrado: antes de
   reiniciar se cancela el coalescido y se espera al que ya viaje.
 - **Supresión de cuenta**: Ajustes en web e iOS lleva **Eliminar mi
-  cuenta y mis datos**: desde un botón en la sección de reinicios, con un diálogo de
+  cuenta y mis datos**: solo desde un botón en la sección de reinicios, al
+  final de Ajustes, nunca en la tarjeta de cuenta de arriba, donde resultaba
+  muy agresivo, con un diálogo de
   confirmación (escribir BORRAR CUENTA, igual en web e iOS) el servidor borra el usuario, el
   estado de la quest, la foto del héroe y las fotos de progreso
   (`DELETE /api/account`) y cierra la sesión, sin vuelta atrás. La

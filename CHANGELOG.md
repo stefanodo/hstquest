@@ -9,6 +9,14 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Borrado de cuenta en iOS solo abajo**: la fila «Eliminar mi cuenta
+  y mis datos» no va en la tarjeta de cuenta, arriba de Ajustes, donde
+  resultaba muy agresiva; queda solo en la sección de reinicios, al
+  final, igual que en la web. Un test de regresión vigila que no
+  vuelva a la tarjeta de cuenta.
+
 ## [1.8.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.7.0, sin cambios incompatibles
