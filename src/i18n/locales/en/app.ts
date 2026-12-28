@@ -148,6 +148,7 @@ export const app: Widen<typeof import("../es/app").app> = {
     logoutDone: "Session closed. Your progress stays saved in your account.",
     footer:
       "HST Quest v{{version}} · Your progress lives on the server, linked to your account. API documented at /api/docs.",
+    support: "Support",
   },
   setup: {
     eyebrow: "02 · Your hero and your cycle",

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { LanguageSelector } from "../components/LanguageSelector";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
 
 /*
  * Página 404 propia: ruta desconocida, nunca al login.
@@ -63,6 +64,10 @@ export function NotFound() {
             {t("notFound.method")}
           </a>
         </div>
+        <p className="small notfound-support">
+          {t("notFound.support")}{" "}
+          <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+        </p>
       </section>
     </main>
   );

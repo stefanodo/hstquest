@@ -1,0 +1,50 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, test } from "vitest";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../src/lib/support";
+import { openApiDocument } from "../server/openapi";
+
+/*
+ * Correo de soporte oficial support@hstquest.com (Zoho Mail sobre
+ * el dominio propio): canal público de contacto en la landing, el
+ * método, la 404, Ajustes web e iOS, datos estructurados y OpenAPI.
+ * Sin página de contacto personal.
+ */
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+describe("correo de soporte", () => {
+  test("la constante es el correo del dominio y su mailto", () => {
+    expect(SUPPORT_EMAIL).toBe("support@hstquest.com");
+    expect(SUPPORT_MAILTO).toBe("mailto:support@hstquest.com");
+  });
+
+  test("landing, 404 y Ajustes web enlazan el soporte", () => {
+    for (const page of ["src/pages/Landing.tsx", "src/pages/NotFound.tsx", "src/pages/AjustesPage.tsx"]) {
+      expect(read(page)).toContain("SUPPORT_MAILTO");
+      expect(read(page)).toContain("SUPPORT_EMAIL");
+    }
+    expect(read("src/i18n/locales/es/landing.ts")).toContain('support: "Soporte"');
+    expect(read("src/i18n/locales/en/landing.ts")).toContain('support: "Support"');
+  });
+
+  test("páginas del método y datos estructurados llevan el correo", () => {
+    expect(read("public/metodo-hst.html")).toContain("mailto:support@hstquest.com");
+    expect(read("public/metodo-hst.html")).toContain("Soporte: support@hstquest.com");
+    expect(read("public/en/hst-method.html")).toContain("Support: support@hstquest.com");
+    expect(read("index.html")).toContain('"email":"support@hstquest.com"');
+    expect(read("en.html")).toContain('"email":"support@hstquest.com"');
+  });
+
+  test("OpenAPI, correo de borrado e iOS usan el mismo canal, sin nombre personal", () => {
+    const doc = openApiDocument() as { info: { contact?: { email?: string } } };
+    expect(doc.info.contact?.email).toBe("support@hstquest.com");
+    const email = read("server/email.ts");
+    expect(email).toContain("support@hstquest.com");
+    expect(email).not.toContain("— Stefano");
+    expect(read("ios/HSTQuest/Views/AjustesView.swift")).toContain("mailto:support@hstquest.com");
+    expect(read("ios/HSTQuest/Localizable.xcstrings")).toContain("Support: support@hstquest.com");
+  });
+});

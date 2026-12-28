@@ -9,6 +9,7 @@ import { IconCheck } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { normalizeExercises } from "../lib/hst";
 import { APP_VERSION } from "../lib/version";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { LanguageSelector } from "../components/LanguageSelector";
@@ -277,6 +278,10 @@ export const AjustesPage = observer(function AjustesPage() {
           </Dialog.Root>
           <p className="tiny" style={{ textAlign: "center" }}>
             {t("ajustes.footer", { version: APP_VERSION })}
+          </p>
+          <p className="tiny" style={{ textAlign: "center" }}>
+            {t("ajustes.support")}:{" "}
+            <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
           </p>
         </div>
       </>

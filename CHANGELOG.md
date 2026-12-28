@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Correo de soporte oficial**: `support@hstquest.com` (Zoho Mail
+  sobre el dominio propio) enlazado donde hace falta, en español e
+  inglés y sin página de contacto personal: pie de la landing,
+  páginas del método HST, página 404, Ajustes en web e iOS, datos
+  estructurados de la landing, contacto de OpenAPI y firma del
+  correo de confirmación de borrado. Suite web en **331 tests**.
+
 ## [1.7.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.6.1, sin cambios incompatibles
