@@ -352,6 +352,46 @@ describe("Confirmación por correo tras el borrado", () => {
     expect(participationMedalSvg()).not.toContain("<text");
   });
 
+  test("si Resend rechaza, lo dice en logs y la medalla va al origen que envía", async () => {
+    const bodies: string[] = [];
+    const fakeFetch = (async (_url: string, init: RequestInit) => {
+      bodies.push(String(init.body));
+      return {
+        ok: false,
+        status: 403,
+        text: async () => "domain is not verified",
+      } as Response;
+    }) as typeof fetch;
+    const sender = createDeletionEmailSender(
+      { RESEND_API_KEY: "re_test", EMAIL_FROM: "support@hstquest.com" },
+      fakeFetch
+    );
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => errors.push(args.join(" "));
+    try {
+      expect(
+        await sender.sendDeletionConfirmation({
+          to: "a@b.es",
+          name: "Ana",
+          language: "es",
+          origin: "https://hst-quest-git-develop-stefano-dos-projects.vercel.app",
+        })
+      ).toBe("failed");
+    } finally {
+      console.error = original;
+    }
+    // El motivo queda en logs, sin la clave ni el correo del usuario.
+    expect(errors.join(" ")).toContain("403");
+    expect(errors.join(" ")).toContain("domain is not verified");
+    expect(errors.join(" ")).not.toContain("re_test");
+    expect(errors.join(" ")).not.toContain("a@b.es");
+    // La medalla se pide al origen que envía, no a producción.
+    expect(bodies[0]).toContain(
+      "https://hst-quest-git-develop-stefano-dos-projects.vercel.app/api/medal"
+    );
+  });
+
   test("el endpoint confirma por correo tras borrar y lo reporta", async () => {
     const repo = new MemoryRepository();
     const sent: string[] = [];

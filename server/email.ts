@@ -17,6 +17,11 @@ export interface DeletionEmailSender {
     to: string;
     name: string;
     language: "es" | "en";
+    /* Origen que sirve la API (p. ej. el Preview de develop): la
+       medalla del correo se pide a ese mismo origen, porque en
+       producción /api/medal puede no existir aún. Sin origen, el
+       dominio oficial. */
+    origin?: string;
   }): Promise<EmailConfirmationResult>;
 }
 
@@ -79,7 +84,7 @@ const copy = {
 
 /* HTML del justificante: la medalla de participación presidiendo,
    el texto del justificante y la invitación a regresar. */
-function deletionHtml(language: "es" | "en", name: string, date: string): string {
+function deletionHtml(language: "es" | "en", name: string, date: string, origin: string): string {
   const { text, medalAlt, medalCaption } = copy[language];
   const paragraphs = text(name, date)
     .split("\n\n")
@@ -100,9 +105,19 @@ export function createDeletionEmailSender(
   fetchFn: typeof fetch = fetch
 ): DeletionEmailSender {
   return {
-    async sendDeletionConfirmation({ to, name, language }) {
+    async sendDeletionConfirmation({ to, name, language, origin }) {
       if (!to) return "no_email";
-      if (!emailConfirmationConfigured(env)) return "not_configured";
+      if (!emailConfirmationConfigured(env)) {
+        /* Sin rastro en logs esto es indiagnosticable: un despliegue
+           anterior a crear las variables en Vercel no las ve hasta
+           redeployar, y el borrado vale igual sin correo. */
+        console.warn(
+          "emailConfirmation: not_configured (faltan RESEND_API_KEY/EMAIL_FROM en este despliegue)"
+        );
+        return "not_configured";
+      }
+      const medalOrigin =
+        origin && /^https:\/\/[a-z0-9.-]+$/i.test(origin) ? origin : "https://hstquest.com";
       const { subject, text } = copy[language];
       const date = new Intl.DateTimeFormat(language === "en" ? "en-GB" : "es-ES", { dateStyle: "long" }).format(new Date());
       try {
@@ -117,11 +132,21 @@ export function createDeletionEmailSender(
             to: [to],
             subject,
             text: text(name, date),
-            html: deletionHtml(language, name, date),
+            html: deletionHtml(language, name, date, medalOrigin),
           }),
         });
-        return res.ok ? "sent" : "failed";
-      } catch {
+        if (res.ok) return "sent";
+        /* El motivo (dominio sin verificar, clave rechazada…) queda
+           en los logs del servidor, sin datos del usuario ni clave. */
+        const detail = await res.text().catch(() => "");
+        console.error(
+          `emailConfirmation: Resend respondió ${res.status} ${detail.slice(0, 200)}`
+        );
+        return "failed";
+      } catch (error) {
+        console.error(
+          `emailConfirmation: fallo de red al enviar (${error instanceof Error ? error.message : "desconocido"})`
+        );
         return "failed";
       }
     },
