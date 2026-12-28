@@ -11,12 +11,6 @@ correcciones, respectivamente.
 
 ### Añadido
 
-- **Página de contacto pública** en español (`/contacto`) e inglés
-  (`/en/contact`): contacto del producto, sin canales personales,
-  con ayuda sobre el método y la cuenta, recomendaciones para
-  empezar con HST y otros proyectos (uxui media y La Torre del
-  Amanecer), enlazada desde la navegación y el pie de la landing y
-  anunciada en el sitemap con `hreflang` cruzado.
 - **Eliminar mi cuenta y mis datos** en Ajustes, web e iOS: con
   un botón en la sección de reinicios y un diálogo de confirmación
   (escribir BORRAR CUENTA / DELETE ACCOUNT, igual en web e iOS),
@@ -27,7 +21,7 @@ correcciones, respectivamente.
   se activa con un proveedor transaccional (`RESEND_API_KEY` +
   `EMAIL_FROM` en Vercel), aún sin contratar; hasta entonces no se
   envía nada y el borrado nunca depende del correo.
-  Suite web en **319 tests**.
+  Suite web en **316 tests**.
 
 ## [1.6.1] - 2026-12-28
 

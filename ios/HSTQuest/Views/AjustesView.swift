@@ -515,7 +515,7 @@ struct AjustesView: View {
             )
             Button("Cancelar", role: .cancel) { deleteWord = "" }
         } message: {
-            Text("Escribe BORRAR CUENTA para confirmar. Se borra tu cuenta y todos tus datos, sin vuelta atrás.")
+            Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
         }
     }
 

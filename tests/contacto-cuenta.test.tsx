@@ -21,11 +21,10 @@ import { RootStore } from "../src/stores/RootStore.js";
 import { StoresProvider } from "../src/stores/context.js";
 
 /*
- * Contacto público y supresión de cuenta: la página es contacto
- * del producto, sin canales personales, con recomendaciones y
- * otros proyectos en los dos idiomas, y el botón de Ajustes
- * borra de verdad la cuenta y todos sus datos en el servidor,
- * con diálogo de confirmación escribiendo BORRAR CUENTA.
+ * Supresión de cuenta: no hay página de contacto; el borrado
+ * vive solo en el diálogo de la sección de reinicios de
+ * Ajustes, escribiendo BORRAR CUENTA en mayúsculas, y borra de
+ * verdad la cuenta y todos sus datos en el servidor.
  */
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,65 +83,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Página de contacto pública", () => {
-  test("en español: ayuda del producto, recomendaciones, otros proyectos y datos", async () => {
-    const store = guestStore();
-    renderPath(store, "/contacto");
-    expect(await screen.findByRole("heading", { name: "Ayuda para tu ciclo." })).toBeTruthy();
-    expect(screen.getByText("Ayuda del producto")).toBeTruthy();
-    expect(screen.getByText("El método HST")).toBeTruthy();
-    expect(screen.getByText("Tu cuenta y tus datos")).toBeTruthy();
-    expect(screen.getByText("Recomendaciones para empezar")).toBeTruthy();
-    expect(screen.getByText(/Mide tus máximos 15RM/)).toBeTruthy();
-    expect(screen.getByText("uxui media")).toBeTruthy();
-    expect(screen.getByText("La Torre del Amanecer")).toBeTruthy();
-    expect(screen.getByText(/Eliminar mi cuenta y mis datos/)).toBeTruthy();
-    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href") || "");
-    expect(hrefs.some((h) => h.includes("linkedin.com"))).toBe(false);
-    expect(hrefs.some((h) => h.includes("github.com"))).toBe(false);
-    expect(document.body.textContent).not.toContain("Stefano");
-    expect(hrefs).toContain("/metodo-hst");
-    store.ui.dispose();
-  });
-
-  test("en inglés en /en/contact", async () => {
-    await i18n.changeLanguage("en");
-    const store = guestStore();
-    renderPath(store, "/en/contact");
-    expect(await screen.findByRole("heading", { name: "Help for your cycle." })).toBeTruthy();
-    expect(screen.getByText("Product help")).toBeTruthy();
-    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href") || "");
-    expect(hrefs.some((h) => h.includes("linkedin.com"))).toBe(false);
-    expect(hrefs.some((h) => h.includes("github.com"))).toBe(false);
-    expect(document.body.textContent).not.toContain("Stefano");
-    expect(hrefs).toContain("/en/hst-method");
-    expect(screen.getByText("Recommendations to get started")).toBeTruthy();
-    expect(screen.getByText("Other projects")).toBeTruthy();
-    expect(screen.getByText(/Delete my account and my data/)).toBeTruthy();
-    store.ui.dispose();
-  });
-
-  test("sin canales personales en página ni textos de contacto", () => {
-    for (const path of [
-      "src/pages/ContactoPage.tsx",
-      "src/i18n/locales/es/landing.ts",
-      "src/i18n/locales/en/landing.ts",
-    ]) {
-      const source = read(path);
-      expect(source).not.toContain("linkedin.com");
-      expect(source).not.toContain("github.com/stefanodo");
-      expect(source).not.toContain("Stefano Dell");
-    }
-  });
-
-  test("la landing enlaza a contacto y el sitemap lo anuncia con hreflang", () => {
+describe("Sin página de contacto", () => {
+  test("ni ruta, ni enlaces en la landing, ni sitemap", () => {
     const store = guestStore();
     renderPath(store, "/");
-    const links = screen.getAllByRole("link", { name: /Contacto/ });
-    expect(links.some((a) => a.getAttribute("href") === "/contacto")).toBe(true);
-    const sitemap = read("public/sitemap.xml");
-    expect(sitemap).toContain("https://hstquest.com/contacto");
-    expect(sitemap).toContain("https://hstquest.com/en/contact");
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href") || "");
+    expect(hrefs.some((h) => h.includes("contacto") || h.includes("/contact"))).toBe(false);
+    expect(read("public/sitemap.xml")).not.toContain("contacto");
+    expect(read("src/routes/routes.tsx")).not.toContain("ContactoPage");
+    expect(() => read("src/pages/ContactoPage.tsx")).toThrow();
     store.ui.dispose();
   });
 });
@@ -297,14 +246,15 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     /* El botón vive en la sección de reinicios, junto a soft/hard. */
     expect(await screen.findByText("Reiniciar la aventura")).toBeTruthy();
     await user.click(await screen.findByRole("button", { name: "Eliminar mi cuenta y mis datos" }));
+    expect(screen.getByText(/Tu cuenta se eliminará, junto con todos tus datos/)).toBeTruthy();
     const confirm = await screen.findByRole("button", { name: "Sí, eliminar todo" });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
     /* En minúsculas no valida: tiene que introducirlo en
        mayúsculas, tal cual. */
-    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), "borrar cuenta");
+    await user.type(screen.getByLabelText(/Para proceder, escribe BORRAR CUENTA/), "borrar cuenta");
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    await user.clear(screen.getByLabelText(/Escribe BORRAR CUENTA/));
-    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), "BORRAR CUENTA");
+    await user.clear(screen.getByLabelText(/Para proceder, escribe BORRAR CUENTA/));
+    await user.type(screen.getByLabelText(/Para proceder, escribe BORRAR CUENTA/), "BORRAR CUENTA");
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
     await user.click(confirm);
     await waitFor(() => expect(store.auth.user).toBeNull());

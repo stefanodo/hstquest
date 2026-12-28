@@ -9,8 +9,6 @@ import { QuestLayout, RequireAuth } from "./QuestLayout";
  *
  *   /          landing pública en español; con sesión, a /mision
  *   /en        landing pública en inglés (tarjeta social propia)
- *   /contacto  contacto, recomendaciones y otros proyectos (pública)
- *   /en/contact  la misma en inglés
  *   /login     página de acceso (pública)
  *   /mapa      Mapa del ciclo        ┐
  *   /mision    Misión del día       │ protegidas: sin sesión → /login
@@ -27,7 +25,6 @@ const MapaPage = lazy(() => import("../pages/MapaPage"));
 const MisionPage = lazy(() => import("../pages/MisionPage"));
 const HeroePage = lazy(() => import("../pages/HeroePage"));
 const AjustesPage = lazy(() => import("../pages/AjustesPage"));
-const ContactoPage = lazy(() => import("../pages/ContactoPage"));
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <Login /> },
@@ -47,8 +44,6 @@ export const routes: RouteObject[] = [
   },
   { path: "/", element: <HomeGate /> },
   { path: "/en", element: <HomeGate /> },
-  { path: "/contacto", element: <ContactoPage /> },
-  { path: "/en/contact", element: <ContactoPage /> },
   { path: "/index.html", element: <FallbackGate /> },
   { path: "*", element: <FallbackGate /> },
 ];

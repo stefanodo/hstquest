@@ -238,7 +238,7 @@ export const AjustesPage = observer(function AjustesPage() {
                 <Dialog.Title asChild>
                   <h3 style={{ marginTop: 0 }}>{t("ajustes.deleteTitle")}</h3>
                 </Dialog.Title>
-                <p className="small">{t("ajustes.deleteHelp")}</p>
+                <p className="small">{t("ajustes.deleteDialogText")}</p>
                 {auth.config?.emailConfirmation && (
                   <p className="small">{t("ajustes.deleteEmailNote")}</p>
                 )}

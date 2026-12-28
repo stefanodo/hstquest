@@ -11,7 +11,6 @@ export const landing = {
     howItWorks: "Cómo funciona",
     method: "El método HST",
     plans: "Gratis y Plus",
-    contact: "Contacto",
     enter: "Entrar",
   },
   hero: {
@@ -123,45 +122,7 @@ export const landing = {
   footer: {
     brand: "HST Quest · Método HST de Bryan Haycock",
     method: "Qué es el método HST",
-    contact: "Contacto y otros proyectos",
     enterApp: "Entrar a la app",
-  },
-  contact: {
-    eyebrow: "Contacto",
-    title: "Ayuda para tu ciclo.",
-    intro:
-      "Dudas con el método, con tu cuenta o con tus datos: esta página reúne la ayuda del producto, las recomendaciones para empezar y otros proyectos del mismo equipo.",
-    channelsTitle: "Ayuda del producto",
-    method: "El método HST",
-    methodText: "Qué es HST, cómo se reparten los bloques 15/10/5 y cómo funciona la regeneración.",
-    account: "Tu cuenta y tus datos",
-    accountText: "Entra en la app y gestiona tu cuenta desde Ajustes, incluido el borrado completo de tus datos.",
-    open: "Abrir",
-    recommendationsTitle: "Recomendaciones para empezar",
-    recommendations: [
-      "Mide tus máximos 15RM, 10RM y 5RM con calma antes del primer ciclo: de ahí salen todos los kilos.",
-      "Entrena cuerpo completo tres días por semana y respeta la regeneración de 9 a 14 días entre ciclos.",
-      "Hazte la foto de progreso al cerrar cada sesión: el archivo cuenta lo que la báscula no.",
-      "Si un bloque se te hace largo, la variante corta 10/5 mantiene el método sin perder el ritmo.",
-    ],
-    projectsTitle: "Otros proyectos",
-    projects: [
-      {
-        name: "uxui media",
-        text: "Productora de marketing: marketing digital, fotografía y vídeo.",
-        href: "https://developer-iota-ten.vercel.app",
-      },
-      {
-        name: "La Torre del Amanecer",
-        text: "RPG por turnos en Bevy/Rust, jugable en el navegador, camino de la App Store.",
-        href: "https://torre-del-amanecer.vercel.app",
-      },
-    ],
-    visit: "Visitar",
-    dataTitle: "Tus datos, tu decisión",
-    dataText:
-      "Tu progreso vive en el servidor asociado a tu cuenta. Si quieres que desaparezca, en Ajustes, en la sección de reinicios, tienes el botón «Eliminar mi cuenta y mis datos», con un diálogo que pide escribir BORRAR CUENTA: borra tu usuario, tu estado, tu foto del héroe y tus fotos de progreso, sin vuelta atrás. Si no puedes entrar, accede con la misma cuenta con la que te registraste y haz el borrado desde Ajustes.",
-    backHome: "Volver a la portada",
   },
   loading: "Cargando tu aventura…",
 } as const;
