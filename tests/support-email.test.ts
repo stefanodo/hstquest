@@ -53,6 +53,9 @@ describe("correo de soporte", () => {
     // El pie de la landing lleva el mismo estilo en método y abrir la app.
     const landing = read("src/pages/Landing.tsx");
     expect(landing).toContain('className="support-link" href={methodHref}');
+    // El enlace del método en la cabecera va sin el punto; los demás lo llevan.
+    expect(landing).toContain('className="support-link no-dot" href={methodHref}');
+    expect(css).toContain("a.support-link.no-dot::before{display:none}");
     expect(landing).toContain('className="support-link" to="/login"');
   });
 
