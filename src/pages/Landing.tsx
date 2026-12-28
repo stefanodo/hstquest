@@ -66,6 +66,7 @@ export function Landing() {
   const { t, i18n } = useTranslation("landing");
   const navigate = useNavigate();
   const methodHref = i18n.language?.startsWith("en") ? "/en/hst-method" : "/metodo-hst";
+  const contactHref = i18n.language?.startsWith("en") ? "/en/contact" : "/contacto";
   const blocks = t("how.blocks", { returnObjects: true });
   const notebook = t("compare.notebook", { returnObjects: true });
   const app = t("compare.app", { returnObjects: true });
@@ -80,6 +81,7 @@ export function Landing() {
           <a href="#como">{t("nav.howItWorks")}</a>
           <a href={methodHref}>{t("nav.method")}</a>
           <a href="#planes">{t("nav.plans")}</a>
+          <Link to={contactHref}>{t("nav.contact")}</Link>
         </nav>
         <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
           {t("nav.enter")}
@@ -208,6 +210,7 @@ export function Landing() {
       <footer className="landing-footer">
         <span>{t("footer.brand")}</span>
         <a href={methodHref}>{t("footer.method")}</a>
+        <Link to={contactHref}>{t("footer.contact")}</Link>
         <Link to="/login" state={{ entrar: true }}>{t("footer.enterApp")}</Link>
       </footer>
     </main>

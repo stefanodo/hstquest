@@ -40,6 +40,12 @@ export interface Repository {
   deleteProgressPhoto(userId: string, id: string): Promise<boolean>;
   /** Borra todas las fotos de progreso (al reiniciar la quest). */
   deleteAllProgressPhotos(userId: string): Promise<void>;
+  /**
+   * Borra la cuenta entera y todos sus datos: usuario, estado de la
+   * quest, foto del héroe y fotos de progreso. Sin vuelta atrás;
+   * es el derecho de supresión de quien lo solicite en Ajustes.
+   */
+  deleteAccount(userId: string): Promise<void>;
 }
 
 interface DbShape {
@@ -111,6 +117,13 @@ export class MemoryRepository implements Repository {
     return true;
   }
   async deleteAllProgressPhotos(userId: string) {
+    delete this.db.progressPhotos[userId];
+    this.persist();
+  }
+  async deleteAccount(userId: string) {
+    delete this.db.users[userId];
+    delete this.db.states[userId];
+    delete this.db.avatars[userId];
     delete this.db.progressPhotos[userId];
     this.persist();
   }
@@ -319,5 +332,14 @@ export class BlobRepository implements Repository {
       await this.client.del(this.progressPhotoPath(userId, meta.id));
     }
     await this.client.del(this.progressIndexPath(userId));
+  }
+  async deleteAccount(userId: string) {
+    // Primero las fotos de progreso (índice + binarios), luego el
+    // resto: si algo falla a mitad, la cuenta sigue localizable
+    // por su usuario y el borrado puede repetirse.
+    await this.deleteAllProgressPhotos(userId);
+    await this.deleteAvatar(userId);
+    await this.client.del(this.statePath(userId));
+    await this.client.del(this.userPath(userId));
   }
 }

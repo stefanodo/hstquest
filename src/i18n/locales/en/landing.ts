@@ -13,6 +13,7 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     howItWorks: "How it works",
     method: "The HST method",
     plans: "Free and Plus",
+    contact: "Contact",
     enter: "Log in",
   },
   hero: {
@@ -124,7 +125,49 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
   footer: {
     brand: "HST Quest · Bryan Haycock's HST method",
     method: "What is the HST method",
+    contact: "Contact and other projects",
     enterApp: "Open the app",
+  },
+  contact: {
+    eyebrow: "Contact",
+    title: "Let's talk about your cycle.",
+    intro:
+      "HST Quest is built by Stefano Dell'Olio Prada. If you have a question about the method, an idea for the app, or want to tell me how your cycle is going, message me on LinkedIn or open an issue on GitHub: I reply myself, no forms that get lost.",
+    channelsTitle: "Where to find me",
+    linkedin: "LinkedIn · Stefano Dell'Olio Prada",
+    linkedinText: "The fast lane for questions, ideas and proposals.",
+    github: "GitHub · stefanodo/hstquest",
+    githubText: "Code, releases and bug reports for HST Quest.",
+    recommendationsTitle: "Recommendations to get started",
+    recommendations: [
+      "Measure your 15RM, 10RM and 5RM maxes calmly before the first cycle: every weight comes from them.",
+      "Train full body three days a week and respect the 9 to 14 days of deconditioning between cycles.",
+      "Take your progress photo at the end of each session: the archive tells what the scale doesn't.",
+      "If a block feels long, the short 10/5 variant keeps the method without losing rhythm.",
+    ],
+    projectsTitle: "Other projects",
+    projects: [
+      {
+        name: "uxui media",
+        text: "Marketing production company I run with my brother Domenico: digital marketing, photography and video.",
+        href: "https://developer-iota-ten.vercel.app",
+      },
+      {
+        name: "La Torre del Amanecer",
+        text: "Turn-based RPG in Bevy/Rust, playable in the browser, on its way to the App Store.",
+        href: "https://torre-del-amanecer.vercel.app",
+      },
+      {
+        name: "More code on GitHub",
+        text: "The rest of my projects and experiments, with HST Quest as the main showcase.",
+        href: "https://github.com/stefanodo",
+      },
+    ],
+    visit: "Visit",
+    dataTitle: "Your data, your call",
+    dataText:
+      "Your progress lives on the server linked to your account. If you want it gone, Settings has the “Delete my account and my data” button: it deletes your user, your state, your hero photo and your progress photos, with no way back. If you can't get into your account, message me on LinkedIn and I'll delete it myself.",
+    backHome: "Back to the home page",
   },
   loading: "Loading your adventure…",
 };

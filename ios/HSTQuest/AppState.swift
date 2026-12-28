@@ -193,6 +193,28 @@ final class AppState {
         try await loadQuestAndPhotos()
     }
 
+    /// Supresión de la cuenta a petición de su titular: el servidor
+    /// borra usuario y datos y cierra la sesión; en local se sale
+    /// igual que al cerrar sesión. Si el servidor falla, la sesión
+    /// sigue viva y el error se muestra.
+    func deleteAccount() async {
+        pendingSave?.cancel()
+        pendingSave = nil
+        isSaving = false
+        pendingSetKeys = []
+        pendingSetRevisions = [:]
+        markLocalChange()
+        do {
+            try await api.deleteAccount()
+            auth.signOutGoogle()
+            user = nil
+            quest = nil
+            photos = []
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func logout() async {
         // Nada pendiente debe resucitar la aventura tras salir.
         pendingSave?.cancel()

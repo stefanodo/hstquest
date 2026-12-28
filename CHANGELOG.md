@@ -9,6 +9,20 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Página de contacto pública** en español (`/contacto`) e inglés
+  (`/en/contact`): canales directos de Stefano (LinkedIn y GitHub),
+  recomendaciones para empezar con HST y otros proyectos (uxui media,
+  La Torre del Amanecer y GitHub), enlazada desde la navegación y el
+  pie de la landing y anunciada en el sitemap con `hreflang` cruzado.
+- **Eliminar mi cuenta y mis datos** en Ajustes, web e iOS: con
+  confirmación clara (escribir ELIMINAR/DELETE en web, diálogo
+  destructivo en iOS), `DELETE /api/account` borra en el servidor el
+  usuario, el estado de la quest, la foto del héroe y las fotos de
+  progreso de quien lo solicite y cierra su sesión, sin vuelta atrás.
+  Suite web en **315 tests**.
+
 ## [1.6.1] - 2026-12-28
 
 ### Corregido

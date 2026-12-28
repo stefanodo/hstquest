@@ -35,6 +35,8 @@ struct AjustesView: View {
     }
 
     @State private var resetConfirmation: ResetConfirmation?
+    @State private var confirmingDeleteAccount = false
+    @State private var deletingAccount = false
 
     var body: some View {
         NavigationStack {
@@ -53,6 +55,7 @@ struct AjustesView: View {
                             saveButton
                         }
                         resetCard
+                        deleteAccountCard
                         healthCard
                         Text("HST Quest v\(appVersion) · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
                             .font(.caption).foregroundStyle(Color.hstPrimary(0.55))
@@ -457,6 +460,43 @@ struct AjustesView: View {
             .buttonStyle(.glass)
             .controlSize(.large)
             .disabled(app.isResetting)
+        }
+    }
+
+    /// Supresión de la cuenta y todos sus datos en el servidor,
+    /// con confirmación destructiva clara: sin vuelta atrás.
+    private var deleteAccountCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Eliminar mi cuenta y mis datos")
+                    .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+                Text("Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.")
+                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+                Button(role: .destructive) {
+                    confirmingDeleteAccount = true
+                } label: {
+                    Text(deletingAccount ? "Eliminando…" : "Eliminar mi cuenta y mis datos")
+                        .font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                .disabled(deletingAccount)
+            }
+        }
+        .confirmationDialog(
+            String(localized: "¿Eliminar tu cuenta y todos tus datos? Se borran tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso del servidor, y se cierra tu sesión. No hay vuelta atrás.", bundle: .hstLocalized, locale: .app),
+            isPresented: $confirmingDeleteAccount,
+            titleVisibility: .visible
+        ) {
+            Button("Sí, eliminar todo", role: .destructive) {
+                deletingAccount = true
+                Task {
+                    await app.deleteAccount()
+                    deletingAccount = false
+                }
+            }
+            Button("Cancelar", role: .cancel) { confirmingDeleteAccount = false }
         }
     }
 

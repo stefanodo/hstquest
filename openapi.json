@@ -776,6 +776,49 @@
         }
       }
     },
+    "/api/account": {
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Eliminar la cuenta y todos sus datos (usuario, estado, foto del héroe y fotos de progreso) a petición de su titular; cierra la sesión",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cuenta y datos eliminados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/state": {
       "get": {
         "tags": [

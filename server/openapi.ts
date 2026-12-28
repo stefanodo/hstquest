@@ -131,6 +131,19 @@ registry.registerPath({
 });
 
 registry.registerPath({
+  method: "delete",
+  path: "/api/account",
+  tags: ["Auth"],
+  summary:
+    "Eliminar la cuenta y todos sus datos (usuario, estado, foto del héroe y fotos de progreso) a petición de su titular; cierra la sesión",
+  security: secured,
+  responses: {
+    200: { description: "Cuenta y datos eliminados", ...json(z.object({ ok: z.boolean() })) },
+    401: errors[401],
+  },
+});
+
+registry.registerPath({
   method: "get",
   path: "/api/state",
   tags: ["Quest"],
