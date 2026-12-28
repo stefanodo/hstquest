@@ -755,7 +755,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /306 tests/);
+  assert.match(readme, /308 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -994,4 +994,22 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   const readme = read("README.es.md");
   assert.match(readme, /\*\*Medallas 3D\*\*/);
   assert.match(readme, /canto liso/i);
+});
+
+test("MapaView: sin asignaciones sueltas dentro del ViewBuilder (error «()» de Xcode)", () => {
+  // Xcode de Stefano (28 dic 2026): «Type '()' cannot conform to
+  // 'View'» en chartView, línea del weekdayFormatter. Dentro de un
+  // @ViewBuilder una asignación suelta se interpreta como vista de
+  // tipo (); el formateador se configura en una función auxiliar.
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  const chart = mapa.slice(
+    mapa.indexOf("func chartView"),
+    mapa.indexOf("func weekdayLetters"),
+  );
+  assert.doesNotMatch(chart, /DateFormatter\(\)/);
+  assert.doesNotMatch(chart, /^\s+\w+\.\w+ = [^=]/m);
+  assert.match(chart, /let letters = weekdayLetters\(\)/);
+  assert.match(mapa, /private func weekdayLetters\(\) -> \[String\]/);
+  assert.match(mapa, /formatter\.locale = \.app/);
+  assert.match(mapa, /veryShortWeekdaySymbols/);
 });

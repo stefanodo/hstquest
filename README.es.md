@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 306 tests con umbrales de
+Docker, despliegue continuo y una suite de 308 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -170,7 +170,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 306 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 308 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -449,7 +449,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (306 tests) |
+| `npm test` | Suite completa de Vitest (308 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -458,7 +458,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 306 tests
+npm test           # 308 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -612,7 +612,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                306 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                308 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
@@ -740,6 +740,15 @@ lateral) → último Build → All Messages → despliega la línea
 con `xcodebuild -project ios/HSTQuest.xcodeproj -scheme HSTQuest
 -destination 'generic/platform=iOS' build 2>&1 | grep -E 'error:|warning:'`,
 que imprime el diagnóstico sin pasar por los .dia.
+
+Un error concreto para reconocer: **«Type '()' cannot conform to
+'View'»** señalando una asignación dentro de un `@ViewBuilder` (pasó
+en `MapaView.chartView` configurando un `DateFormatter`). Una
+asignación suelta en un view builder se lee como una vista de tipo
+`()`; los formateadores y objetos parecidos se configuran en una
+función auxiliar fuera del builder y se llaman con un `let` simple.
+Un test de regresión vigila que `chartView` no lleve asignaciones
+sueltas.
 
 ### Login: Google nativo ya; Sign in with Apple con la cuenta de pago
 
