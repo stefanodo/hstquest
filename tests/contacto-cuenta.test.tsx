@@ -324,7 +324,7 @@ describe("Confirmación por correo tras el borrado", () => {
       return { ok: true } as Response;
     }) as typeof fetch;
     const sender = createDeletionEmailSender(
-      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "HST Quest <hola@hstquest.com>" },
+      { RESEND_API_KEY: "clave-de-prueba", EMAIL_FROM: "support@hstquest.com" },
       fakeFetch
     );
     expect(emailConfirmationConfigured({ RESEND_API_KEY: "x", EMAIL_FROM: "y" })).toBe(true);
@@ -335,7 +335,19 @@ describe("Confirmación por correo tras el borrado", () => {
     expect(calls[0].body).toContain("Proof of closure");
     expect(calls[0].body).toContain("none of your data remains in our live systems");
     expect(calls[0].body).toContain("the door stays wide open");
-    expect(calls[0].body).toContain("https://hstquest.com/api/medal");
+    /* La medalla va incrustada (CID), no como URL: una URL al
+       Preview cae tras el SSO de Vercel y Mail la muestra rota. */
+    expect(calls[0].body).toContain("cid:medalla-participacion");
+    expect(calls[0].body).toContain('"content_id":"medalla-participacion"');
+    expect(calls[0].body).not.toContain("/api/medal");
+    const payload = JSON.parse(calls[0].body);
+    const png = Buffer.from(payload.attachments[0].content, "base64");
+    expect(png.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    // Remitente con nombre y logo incrustado en la cabecera.
+    expect(payload.from).toBe("HST Quest Support <support@hstquest.com>");
+    expect(calls[0].body).toContain("cid:logo-hst-quest");
+    expect(payload.attachments).toHaveLength(2);
+    expect(payload.attachments[1].content_id).toBe("logo-hst-quest");
     expect(calls[0].body).toContain("Participation medal");
     expect(calls[0].body).toContain("a@b.es");
     // El justificante en español dice lo mismo y invita a volver.
@@ -352,7 +364,7 @@ describe("Confirmación por correo tras el borrado", () => {
     expect(participationMedalSvg()).not.toContain("<text");
   });
 
-  test("si Resend rechaza, lo dice en logs y la medalla va al origen que envía", async () => {
+  test("si Resend rechaza, lo dice en logs y la medalla va incrustada, sin URL del Preview", async () => {
     const bodies: string[] = [];
     const fakeFetch = (async (_url: string, init: RequestInit) => {
       bodies.push(String(init.body));
@@ -386,10 +398,10 @@ describe("Confirmación por correo tras el borrado", () => {
     expect(errors.join(" ")).toContain("domain is not verified");
     expect(errors.join(" ")).not.toContain("re_test");
     expect(errors.join(" ")).not.toContain("a@b.es");
-    // La medalla se pide al origen que envía, no a producción.
-    expect(bodies[0]).toContain(
-      "https://hst-quest-git-develop-stefano-dos-projects.vercel.app/api/medal"
-    );
+    // La medalla va incrustada: ninguna URL del Preview (tras el
+    // SSO de Vercel) llega al correo, salga de donde salga.
+    expect(bodies[0]).toContain("cid:medalla-participacion");
+    expect(bodies[0]).not.toContain("vercel.app");
   });
 
   test("el endpoint confirma por correo tras borrar y lo reporta", async () => {

@@ -892,7 +892,9 @@ cannot reappear through specificity or rule order.
 Deleting an account emails a proof of closure stating that, at the
 user's request, their data is no longer in the database, with a warm
 invitation to return whenever they wish, with a participation medal
-inside the email as a keepsake.
+embedded in the email itself (inline CID attachment, no external
+image URL to break) as a keepsake, under the app logo and sent as
+**HST Quest Support** <support@hstquest.com>.
 
 ## Licence
 

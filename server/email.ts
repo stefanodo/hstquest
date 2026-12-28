@@ -17,10 +17,9 @@ export interface DeletionEmailSender {
     to: string;
     name: string;
     language: "es" | "en";
-    /* Origen que sirve la API (p. ej. el Preview de develop): la
-       medalla del correo se pide a ese mismo origen, porque en
-       producción /api/medal puede no existir aún. Sin origen, el
-       dominio oficial. */
+    /* Origen que sirve la API. Ya no se usa para la medalla (va
+       incrustada en el correo); se conserva en la firma para no
+       romper a quien llama. */
     origin?: string;
   }): Promise<EmailConfirmationResult>;
 }
@@ -84,7 +83,52 @@ const copy = {
 
 /* HTML del justificante: la medalla de participación presidiendo,
    el texto del justificante y la invitación a regresar. */
-function deletionHtml(language: "es" | "en", name: string, date: string, origin: string): string {
+/* La medalla viaja incrustada en el propio correo (adjunto inline
+   CID de Resend), no como URL: una URL al Preview de develop cae
+   tras el SSO de Vercel y Mail la muestra rota, y una URL a
+   producción depende de que /api/medal ya esté publicado. */
+export const MEDAL_CONTENT_ID = "medalla-participacion";
+export const LOGO_CONTENT_ID = "logo-hst-quest";
+
+/* Remitente con nombre: en la bandeja se lee «HST Quest Support»
+   y no solo support@hstquest.com. Si EMAIL_FROM ya trae nombre
+   («Nombre <correo>»), se respeta tal cual. */
+export function senderFrom(emailFrom: string): string {
+  return emailFrom.includes("<") ? emailFrom : `HST Quest Support <${emailFrom}>`;
+}
+
+/* Logo de la app (el anillo ámbar sobre tinta de resources/icon.svg,
+   con esquinas redondeadas) como SVG de formas, sin texto. */
+function logoSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd23e"/><stop offset="1" stop-color="#ff7a00"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="0.3" cy="0.2" r="1.1">
+      <stop offset="0" stop-color="#1b2140"/><stop offset="1" stop-color="#0b0e1a"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="300" fill="none" stroke="url(#g)" stroke-width="112" stroke-linecap="round" stroke-dasharray="1500 600" transform="rotate(-90 512 512)"/>
+</svg>`;
+}
+
+let embeddedPngs: Promise<{ medal: Buffer; logo: Buffer }> | undefined;
+function embeddedPngsOnce(): Promise<{ medal: Buffer; logo: Buffer }> {
+  embeddedPngs ??= (async () => {
+    const { default: sharp } = await import("sharp");
+    const { participationMedalSvg } = await import("./medal-card.js");
+    const [medal, logo] = await Promise.all([
+      sharp(Buffer.from(participationMedalSvg())).png().toBuffer(),
+      sharp(Buffer.from(logoSvg())).png().toBuffer(),
+    ]);
+    return { medal, logo };
+  })();
+  return embeddedPngs;
+}
+
+function deletionHtml(language: "es" | "en", name: string, date: string, medalSrc: string, logoSrc?: string): string {
   const { text, medalAlt, medalCaption } = copy[language];
   const paragraphs = text(name, date)
     .split("\n\n")
@@ -92,8 +136,13 @@ function deletionHtml(language: "es" | "en", name: string, date: string, origin:
     .join("");
   return (
     `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#161a2e">` +
+    `<div style="text-align:center;margin:0 0 28px">` +
+    (logoSrc
+      ? `<img src="${logoSrc}" alt="HST Quest" width="56" height="56" style="width:56px;height:56px;border-radius:14px">`
+      : "") +
+    `<p style="margin:10px 0 0;font-size:15px;font-weight:800;letter-spacing:.22em;color:#161a2e">HST QUEST</p></div>` +
     `<div style="text-align:center;margin:0 0 24px">` +
-    `<img src="${origin}/api/medal" alt="${medalAlt}" width="220" style="width:220px;max-width:70%;height:auto">` +
+    `<img src="${medalSrc}" alt="${medalAlt}" width="220" style="width:220px;max-width:70%;height:auto">` +
     `<p style="margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a4a00">${medalCaption}</p></div>` +
     paragraphs +
     `</div>`
@@ -116,8 +165,35 @@ export function createDeletionEmailSender(
         );
         return "not_configured";
       }
-      const medalOrigin =
-        origin && /^https:\/\/[a-z0-9.-]+$/i.test(origin) ? origin : "https://hstquest.com";
+      void origin;
+      /* Si la medalla no se pudiera generar, el correo sale igual
+         con la URL pública de producción como respaldo. */
+      let attachments: unknown[] | undefined;
+      let medalSrc = "https://hstquest.com/api/medal";
+      let logoSrc: string | undefined;
+      try {
+        const { medal, logo } = await embeddedPngsOnce();
+        medalSrc = `cid:${MEDAL_CONTENT_ID}`;
+        logoSrc = `cid:${LOGO_CONTENT_ID}`;
+        attachments = [
+          {
+            filename: "medalla-participacion.png",
+            content: medal.toString("base64"),
+            content_type: "image/png",
+            content_id: MEDAL_CONTENT_ID,
+          },
+          {
+            filename: "logo-hst-quest.png",
+            content: logo.toString("base64"),
+            content_type: "image/png",
+            content_id: LOGO_CONTENT_ID,
+          },
+        ];
+      } catch (error) {
+        console.error(
+          `emailConfirmation: no se pudo incrustar la medalla (${error instanceof Error ? error.message : "desconocido"})`
+        );
+      }
       const { subject, text } = copy[language];
       const date = new Intl.DateTimeFormat(language === "en" ? "en-GB" : "es-ES", { dateStyle: "long" }).format(new Date());
       try {
@@ -128,11 +204,12 @@ export function createDeletionEmailSender(
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: env.EMAIL_FROM,
+            from: senderFrom(env.EMAIL_FROM!),
             to: [to],
             subject,
             text: text(name, date),
-            html: deletionHtml(language, name, date, medalOrigin),
+            html: deletionHtml(language, name, date, medalSrc, logoSrc),
+            ...(attachments ? { attachments } : {}),
           }),
         });
         if (res.ok) return "sent";
