@@ -15,6 +15,8 @@ import {
   PLUS_TRIAL_DAYS,
   PLUS_YEARLY_EUR,
   buildCycleReportPdf,
+  coachEditedExercises,
+  coachProposal,
   cycleReportLines,
   effectiveMedalFrame,
   effectivePlusTheme,
@@ -29,10 +31,10 @@ import {
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("Plus guarda la historia, nunca el método: siete funciones y precio propuesto", () => {
+test("Plus guarda la historia, nunca el método: nueve funciones y precio propuesto", () => {
   assert.deepEqual(
     PLUS_FEATURES.map((f) => f.id),
-    ["archive", "planner", "photo-lab", "stats", "themes", "report", "reminders"]
+    ["archive", "planner", "photo-lab", "stats", "themes", "report", "widget", "coach", "reminders"]
   );
   assert.equal(PLUS_MONTHLY_EUR, 5.99);
   assert.equal(PLUS_YEARLY_EUR, 39.99);
@@ -255,4 +257,100 @@ test("iOS espejo de los extras Plus: temas, marcos, recordatorios e informe", ()
   assert.match(read("ios/HSTQuest/Views/MedalViews.swift"), /app\.effectiveMedalFrame/);
   const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
   assert.match(swiftTests, /extrasPlusSoloConPlusActivo/);
+});
+
+test("modo entrenador: propuesta según el cierre, editable antes de aplicar", () => {
+  const exercises = [
+    { id: "press", name: "Press banca", group: "upper" as const, sets: 2, rm15: 60, rm10: 70, rm5: 82.5 },
+    { id: "sentadilla", name: "Sentadilla", group: "lower" as const, sets: 2, rm15: 80, rm10: 95, rm5: 110 },
+    { id: "dominadas", name: "Dominadas", group: "upper" as const, sets: 2, rm15: 0, rm10: 0, rm5: 0 },
+  ];
+  // Ciclo perfecto: subida clásica +2,5/+5; peso corporal no sube.
+  const perfecto = coachProposal({
+    exercises, completed: 18, totalSessions: 18, bossesCompleted: 3, totalBosses: 3,
+  });
+  assert.equal(perfecto.verdict, "perfecto");
+  assert.deepEqual(perfecto.lines[0].proposed, { rm15: 62.5, rm10: 72.5, rm5: 85 });
+  assert.deepEqual(perfecto.lines[1].proposed, { rm15: 85, rm10: 100, rm5: 115 });
+  assert.deepEqual(perfecto.lines[2].proposed, { rm15: 0, rm10: 0, rm5: 0 });
+  // Ciclo sólido (16/18): media subida redondeada a discos de 0,5.
+  const solido = coachProposal({
+    exercises, completed: 16, totalSessions: 18, bossesCompleted: 2, totalBosses: 3,
+  });
+  assert.equal(solido.verdict, "solido");
+  assert.equal(solido.lines[0].delta, 1.5);
+  assert.equal(solido.lines[1].delta, 2.5);
+  // Ciclo flojo: se repiten los máximos.
+  const flojo = coachProposal({
+    exercises, completed: 10, totalSessions: 18, bossesCompleted: 1, totalBosses: 3,
+  });
+  assert.equal(flojo.verdict, "flojo");
+  assert.deepEqual(flojo.lines[0].proposed, flojo.lines[0].current);
+  // Editable: coma decimal vale; cero o texto en un máximo con carga, no.
+  const edited = coachEditedExercises(perfecto, {
+    press: { rm15: "61", rm10: "71,5", rm5: "84" },
+    sentadilla: { rm15: "85", rm10: "100", rm5: "115" },
+    dominadas: { rm15: "0", rm10: "0", rm5: "0" },
+  });
+  assert.equal(edited?.[0].rm10, 71.5);
+  assert.equal(
+    coachEditedExercises(perfecto, {
+      press: { rm15: "0", rm10: "72.5", rm5: "85" },
+      sentadilla: { rm15: "85", rm10: "100", rm5: "115" },
+      dominadas: { rm15: "0", rm10: "0", rm5: "0" },
+    }),
+    null
+  );
+  // Cableado web: propuesta en regeneración solo con Plus y
+  // arranque con ejercicios editados; sin Plus, el clásico.
+  const coach = read("src/components/CoachMode.tsx");
+  assert.match(coach, /isPlusMember\(ui\.freemiumMode\)/);
+  assert.match(coach, /Aplicar propuesta y empezar el ciclo/);
+  assert.match(coach, /quest\.startNextCycle\(exercises\)/);
+  assert.match(read("src/components/RegenCard.tsx"), /<CoachMode \/>/);
+  assert.match(
+    read("src/stores/QuestStore.ts"),
+    /exercises \?\? nextCycleExercises/
+  );
+});
+
+test("widget de iPhone Plus: extensión, App Group y snapshot sin red", () => {
+  const widget = read("ios/HSTQuestWidget/HSTQuestWidget.swift");
+  assert.match(widget, /StaticConfiguration\(kind: "HSTQuestWidget"/);
+  assert.match(widget, /group\.com\.stefanodo\.hstquest/);
+  assert.match(widget, /snapshot\.plus/);
+  assert.match(widget, /cycleFraction/);
+  assert.match(widget, /weekFraction/);
+  assert.match(widget, /levelFraction/);
+  assert.match(widget, /nextLabel/);
+  assert.doesNotMatch(widget, /URLSession|https:\/\//);
+  const plist = read("ios/HSTQuestWidget/Info.plist");
+  assert.match(plist, /com\.apple\.widgetkit-extension/);
+  assert.match(
+    read("ios/HSTQuestWidget/HSTQuestWidget.entitlements"),
+    /group\.com\.stefanodo\.hstquest/
+  );
+  assert.match(
+    read("ios/HSTQuest/HSTQuest.entitlements"),
+    /group\.com\.stefanodo\.hstquest/
+  );
+  const app = read("ios/HSTQuest/AppState.swift");
+  assert.match(app, /func refreshWidgetSnapshot\(\)/);
+  assert.match(app, /WidgetCenter\.shared\.reloadAllTimelines\(\)/);
+  assert.match(app, /isPlusMember\(mode: freemiumMode\)/);
+  const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+  assert.match(pbx, /HSTQuestWidget\.appex/);
+  assert.match(pbx, /Embed App Extensions/);
+  assert.match(pbx, /com\.stefanodo\.hstquest\.widget/);
+  // Espejo iOS del entrenador y sus tests Swift.
+  const logic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(logic, /func coachProposal/);
+  assert.match(logic, /func coachValue/);
+  assert.match(read("ios/HSTQuest/Views/PlusViews.swift"), /CoachModeView/);
+  assert.match(read("ios/HSTQuest/Views/MapaView.swift"), /CoachModeView\(quest: quest\)/);
+  assert.match(read("ios/HSTQuest/Views/MisionView.swift"), /CoachModeView\(quest: quest\)/);
+  assert.match(
+    read("ios/HSTQuestTests/HSTLogicTests.swift"),
+    /modoEntrenadorProponeSegunElCierre/
+  );
 });

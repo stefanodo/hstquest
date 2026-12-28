@@ -213,6 +213,7 @@ struct MapaView: View {
                 .tint(.orange)
                 .controlSize(.large)
                 .disabled(status?.done != true)
+                CoachModeView(quest: quest)
                 if status?.done != true {
                     Button {
                         confirmEarlyCycle = true

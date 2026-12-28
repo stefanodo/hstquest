@@ -316,4 +316,33 @@ struct FreemiumLogicTests {
         #expect(HSTLogic.normalizeReminderTime("25:99") == "18:00")
         #expect(HSTLogic.normalizeReminderTime(nil) == "18:00")
     }
+
+    @Test func modoEntrenadorProponeSegunElCierre() {
+        let exercises = [
+            Exercise(id: "press", name: "Press banca", group: "upper",
+                     sets: 2, rm15: 60, rm10: 70, rm5: 82.5),
+            Exercise(id: "sentadilla", name: "Sentadilla", group: "lower",
+                     sets: 2, rm15: 80, rm10: 95, rm5: 110),
+        ]
+        let perfecto = HSTLogic.coachProposal(
+            exercises: exercises, completed: 18, totalSessions: 18,
+            bossesCompleted: 3, totalBosses: 3)
+        #expect(perfecto.verdict == "perfecto")
+        #expect(perfecto.lines[0].proposed.rm5 == 85)
+        #expect(perfecto.lines[1].proposed.rm5 == 115)
+        let solido = HSTLogic.coachProposal(
+            exercises: exercises, completed: 16, totalSessions: 18,
+            bossesCompleted: 2, totalBosses: 3)
+        #expect(solido.verdict == "solido")
+        #expect(solido.lines[0].delta == 1.5)
+        #expect(solido.lines[1].delta == 2.5)
+        let flojo = HSTLogic.coachProposal(
+            exercises: exercises, completed: 10, totalSessions: 18,
+            bossesCompleted: 1, totalBosses: 3)
+        #expect(flojo.verdict == "flojo")
+        #expect(flojo.lines[0].proposed.rm5 == 82.5)
+        #expect(HSTLogic.coachValue("71,5", current: 70) == 71.5)
+        #expect(HSTLogic.coachValue("0", current: 70) == nil)
+        #expect(HSTLogic.coachValue("0", current: 0) == 0)
+    }
 }

@@ -313,3 +313,10 @@ html[data-plus-theme="dorado"] .ambient i:nth-child(3){background:radial-gradien
 .plus-choice .chip.on{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 6px 18px rgba(255,122,0,.35)}
 .plus-reminder-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .plus-reminder-row input[type="time"]{font:inherit;font-weight:800;color:var(--text);background:rgba(127,135,165,.14);border:1px solid var(--stroke);border-radius:14px;padding:10px 12px}
+
+/* Modo entrenador Plus: propuesta editable en regeneración. */
+.coach-mode{margin-top:18px;border-top:1px solid var(--stroke);padding-top:16px}
+.coach-line{margin:14px 0}
+.coach-line-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.coach-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.coach-field{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}

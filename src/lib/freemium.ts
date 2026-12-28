@@ -33,7 +33,9 @@ export interface PlusFeature {
     | "stats"
     | "themes"
     | "report"
-    | "reminders";
+    | "reminders"
+    | "widget"
+    | "coach";
   name: string;
   desc: string;
 }
@@ -68,6 +70,16 @@ export const PLUS_FEATURES: PlusFeature[] = [
     id: "report",
     name: "Informe de ciclo en PDF",
     desc: "Tu ciclo en un PDF para compartir: sesiones, kilos, medallas, peso y máximos reales.",
+  },
+  {
+    id: "widget",
+    name: "Widget de iPhone",
+    desc: "Tu próxima sesión y los anillos de actividad en la pantalla de inicio, sin abrir la app.",
+  },
+  {
+    id: "coach",
+    name: "Modo entrenador",
+    desc: "Al cerrar el ciclo propone los kilos del siguiente según cómo lo cerraste, editable antes de aplicar.",
   },
   {
     id: "reminders",
@@ -408,4 +420,131 @@ export function buildCycleReportPdf(lines: readonly string[]): Uint8Array {
   const bytes = new Uint8Array(pdf.length);
   for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
   return bytes;
+}
+
+/* ------------------------------------------------------------------ */
+/* Modo entrenador Plus: al cerrar el ciclo propone los kilos del     */
+/* siguiente según cómo se cerró el anterior. Ciclo perfecto (todas   */
+/* las sesiones y todos los jefes RM): la subida clásica del método,  */
+/* +2,5 kg tren superior y +5 kg tren inferior. Ciclo sólido (al      */
+/* menos el 85 % de sesiones): media subida, redondeada a discos de   */
+/* 0,5 kg. Ciclo flojo: se repiten los máximos, porque subir sobre    */
+/* una base sin cerrar es como se rompe el método. La propuesta se    */
+/* enseña editable y solo se aplica si el usuario la confirma; el     */
+/* arranque gratuito de siempre (+2,5/+5) no cambia.                   */
+/* ------------------------------------------------------------------ */
+
+export type CoachVerdict = "perfecto" | "solido" | "flojo";
+
+export interface CoachProposalLine {
+  id: string;
+  name: string;
+  group: "upper" | "lower";
+  sets: number;
+  current: { rm15: number; rm10: number; rm5: number };
+  proposed: { rm15: number; rm10: number; rm5: number };
+  /** Subida aplicada a cada máximo, en kg. */
+  delta: number;
+}
+
+export interface CoachProposal {
+  verdict: CoachVerdict;
+  completed: number;
+  totalSessions: number;
+  bossesCompleted: number;
+  totalBosses: number;
+  /** Motivo legible de la propuesta, para enseñarla tal cual. */
+  reason: string;
+  lines: CoachProposalLine[];
+}
+
+export function coachProposal(input: {
+  exercises: {
+    id: string;
+    name: string;
+    group: "upper" | "lower";
+    sets: number;
+    rm15: number;
+    rm10: number;
+    rm5: number;
+  }[];
+  completed: number;
+  totalSessions: number;
+  bossesCompleted: number;
+  totalBosses: number;
+}): CoachProposal {
+  const ratio = input.totalSessions > 0 ? input.completed / input.totalSessions : 0;
+  const verdict: CoachVerdict =
+    input.totalSessions > 0 &&
+    input.completed >= input.totalSessions &&
+    input.bossesCompleted >= input.totalBosses
+      ? "perfecto"
+      : ratio >= 0.85
+        ? "solido"
+        : "flojo";
+  const factor = verdict === "perfecto" ? 1 : verdict === "solido" ? 0.5 : 0;
+  const roundKg = (n: number) => Math.round(n * 2) / 2;
+  const lines = input.exercises.map((e) => {
+    const delta = roundKg((e.group === "upper" ? 2.5 : 5) * factor);
+    const up = (rm: number) => (rm > 0 ? roundKg(rm + delta) : rm);
+    return {
+      id: e.id,
+      name: e.name,
+      group: e.group,
+      sets: e.sets,
+      current: { rm15: e.rm15, rm10: e.rm10, rm5: e.rm5 },
+      proposed: { rm15: up(e.rm15), rm10: up(e.rm10), rm5: up(e.rm5) },
+      delta,
+    };
+  });
+  const reason =
+    verdict === "perfecto"
+      ? `Ciclo perfecto: ${input.completed} de ${input.totalSessions} sesiones y ` +
+        `${input.bossesCompleted} de ${input.totalBosses} jefes RM. Subida clásica del método.`
+      : verdict === "solido"
+        ? `Ciclo sólido: ${input.completed} de ${input.totalSessions} sesiones. ` +
+          "Media subida para consolidar sin forzar."
+        : `Ciclo flojo: ${input.completed} de ${input.totalSessions} sesiones. ` +
+          "Se repiten los máximos: primero cerrar la base, luego subir.";
+  return {
+    verdict,
+    completed: input.completed,
+    totalSessions: input.totalSessions,
+    bossesCompleted: input.bossesCompleted,
+    totalBosses: input.totalBosses,
+    reason,
+    lines,
+  };
+}
+
+/**
+ * Valida los máximos editados de la propuesta antes de aplicar:
+ * cada uno debe ser un número finito mayor que 0, o 0 si el
+ * ejercicio es de peso corporal (máximo actual a 0). Devuelve los
+ * ejercicios listos para el ciclo siguiente o null si algo no vale.
+ */
+export function coachEditedExercises(
+  proposal: CoachProposal,
+  edited: Record<string, { rm15: string; rm10: string; rm5: string }>
+): { id: string; name: string; group: "upper" | "lower"; sets: number; rm15: number; rm10: number; rm5: number }[] | null {
+  const parse = (raw: string) => Number(String(raw).replace(",", "."));
+  const out = [];
+  for (const line of proposal.lines) {
+    const draft = edited[line.id];
+    if (!draft) return null;
+    const values = { rm15: parse(draft.rm15), rm10: parse(draft.rm10), rm5: parse(draft.rm5) };
+    for (const key of ["rm15", "rm10", "rm5"] as const) {
+      const value = values[key];
+      if (!Number.isFinite(value) || value < 0) return null;
+      if (line.current[key] > 0 && value <= 0) return null;
+    }
+    out.push({
+      id: line.id,
+      name: line.name,
+      group: line.group,
+      sets: line.sets,
+      ...values,
+    });
+  }
+  return out;
 }

@@ -90,8 +90,9 @@ export const PlusSettingsCard = observer(function PlusSettingsCard() {
       {mode === "free" && (
         <p className="tiny" style={{ marginTop: 12 }}>
           Con Plus se desbloquean además temas y marcos de medalla
-          exclusivos, el informe de ciclo en PDF y los recordatorios
-          inteligentes de sesión y regeneración.
+          exclusivos, el informe de ciclo en PDF, los recordatorios
+          inteligentes, el widget de iPhone y el modo entrenador que
+          propone los kilos del ciclo siguiente.
         </p>
       )}
     </section>

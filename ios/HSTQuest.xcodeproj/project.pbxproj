@@ -8,11 +8,27 @@
 
 /* Begin PBXBuildFile section */
 		AA1111111111111111111111 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = AA3333333333333333333333 /* GoogleSignIn */; };
+		AA1111111111111111111112 /* HSTQuestWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* HSTQuestWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CC0000000000000000000010 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA1111111111111111111112 /* HSTQuestWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		AA0000000000000000000001 /* HSTQuest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HSTQuest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000002 /* HSTQuestTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HSTQuestTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000003 /* HSTQuestWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HSTQuestWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -33,6 +49,18 @@
 			path = HSTQuestTests;
 			sourceTree = "<group>";
 		};
+		BB0000000000000000000004 /* HSTQuestWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB0000000000000000000005 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HSTQuestWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -43,6 +71,14 @@
 				Info.plist,
 			);
 			target = EE0000000000000000000001 /* HSTQuest */;
+		};
+		BB0000000000000000000005 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				HSTQuestWidget.entitlements,
+				Info.plist,
+			);
+			target = EE0000000000000000000005 /* HSTQuestWidget */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -62,6 +98,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CC0000000000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -70,6 +113,7 @@
 			children = (
 				BB0000000000000000000001 /* HSTQuest */,
 				BB0000000000000000000002 /* HSTQuestTests */,
+				BB0000000000000000000004 /* HSTQuestWidget */,
 				DD0000000000000000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -79,6 +123,7 @@
 			children = (
 				AA0000000000000000000001 /* HSTQuest.app */,
 				AA0000000000000000000002 /* HSTQuestTests.xctest */,
+				AA0000000000000000000003 /* HSTQuestWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -93,10 +138,12 @@
 				CC0000000000000000000003 /* Sources */,
 				CC0000000000000000000001 /* Frameworks */,
 				CC0000000000000000000004 /* Resources */,
+				CC0000000000000000000010 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				EE0000000000000000000006 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BB0000000000000000000001 /* HSTQuest */,
@@ -130,6 +177,26 @@
 			productReference = AA0000000000000000000002 /* HSTQuestTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		EE0000000000000000000005 /* HSTQuestWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF0000000000000000000004 /* Build configuration list for PBXNativeTarget "HSTQuestWidget" */;
+			buildPhases = (
+				CC0000000000000000000007 /* Sources */,
+				CC0000000000000000000008 /* Frameworks */,
+				CC0000000000000000000009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BB0000000000000000000004 /* HSTQuestWidget */,
+			);
+			name = HSTQuestWidget;
+			productName = HSTQuestWidget;
+			productReference = AA0000000000000000000003 /* HSTQuestWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -152,6 +219,9 @@
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = EE0000000000000000000001;
 					};
+					EE0000000000000000000005 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
 			buildConfigurationList = FF0000000000000000000001 /* Build configuration list for PBXProject "HSTQuest" */;
@@ -172,6 +242,7 @@
 			targets = (
 				EE0000000000000000000001 /* HSTQuest */,
 				EE0000000000000000000002 /* HSTQuestTests */,
+				EE0000000000000000000005 /* HSTQuestWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -185,6 +256,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CC0000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC0000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -208,12 +286,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CC0000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		EE0000000000000000000003 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EE0000000000000000000001 /* HSTQuest */;
+		};
+		EE0000000000000000000006 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE0000000000000000000005 /* HSTQuestWidget */;
 		};
 /* End PBXTargetDependency section */
 
@@ -353,6 +442,54 @@
 			};
 			name = Release;
 		};
+		FF0000000000000000000041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = HSTQuestWidget/HSTQuestWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HSTQuestWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stefanodo.hstquest.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FF0000000000000000000042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = HSTQuestWidget/HSTQuestWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HSTQuestWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stefanodo.hstquest.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -379,6 +516,15 @@
 			buildConfigurations = (
 				FF0000000000000000000031 /* Debug */,
 				FF0000000000000000000032 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF0000000000000000000004 /* Build configuration list for PBXNativeTarget "HSTQuestWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF0000000000000000000041 /* Debug */,
+				FF0000000000000000000042 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

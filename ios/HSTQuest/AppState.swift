@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import UserNotifications
+import WidgetKit
 
 /// Estado de la app: sesión, aventura y fotos, contra la API de Vercel.
 /// Espejo de las stores MobX de la web (AuthStore + QuestStore +
@@ -50,7 +51,10 @@ final class AppState {
     /// defecto: "off" la app de siempre, "free" el corte visible,
     /// "plus" Plus simulado sin cobro. Vive solo en este iPhone.
     var freemiumMode: String {
-        didSet { UserDefaults.standard.set(freemiumMode, forKey: Self.freemiumDefaultsKey) }
+        didSet {
+            UserDefaults.standard.set(freemiumMode, forKey: Self.freemiumDefaultsKey)
+            refreshWidgetSnapshot()
+        }
     }
 
     private static let freemiumDefaultsKey = "hst-quest:freemium-simulation"
@@ -296,6 +300,7 @@ final class AppState {
             applyLocalThemeToQuest()
             photos = (await photosTask) ?? []
             backfillMedals()
+            refreshWidgetSnapshot()
             reschedulePlusReminders()
             // Sin pedir permiso: solo lee si ya estaba conectado.
             await health.refreshLatestWeight()
@@ -315,6 +320,7 @@ final class AppState {
         applyLocalThemeToQuest()
         photos = (await photosTask) ?? []
         backfillMedals()
+        refreshWidgetSnapshot()
     }
 
     /// Acceso con Google nativo: hoja del SDK oficial, ID token al
@@ -410,6 +416,66 @@ final class AppState {
 
     private func markLocalChange() {
         localRevision += 1
+        refreshWidgetSnapshot()
+    }
+
+    /// Widget de iPhone Plus: snapshot en el App Group compartido
+    /// con la extensión, sin red ni sesión. Próxima sesión y
+    /// anillos de actividad; sin Plus activo el snapshot lo dice y
+    /// el widget enseña solo el reclamo Plus.
+    func refreshWidgetSnapshot() {
+        struct Snapshot: Codable {
+            var plus: Bool
+            var heroName: String
+            var cycle: Int
+            var phase: String
+            var nextLabel: String
+            var nextDetail: String
+            var regenLeft: Int
+            var completed: Int
+            var totalSessions: Int
+            var level: Int
+            var cycleFraction: Double
+            var weekFraction: Double
+            var levelFraction: Double
+        }
+        let plus = HSTLogic.isPlusMember(mode: freemiumMode)
+        let snapshot: Snapshot
+        if let quest {
+            let activity = HSTLogic.activityProgress(quest: quest)
+            let next = currentSession
+            let regen = HSTLogic.regenStatus(
+                regenStart: quest.regenStart, decond: quest.profile.decond)
+            snapshot = Snapshot(
+                plus: plus,
+                heroName: quest.profile.name,
+                cycle: quest.profile.cycle,
+                phase: quest.phase,
+                nextLabel: next.map {
+                    $0.isBoss ? $0.boss : $0.label
+                } ?? "Ciclo completado",
+                nextDetail: next.map {
+                    "Sesión \($0.idx + 1) de \(sessions.count) · \($0.pct) % del RM"
+                } ?? "",
+                regenLeft: regen?.left ?? 0,
+                completed: activity.completed,
+                totalSessions: activity.totalSessions,
+                level: activity.level,
+                cycleFraction: activity.cycleFraction,
+                weekFraction: activity.weekFraction,
+                levelFraction: activity.levelFraction)
+        } else {
+            snapshot = Snapshot(
+                plus: plus, heroName: "Héroe", cycle: 1, phase: "training",
+                nextLabel: "Abre HST Quest", nextDetail: "", regenLeft: 0,
+                completed: 0, totalSessions: 0, level: 1,
+                cycleFraction: 0, weekFraction: 0, levelFraction: 0)
+        }
+        if let data = try? JSONEncoder().encode(snapshot) {
+            UserDefaults(suiteName: "group.com.stefanodo.hstquest")?
+                .set(data, forKey: "hst-quest:widget-snapshot")
+        }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func scheduleSave(silentOnFailure: Bool = false) {
@@ -489,17 +555,19 @@ final class AppState {
     }
 
     /// Ciclo siguiente tras regenerar: +2,5 kg tren superior, +5 kg
-    /// tren inferior, conservando héroe, XP, peso e historial.
-    func startNextCycle() async {
+    /// tren inferior, conservando héroe, XP, peso e historial. El
+    /// modo entrenador Plus pasa sus ejercicios ya propuestos y
+    /// editados por el usuario; sin ellos, la subida clásica.
+    func startNextCycle(exercises proposed: [Exercise]? = nil) async {
         guard !isResetting, var quest else { return }
-        quest.exercises = quest.exercises.map { exercise in
+        quest.exercises = proposed ?? (quest.exercises.map { exercise in
             var next = exercise
             let bump = exercise.group == "upper" ? 2.5 : 5.0
             if next.rm15 > 0 { next.rm15 += bump }
             if next.rm10 > 0 { next.rm10 += bump }
             if next.rm5 > 0 { next.rm5 += bump }
             return next
-        }
+        })
         quest.profile.cycle += 1
         quest.phase = "training"
         quest.regenStart = nil

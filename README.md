@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 288 tests with coverage thresholds —
+continuous deployment and a suite of 290 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -141,7 +141,15 @@ sessions:
   your real data generated on the client to share from Hero, and smart
   reminders configurable in Settings: next session and end of
   regeneration as local system notifications on iOS, with no server,
-  and as a Google Calendar event with reminder on web.
+  and as a Google Calendar event with reminder on web; an iPhone
+  widget (WidgetKit extension, App Group snapshot, no network) with
+  the next session and the activity rings on the home screen; and
+  coach mode, which on closing a cycle proposes the next cycle's
+  kilos from how the previous one closed — perfect cycle: classic
+  +2.5/+5 kg bump; solid cycle (at least 85 % of sessions): half
+  bump; weak cycle: repeat the maximums — shown editable in
+  regeneration, on web and iOS, and applied only on confirmation.
+  The free classic start never changes.
 - **Own Liquid Glass design**: translucent surfaces with blur, specular
   highlights, ambient background, floating navigation, boxes aligned to a
   single margin and light and dark modes.
@@ -159,7 +167,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 288 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 290 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ## Architecture
@@ -403,7 +411,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (288 tests) |
+| `npm test` | Full Vitest suite (290 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -412,7 +420,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 288 tests
+npm test           # 290 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -535,7 +543,7 @@ src/                  React + TypeScript frontend
   stores/             MobX: RootStore + AuthStore, QuestStore, ProgressPhotosStore, UiStore, ToastStore
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
-                      NegativesSwitch, PlusPaywall, ProgressPhotos, RegenCard, Toasts, Icons
+                      NegativesSwitch, PlusPaywall, CoachMode, ProgressPhotos, RegenCard, Toasts, Icons
   pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy per route)
   routes/             routes.tsx (route map) + QuestLayout (secured layout, RequireAuth, dialogs)
   services/           api.ts (typed client) + api-types.ts (GENERATED from OpenAPI)
@@ -555,7 +563,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                288 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                290 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

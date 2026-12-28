@@ -21,6 +21,10 @@ private let plusFeatures: [(name: String, desc: String)] = [
      "Temas cosméticos exclusivos y marcos dorado o neón para tus medallas. Solo estética: el método no cambia."),
     ("Informe de ciclo en PDF",
      "Tu ciclo en un PDF para compartir: sesiones, kilos, medallas, peso y máximos reales."),
+    ("Widget de iPhone",
+     "Tu próxima sesión y los anillos de actividad en la pantalla de inicio, sin abrir la app."),
+    ("Modo entrenador",
+     "Al cerrar el ciclo propone los kilos del siguiente según cómo lo cerraste, editable antes de aplicar."),
     ("Recordatorios inteligentes",
      "Aviso de la sesión pendiente a tu hora y del fin de la regeneración, configurables en Ajustes."),
 ]
@@ -84,7 +88,7 @@ struct PlusSettingsCard: View {
                     if app.freemiumMode == "plus" {
                         PlusExtrasSettings()
                     } else {
-                        Text("Con Plus se desbloquean además temas y marcos de medalla exclusivos, el informe de ciclo en PDF y los recordatorios inteligentes de sesión y regeneración.")
+                        Text("Con Plus se desbloquean además temas y marcos de medalla exclusivos, el informe de ciclo en PDF, los recordatorios inteligentes, el widget de iPhone y el modo entrenador.")
                             .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
                     }
                 }
@@ -336,5 +340,150 @@ struct PlusHistorySection: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
+    }
+}
+
+/// Modo entrenador Plus, en regeneración: propuesta de kilos del
+/// ciclo siguiente según cómo se cerró el anterior, editable antes
+/// de aplicar. Sin Plus no se ve; el arranque clásico no cambia.
+struct CoachModeView: View {
+    @Environment(AppState.self) private var app
+    var quest: QuestState
+    @State private var edited: [String: [String: String]] = [:]
+    @State private var error: String?
+
+    private var proposal: HSTLogic.CoachProposal {
+        let sessions = HSTLogic.sessions(profile: quest.profile)
+        let bosses = sessions.filter { $0.isBoss }
+        return HSTLogic.coachProposal(
+            exercises: quest.exercises,
+            completed: quest.progress.completed.count,
+            totalSessions: sessions.count,
+            bossesCompleted: bosses.filter {
+                quest.progress.completed[String($0.idx)] != nil
+            }.count,
+            totalBosses: bosses.count)
+    }
+
+    var body: some View {
+        if HSTLogic.isPlusMember(mode: app.freemiumMode) {
+            let proposal = proposal
+            VStack(alignment: .leading, spacing: 12) {
+                Eyebrow(text: "Modo entrenador · Plus")
+                Text("Propuesta para el ciclo \(quest.profile.cycle + 1)")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(Color.hstPrimary)
+                Text(proposal.reason)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.hstPrimary(0.72))
+                Text("Edita cualquier kilo antes de aplicar: nada se aplica sin tu confirmación, y el arranque clásico sigue disponible.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.hstPrimary(0.58))
+                ForEach(proposal.lines) { line in
+                    coachLine(line)
+                }
+                if let error {
+                    Text(error)
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.red)
+                }
+                Button {
+                    apply(proposal)
+                } label: {
+                    Text("Aplicar propuesta y empezar el ciclo \(quest.profile.cycle + 1)")
+                        .font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(.orange)
+                .controlSize(.large)
+                Button {
+                    edited = [:]
+                    error = nil
+                } label: {
+                    Text("Restablecer la propuesta")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private func coachLine(_ line: HSTLogic.CoachLine) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(line.exercise.name)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.hstPrimary)
+                Spacer()
+                Text(line.delta > 0
+                    ? "+\(HSTLogic.fmt(line.delta)) kg" : "sin subida")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.hstPrimary(0.62))
+            }
+            HStack(spacing: 10) {
+                coachField(line, key: "rm15", label: "15RM",
+                           current: line.exercise.rm15,
+                           proposed: line.proposed.rm15)
+                coachField(line, key: "rm10", label: "10RM",
+                           current: line.exercise.rm10,
+                           proposed: line.proposed.rm10)
+                coachField(line, key: "rm5", label: "5RM",
+                           current: line.exercise.rm5,
+                           proposed: line.proposed.rm5)
+            }
+        }
+    }
+
+    private func coachField(
+        _ line: HSTLogic.CoachLine, key: String, label: String,
+        current: Double, proposed: Double
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(label) · antes \(HSTLogic.fmt(current))")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(Color.hstPrimary(0.58))
+            TextField(label, text: Binding(
+                get: { edited[line.id]?[key] ?? HSTLogic.fmt(proposed) },
+                set: { value in
+                    var draft = edited[line.id] ?? [:]
+                    draft[key] = value
+                    edited[line.id] = draft
+                }
+            ))
+            .keyboardType(.decimalPad)
+            .textFieldStyle(.roundedBorder)
+            .accessibilityLabel("\(line.exercise.name) \(label)")
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func apply(_ proposal: HSTLogic.CoachProposal) {
+        var exercises: [Exercise] = []
+        for line in proposal.lines {
+            let draft = edited[line.id] ?? [:]
+            guard let rm15 = HSTLogic.coachValue(
+                    draft["rm15"] ?? HSTLogic.fmt(line.proposed.rm15),
+                    current: line.exercise.rm15),
+                  let rm10 = HSTLogic.coachValue(
+                    draft["rm10"] ?? HSTLogic.fmt(line.proposed.rm10),
+                    current: line.exercise.rm10),
+                  let rm5 = HSTLogic.coachValue(
+                    draft["rm5"] ?? HSTLogic.fmt(line.proposed.rm5),
+                    current: line.exercise.rm5) else {
+                error = "Revisa los kilos: cada máximo debe ser mayor que 0."
+                return
+            }
+            var exercise = line.exercise
+            exercise.rm15 = rm15
+            exercise.rm10 = rm10
+            exercise.rm5 = rm5
+            exercises.append(exercise)
+        }
+        error = nil
+        Task { await app.startNextCycle(exercises: exercises) }
     }
 }

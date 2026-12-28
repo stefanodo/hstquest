@@ -366,6 +366,81 @@ enum HSTLogic {
             ? frame : "clasico"
     }
 
+    // MARK: - Modo entrenador Plus (espejo web)
+
+    /// Propuesta de kilos del ciclo siguiente según cómo se cerró
+    /// el anterior: perfecto (todas las sesiones y jefes RM) subida
+    /// clásica +2,5/+5; sólido (≥85 % de sesiones) media subida;
+    /// flojo, repetir máximos. Se enseña editable y solo se aplica
+    /// si el usuario la confirma; el arranque gratuito no cambia.
+    struct CoachLine: Equatable, Identifiable {
+        var exercise: Exercise
+        var proposed: Exercise
+        var delta: Double
+        var id: String { exercise.id }
+    }
+
+    struct CoachProposal: Equatable {
+        var verdict: String // "perfecto" | "solido" | "flojo"
+        var completed: Int
+        var totalSessions: Int
+        var bossesCompleted: Int
+        var totalBosses: Int
+        var reason: String
+        var lines: [CoachLine]
+    }
+
+    static func coachProposal(
+        exercises: [Exercise], completed: Int, totalSessions: Int,
+        bossesCompleted: Int, totalBosses: Int
+    ) -> CoachProposal {
+        let ratio = totalSessions > 0 ? Double(completed) / Double(totalSessions) : 0
+        let verdict: String
+        if totalSessions > 0, completed >= totalSessions,
+           bossesCompleted >= totalBosses {
+            verdict = "perfecto"
+        } else if ratio >= 0.85 {
+            verdict = "solido"
+        } else {
+            verdict = "flojo"
+        }
+        let factor: Double = verdict == "perfecto" ? 1 : verdict == "solido" ? 0.5 : 0
+        func roundKg(_ n: Double) -> Double { (n * 2).rounded() / 2 }
+        let lines = exercises.map { exercise -> CoachLine in
+            let delta = roundKg((exercise.group == "upper" ? 2.5 : 5) * factor)
+            var proposed = exercise
+            if proposed.rm15 > 0 { proposed.rm15 = roundKg(proposed.rm15 + delta) }
+            if proposed.rm10 > 0 { proposed.rm10 = roundKg(proposed.rm10 + delta) }
+            if proposed.rm5 > 0 { proposed.rm5 = roundKg(proposed.rm5 + delta) }
+            return CoachLine(exercise: exercise, proposed: proposed, delta: delta)
+        }
+        let reason: String
+        switch verdict {
+        case "perfecto":
+            reason = "Ciclo perfecto: \(completed) de \(totalSessions) sesiones y "
+                + "\(bossesCompleted) de \(totalBosses) jefes RM. Subida clásica del método."
+        case "solido":
+            reason = "Ciclo sólido: \(completed) de \(totalSessions) sesiones. "
+                + "Media subida para consolidar sin forzar."
+        default:
+            reason = "Ciclo flojo: \(completed) de \(totalSessions) sesiones. "
+                + "Se repiten los máximos: primero cerrar la base, luego subir."
+        }
+        return CoachProposal(
+            verdict: verdict, completed: completed,
+            totalSessions: totalSessions, bossesCompleted: bossesCompleted,
+            totalBosses: totalBosses, reason: reason, lines: lines)
+    }
+
+    /// Valida un máximo editado: finito y mayor que 0, o 0 solo si
+    /// el ejercicio es de peso corporal (máximo actual a 0).
+    static func coachValue(_ raw: String, current: Double) -> Double? {
+        guard let value = Double(raw.replacingOccurrences(of: ",", with: ".")),
+              value.isFinite, value >= 0 else { return nil }
+        if current > 0, value <= 0 { return nil }
+        return value
+    }
+
     /// Normaliza una hora "HH:MM" guardada; si no vale, 18:00.
     static func normalizeReminderTime(_ raw: String?) -> String {
         guard let raw else { return "18:00" }
