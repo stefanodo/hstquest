@@ -11,6 +11,11 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
+  completa (278 tests) y los builds web y servidor en cada pull request
+  hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
+  permisos mínimos de solo lectura. El check se llama **Tests and builds**,
+  listo para marcarse obligatorio en el ruleset que protege `main`.
 - **README bilingüe**: `README.md` en inglés como principal y
   `README.es.md` en español, enlazados entre sí al principio de cada
   uno, con la misma versión, número de tests y cobertura en ambos.
