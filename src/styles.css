@@ -393,3 +393,23 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .language-selector button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:850;letter-spacing:.04em;padding:6px 12px;border-radius:999px;cursor:pointer;transition:all .2s}
 .language-selector button.on{background:var(--grad);color:#231300;box-shadow:0 6px 16px rgba(255,122,0,.35)}
 
+
+/* Página 404: el cero son los anillos 15 · 10 · 5 entre los dos
+   cuatros, con el mismo hueco a cada lado del círculo (un solo
+   gap de flex: el primer 4 queda tan espaciado como el segundo). */
+.notfound-language{margin-left:auto}
+.notfound-hero{padding:26px 0 54px;max-width:680px;animation:landing-rise .7s cubic-bezier(.2,.9,.25,1) both}
+.notfound-code{display:flex;align-items:center;gap:clamp(16px,4.5vw,30px);margin:10px 0 4px}
+.notfound-digit{font-size:clamp(96px,26vw,168px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--text)}
+.notfound-rings{width:clamp(104px,30vw,176px);height:auto;flex:0 0 auto;transform:rotate(-90deg)}
+.notfound-rings circle{fill:none;stroke-width:10;stroke-linecap:round}
+.notfound-ring-cycle{stroke:var(--orange)}
+.notfound-ring-week{stroke:var(--pink)}
+.notfound-ring-level{stroke:var(--teal)}
+.notfound-rings-caption{color:var(--faint);font-weight:800;letter-spacing:.22em;margin:6px 0 26px}
+.notfound-hero h1{font-size:clamp(42px,7.5vw,72px);line-height:1.02;margin:0 0 16px}
+.notfound-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.notfound-actions{align-items:center}
+.notfound-method{color:var(--text);font-weight:800;text-decoration:none;border-bottom:2px solid var(--amber);padding-bottom:3px}
+.notfound-method:hover{color:var(--amber)}
+@media (prefers-reduced-motion:reduce){.notfound-hero{animation:none}}

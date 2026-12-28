@@ -125,4 +125,12 @@ export const landing = {
     enterApp: "Entrar a la app",
   },
   loading: "Cargando tu aventura…",
+  notFound: {
+    eyebrow: "404 · Fuera del ciclo",
+    titleLine1: "Esta serie",
+    titleEmphasis: "no existe.",
+    body: "La página que buscas no está en tu ciclo. Vuelve a la misión y sigue entrenando.",
+    back: "Volver a entrenar",
+    method: "Ver el método HST",
+  },
 } as const;

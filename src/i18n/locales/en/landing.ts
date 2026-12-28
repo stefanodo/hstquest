@@ -127,4 +127,12 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     enterApp: "Open the app",
   },
   loading: "Loading your adventure…",
+  notFound: {
+    eyebrow: "404 · Off cycle",
+    titleLine1: "This set",
+    titleEmphasis: "doesn't exist.",
+    body: "The page you're looking for isn't in your cycle. Head back to the mission and keep training.",
+    back: "Back to training",
+    method: "See the HST method",
+  },
 };

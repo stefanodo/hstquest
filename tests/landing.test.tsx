@@ -180,11 +180,13 @@ describe("Flujo exacto: landing, login tras el botón, salir a la landing", () =
     store.ui.dispose();
   });
 
-  test("una ruta desconocida sin sesión cae en la landing, nunca en el login", async () => {
+  test("una ruta desconocida sin sesión muestra la 404, nunca el login", async () => {
     const store = guestStore();
     renderRoot(store, "/lo-que-sea");
-    await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/"));
-    expect(screen.getByText("Gratis para entrenar.")).toBeTruthy();
+    expect(await screen.findByText("Esta serie")).toBeTruthy();
+    expect(screen.getByTestId("ruta").textContent).toBe("/lo-que-sea");
+    expect(screen.queryByText("Entra en tu cuenta")).toBeNull();
+    expect(screen.getByRole("link", { name: "Volver a entrenar" }).getAttribute("href")).toBe("/");
     store.ui.dispose();
   });
 

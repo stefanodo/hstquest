@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Página 404 propia en español e inglés**: la ruta desconocida
+  deja de caer en la landing y muestra «Esta serie no existe» /
+  "This set doesn't exist", con el cero del 404 hecho con los tres
+  anillos de actividad (15 · 10 · 5) entre los dos cuatros y el
+  mismo hueco a cada lado del círculo. Salida a la landing del
+  idioma activo y enlace al método HST; selector ES/EN en la
+  esquina superior derecha, como en la landing. Nunca al login.
+  Suite web en **321 tests**.
+
 - **Eliminar mi cuenta y mis datos** en Ajustes, web e iOS: con
   un botón en la sección de reinicios y un diálogo de confirmación
   (escribir BORRAR CUENTA / DELETE ACCOUNT, igual en web e iOS),
