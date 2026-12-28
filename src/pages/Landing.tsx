@@ -80,10 +80,11 @@ export function Landing() {
           <a href={methodHref}>{t("nav.method")}</a>
           <a href="#planes">{t("nav.plans")}</a>
         </nav>
-        <LanguageSelector />
         <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
           {t("nav.enter")}
         </Link>
+        {/* Selector en la esquina superior derecha, último de la cabecera. */}
+        <LanguageSelector className="landing-language" />
       </header>
 
       <section className="landing-hero">
