@@ -54,8 +54,16 @@ describe("correo de soporte", () => {
     const landing = read("src/pages/Landing.tsx");
     expect(landing).toContain('className="support-link" href={methodHref}');
     // El enlace del método en la cabecera va sin el punto; los demás lo llevan.
+    // El punto solo se genera en enlaces sin no-dot: no hay ::before que
+    // ocultar después, así que no puede reaparecer por especificidad ni
+    // por orden de reglas. Y la pastilla va en fila, sin heredar la
+    // columna del menú flotante (nav a) que apilaba el punto sobre el texto.
     expect(landing).toContain('className="support-link no-dot" href={methodHref}');
-    expect(css).toContain("a.support-link.no-dot::before{display:none}");
+    expect(landing.match(/support-link no-dot/g)).toHaveLength(1);
+    expect(css).toContain("a.support-link:not(.no-dot)::before");
+    expect(css).not.toContain("a.support-link::before");
+    expect(css).not.toContain("a.support-link.no-dot::before");
+    expect(css).toContain("a.support-link{display:inline-flex;flex-direction:row");
     expect(landing).toContain('className="support-link" to="/login"');
   });
 

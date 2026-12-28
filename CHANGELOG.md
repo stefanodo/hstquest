@@ -34,7 +34,10 @@ correcciones, respectivamente.
   oscuro en claro, también tras visitarlo, y sin el subrayado
   clásico: pastilla de cristal con borde y fondo de ese color.
   El enlace «El método HST» de la cabecera va sin el punto amarillo;
-  los demás enlaces lo conservan.
+  los demás enlaces lo conservan. El punto solo se genera en enlaces
+  sin la clase `no-dot` (sin `::before` que ocultar después) y la
+  pastilla va en fila, sin heredar la columna del menú flotante que
+  apilaba el punto sobre el texto.
 
 ## [1.7.0] - 2026-12-28
 
