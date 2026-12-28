@@ -345,7 +345,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Cuenta y datos eliminados */
+                /** @description Cuenta y datos eliminados; emailConfirmation dice si la confirmación por correo se envió, no hay proveedor configurado, la cuenta no tenía correo o el envío falló */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -353,6 +353,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             ok: boolean;
+                            /** @enum {string} */
+                            emailConfirmation: "sent" | "not_configured" | "no_email" | "failed";
                         };
                     };
                 };
@@ -1138,6 +1140,7 @@ export interface components {
             googleClientId: string | null;
             googleIosClientId: string | null;
             demoEnabled: boolean;
+            emailConfirmation: boolean;
         };
         Avatar: {
             url: string;

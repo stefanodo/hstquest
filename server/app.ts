@@ -30,6 +30,11 @@ import {
   PROGRESS_MAX_PHOTOS,
   processProgressPhotoUpload,
 } from "./progress-photo.js";
+import {
+  createDeletionEmailSender,
+  emailConfirmationConfigured,
+  type DeletionEmailSender,
+} from "./email.js";
 import { createRepository, type Repository } from "./repository.js";
 
 /*
@@ -46,7 +51,10 @@ const wrap =
     fn(req, res).catch(next);
   };
 
-export function createApp(repo: Repository = createRepository()): express.Express {
+export function createApp(
+  repo: Repository = createRepository(),
+  emailSender: DeletionEmailSender = createDeletionEmailSender()
+): express.Express {
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "1mb" }));
@@ -132,6 +140,7 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       googleClientId: googleClientId(),
       googleIosClientId: googleIosClientId(),
       demoEnabled: demoEnabled(),
+      emailConfirmation: emailConfirmationConfigured(),
     };
     res.json(dto);
   });
@@ -174,9 +183,20 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     "/account",
     requireAuth,
     wrap(async (req, res) => {
+      // El correo se lee antes de borrar y se usa solo para la
+      // confirmación: no se guarda nada tras la supresión. Si el
+      // envío falla o no hay proveedor, el borrado vale igual.
+      const user = await repo.getUser(req.session!.sub);
       await repo.deleteAccount(req.session!.sub);
       clearSessionCookie(res);
-      res.json({ ok: true });
+      const emailConfirmation = user?.email
+        ? await emailSender.sendDeletionConfirmation({
+            to: user.email,
+            name: user.name,
+            language: req.query.lang === "en" ? "en" : "es",
+          })
+        : "no_email";
+      res.json({ ok: true, emailConfirmation });
     })
   );
 

@@ -137,11 +137,14 @@ export const app: Widen<typeof import("../es/app").app> = {
     deleteButton: "Delete my account and my data",
     deleteKeyword: "DELETE",
     deleteTypeLabel: "Type DELETE to confirm",
+    deleteAgree:
+      "I agree: I want to delete my account and all my data, and I understand there's no way back.",
     deleteConfirmButton: "Yes, delete everything",
     deleteCancel: "Cancel",
     deleting: "Deleting…",
     deleteDone: "Account and data deleted. Thanks for training with HST Quest.",
     deleteError: "Could not delete the account",
+    deleteEmailNote: "When it's done we'll send you a confirmation email.",
     logoutDone: "Session closed. Your progress stays saved in your account.",
     footer:
       "HST Quest v{{version}} · Your progress lives on the server, linked to your account. API documented at /api/docs.",

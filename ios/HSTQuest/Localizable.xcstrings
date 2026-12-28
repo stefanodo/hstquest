@@ -721,6 +721,22 @@
         }
       }
     },
+    "Al terminar te enviaremos una confirmación por correo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When it's done we'll send you a confirmation email."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al terminar te enviaremos una confirmación por correo."
+          }
+        }
+      }
+    },
     "Al volver: +2,5 kg tren superior, +5 kg tren inferior sobre tus máximos.": {
       "localizations": {
         "en": {
@@ -2049,6 +2065,22 @@
         }
       }
     },
+    "ELIMINAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DELETE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELIMINAR"
+          }
+        }
+      }
+    },
     "Eliminar mi cuenta y mis datos": {
       "localizations": {
         "en": {
@@ -2289,6 +2321,22 @@
         }
       }
     },
+    "Escribe ELIMINAR para confirmar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type DELETE to confirm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe ELIMINAR para confirmar"
+          }
+        }
+      }
+    },
     "Escribe tu peso en kilos, por ejemplo 78,5.": {
       "localizations": {
         "en": {
@@ -2301,6 +2349,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escribe tu peso en kilos, por ejemplo 78,5."
+          }
+        }
+      }
+    },
+    "Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I agree: I want to delete my account and all my data, and I understand there's no way back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás."
           }
         }
       }
@@ -5165,22 +5229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "sesiones del ciclo · %lld/%lld series"
-          }
-        }
-      }
-    },
-    "¿Eliminar tu cuenta y todos tus datos? Se borran tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso del servidor, y se cierra tu sesión. No hay vuelta atrás.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete your account and all your data? Your user, cycle and progress, hero photo and progress photos are deleted from the server, and your session is closed. There's no way back."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Eliminar tu cuenta y todos tus datos? Se borran tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso del servidor, y se cierra tu sesión. No hay vuelta atrás."
           }
         }
       }

@@ -44,6 +44,7 @@ const AuthConfigDto = registry.register(
     googleClientId: z.string().nullable(),
     googleIosClientId: z.string().nullable(),
     demoEnabled: z.boolean(),
+    emailConfirmation: z.boolean(),
   })
 );
 
@@ -138,7 +139,16 @@ registry.registerPath({
     "Eliminar la cuenta y todos sus datos (usuario, estado, foto del héroe y fotos de progreso) a petición de su titular; cierra la sesión",
   security: secured,
   responses: {
-    200: { description: "Cuenta y datos eliminados", ...json(z.object({ ok: z.boolean() })) },
+    200: {
+      description:
+        "Cuenta y datos eliminados; emailConfirmation dice si la confirmación por correo se envió, no hay proveedor configurado, la cuenta no tenía correo o el envío falló",
+      ...json(
+        z.object({
+          ok: z.boolean(),
+          emailConfirmation: z.enum(["sent", "not_configured", "no_email", "failed"]),
+        })
+      ),
+    },
     401: errors[401],
   },
 });
