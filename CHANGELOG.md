@@ -18,6 +18,13 @@ correcciones, respectivamente.
   estructurados de la landing, contacto de OpenAPI y firma del
   correo de confirmación de borrado. Suite web en **332 tests**.
 
+- **Justificante de baja por correo**: la confirmación de borrado es
+  ahora un justificante en español e inglés que deja constancia de
+  que, a petición del usuario, su cuenta y sus datos ya no constan
+  en la base de datos (con la purga de copias de seguridad en 14
+  días), le invita a regresar cuando desee, con la puerta abierta,
+  y lleva dentro una medalla de participación como recuerdo.
+
 ### Corregido
 
 - **Color del enlace de soporte según el modo**: el hipervínculo
