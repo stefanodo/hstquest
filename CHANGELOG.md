@@ -9,6 +9,14 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.7.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del correo propio: soporte oficial en `support@hstquest.com`
+enlazado donde hace falta y justificante de baja por correo con medalla
+de participación, enviado de verdad con Resend. Suite web en **333 tests**.
+
 ### Añadido
 
 - **Correo de soporte oficial**: `support@hstquest.com` (Zoho Mail
@@ -26,15 +34,6 @@ correcciones, respectivamente.
   y lleva dentro una medalla de participación como recuerdo.
 
 ### Corregido
-
-- **Borrado de cuenta visible en iOS**: «Eliminar mi cuenta y mis
-  datos» estaba solo al final de Ajustes, tras todos los
-  ejercicios, y no se encontraba. Ahora se ve también en la
-  tarjeta de cuenta, arriba de Ajustes, abriendo el mismo diálogo
-  (escribir BORRAR CUENTA / DELETE ACCOUNT); la sección de
-  reinicios lo conserva, igual que en la web. La alerta del
-  diálogo vive en la raíz de la vista para que presente aunque
-  la tarjeta de reinicios aún no se haya creado al hacer scroll.
 
 - **Cabeceras del justificante de baja**: el correo lleva ahora
   `reply_to` explícito a `support@hstquest.com`, para que responder

@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.7.0** · [Live demo](https://hstquest.com) ·
+**Current version: v1.8.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -153,9 +153,7 @@ sessions:
   can resurrect deleted progress: before resetting, the coalesced save is
   cancelled and any already travelling is awaited.
 - **Account deletion**: Settings on web and iOS carries **Delete my account
-  and my data**: on iOS it is visible in the account card at the top of
-  Settings and also in the resets section; on web, in the resets
-  section. With a confirmation dialog
+  and my data**: from a button in the resets section, with a confirmation dialog
   (type DELETE ACCOUNT, on web and iOS alike) the server deletes the user, quest state,
   hero photo and progress photos (`DELETE /api/account`) and closes the
   session, with no way back. A confirmation email to the account holder
@@ -555,7 +553,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.7.0`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.8.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 

@@ -305,19 +305,22 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     expect(ajustes).toContain('Button(role: .destructive)');
     expect(read("ios/HSTQuest/Services/APIClient.swift")).toContain("api/account?lang=");
     expect(read("ios/HSTQuest/AppState.swift")).toContain("func deleteAccount()");
-    /* Visible sin bajar al final de Ajustes tras los ejercicios:
-       la tarjeta de cuenta, arriba del todo, abre el mismo
-       diálogo, y la sección de reinicios lo conserva. La alerta
-       vive en la raíz de la vista para que presente aunque el
-       LazyVStack aún no haya creado la tarjeta de reinicios. */
+    /* Solo abajo, en la sección de reinicios: en la tarjeta de
+       cuenta, arriba del todo, la fila resultaba muy agresiva y
+       se quitó. La alerta vive en la raíz de la vista para que
+       presente aunque el LazyVStack aún no haya creado la
+       tarjeta de reinicios. */
     const accountCard = ajustes.slice(
       ajustes.indexOf("private var accountCard"),
       ajustes.indexOf("private var accountDetail")
     );
-    expect(accountCard).toContain(
-      'Label("Eliminar mi cuenta y mis datos", systemImage: "trash")'
+    expect(accountCard).not.toContain("Eliminar mi cuenta y mis datos");
+    expect(accountCard).not.toContain("confirmingDeleteAccount = true");
+    const resetCard = ajustes.slice(
+      ajustes.indexOf("private var resetCard"),
+      ajustes.indexOf("private var healthCard")
     );
-    expect(accountCard).toContain("confirmingDeleteAccount = true");
+    expect(resetCard).toContain("deleteAccountSection");
     const body = ajustes.slice(
       ajustes.indexOf("var body: some View"),
       ajustes.indexOf("private var appVersion")
