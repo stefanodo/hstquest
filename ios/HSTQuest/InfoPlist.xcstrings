@@ -1,0 +1,70 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest uses the camera only if you choose to take your progress photo or hero photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest usa la cámara solo si eliges tomar tu foto de progreso o la foto del héroe."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest accesses your photos only if you choose a progress photo or hero photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest accede a tus fotos solo si eliges una foto de progreso o la foto del héroe."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest reads your weight from Apple Health only if you allow it, to show your progress."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest lee tu peso de Apple Health solo si lo autorizas, para mostrar tu progreso."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest saves your weight and workouts to Apple Health only if you allow it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HST Quest guarda tu peso y tus entrenamientos en Apple Health solo si lo autorizas."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

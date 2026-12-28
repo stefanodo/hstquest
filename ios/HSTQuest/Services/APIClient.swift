@@ -41,7 +41,7 @@ struct APIClient {
             throw CancellationError()
         } catch let error as URLError {
             throw APIError.network(
-                "Sin conexión con el servidor (código \(error.code.rawValue)). Revisa tu red e inténtalo otra vez."
+                String(localized: "Sin conexión con el servidor (código \(error.code.rawValue)). Revisa tu red e inténtalo otra vez.", bundle: .hstLocalized, locale: .app)
             )
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -58,7 +58,7 @@ struct APIClient {
             return try Self.decoder.decode(type, from: data)
         } catch {
             throw APIError.invalidResponse(
-                "El servidor respondió (\(status)), pero su respuesta no se pudo leer. Inténtalo otra vez."
+                String(localized: "El servidor respondió (\(status)), pero su respuesta no se pudo leer. Inténtalo otra vez.", bundle: .hstLocalized, locale: .app)
             )
         }
     }
@@ -67,10 +67,12 @@ struct APIClient {
     /// foto demasiado grande, no como un genérico del servidor.
     private static func errorMessage(status: Int, data: Data) -> String {
         if status == 413 {
-            return "La foto es demasiado grande para subirla. Elige una más ligera."
+            return String(localized: "La foto es demasiado grande para subirla. Elige una más ligera.", bundle: .hstLocalized, locale: .app)
         }
+        // El mensaje del servidor llega tal cual (hoy en español,
+        // es del backend); el genérico sí va en el idioma elegido.
         return (try? decoder.decode(APIErrorBody.self, from: data))?.error.message
-            ?? "Error \(status) del servidor"
+            ?? String(localized: "Error \(status) del servidor", bundle: .hstLocalized, locale: .app)
     }
 
     private func request<T: Decodable>(

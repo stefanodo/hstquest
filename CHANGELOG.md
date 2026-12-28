@@ -18,6 +18,18 @@ correcciones, respectivamente.
   propiedad solo funcionará cuando el release que la lleva esté en
   producción; entonces toca pulsar «Verificar» en Search Console y
   enviar `https://hstquest.com/sitemap.xml`.
+- **Español e inglés en landing, web app e iOS**: autodetección del
+  idioma del navegador/sistema con español por defecto y selector
+  manual ES/EN que fuerza el idioma y persiste. Web con i18next
+  (claves semánticas tipadas, namespaces common/landing/app,
+  estructura lista para italiano) y página del método también en
+  inglés (`/en/hst-method`, con hreflang y sitemap bilingüe); iOS con
+  String Catalogs nativos y selector Automático/Español/English en
+  Ajustes. Suite web en **303 tests**.
+- **Versiones web e iOS siempre sincronizadas**: Ajustes iOS muestra la
+  versión del bundle (ya no escrita a mano) y un test vigila que
+  `MARKETING_VERSION` coincide con `package.json` en todas las
+  configuraciones; la regla queda escrita en CONTRIBUTING.
 
 ## [1.4.1] - 2026-12-28
 
