@@ -7,7 +7,8 @@ import { QuestLayout, RequireAuth } from "./QuestLayout";
 /*
  * Mapa de rutas de HST Quest (React Router):
  *
- *   /          landing pública; con sesión, directo a /mision
+ *   /          landing pública en español; con sesión, a /mision
+ *   /en        landing pública en inglés (tarjeta social propia)
  *   /login     página de acceso (pública)
  *   /mapa      Mapa del ciclo        ┐
  *   /mision    Misión del día       │ protegidas: sin sesión → /login
@@ -42,6 +43,7 @@ export const routes: RouteObject[] = [
     ],
   },
   { path: "/", element: <HomeGate /> },
+  { path: "/en", element: <HomeGate /> },
   { path: "/index.html", element: <FallbackGate /> },
   { path: "*", element: <FallbackGate /> },
 ];

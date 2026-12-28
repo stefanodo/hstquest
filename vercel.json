@@ -1,1 +1,48 @@
-{"$schema": "https://openapi.vercel.sh/vercel.json", "buildCommand": "npm run build", "framework": "vite", "headers": [{"headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}], "source": "/assets/(.*)"}, {"headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}], "source": "/((?!api/|assets/).*)"}], "outputDirectory": "dist", "rewrites": [{"source": "/metodo-hst", "destination": "/metodo-hst.html"}, {"source": "/en/hst-method", "destination": "/en/hst-method.html"}, {"source": "/((?!api/|robots\\.txt|sitemap\\.xml|metodo-hst\\.html|en/hst-method\\.html).*)", "destination": "/index.html"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "framework": "vite",
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ],
+      "source": "/assets/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ],
+      "source": "/((?!api/|assets/).*)"
+    }
+  ],
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/metodo-hst",
+      "destination": "/metodo-hst.html"
+    },
+    {
+      "source": "/en/hst-method",
+      "destination": "/en/hst-method.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/en.html"
+    },
+    {
+      "source": "/en/",
+      "destination": "/en.html"
+    },
+    {
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|metodo-hst\\.html|en\\.html|en/hst-method\\.html).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

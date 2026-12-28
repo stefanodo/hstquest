@@ -6,11 +6,20 @@ import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "../i18n";
  * la autodetección del navegador. La elección persiste en
  * localStorage (caché del detector de i18next) entre visitas.
  * Se usa en la cabecera de la landing y en Ajustes de la app.
+ * En la landing, onSelect lleva además a la URL del idioma
+ * (/ español, /en inglés), para que al compartir salga la
+ * tarjeta social en el idioma de la URL.
  */
 const LABELS: Record<SupportedLanguage, string> = { es: "ES", en: "EN" };
 const NAMES: Record<SupportedLanguage, string> = { es: "Español", en: "English" };
 
-export function LanguageSelector({ className }: { className?: string }) {
+export function LanguageSelector({
+  className,
+  onSelect,
+}: {
+  className?: string;
+  onSelect?: (lng: SupportedLanguage) => void;
+}) {
   const { i18n, t } = useTranslation("common");
   const current: SupportedLanguage = i18n.language?.startsWith("en") ? "en" : "es";
   return (
@@ -26,7 +35,10 @@ export function LanguageSelector({ className }: { className?: string }) {
           aria-pressed={current === lng}
           aria-label={NAMES[lng]}
           className={current === lng ? "on" : undefined}
-          onClick={() => void i18n.changeLanguage(lng)}
+          onClick={() => {
+            void i18n.changeLanguage(lng);
+            onSelect?.(lng);
+          }}
         >
           {LABELS[lng]}
         </button>
