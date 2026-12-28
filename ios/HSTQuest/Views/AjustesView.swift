@@ -68,10 +68,10 @@ struct AjustesView: View {
             }
             .navigationTitle("Ajustes")
             .task { loadDraft() }
-            // Diálogo de borrado en la raíz de la vista: lo abren
-            // la tarjeta de cuenta (arriba) y la sección de
-            // reinicios, y presenta aunque el LazyVStack aún no
-            // haya creado la tarjeta de reinicios al final.
+            // Diálogo de borrado en la raíz de la vista: lo abre
+            // la sección de reinicios (abajo, sin fila agresiva en
+            // la tarjeta de cuenta) y presenta aunque el
+            // LazyVStack aún no haya creado esa tarjeta al final.
             .alert(
                 "Eliminar mi cuenta y mis datos",
                 isPresented: $confirmingDeleteAccount
@@ -192,21 +192,6 @@ struct AjustesView: View {
                 }
                 .buttonStyle(.glass)
             }
-            Divider()
-            // Borrado visible desde la cuenta, sin bajar hasta el
-            // final de Ajustes tras los ejercicios: abre el mismo
-            // diálogo BORRAR CUENTA que la sección de reinicios.
-            Button(role: .destructive) {
-                deleteWord = ""
-                confirmingDeleteAccount = true
-            } label: {
-                Label("Eliminar mi cuenta y mis datos", systemImage: "trash")
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-            .disabled(app.isResetting)
             }
         }
     }
