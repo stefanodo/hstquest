@@ -146,9 +146,9 @@ sueltas:
   Ajustes —solo estética, sin Plus vuelven los de siempre—, el informe
   de ciclo en PDF con tus datos reales generado en el cliente para
   compartir desde Héroe, y los recordatorios inteligentes configurables
-  en Ajustes: sesión pendiente a tu hora y fin de la regeneración
-  (notificación del navegador o aviso en la app en web; notificaciones
-  locales del sistema en iOS).
+  en Ajustes: próxima sesión y fin de la regeneración como
+  notificaciones locales del sistema en iOS, sin servidor, y como
+  evento en Google Calendar con recordatorio en web.
 - **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
   especulares, fondo ambiental, navegación flotante, cajas alineadas a un
   mismo margen y modos claro y oscuro.

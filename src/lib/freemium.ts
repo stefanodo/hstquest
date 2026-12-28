@@ -72,7 +72,7 @@ export const PLUS_FEATURES: PlusFeature[] = [
   {
     id: "reminders",
     name: "Recordatorios inteligentes",
-    desc: "Aviso de la sesión pendiente a tu hora y del fin de la regeneración, configurables en Ajustes.",
+    desc: "Próxima sesión y fin de regeneración: notificaciones locales en iOS y evento en Google Calendar en web.",
   },
 ];
 
@@ -161,9 +161,9 @@ export function effectiveMedalFrame(mode: FreemiumMode, frame: MedalFrame): Meda
 
 /* ------------------------------------------------------------------ */
 /* Recordatorios inteligentes Plus, configurables en Ajustes.         */
-/* En web se comprueban al abrir la app y cada minuto con la app      */
-/* abierta (el navegador no programa avisos con la app cerrada sin    */
-/* servidor push); en iOS son notificaciones locales del sistema.     */
+/* En iOS son notificaciones locales del sistema, sin servidor. En    */
+/* web son eventos de Google Calendar con recordatorio, creados       */
+/* desde un enlace plantilla: nada de avisos dentro de la app.        */
 /* ------------------------------------------------------------------ */
 
 export interface ReminderPrefs {
@@ -197,67 +197,78 @@ export function normalizeReminders(raw: unknown): ReminderPrefs {
   };
 }
 
-export interface ReminderDue {
-  kind: "session" | "regen";
-  title: string;
-  body: string;
-  /** Clave de deduplicación: un aviso por día y tipo. */
-  key: string;
+/**
+ * Evento de Google Calendar con recordatorio para la próxima sesión:
+ * lunes, miércoles y viernes a tu hora (las tres sesiones semanales
+ * del método), una hora, recurrente semanal. Se abre la plantilla de
+ * Google Calendar con todo relleno; al guardarlo, Google aplica tu
+ * recordatorio por defecto y puedes ajustarlo en el propio evento.
+ * Sin servidor ni permisos de calendario: solo un enlace.
+ */
+export function googleCalendarSessionUrl(input: {
+  time: string;
+  now: Date;
+}): string {
+  const [hh, mm] = normalizeReminderTime(input.time).split(":").map(Number);
+  const start = new Date(input.now);
+  start.setHours(hh, mm, 0, 0);
+  // Próximo lunes/miércoles/viernes a esa hora, en el futuro.
+  while (![1, 3, 5].includes(start.getDay()) || start.getTime() <= input.now.getTime()) {
+    start.setDate(start.getDate() + 1);
+    start.setHours(hh, mm, 0, 0);
+  }
+  return googleCalendarUrl({
+    title: "Sesión HST Quest",
+    details:
+      "Tu sesión HST de hoy te espera en Misión, con los kilos ya calculados. " +
+      "Recordatorio de HST Quest Plus.",
+    start,
+    minutes: 60,
+    recur: "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR",
+  });
 }
 
-const dayKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
 /**
- * Qué recordatorio toca ahora, si toca alguno. Solo con Plus activo:
- * el usuario gratuito y la simulación apagada no reciben nada. La
- * sesión avisa a partir de la hora elegida si sigue pendiente hoy;
- * la regeneración avisa el día en que termina, a la misma hora.
- * `alreadyNotified` lleva las claves ya avisadas para no repetir.
+ * Evento de Google Calendar para el fin de la regeneración: el día
+ * en que termina, a tu hora, con el recordatorio por defecto de tu
+ * Google Calendar al guardarlo.
  */
-export function reminderDue(input: {
-  mode: FreemiumMode;
-  prefs: ReminderPrefs;
-  now: Date;
-  phase: string;
-  sessionPending: boolean;
-  /** Fin de la regeneración (ISO) si estás regenerando. */
-  regenEnd: string | null;
-  alreadyNotified: readonly string[];
-}): ReminderDue | null {
-  if (!isPlusMember(input.mode)) return null;
-  const [hh, mm] = normalizeReminderTime(input.prefs.time).split(":").map(Number);
-  const atTime = new Date(input.now);
-  atTime.setHours(hh, mm, 0, 0);
-  const pastTime = input.now.getTime() >= atTime.getTime();
-  if (!pastTime) return null;
+export function googleCalendarRegenUrl(input: {
+  time: string;
+  regenEnd: string;
+}): string | null {
+  const end = new Date(input.regenEnd);
+  if (Number.isNaN(end.getTime())) return null;
+  const [hh, mm] = normalizeReminderTime(input.time).split(":").map(Number);
+  end.setHours(hh, mm, 0, 0);
+  return googleCalendarUrl({
+    title: "Fin de la regeneración HST Quest",
+    details:
+      "Hoy termina tu regeneración: el ciclo siguiente te espera en HST Quest. " +
+      "Recordatorio de HST Quest Plus.",
+    start: end,
+    minutes: 30,
+  });
+}
 
-  if (input.prefs.regen && input.phase === "regen" && input.regenEnd) {
-    const end = new Date(input.regenEnd);
-    if (!Number.isNaN(end.getTime()) && dayKey(end) === dayKey(input.now)) {
-      const key = `regen:${dayKey(input.now)}`;
-      if (!input.alreadyNotified.includes(key)) {
-        return {
-          kind: "regen",
-          title: "Regeneración terminada",
-          body: "Hoy termina tu regeneración: el ciclo siguiente te espera en HST Quest.",
-          key,
-        };
-      }
-    }
-  }
-  if (input.prefs.session && input.phase === "training" && input.sessionPending) {
-    const key = `session:${dayKey(input.now)}`;
-    if (!input.alreadyNotified.includes(key)) {
-      return {
-        kind: "session",
-        title: "Tu sesión de hoy te espera",
-        body: "Tienes una sesión HST pendiente. Entra en Misión y a por ella.",
-        key,
-      };
-    }
-  }
-  return null;
+function googleCalendarUrl(input: {
+  title: string;
+  details: string;
+  start: Date;
+  minutes: number;
+  recur?: string;
+}): string {
+  const stamp = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const end = new Date(input.start.getTime() + input.minutes * 60_000);
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: input.title,
+    dates: `${stamp(input.start)}/${stamp(end)}`,
+    details: input.details,
+  });
+  if (input.recur) params.set("recur", input.recur);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 /* ------------------------------------------------------------------ */

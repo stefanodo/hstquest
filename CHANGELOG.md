@@ -30,9 +30,9 @@ correcciones, respectivamente.
   Ajustes —solo estética, sin Plus vuelven los de siempre—, informe
   de ciclo en PDF con los datos reales generado en el cliente para
   compartir desde Héroe, y recordatorios inteligentes configurables
-  en Ajustes (sesión pendiente a tu hora y fin de la regeneración;
-  notificación del navegador o aviso en la app en web,
-  notificaciones locales del sistema en iOS). Suite web en
+  en Ajustes (próxima sesión y fin de la regeneración como
+  notificaciones locales del sistema en iOS, sin servidor, y como
+  evento en Google Calendar con recordatorio en web). Suite web en
   **288 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
   completa (288 tests) y los builds web y servidor en cada pull request

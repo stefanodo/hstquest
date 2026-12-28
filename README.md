@@ -139,9 +139,9 @@ sessions:
   Dorado) and medal frames (classic, gold, neon) chosen in Settings —
   cosmetics only, they revert without Plus —, a cycle report PDF with
   your real data generated on the client to share from Hero, and smart
-  reminders configurable in Settings: pending session at your chosen
-  time and end of regeneration (browser notification or in-app notice
-  on web; local system notifications on iOS).
+  reminders configurable in Settings: next session and end of
+  regeneration as local system notifications on iOS, with no server,
+  and as a Google Calendar event with reminder on web.
 - **Own Liquid Glass design**: translucent surfaces with blur, specular
   highlights, ambient background, floating navigation, boxes aligned to a
   single margin and light and dark modes.

@@ -1,5 +1,4 @@
 import { observer } from "mobx-react-lite";
-import { useEffect } from "react";
 import {
   FREE_FOREVER,
   PLUS_FEATURES,
@@ -10,11 +9,11 @@ import {
   PLUS_YEARLY_EUR,
   buildCycleReportPdf,
   cycleReportLines,
+  googleCalendarRegenUrl,
+  googleCalendarSessionUrl,
   hasPlusHistory,
-  isPlusMember,
   normalizeReminderTime,
   plusAccess,
-  reminderDue,
 } from "../lib/freemium";
 import { fmt, regenStatus, sessionsOf } from "../lib/hst";
 import { useStores } from "../stores/context";
@@ -105,24 +104,19 @@ export const PlusSettingsCard = observer(function PlusSettingsCard() {
  * Todo local y reversible; nada toca el método ni los datos.
  */
 const PlusExtrasSettings = observer(function PlusExtrasSettings() {
-  const { ui } = useStores();
-  const toast = useToast();
+  const { quest, ui } = useStores();
   const reminders = ui.reminders;
-  const askNotificationPermission = async () => {
-    if (!("Notification" in window)) {
-      toast("info", "Este navegador no soporta notificaciones; el aviso saldrá dentro de la app.");
-      return;
-    }
-    if (Notification.permission === "default") {
-      const result = await Notification.requestPermission();
-      toast(
-        result === "granted" ? "ok" : "info",
-        result === "granted"
-          ? "Notificaciones activadas para tus recordatorios Plus."
-          : "Sin permiso de notificaciones, el aviso saldrá dentro de la app."
-      );
-    }
-  };
+  const state = quest.state;
+  const regenEnd =
+    state?.phase === "regen" && state.regenStart
+      ? new Date(
+          new Date(state.regenStart).getTime() +
+            regenStatus(state.regenStart, state.profile.decond).total * 864e5
+        ).toISOString()
+      : null;
+  const regenUrl = regenEnd
+    ? googleCalendarRegenUrl({ time: reminders.time, regenEnd })
+    : null;
   return (
     <div className="stack" style={{ marginTop: 16 }}>
       <div>
@@ -175,10 +169,9 @@ const PlusExtrasSettings = observer(function PlusExtrasSettings() {
               type="button"
               className={`chip${reminders.session ? " on" : ""}`}
               aria-pressed={reminders.session}
-              onClick={() => {
-                ui.setReminders({ ...reminders, session: !reminders.session });
-                if (!reminders.session) void askNotificationPermission();
-              }}
+              onClick={() =>
+                ui.setReminders({ ...reminders, session: !reminders.session })
+              }
             >
               {reminders.session ? "Activado" : "Activar"}
             </button>
@@ -204,71 +197,44 @@ const PlusExtrasSettings = observer(function PlusExtrasSettings() {
               type="button"
               className={`chip${reminders.regen ? " on" : ""}`}
               aria-pressed={reminders.regen}
-              onClick={() => {
-                ui.setReminders({ ...reminders, regen: !reminders.regen });
-                if (!reminders.regen) void askNotificationPermission();
-              }}
+              onClick={() =>
+                ui.setReminders({ ...reminders, regen: !reminders.regen })
+              }
             >
               {reminders.regen ? "Activado" : "Activar"}
             </button>
           </div>
+          {reminders.session && (
+            <a
+              className="btn"
+              href={googleCalendarSessionUrl({ time: reminders.time, now: new Date() })}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Crear evento en Google Calendar
+            </a>
+          )}
+          {reminders.regen && regenUrl && (
+            <a className="btn ghost" href={regenUrl} target="_blank" rel="noreferrer">
+              Evento de fin de regeneración en Google Calendar
+            </a>
+          )}
+          {reminders.regen && !regenUrl && (
+            <p className="tiny" style={{ margin: 0 }}>
+              Cuando entres en regeneración podrás crear aquí su evento
+              de fin en Google Calendar.
+            </p>
+          )}
           <p className="tiny" style={{ margin: 0 }}>
-            En web el aviso llega con la app abierta o al abrirla; en iOS
-            son notificaciones locales del sistema, también con la app
-            cerrada.
+            En web el recordatorio vive en tu Google Calendar: sesiones
+            lunes, miércoles y viernes a tu hora, con tu recordatorio
+            por defecto al guardar el evento. En iOS son notificaciones
+            locales del sistema, sin servidor.
           </p>
         </div>
       </div>
     </div>
   );
-});
-
-/**
- * Vigilante de recordatorios Plus en web: comprueba al montar y
- * cada minuto si toca aviso (sesión pendiente a tu hora o fin de
- * regeneración) y lo muestra como notificación del navegador si hay
- * permiso, o como aviso dentro de la app. Sin Plus no hace nada.
- */
-export const PlusReminderWatcher = observer(function PlusReminderWatcher() {
-  const { quest, ui } = useStores();
-  const toast = useToast();
-  const state = quest.state;
-  const mode = ui.freemiumMode;
-  const prefs = ui.reminders;
-  useEffect(() => {
-    if (!state || !isPlusMember(mode)) return;
-    const check = () => {
-      const regenEnd =
-        state.phase === "regen" && state.regenStart
-          ? new Date(
-              new Date(state.regenStart).getTime() +
-                regenStatus(state.regenStart, state.profile.decond).total * 864e5
-            ).toISOString()
-          : null;
-      const due = reminderDue({
-        mode,
-        prefs,
-        now: new Date(),
-        phase: state.phase,
-        sessionPending: !state.progress.completed[state.progress.current],
-        regenEnd,
-        alreadyNotified: ui.remindedKeys,
-      });
-      if (!due) return;
-      ui.markReminded(due.key);
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(due.title, { body: due.body });
-      } else {
-        toast("info", `${due.title}. ${due.body}`);
-      }
-    };
-    check();
-    const id = window.setInterval(check, 60_000);
-    return () => window.clearInterval(id);
-    // state cambia con cada guardado: reprogramar es barato y así el
-    // aviso mira siempre la sesión y la fase actuales.
-  }, [state, mode, prefs, ui, toast]);
-  return null;
 });
 
 /** Sección «Tu historia» de Héroe: el corte freemium, solo en simulación. */

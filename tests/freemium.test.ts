@@ -18,12 +18,13 @@ import {
   cycleReportLines,
   effectiveMedalFrame,
   effectivePlusTheme,
+  googleCalendarRegenUrl,
+  googleCalendarSessionUrl,
   hasPlusHistory,
   isPlusMember,
   normalizeReminderTime,
   normalizeReminders,
   plusAccess,
-  reminderDue,
 } from "../src/lib/freemium";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -140,7 +141,7 @@ test("temas y marcos Plus: solo cosmética y solo con Plus activo", () => {
   assert.match(paywall, /Marco de medalla Plus/);
 });
 
-test("recordatorios inteligentes: a tu hora, una vez al día y solo Plus", () => {
+test("recordatorios inteligentes: iOS local y web en Google Calendar", () => {
   assert.equal(normalizeReminderTime("7:05"), "18:00");
   assert.equal(normalizeReminderTime("07:05"), "07:05");
   assert.equal(normalizeReminderTime("25:99"), "18:00");
@@ -149,46 +150,40 @@ test("recordatorios inteligentes: a tu hora, una vez al día y solo Plus", () =>
     time: "09:30",
     regen: false,
   });
-  const prefs = { session: true, time: "18:00", regen: true };
-  const base = {
-    prefs,
-    phase: "training",
-    sessionPending: true,
-    regenEnd: null,
-    alreadyNotified: [] as string[],
-  };
-  // Antes de la hora no toca; a la hora, sesión pendiente avisa.
-  assert.equal(reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 17, 59) }), null);
-  const due = reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 18, 5) });
-  assert.equal(due?.kind, "session");
-  // Ya avisado hoy no se repite; sin sesión pendiente no avisa.
-  assert.equal(
-    reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 19, 0), alreadyNotified: [due!.key] }),
-    null
+  // Web: evento de Google Calendar lunes/miércoles/viernes a tu hora.
+  // Lunes 28 dic 2026, 17:00, aviso 18:00: hoy mismo.
+  const monday = new Date(2026, 11, 28, 17, 0);
+  const sessionUrl = new URL(googleCalendarSessionUrl({ time: "18:00", now: monday }));
+  assert.equal(sessionUrl.origin + sessionUrl.pathname, "https://calendar.google.com/calendar/render");
+  assert.equal(sessionUrl.searchParams.get("action"), "TEMPLATE");
+  assert.equal(sessionUrl.searchParams.get("text"), "Sesión HST Quest");
+  assert.equal(sessionUrl.searchParams.get("recur"), "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR");
+  const start = sessionUrl.searchParams.get("dates")!.split("/")[0];
+  assert.equal(new Date(
+    `${start.slice(0, 4)}-${start.slice(4, 6)}-${start.slice(6, 8)}T${start.slice(9, 11)}:${start.slice(11, 13)}:${start.slice(13, 15)}Z`
+  ).getTime(), new Date(2026, 11, 28, 18, 0).getTime());
+  // Pasada la hora del lunes, la próxima es el miércoles.
+  const wed = new URL(googleCalendarSessionUrl({ time: "18:00", now: new Date(2026, 11, 28, 19, 0) }));
+  const wedStart = wed.searchParams.get("dates")!.split("/")[0];
+  assert.equal(new Date(
+    `${wedStart.slice(0, 4)}-${wedStart.slice(4, 6)}-${wedStart.slice(6, 8)}T${wedStart.slice(9, 11)}:${wedStart.slice(11, 13)}:${wedStart.slice(13, 15)}Z`
+  ).getTime(), new Date(2026, 11, 30, 18, 0).getTime());
+  // Fin de regeneración: evento único el día que termina.
+  const regenUrl = new URL(
+    googleCalendarRegenUrl({ time: "09:00", regenEnd: new Date(2027, 0, 5, 20, 0).toISOString() })!
   );
-  assert.equal(
-    reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 19, 0), sessionPending: false }),
-    null
-  );
-  // Gratuito y apagado nunca reciben recordatorios.
-  assert.equal(reminderDue({ ...base, mode: "free", now: new Date(2026, 11, 28, 19, 0) }), null);
-  assert.equal(reminderDue({ ...base, mode: "off", now: new Date(2026, 11, 28, 19, 0) }), null);
-  // Fin de regeneración: avisa el día que termina, a la misma hora.
-  const regen = reminderDue({
-    ...base,
-    mode: "plus",
-    now: new Date(2026, 11, 30, 18, 30),
-    phase: "regen",
-    sessionPending: false,
-    regenEnd: new Date(2026, 11, 30, 9, 0).toISOString(),
-  });
-  assert.equal(regen?.kind, "regen");
-  // Cableado web: configurables en Ajustes y vigilante en el layout.
+  assert.equal(regenUrl.searchParams.get("text"), "Fin de la regeneración HST Quest");
+  assert.equal(regenUrl.searchParams.get("recur"), null);
+  assert.equal(googleCalendarRegenUrl({ time: "09:00", regenEnd: "no-es-fecha" }), null);
+  // Cableado web: configurables en Ajustes, evento en Google
+  // Calendar y ningún aviso dentro de la app.
   const paywall = read("src/components/PlusPaywall.tsx");
   assert.match(paywall, /Recordatorios inteligentes/);
-  assert.match(paywall, /PlusReminderWatcher/);
-  assert.match(paywall, /Notification\.requestPermission/);
-  assert.match(read("src/routes/QuestLayout.tsx"), /<PlusReminderWatcher \/>/);
+  assert.match(paywall, /Crear evento en Google Calendar/);
+  assert.match(paywall, /googleCalendarSessionUrl/);
+  assert.match(paywall, /googleCalendarRegenUrl/);
+  assert.doesNotMatch(paywall, /Notification|PlusReminderWatcher/);
+  assert.doesNotMatch(read("src/routes/QuestLayout.tsx"), /PlusReminderWatcher/);
 });
 
 test("informe de ciclo en PDF: datos reales y PDF válido generado en cliente", () => {
@@ -248,7 +243,7 @@ test("iOS espejo de los extras Plus: temas, marcos, recordatorios e informe", ()
   const app = read("ios/HSTQuest/AppState.swift");
   assert.match(app, /UNUserNotificationCenter/);
   assert.match(app, /func reschedulePlusReminders/);
-  assert.match(app, /hst-quest-plus-session/);
+  assert.match(app, /hst-quest-plus-session-/);
   assert.match(app, /hst-quest-plus-regen/);
   const views = read("ios/HSTQuest/Views/PlusViews.swift");
   assert.match(views, /PlusExtrasSettings/);

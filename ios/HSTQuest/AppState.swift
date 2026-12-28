@@ -118,14 +118,17 @@ final class AppState {
     }
 
     /// Recordatorios inteligentes Plus como notificaciones locales
-    /// del sistema: sesión pendiente cada día a tu hora y fin de la
+    /// del sistema, sin servidor: próxima sesión lunes, miércoles y
+    /// viernes a tu hora y fin de la
     /// regeneración el día que termina. Sin Plus o con el aviso
     /// apagado, se retiran. El permiso se pide solo al activar un
     /// aviso en Ajustes, nunca al abrir la app.
     func reschedulePlusReminders(requestPermission: Bool = false) {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(
-            withIdentifiers: ["hst-quest-plus-session", "hst-quest-plus-regen"])
+        center.removePendingNotificationRequests(withIdentifiers: [
+            "hst-quest-plus-session-2", "hst-quest-plus-session-4",
+            "hst-quest-plus-session-6", "hst-quest-plus-regen",
+        ])
         guard HSTLogic.isPlusMember(mode: freemiumMode),
               reminderSession || reminderRegen else { return }
         if requestPermission {
@@ -152,14 +155,21 @@ final class AppState {
         time.hour = parts.first ?? 18
         time.minute = parts.count > 1 ? parts[1] : 0
         if reminderSession, quest?.phase == "training" {
-            let content = UNMutableNotificationContent()
-            content.title = "Tu sesión de hoy te espera"
-            content.body = "Tienes una sesión HST pendiente. Entra en Misión y a por ella."
-            content.sound = .default
-            center.add(UNNotificationRequest(
-                identifier: "hst-quest-plus-session", content: content,
-                trigger: UNCalendarNotificationTrigger(
-                    dateMatching: time, repeats: true)))
+            // Próxima sesión: lunes, miércoles y viernes a tu hora,
+            // las tres sesiones semanales del método.
+            for weekday in [2, 4, 6] {
+                var when = time
+                when.weekday = weekday
+                let content = UNMutableNotificationContent()
+                content.title = "Tu sesión de hoy te espera"
+                content.body = "Tienes una sesión HST pendiente. Entra en Misión y a por ella."
+                content.sound = .default
+                center.add(UNNotificationRequest(
+                    identifier: "hst-quest-plus-session-\(weekday)",
+                    content: content,
+                    trigger: UNCalendarNotificationTrigger(
+                        dateMatching: when, repeats: true)))
+            }
         }
         if reminderRegen, let quest, quest.phase == "regen",
            let start = quest.regenStart.flatMap({ HSTLogic.parseDate($0) }) {

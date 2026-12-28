@@ -119,7 +119,7 @@ struct PlusExtrasSettings: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow(text: "Recordatorios inteligentes")
-                Toggle("Sesión pendiente, cada día a tu hora", isOn: Binding(
+                Toggle("Próxima sesión, lunes, miércoles y viernes", isOn: Binding(
                     get: { app.reminderSession },
                     set: { on in
                         app.reminderSession = on

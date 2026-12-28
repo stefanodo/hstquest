@@ -23,7 +23,6 @@ const FREEMIUM_KEY = "hst-quest:freemium-simulation";
 const PLUS_THEME_KEY = "hst-quest:plus-theme";
 const MEDAL_FRAME_KEY = "hst-quest:plus-medal-frame";
 const REMINDERS_KEY = "hst-quest:plus-reminders";
-const REMINDED_KEY = "hst-quest:plus-reminded";
 
 function readPref<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -87,11 +86,6 @@ export class UiStore {
   medalFrame: MedalFrame = readPref<MedalFrame>(MEDAL_FRAME_KEY, MEDAL_FRAME_IDS, "clasico");
   /** Recordatorios inteligentes Plus, configurables en Ajustes. */
   reminders: ReminderPrefs = normalizeReminders(parseStoredJson(REMINDERS_KEY));
-  /** Claves de recordatorios ya avisados (un aviso por día y tipo). */
-  remindedKeys: string[] = (() => {
-    const raw = parseStoredJson(REMINDED_KEY);
-    return Array.isArray(raw) ? raw.filter((k): k is string => typeof k === "string") : [];
-  })();
   sheetSessionIdx: number | null = null;
   celebrate: {
     xp: number;
@@ -114,7 +108,6 @@ export class UiStore {
       autorun(() => writePref(PLUS_THEME_KEY, this.plusTheme)),
       autorun(() => writePref(MEDAL_FRAME_KEY, this.medalFrame)),
       autorun(() => writePref(REMINDERS_KEY, JSON.stringify(this.reminders))),
-      autorun(() => writePref(REMINDED_KEY, JSON.stringify(this.remindedKeys))),
       autorun(() => {
         /* Tema Plus solo cosmético y solo con Plus activo: al
            apagar la simulación o volver a gratuito, el aspecto de
@@ -169,12 +162,6 @@ export class UiStore {
     this.reminders = normalizeReminders(prefs);
   }
 
-  markReminded(key: string): void {
-    if (!this.remindedKeys.includes(key)) {
-      // Solo importa hoy y ayer: la lista no crece sin fin.
-      this.remindedKeys = [...this.remindedKeys.slice(-6), key];
-    }
-  }
 
   openSheet(sessionIdx: number): void {
     this.sheetSessionIdx = sessionIdx;
