@@ -1,4 +1,5 @@
 import { observer } from "mobx-react-lite";
+import { ActivityRings } from "../components/ActivityWidget";
 import { IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { fmt, kgFor, xpForSession } from "../lib/hst";
@@ -54,6 +55,12 @@ export const MisionPage = observer(function MisionPage() {
         <div className="progress" style={{ margin: "4px 0 18px" }}>
           <i style={{ width: (totalSets ? (doneSets / totalSets) * 100 : 0) + "%" }} />
         </div>
+        {/* Anillos de Actividad en tiempo real: cada «Hecha» los
+            mueve al instante, sin esperar a completar la sesión. */}
+        <section className="glass card">
+          <p className="eyebrow">Actividad</p>
+          <ActivityRings state={state} compact />
+        </section>
         {state.exercises.map((e) => {
           const c = checks[e.id] || [];
           return (

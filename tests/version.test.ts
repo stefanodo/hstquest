@@ -31,14 +31,14 @@ describe("versión del release (SemVer, única fuente de verdad)", () => {
 
   test("CHANGELOG documenta esta versión con su fecha", () => {
     const changelog = read("CHANGELOG.md");
-    expect(changelog).toContain(`## [${pkg.version}] - 2026-12-27`);
+    expect(changelog).toContain(`## [${pkg.version}] - 2026-12-28`);
   });
 
-  test("CHANGELOG deja [Unreleased] vacío sobre la versión publicada", () => {
+  test("CHANGELOG mantiene [Unreleased] sobre la versión publicada", () => {
+    // Tras un release queda vacío; al reanudar develop acumula lo nuevo.
     const changelog = read("CHANGELOG.md");
     const unreleased = changelog.split(`## [${pkg.version}]`)[0];
     expect(unreleased).toContain("## [Unreleased]");
-    expect(unreleased.split("## [Unreleased]")[1].trim()).toBe("");
   });
 
   test("README anuncia la misma versión", () => {

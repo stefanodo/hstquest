@@ -30,6 +30,8 @@ function questState(patch: Partial<QuestState> = {}): QuestState {
     regenStart: null,
     theme: "auto",
     createdAt: "2026-12-27T00:00:00.000Z",
+    medals: {},
+    stats: { tonnageKg: 0 },
     ...patch,
   };
 }
@@ -216,7 +218,58 @@ describe("QuestStore", () => {
     expect(quest.blocks).toHaveLength(4);
     expect(quest.level.level).toBe(2);
     expect(quest.currentSession?.idx).toBe(0);
-    expect(quest.medals).toHaveLength(6);
+    expect(quest.medals).toHaveLength(12);
+  });
+
+  test("load de un estado antiguo registra las medallas ya ganadas sin fecha", async () => {
+    const legacy = questState({
+      progress: {
+        current: 1,
+        completed: { 0: { date: "2026-12-21T10:00:00.000Z", xp: 100 } },
+        checks: {},
+      },
+    }) as Partial<QuestState>;
+    delete legacy.medals;
+    delete legacy.stats;
+    mockFetch(() => ({ status: 200, body: { state: legacy } }));
+    const quest = new QuestStore();
+    await quest.load();
+    // Sin inventar fecha: ganada antes del registro.
+    expect(quest.state?.medals).toEqual({ "primera-mision": { earnedAt: null } });
+    expect(quest.state?.stats).toEqual({ tonnageKg: 0 });
+    const primera = quest.medals.find((m) => m.id === "primera-mision");
+    expect(primera?.got).toBe(true);
+    expect(primera?.earnedAt).toBeNull();
+  });
+
+  test("completar sella la medalla con fecha y suma el tonelaje", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    const earnedAt = quest.state?.medals["primera-mision"]?.earnedAt;
+    expect(earnedAt).toBeTruthy();
+    expect(new Date(earnedAt as string).getTime()).not.toBeNaN();
+    // Sentadilla 2×15×42 + banca 2×15×28 = 2100 kg en la sesión 1.
+    expect(quest.state?.stats.tonnageKg).toBe(2100);
+    quest.clear();
+  });
+
+  test("syncMedals sella Archivo vivo al llegar la sexta foto", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    let photos = 5;
+    const quest = new QuestStore({ photoCount: () => photos });
+    quest.state = questState();
+    quest.syncMedals("2026-12-27T20:48:00.000Z");
+    expect(quest.state?.medals["archivo-vivo"]).toBeUndefined();
+    photos = 6;
+    quest.syncMedals("2026-12-27T20:48:00.000Z");
+    expect(quest.state?.medals["archivo-vivo"]).toEqual({
+      earnedAt: "2026-12-27T20:48:00.000Z",
+    });
+    quest.clear();
   });
 
   test("toggleSet marca y desmarca series de la misión actual", () => {
@@ -369,12 +422,16 @@ describe("QuestStore", () => {
     expect(onSaveError).toHaveBeenCalledWith("Fallo interno");
   });
 
-  test("reset borra el estado en el servidor y en memoria", async () => {
-    mockFetch(() => ({ status: 200, body: { ok: true } }));
+  test("hardReset borra el estado en el servidor y en memoria (reset histórico)", async () => {
+    const fetchMock = mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
     quest.state = questState();
-    await quest.reset();
+    await quest.hardReset();
     expect(quest.state).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/state",
+      expect.objectContaining({ method: "DELETE" })
+    );
   });
 
   test("autorun observa el XP al completar sesiones", () => {
@@ -410,7 +467,7 @@ describe("RootStore", () => {
     root.ui.dispose();
   });
 
-  test("resetQuest borra la quest y las fotos de progreso en memoria", async () => {
+  test("hardResetQuest borra la quest y las fotos de progreso en memoria", async () => {
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const root = new RootStore();
     root.quest.state = questState();
@@ -430,20 +487,96 @@ describe("RootStore", () => {
       },
     ];
     root.progress.loaded = true;
-    await root.resetQuest();
+    await root.hardResetQuest();
     expect(root.quest.state).toBeNull();
     expect(root.progress.photos).toEqual([]);
     expect(root.progress.loaded).toBe(false);
     root.ui.dispose();
   });
 
-  test("resetQuest: si el servidor falla, las fotos no se limpian", async () => {
+  test("hardResetQuest: si el servidor falla, las fotos no se limpian", async () => {
     mockFetch(() => ({ status: 500, body: { error: { code: "INTERNAL", message: "Fallo" } } }));
     const root = new RootStore();
     root.quest.state = questState();
     root.progress.loaded = true;
-    await expect(root.resetQuest()).rejects.toThrow();
+    await expect(root.hardResetQuest()).rejects.toThrow();
     expect(root.progress.loaded).toBe(true);
+    root.ui.dispose();
+  });
+
+  test("softResetQuest conserva ejercicios/máximos y borra progreso, peso y fotos", async () => {
+    const calls: { url: string; method: string; body?: QuestState }[] = [];
+    const photo = {
+      id: "c3-s5", cycle: 3, block: 0, session: 5,
+      url: "/api/progress-photos/c3-s5?v=1", contentType: "image/webp",
+      width: 900, height: 1200, size: 1234,
+      createdAt: "2026-12-20T10:00:00.000Z", updatedAt: "2026-12-20T10:00:00.000Z",
+    };
+    mockFetch((url, init) => {
+      calls.push({
+        url,
+        method: init?.method ?? "GET",
+        body: init?.body ? (JSON.parse(String(init.body)) as QuestState) : undefined,
+      });
+      if (url === "/api/state" && init?.method === "PUT") {
+        return { status: 200, body: { state: JSON.parse(String(init.body)) } };
+      }
+      if (url === "/api/progress-photos") return { status: 200, body: { photos: [photo] } };
+      return { status: 200, body: { ok: true } };
+    });
+    const root = new RootStore();
+    root.quest.state = questState({
+      profile: { name: "Stefano", variant: "full", negatives: true, decond: 12, cycle: 3 },
+      progress: {
+        current: 6,
+        completed: { 0: { date: "2026-12-20T10:00:00.000Z", xp: 100 } },
+        checks: { 6: { sq: [true, false] } },
+      },
+      xp: 900,
+      weightLogs: [{ date: "2026-12-20T10:00:00.000Z", kg: 78.5 }],
+      theme: "dark",
+    });
+    // Las fotos ni siquiera estaban cargadas en memoria: el soft
+    // reset trae la lista autoritativa del servidor y las borra.
+    await root.softResetQuest();
+    const put = calls.find((c) => c.url === "/api/state" && c.method === "PUT");
+    expect(put?.body?.profile).toEqual({
+      name: "Stefano", variant: "full", negatives: true, decond: 12, cycle: 1,
+    });
+    expect(put?.body?.exercises).toEqual(questState().exercises);
+    expect(put?.body?.progress).toEqual({ current: 0, completed: {}, checks: {} });
+    expect(put?.body?.xp).toBe(0);
+    expect(put?.body?.weightLogs).toEqual([]);
+    expect(put?.body?.theme).toBe("dark");
+    expect(calls).toContainEqual(
+      expect.objectContaining({ url: "/api/progress-photos/c3-s5", method: "DELETE" })
+    );
+    expect(root.quest.state?.profile.cycle).toBe(1);
+    expect(root.quest.completedCount).toBe(0);
+    expect(root.progress.photos).toEqual([]);
+    root.ui.dispose();
+  });
+
+  test("softResetQuest: si una foto no se borra, avisa y repetirlo lo termina", async () => {
+    const photo = {
+      id: "c1-s0", cycle: 1, block: 0, session: 0,
+      url: "/api/progress-photos/c1-s0?v=1", contentType: "image/webp",
+      width: 900, height: 1200, size: 1234,
+      createdAt: "2026-12-20T10:00:00.000Z", updatedAt: "2026-12-20T10:00:00.000Z",
+    };
+    mockFetch((url, init) => {
+      if (url === "/api/state" && init?.method === "PUT") {
+        return { status: 200, body: { state: JSON.parse(String(init.body)) } };
+      }
+      if (url === "/api/progress-photos") return { status: 200, body: { photos: [photo] } };
+      return { status: 500, body: { error: { code: "INTERNAL", message: "Fallo" } } };
+    });
+    const root = new RootStore();
+    root.quest.state = questState({ xp: 500 });
+    await expect(root.softResetQuest()).rejects.toThrow(/Repite el soft reset/);
+    // El progreso ya quedó prístino; la foto que falló sigue visible.
+    expect(root.quest.state?.xp).toBe(0);
+    expect(root.progress.photos.map((p) => p.id)).toEqual(["c1-s0"]);
     root.ui.dispose();
   });
 

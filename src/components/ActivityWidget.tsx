@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useIsMobile } from "../hooks/useMediaQuery";
 import { useStores } from "../stores/context";
 import type { ChartKind } from "../stores/UiStore";
-import { fmt, levelOf, sessionsOf, weekKey } from "../lib/hst";
+import { activityProgressOf, fmt, sessionsOf } from "../lib/hst";
 import type { QuestState } from "../lib/types";
 import { Seg } from "./ExerciseEditor";
 
@@ -58,13 +58,58 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
   );
 }
 
+/**
+ * Anillos de Actividad (ciclo, semana, nivel) en tiempo real: cada
+ * serie marcada en Misión los mueve al instante por la fracción de
+ * la sesión en curso, sin esperar a completarla. Se reutiliza en
+ * Mapa (grande, con gráfico) y en Misión (compacto, junto a las
+ * series que se están marcando).
+ */
+export function ActivityRings({ state, compact = false }: { state: QuestState; compact?: boolean }) {
+  const isMobile = useIsMobile();
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setAnimate(true), 60);
+    return () => clearTimeout(t);
+  }, []);
+  const activity = activityProgressOf(state);
+  const lvl = activity.level;
+  const inProgress =
+    activity.doneSets > 0 ? ` · ${activity.doneSets}/${activity.totalSets} series` : "";
+  return (
+    <div className={`act-top${compact ? " compact" : ""}`}>
+      <svg className="rings" viewBox="0 0 138 138" aria-label="Anillos de progreso">
+        <Ring r={58} pct={activity.cycleFraction} color="#ff7a00" w={13} animate={animate} />
+        <Ring r={42} pct={activity.weekFraction} color="#ff4d7e" w={13} animate={animate} />
+        <Ring r={26} pct={activity.levelFraction} color="#2ee6c8" w={13} animate={animate} />
+      </svg>
+      <div className={`ring-legend${isMobile ? " compact" : ""}`}>
+        <div>
+          <i className="dot" style={{ background: "#ff7a00" }} />
+          <b className="num">{activity.completed}/{activity.totalSessions}</b>
+          <span>sesiones del ciclo{inProgress}</span>
+        </div>
+        <div>
+          <i className="dot" style={{ background: "#ff4d7e" }} />
+          <b className="num">{activity.thisWeek}/3</b>
+          <span>esta semana{activity.doneSets > 0 ? " · en curso" : ""}</span>
+        </div>
+        <div>
+          <i className="dot" style={{ background: "#2ee6c8" }} />
+          <b className="num">Nv {lvl.level}</b>
+          <span>{lvl.into}/{lvl.need} XP</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Widget «Actividad» estilo Salud de Apple: anillos + gráfico animado.
  * El gráfico elegido vive en UiStore (persistido en localStorage);
  * en pantallas estrechas (useIsMobile) la leyenda se compacta. */
 export const ActivityWidget = observer(function ActivityWidget({ state }: { state: QuestState }) {
   const { ui } = useStores();
   const chart = ui.chart;
-  const isMobile = useIsMobile();
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setAnimate(true), 60);
@@ -72,10 +117,7 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
   }, []);
 
   const sess = sessionsOf(state.profile);
-  const done = Object.keys(state.progress.completed).length;
-  const lvl = levelOf(state.xp);
-  const wk = weekKey(new Date());
-  const thisWeek = Object.values(state.progress.completed).filter((c) => weekKey(c.date) === wk).length;
+  const activity = activityProgressOf(state);
 
   let chartEl: React.ReactNode;
   if (chart === "peso") {
@@ -87,17 +129,23 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
         const d = new Date();
         d.setDate(d.getDate() - i);
         const k = d.toISOString().slice(0, 10);
-        const n = Object.values(state.progress.completed).filter((c) => c.date.slice(0, 10) === k).length;
+        const doneToday = Object.values(state.progress.completed).filter(
+          (c) => c.date.slice(0, 10) === k
+        ).length;
+        // Hoy suma la fracción de la sesión en curso: la barra se
+        // mueve con cada serie, igual que los anillos.
+        const n = doneToday + (i === 0 ? activity.currentFraction : 0);
         cols.push({ v: n, lbl: ["D", "L", "M", "X", "J", "V", "S"][d.getDay()], dim: n === 0 });
       }
     } else {
-      sess.forEach((s) =>
-        cols.push({
-          v: state.progress.completed[s.idx] ? 1 : 0,
-          lbl: s.isBoss ? "RM" : String(s.step + 1),
-          dim: !state.progress.completed[s.idx],
-        })
-      );
+      sess.forEach((s) => {
+        const v = state.progress.completed[s.idx]
+          ? 1
+          : s.idx === activity.currentIdx
+            ? activity.currentFraction
+            : 0;
+        cols.push({ v, lbl: s.isBoss ? "RM" : String(s.step + 1), dim: v === 0 });
+      });
     }
     const max = Math.max(1, ...cols.map((c) => c.v));
     chartEl = (
@@ -118,30 +166,7 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
   return (
     <section className="glass card">
       <p className="eyebrow">Actividad</p>
-      <div className="act-top">
-        <svg className="rings" viewBox="0 0 138 138" aria-label="Anillos de progreso">
-          <Ring r={58} pct={sess.length ? done / sess.length : 0} color="#ff7a00" w={13} animate={animate} />
-          <Ring r={42} pct={thisWeek / 3} color="#ff4d7e" w={13} animate={animate} />
-          <Ring r={26} pct={lvl.pct / 100} color="#2ee6c8" w={13} animate={animate} />
-        </svg>
-        <div className={`ring-legend${isMobile ? " compact" : ""}`}>
-          <div>
-            <i className="dot" style={{ background: "#ff7a00" }} />
-            <b className="num">{done}/{sess.length}</b>
-            <span>sesiones del ciclo</span>
-          </div>
-          <div>
-            <i className="dot" style={{ background: "#ff4d7e" }} />
-            <b className="num">{thisWeek}/3</b>
-            <span>esta semana</span>
-          </div>
-          <div>
-            <i className="dot" style={{ background: "#2ee6c8" }} />
-            <b className="num">Nv {lvl.level}</b>
-            <span>{lvl.into}/{lvl.need} XP</span>
-          </div>
-        </div>
-      </div>
+      <ActivityRings state={state} />
       <div className="chart-wrap">
         <Seg<ChartKind>
           options={[["semana", "Semana"], ["ciclo", "Ciclo"], ["peso", "Peso"]]}

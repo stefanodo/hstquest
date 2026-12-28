@@ -1,0 +1,314 @@
+import Foundation
+
+/// Lógica pura del método HST, espejo de src/lib/hst.ts (misma escalera,
+/// mismos bloques, mismo XP). Sin red ni UI: testeable en HSTQuestTests.
+enum HSTLogic {
+    static let ladder = [70, 76, 82, 88, 94, 100]
+    static let sessionsPerBlock = 6
+    static let xpSession = 100
+    static let xpBoss = 250
+
+    struct Block: Equatable {
+        var reps: Int
+        var label: String
+        var boss: String
+        var negatives: Bool
+    }
+
+    struct Session: Equatable, Identifiable {
+        var idx: Int
+        var block: Int
+        var reps: Int
+        var label: String
+        var boss: String
+        var negatives: Bool
+        var step: Int
+        var pct: Int
+        var isBoss: Bool { step == sessionsPerBlock - 1 }
+        var id: Int { idx }
+    }
+
+    static func blocks(profile: Profile?) -> [Block] {
+        let reps = profile?.variant == "short" ? [10, 5] : [15, 10, 5]
+        var out = reps.map { Block(reps: $0, label: "\($0) repeticiones", boss: "Jefe \($0)RM", negatives: false) }
+        if profile?.negatives == true {
+            out.append(Block(reps: 5, label: "Negativas excéntricas", boss: "Jefe Negativas", negatives: true))
+        }
+        return out
+    }
+
+    static func sessions(profile: Profile?) -> [Session] {
+        var out: [Session] = []
+        for (blockIndex, block) in blocks(profile: profile).enumerated() {
+            for step in 0..<sessionsPerBlock {
+                out.append(Session(
+                    idx: out.count, block: blockIndex, reps: block.reps,
+                    label: block.label, boss: block.boss, negatives: block.negatives,
+                    step: step, pct: ladder[step]
+                ))
+            }
+        }
+        return out
+    }
+
+    static func rm(of exercise: Exercise, reps: Int) -> Double {
+        reps == 15 ? exercise.rm15 : reps == 10 ? exercise.rm10 : exercise.rm5
+    }
+
+    /// Kilos de la sesión: % del RM redondeado a discos de 0,5 kg.
+    static func kg(for exercise: Exercise, session: Session) -> Double {
+        (rm(of: exercise, reps: session.reps) * Double(session.pct) / 100 * 2).rounded() / 2
+    }
+
+    static func xp(for session: Session) -> Int {
+        session.isBoss ? xpBoss : xpSession
+    }
+
+    /// Nivel, XP dentro del nivel y XP que pide el nivel (espejo web).
+    static func level(xp: Int) -> (level: Int, into: Int, need: Int) {
+        var level = 1
+        var acc = 0
+        var need = 300
+        while xp >= acc + need {
+            acc += need
+            level += 1
+            need = Int((Double(need) * 1.35).rounded())
+        }
+        return (level, xp - acc, need)
+    }
+
+    /// Formato español con coma decimal: 62.5 -> "62,5" (espejo de fmt).
+    static func fmt(_ n: Double) -> String {
+        let rounded = (n * 10).rounded() / 10
+        if rounded == rounded.rounded() { return String(Int(rounded)) }
+        return String(format: "%.1f", rounded).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func parseDate(_ iso: String) -> Date? {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = fractional.date(from: iso) { return date }
+        return ISO8601DateFormatter().date(from: iso)
+    }
+
+    /// Lunes de la semana de una fecha (espejo de weekKey).
+    static func weekStart(_ date: Date, calendar: Calendar = .current) -> Date {
+        let day = calendar.startOfDay(for: date)
+        let weekday = calendar.component(.weekday, from: day) // 1 = domingo
+        let sinceMonday = (weekday + 5) % 7
+        return calendar.date(byAdding: .day, value: -sinceMonday, to: day) ?? day
+    }
+
+    /// Racha de semanas seguidas con al menos una sesión (espejo web).
+    static func streakWeeks(completed: [String: CompletedSession], now: Date = Date()) -> Int {
+        let weeks = Set(completed.values.compactMap { parseDate($0.date).map { weekStart($0) } })
+        var cursor = weekStart(now)
+        if !weeks.contains(cursor) {
+            cursor = Calendar.current.date(byAdding: .day, value: -7, to: cursor) ?? cursor
+        }
+        var streak = 0
+        while weeks.contains(cursor) {
+            streak += 1
+            guard let previous = Calendar.current.date(byAdding: .day, value: -7, to: cursor) else { break }
+            cursor = previous
+        }
+        return streak
+    }
+
+    static func sessionsThisWeek(completed: [String: CompletedSession], now: Date = Date()) -> Int {
+        let monday = weekStart(now)
+        return completed.values.filter { entry in
+            guard let date = parseDate(entry.date) else { return false }
+            return weekStart(date) == monday
+        }.count
+    }
+
+    /// Progreso de los anillos de Actividad en tiempo real (espejo
+    /// de activityProgressOf en la web): cada serie marcada mueve
+    /// los anillos al instante, sin esperar a completar la sesión.
+    /// La sesión actual cuenta por la fracción de series hechas en
+    /// ciclo y semana, y su XP se anticipa en proporción en el
+    /// anillo de nivel con tope en el nivel actual: el XP real y el
+    /// nivel solo cambian al completar. Solo suma fracción la
+    /// sesión actual en entrenamiento y aún no completada, para no
+    /// contar dos veces una sesión cuyos checks siguen guardados.
+    /// Es presentación: no muta el estado ni toca el guardado.
+    struct ActivityProgress: Equatable {
+        var doneSets: Int
+        var totalSets: Int
+        var currentFraction: Double
+        var currentIdx: Int?
+        var completed: Int
+        var totalSessions: Int
+        var thisWeek: Int
+        var level: Int
+        var levelInto: Int
+        var levelNeed: Int
+        var cycleFraction: Double
+        var weekFraction: Double
+        var levelFraction: Double
+    }
+
+    static func activityProgress(quest: QuestState, now: Date = Date()) -> ActivityProgress {
+        let all = sessions(profile: quest.profile)
+        let completed = quest.progress.completed.count
+        let week = sessionsThisWeek(completed: quest.progress.completed, now: now)
+        let levelInfo = level(xp: quest.xp)
+        var current: Session?
+        if quest.phase == "training",
+           all.indices.contains(quest.progress.current),
+           quest.progress.completed[String(quest.progress.current)] == nil {
+            current = all[quest.progress.current]
+        }
+        let totalSets = quest.exercises.reduce(0) { $0 + max(0, $1.sets) }
+        var doneSets = 0
+        if let current {
+            let checks = quest.progress.checks[String(current.idx)] ?? [:]
+            for exercise in quest.exercises {
+                let marks = checks[exercise.id] ?? []
+                doneSets += marks.prefix(max(0, exercise.sets)).filter { $0 }.count
+            }
+        }
+        let currentFraction: Double = totalSets > 0
+            ? min(1, Double(doneSets) / Double(totalSets)) : 0
+        let cycleFraction: Double = all.isEmpty
+            ? 0 : min(1, max(0, (Double(completed) + currentFraction) / Double(all.count)))
+        let weekFraction: Double = min(1, max(0, (Double(week) + currentFraction) / 3))
+        let pendingXP: Double = current.map { Double(xp(for: $0)) } ?? 0
+        let levelFraction: Double = min(
+            1,
+            max(0, (Double(levelInfo.into) + currentFraction * pendingXP)
+                / Double(max(1, levelInfo.need)))
+        )
+        return ActivityProgress(
+            doneSets: doneSets,
+            totalSets: totalSets,
+            currentFraction: currentFraction,
+            currentIdx: current?.idx,
+            completed: completed,
+            totalSessions: all.count,
+            thisWeek: week,
+            level: levelInfo.level,
+            levelInto: levelInfo.into,
+            levelNeed: levelInfo.need,
+            cycleFraction: cycleFraction,
+            weekFraction: weekFraction,
+            levelFraction: levelFraction
+        )
+    }
+
+    struct Medal: Equatable, Identifiable {
+        var id: String
+        var name: String
+        var desc: String
+        var got: Bool
+        /// Fecha ISO en que se ganó, o nil si no se conoce.
+        var earnedAt: String?
+    }
+
+    static let tonnageMedalKg = 10_000.0
+    static let photoMedalCount = 6
+
+    /// Kilos movidos en una sesión: series × repeticiones × kilos.
+    static func tonnage(exercises: [Exercise], session: Session) -> Double {
+        exercises.reduce(0) {
+            $0 + Double(max(0, $1.sets) * session.reps) * kg(for: $1, session: session)
+        }
+    }
+
+    /// Las doce medallas del héroe (espejo de medalsFor en la web).
+    /// Una medalla registrada cuenta como ganada para siempre entre
+    /// ciclos, con su fecha; sin fecha si ya estaba ganada antes
+    /// del registro.
+    static func medals(
+        profile: Profile, completed: [String: CompletedSession], streak: Int,
+        xp: Int = 0, photoCount: Int = 0, tonnageKg: Double = 0,
+        earned: [String: MedalRecord] = [:]
+    ) -> [Medal] {
+        let all = sessions(profile: profile)
+        let done = completed.count
+        let bosses = all.filter { $0.isBoss && completed[String($0.idx)] != nil }.count
+        let fullBlock = blocks(profile: profile).indices.contains { block in
+            all.filter { $0.block == block }.allSatisfy { completed[String($0.idx)] != nil }
+        }
+        var perWeek: [Date: Int] = [:]
+        for entry in completed.values {
+            if let date = parseDate(entry.date) {
+                perWeek[weekStart(date), default: 0] += 1
+            }
+        }
+        let negativesBlock = blocks(profile: profile).firstIndex { $0.negatives }
+        let negativesDone = negativesBlock.map { block in
+            all.filter { $0.block == block }.allSatisfy { completed[String($0.idx)] != nil }
+        } ?? false
+        let defs: [(id: String, name: String, desc: String, condition: Bool)] = [
+            ("primera-mision", "Primera misión", "Completa tu primera sesión", done >= 1),
+            ("cazajefes", "Cazajefes", "Derrota a tu primer jefe RM", bosses >= 1),
+            ("escalera-perfecta", "Escalera perfecta", "Completa un bloque entero de 6 sesiones", fullBlock),
+            ("en-racha", "En racha", "Entrena 3 semanas seguidas", streak >= 3),
+            ("ciclo-completo", "Ciclo completo", "Termina todas las sesiones del ciclo",
+             !all.isEmpty && done >= all.count),
+            ("renacido", "Renacido", "Empieza un segundo ciclo tras regenerar", profile.cycle >= 2),
+            ("semana-perfecta", "Semana perfecta", "3 sesiones en una semana",
+             perWeek.values.contains { $0 >= 3 }),
+            ("negativas-superadas", "Negativas superadas", "Cierra el bloque excéntrico", negativesDone),
+            ("tonelaje", "Tonelaje", "10.000 kg movidos", tonnageKg >= tonnageMedalKg),
+            ("archivo-vivo", "Archivo vivo", "6 fotos de progreso", photoCount >= photoMedalCount),
+            ("nivel-10", "Nivel 10", "Alcanza el nivel 10", level(xp: xp).level >= 10),
+            ("veterano", "Veterano", "3 ciclos completados",
+             profile.cycle >= 4 || (profile.cycle == 3 && !all.isEmpty && done >= all.count)),
+        ]
+        return defs.map { def in
+            Medal(
+                id: def.id, name: def.name, desc: def.desc,
+                got: def.condition || earned[def.id] != nil,
+                earnedAt: earned[def.id]?.earnedAt
+            )
+        }
+    }
+
+    /// Registra las medallas cumplidas aún sin registro, con la
+    /// fecha dada; con nil es el relleno al cargar un estado
+    /// antiguo, sin inventar cuándo se ganaron (espejo web).
+    static func recordMedals(
+        _ medals: [Medal], earned: [String: MedalRecord], earnedAt: String?
+    ) -> [String: MedalRecord] {
+        var next = earned
+        for medal in medals where medal.got && next[medal.id] == nil {
+            next[medal.id] = MedalRecord(earnedAt: earnedAt)
+        }
+        return next
+    }
+
+    /// Soft reset (espejo de softResetState en la web): vuelta
+    /// prístina al bloque 1 conservando héroe, configuración,
+    /// ejercicios con series y máximos exactos y apariencia.
+    /// Limpia ciclo, sesiones y series, XP (nivel, medallas y
+    /// racha se derivan), peso e historial y regeneración. Las
+    /// fotos de progreso se borran aparte en el servidor.
+    static func softReset(quest: QuestState, now: Date = Date()) -> QuestState {
+        var next = quest
+        next.profile.cycle = 1
+        next.progress = Progress(current: 0, completed: [:], checks: [:])
+        next.xp = 0
+        next.weightLogs = []
+        next.phase = "training"
+        next.regenStart = nil
+        next.createdAt = ISO8601DateFormatter().string(from: now)
+        // Medallas y tonelaje son progreso: el soft reset los borra.
+        next.medals = [:]
+        next.stats = QuestStats()
+        return next
+    }
+
+    /// Estado de la regeneración: días restantes y % transcurrido.
+    static func regenStatus(regenStart: String?, decond: Int, now: Date = Date())
+        -> (total: Int, left: Int, pct: Double, done: Bool)? {
+        guard let regenStart, let start = parseDate(regenStart) else { return nil }
+        let total = min(14, max(9, decond))
+        let end = start.addingTimeInterval(Double(total) * 86_400)
+        let left = max(0, min(total, Int(ceil(end.timeIntervalSince(now) / 86_400))))
+        let pct = min(1, max(0, 1 - end.timeIntervalSince(now) / (Double(total) * 86_400)))
+        return (total, left, pct, left == 0)
+    }
+}

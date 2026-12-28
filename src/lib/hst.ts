@@ -213,6 +213,58 @@ export function nextCycleExercises(exercises: Exercise[] | null | undefined): Ex
   return (exercises || []).map(bumpExercise);
 }
 
+export interface SoftResettableState {
+  profile: Profile;
+  exercises: Exercise[];
+  progress: {
+    current: number;
+    completed: CompletedMap;
+    // El DTO admite nulls de clientes antiguos; el soft reset los
+    // descarta igualmente al vaciar los checks.
+    checks: Record<string, Record<string, (boolean | null)[]>>;
+  };
+  xp: number;
+  weightLogs: { date: string; kg: number }[];
+  phase: "training" | "regen";
+  regenStart: string | null;
+  theme: "auto" | "light" | "dark";
+  createdAt: string;
+  /** Medallas ganadas (permanentes entre ciclos); opcionales en estados antiguos. */
+  medals?: MedalRecord;
+  /** Estadísticas de por vida entre ciclos; opcionales en estados antiguos. */
+  stats?: { tonnageKg: number };
+}
+
+/**
+ * Soft reset: vuelta prístina al bloque 1 sin perder la configuración.
+ * Conserva héroe, variante, negativas, días de regeneración,
+ * ejercicios con series y máximos exactos y apariencia. Limpia todo
+ * el progreso: ciclo a 1, sesiones y series, XP (y con él nivel,
+ * medallas y racha, que se derivan), peso corporal e historial y
+ * fase de regeneración. Las fotos de progreso se borran aparte en
+ * el servidor, porque no viven en este estado. No muta el original.
+ */
+export function softResetState<T extends SoftResettableState>(
+  state: T,
+  now: Date = new Date()
+): T {
+  return {
+    ...state,
+    profile: { ...state.profile, cycle: 1 },
+    exercises: state.exercises.map((exercise) => ({ ...exercise })),
+    progress: { current: 0, completed: {}, checks: {} },
+    xp: 0,
+    weightLogs: [],
+    phase: "training",
+    regenStart: null,
+    createdAt: now.toISOString(),
+    // Las medallas y el tonelaje son progreso: el soft reset los
+    // borra igual que XP y sesiones (el hard reset borra el estado).
+    medals: {},
+    stats: { tonnageKg: 0 },
+  };
+}
+
 export interface ExerciseDraft {
   id?: string;
   name: string;
@@ -241,35 +293,260 @@ export function normalizeExercises(
     }));
 }
 
+export type MedalId =
+  | "primera-mision"
+  | "cazajefes"
+  | "escalera-perfecta"
+  | "en-racha"
+  | "ciclo-completo"
+  | "renacido"
+  | "semana-perfecta"
+  | "negativas-superadas"
+  | "tonelaje"
+  | "archivo-vivo"
+  | "nivel-10"
+  | "veterano";
+
+/**
+ * Registro permanente de medallas ganadas, por id. `earnedAt` es la
+ * fecha ISO en que se ganó; `null` significa «ya estaba ganada
+ * antes de que existiera el registro»: se muestra sin fecha, nunca
+ * se inventa una. La presencia en el registro hace la medalla
+ * permanente entre ciclos aunque su condición deje de cumplirse
+ * (p. ej. Primera misión al empezar el ciclo 2).
+ */
+export type MedalRecord = Record<string, { earnedAt: string | null }>;
+
 export interface Medal {
+  id: MedalId;
   name: string;
   desc: string;
   got: boolean;
+  /** Fecha ISO en que se ganó, o null si no se conoce / no se tiene. */
+  earnedAt: string | null;
 }
 
-/** Medallas del héroe a partir del estado del ciclo. */
+export interface MedalContext {
+  xp?: number;
+  photoCount?: number;
+  tonnageKg?: number;
+  earned?: MedalRecord | null;
+}
+
+export const TONNAGE_MEDAL_KG = 10_000;
+export const PHOTO_MEDAL_COUNT = 6;
+
+/** Kilos movidos en una sesión: series × repeticiones × kilos. */
+export function tonnageForSession(exercises: Exercise[], session: Session): number {
+  return exercises.reduce(
+    (acc, e) => acc + Math.max(0, e.sets) * session.reps * kgFor(e, session),
+    0
+  );
+}
+
+/**
+ * Las doce medallas del héroe. Las seis primeras son las históricas;
+ * las seis nuevas miran también fuera del ciclo actual (semana,
+ * negativas, tonelaje acumulado, fotos, nivel y ciclos), por eso el
+ * contexto trae XP, fotos y tonelaje. Una medalla registrada cuenta
+ * como ganada para siempre (hasta un reinicio), con su fecha.
+ */
 export function medalsFor(
   profile: Profile,
   completed: CompletedMap | null | undefined,
-  streak: number
+  streak: number,
+  context: MedalContext = {}
 ): Medal[] {
   const sessions = sessionsOf(profile);
   const done = Object.keys(completed || {}).length;
   const bosses = sessions.filter((s) => s.isBoss && completed && completed[s.idx]).length;
-  return [
-    { name: "Primera misión", desc: "Completa tu primera sesión", got: done >= 1 },
-    { name: "Cazajefes", desc: "Derrota a tu primer jefe RM", got: bosses >= 1 },
+  const earned = context.earned || {};
+  const perWeek = new Map<string, number>();
+  for (const c of Object.values(completed || {})) {
+    const key = weekKey(c.date);
+    perWeek.set(key, (perWeek.get(key) || 0) + 1);
+  }
+  const negativesBlock = blocksOf(profile).findIndex((b) => b.neg);
+  const defs: { id: MedalId; name: string; desc: string; condition: boolean }[] = [
+    { id: "primera-mision", name: "Primera misión", desc: "Completa tu primera sesión", condition: done >= 1 },
+    { id: "cazajefes", name: "Cazajefes", desc: "Derrota a tu primer jefe RM", condition: bosses >= 1 },
     {
+      id: "escalera-perfecta",
       name: "Escalera perfecta",
       desc: "Completa un bloque entero de 6 sesiones",
-      got: blocksOf(profile).some((block, blockIndex) =>
+      condition: blocksOf(profile).some((block, blockIndex) =>
         sessions
           .filter((s) => s.block === blockIndex)
           .every((s) => completed && completed[s.idx])
       ),
     },
-    { name: "En racha", desc: "Entrena 3 semanas seguidas", got: streak >= 3 },
-    { name: "Ciclo completo", desc: "Termina todas las sesiones del ciclo", got: done >= sessions.length },
-    { name: "Renacido", desc: "Empieza un segundo ciclo tras regenerar", got: !!profile && profile.cycle >= 2 },
+    { id: "en-racha", name: "En racha", desc: "Entrena 3 semanas seguidas", condition: streak >= 3 },
+    {
+      id: "ciclo-completo",
+      name: "Ciclo completo",
+      desc: "Termina todas las sesiones del ciclo",
+      condition: sessions.length > 0 && done >= sessions.length,
+    },
+    {
+      id: "renacido",
+      name: "Renacido",
+      desc: "Empieza un segundo ciclo tras regenerar",
+      condition: !!profile && profile.cycle >= 2,
+    },
+    {
+      id: "semana-perfecta",
+      name: "Semana perfecta",
+      desc: "3 sesiones en una semana",
+      condition: [...perWeek.values()].some((n) => n >= 3),
+    },
+    {
+      id: "negativas-superadas",
+      name: "Negativas superadas",
+      desc: "Cierra el bloque excéntrico",
+      condition:
+        negativesBlock >= 0 &&
+        sessions
+          .filter((s) => s.block === negativesBlock)
+          .every((s) => completed && completed[s.idx]),
+    },
+    {
+      id: "tonelaje",
+      name: "Tonelaje",
+      desc: "10.000 kg movidos",
+      condition: (context.tonnageKg || 0) >= TONNAGE_MEDAL_KG,
+    },
+    {
+      id: "archivo-vivo",
+      name: "Archivo vivo",
+      desc: "6 fotos de progreso",
+      condition: (context.photoCount || 0) >= PHOTO_MEDAL_COUNT,
+    },
+    {
+      id: "nivel-10",
+      name: "Nivel 10",
+      desc: "Alcanza el nivel 10",
+      condition: levelOf(context.xp || 0).level >= 10,
+    },
+    {
+      id: "veterano",
+      name: "Veterano",
+      desc: "3 ciclos completados",
+      condition:
+        !!profile &&
+        (profile.cycle >= 4 ||
+          (profile.cycle === 3 && sessions.length > 0 && done >= sessions.length)),
+    },
   ];
+  return defs.map((d) => ({
+    id: d.id,
+    name: d.name,
+    desc: d.desc,
+    got: d.condition || d.id in earned,
+    earnedAt: earned[d.id]?.earnedAt ?? null,
+  }));
+}
+
+/**
+ * Registra las medallas cuya condición ya se cumple y aún no están
+ * en el registro, con la fecha dada. Con `earnedAt: null` es el
+ * relleno al cargar un estado antiguo: la medalla ya estaba ganada
+ * y no se inventa su fecha. No muta el registro original; devuelve
+ * el mismo objeto si no hay nada nuevo que registrar.
+ */
+export function recordMedals(
+  medals: Medal[],
+  earned: MedalRecord | null | undefined,
+  earnedAt: string | null
+): MedalRecord {
+  const current = earned || {};
+  const fresh = medals.filter((m) => m.got && !(m.id in current));
+  if (!fresh.length) return current;
+  const next: MedalRecord = { ...current };
+  for (const m of fresh) next[m.id] = { earnedAt };
+  return next;
+}
+
+export interface ActivityProgress {
+  /** Series marcadas de la sesión actual y total de esa sesión. */
+  doneSets: number;
+  totalSets: number;
+  /** Fracción de la sesión actual ya marcada (0–1). */
+  currentFraction: number;
+  currentIdx: number | null;
+  completed: number;
+  totalSessions: number;
+  thisWeek: number;
+  level: { level: number; into: number; need: number; pct: number };
+  /** Fracciones 0–1 de los tres anillos de Actividad. */
+  cycleFraction: number;
+  weekFraction: number;
+  levelFraction: number;
+}
+
+/**
+ * Progreso de los anillos de Actividad en tiempo real: cada serie
+ * marcada («Hecha») mueve los anillos al instante, sin esperar a
+ * completar la sesión. La sesión actual cuenta por la fracción de
+ * series hechas en los anillos de ciclo y semana, y su XP se
+ * anticipa en proporción en el anillo de nivel (tope en el nivel
+ * actual: el XP real y el nivel solo cambian al completar, como
+ * siempre). Solo la sesión actual en fase de entrenamiento suma
+ * fracción: una sesión ya completada cuenta entera una sola vez,
+ * aunque sus checks sigan guardados, y en regeneración no hay
+ * fracción que anticipar. Es cálculo de presentación: no muta el
+ * estado, no otorga XP y no toca el guardado.
+ */
+export function activityProgressOf(
+  state: {
+    profile: Profile;
+    exercises: Exercise[];
+    progress: {
+      current: number;
+      completed: CompletedMap;
+      // El DTO admite nulls de clientes antiguos; solo true cuenta.
+      checks: Record<string, Record<string, (boolean | null)[]>>;
+    };
+    xp: number;
+    phase: string;
+  },
+  now: Date = new Date()
+): ActivityProgress {
+  const sessions = sessionsOf(state.profile);
+  const completed = Object.keys(state.progress.completed).length;
+  const wk = weekKey(now);
+  const thisWeek = Object.values(state.progress.completed).filter(
+    (c) => weekKey(c.date) === wk
+  ).length;
+  const level = levelOf(state.xp);
+  const current =
+    state.phase === "training" ? sessions[state.progress.current] : undefined;
+  const inProgress = current && !state.progress.completed[current.idx] ? current : undefined;
+  const totalSets = state.exercises.reduce((acc, e) => acc + Math.max(0, e.sets), 0);
+  const checks = inProgress ? state.progress.checks[inProgress.idx] || {} : {};
+  const doneSets = inProgress
+    ? state.exercises.reduce(
+        (acc, e) =>
+          acc + (checks[e.id] || []).slice(0, Math.max(0, e.sets)).filter(Boolean).length,
+        0
+      )
+    : 0;
+  const currentFraction = totalSets > 0 ? Math.min(1, doneSets / totalSets) : 0;
+  const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+  return {
+    doneSets,
+    totalSets,
+    currentFraction,
+    currentIdx: inProgress ? inProgress.idx : null,
+    completed,
+    totalSessions: sessions.length,
+    thisWeek,
+    level,
+    cycleFraction: sessions.length
+      ? clamp01((completed + currentFraction) / sessions.length)
+      : 0,
+    weekFraction: clamp01((thisWeek + currentFraction) / 3),
+    levelFraction: clamp01(
+      (level.into + currentFraction * xpForSession(inProgress)) / Math.max(1, level.need)
+    ),
+  };
 }

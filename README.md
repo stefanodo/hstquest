@@ -1,6 +1,6 @@
 # HST Quest
 
-**Versión actual: v1.1.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
+**Versión actual: v1.2.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
 [API y Swagger](https://hst-quest.vercel.app/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -12,7 +12,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 202 tests con umbrales de
+Docker, despliegue continuo y una suite de 269 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -33,6 +33,7 @@ cobertura— construido como producto real en producción y escaparate técnico.
 - [Versionado y releases](#versionado-y-releases)
 - [Flujo de ramas y contribución](#flujo-de-ramas-y-contribución)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [App iOS SwiftUI nativa](#app-ios-swiftui-nativa)
 - [Roadmap](#roadmap)
 - [Licencia](#licencia)
 
@@ -64,9 +65,37 @@ sueltas:
   completar cada sesión.
 - **Widget «Actividad»** estilo Salud de Apple: tres anillos animados
   (ciclo, semana y nivel/XP) y gráfico animado Semana · Ciclo · Peso,
-  calculado desde las sesiones y registros reales.
+  calculado desde las sesiones y registros reales. En tiempo real:
+  cada serie marcada mueve los anillos al instante por la fracción
+  de la sesión en curso (también en Misión, en compacto junto a las
+  series), sin esperar a completar la sesión; el XP real y el nivel
+  solo cambian al completar, como siempre.
 - **Héroe**: nivel, medallas, historial y registro manual de peso corporal
   con su curva; foto del héroe propia o la de tu cuenta de Google.
+- **Medallas 3D** de esmalte y metal, estilo premios de Fitness, en web e
+  iOS: doce en rejilla de tres por fila —Primera misión, Cazajefes,
+  Escalera perfecta, En racha, Ciclo completo, Renacido, Semana perfecta
+  (3 sesiones en una semana), Negativas superadas, Tonelaje (10.000 kg
+  movidos, acumulado entre ciclos), Archivo vivo (6 fotos de progreso),
+  Nivel 10 y Veterano (3 ciclos completados)—, cada una con su forma
+  (círculo, escudo o hexágono) y su esmalte. Sin conseguir, solo el
+  contorno gris; al ganarla se enciende el esmalte. Al tocar una ganada
+  se abre en grande y se gira con el dedo o el ratón (3D real en iOS):
+  la medalla tiene **grosor fino con canto liso metálico** (sin
+  estrías, la mitad del primer intento grueso) para que de canto no
+  se vea plana, el brillo se mueve con el giro y, al dar la vuelta,
+  el reverso —con la forma de cada medalla, círculo, escudo o
+  hexágono— es **gris metálico con las letras grabadas**, el nombre
+  de la medalla y la fecha en que se consiguió.
+  La fecha se registra al ganarla (`medals` en el estado, permanente
+  entre ciclos); una medalla ya ganada antes del registro se muestra
+  sin fecha, nunca se inventa. Soft y hard reset borran medallas y
+  tonelaje con el resto del progreso. La ventana de la medalla en
+  grande cabe entera en la pantalla del móvil sin scroll —medalla,
+  nombre, «Dar la vuelta» y cierre de cristal en el área segura,
+  por encima de la barra de pestañas— con halo del color de su
+  esmalte; en la web se monta en un portal sobre `<body>` para que
+  ningún contenedor animado la ancle a la página.
 - **Fotos de progreso de cuerpo completo**: al completar cada sesión, la
   celebración ofrece tomar la foto de esa sesión (omisible y sustituible);
   el detalle de una sesión ya completada en el Mapa ofrece lo mismo, para
@@ -84,7 +113,17 @@ sueltas:
   con el mismo flujo securizado que la foto del héroe.
 - **Regeneración y continuidad**: cuenta atrás del descanso y arranque del
   ciclo siguiente con los máximos incrementados, conservando progreso, XP y
-  medallas. Reiniciar de cero es una acción separada y explícita.
+  medallas.
+- **Soft reset y hard reset** en Ajustes, en web e iOS, con confirmación
+  que dice qué se conserva y qué se pierde. **Soft reset**: vuelta prístina
+  al bloque 1 (ciclo 1, sesión 1) conservando héroe, configuración del
+  ciclo, ejercicios con series y máximos exactos, apariencia y foto de
+  perfil; borra sesiones y series marcadas, XP, nivel, medallas, racha,
+  peso corporal e historial y fotos de progreso. **Hard reset**: día 0,
+  borra también ejercicios, máximos y configuración y vuelve a la
+  configuración inicial; la cuenta y la foto de perfil se conservan.
+  Ningún guardado en vuelo puede resucitar el progreso borrado: antes de
+  reiniciar se cancela el coalescido y se espera al que ya viaje.
 - **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
   especulares, fondo ambiental, navegación flotante, cajas alineadas a un
   mismo margen y modos claro y oscuro.
@@ -102,7 +141,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 202 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 269 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -246,7 +285,7 @@ sin romper la API ni Swagger.
 | GET | `/api/auth/me` | Cookie | Usuario de la sesión |
 | GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
 | PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
-| DELETE | `/api/state` | Cookie | Reiniciar la quest |
+| DELETE | `/api/state` | Cookie | Hard reset: borra estado y fotos de progreso |
 | POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
 | GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
 | DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
@@ -327,7 +366,8 @@ nunca en el repositorio. Plantilla en `.env.example`.
 
 | Variable | Para qué | Obligatoria |
 | --- | --- | --- |
-| `GOOGLE_CLIENT_ID` | OAuth Client ID de Google; activa el login real | En producción |
+| `GOOGLE_CLIENT_ID` | OAuth Client ID web de Google; activa el login real | En producción |
+| `GOOGLE_IOS_CLIENT_ID` | OAuth Client ID iOS (bundle ID `com.stefanodo.hstquest`); lo sirve `/api/auth/config` a la app SwiftUI | Opcional: la app ya lo lleva en `Info.plist` |
 | `AUTH_SECRET` | Firma las sesiones JWT; sin él son efímeras | En producción |
 | `BLOB_READ_WRITE_TOKEN` | Persistencia en Vercel Blob; lo inyecta Vercel al conectar el store | En Vercel |
 | `ALLOW_DEMO_AUTH` | Mantiene el modo demo junto a Google (`true`) | No |
@@ -344,14 +384,16 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (202 tests) |
+| `npm test` | Suite completa de Vitest (269 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
+| `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
+| `npm run ios:open` | Abre el proyecto iOS SwiftUI en Xcode (solo Mac) |
 
 ## Tests y cobertura
 
 ```bash
-npm test           # 202 tests
+npm test           # 269 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -361,10 +403,10 @@ store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líne
 y funciones. Sin tests, no se sube.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**92,69 % de líneas y 95,29 % de funciones** en el conjunto medido; la lógica
+**93,45 % de líneas y 95,23 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
-stores MobX al 99,49 % / 98,8 % y los hooks al 96,87 % / 96 %.
+stores MobX al 99,20 % / 97,93 % y los hooks al 96,87 % / 96 %.
 `vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
 
 La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
@@ -398,8 +440,8 @@ de regresión.
   magic bytes, tope de megapíxeles, re-codificación sin EXIF/GPS y
   almacenamiento privado por cuenta sin URL pública. Aplica igual a la foto
   del héroe y a las fotos de progreso de cuerpo completo (estas últimas con
-  tope de 200 por cuenta y borrado individual; reiniciar la quest las borra
-  todas).
+  tope de 200 por cuenta y borrado individual; el soft reset y el hard
+  reset las borran todas).
 - **Datos por cuenta**: estado y fotos viven en un store Blob privado, un
   JSON por usuario; nadie accede a los datos de otra cuenta.
 
@@ -423,7 +465,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.1.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.2.0`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -433,7 +475,11 @@ tests. La **v1.1.0** (27 de diciembre de 2026) añade las fotos de progreso
 de cuerpo completo como funcionalidad nueva compatible, sin cambios
 incompatibles de API, y por eso sube la versión menor. Un cambio
 incompatible de API o de formato de datos subirá la mayor; las correcciones,
-el parche. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+el parche. La **v1.2.0** (28 de diciembre de 2026) es el release de la app
+iOS nativa en SwiftUI con Liquid Glass —login con Google, Apple Health,
+medallas 3D rotables con reverso grabado, soft/hard reset y anillos de
+Actividad en tiempo real en iOS y en la web—, funcionalidad nueva compatible
+sin cambios incompatibles de API, y por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
@@ -483,14 +529,249 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                202 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                269 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
-scripts/              write-openapi.ts (paso 1 del codegen)
+scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
+ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
+resources/            Icono iOS en SVG (el PNG se genera)
 openapi.json          Especificación generada (versionada)
 CHANGELOG.md          Historial de versiones (Keep a Changelog + SemVer)
 CONTRIBUTING.md       Flujo de ramas (develop / feature / release / hotfix), SemVer y regla de tests
 Dockerfile            Imagen única frontend + backend
 ```
+
+## App iOS SwiftUI nativa
+
+La versión iOS es **SwiftUI nativa** (`ios/HSTQuest.xcodeproj`), con el
+**Liquid Glass del sistema** de iOS 26 —`.glassEffect`,
+`GlassEffectContainer`, botones `.glass` y `.glassProminent`, TabView y
+toolbar del sistema— y las capacidades de Apple, en vez de una web
+envuelta. Paridad con la web: login; Mapa con foto de perfil, racha,
+widget Actividad (anillos ciclo/semana/nivel en tiempo real por
+serie marcada y gráfico Semana · Ciclo · Peso) y sendero de sesiones
+con jefes RM; Misión con kilos exactos, anillos de Actividad
+compactos que se mueven con cada «Hecha», series marcables y
+completar solo con todas las series hechas; Héroe
+con foto grande, nivel y XP, estadísticas, medallas, archivo
+fotográfico con la primera foto fija y peso corporal con curva,
+registro e historial; Ajustes con cuenta, ciclo y ejercicios con sus
+máximos 15RM/10RM/5RM y soft reset al bloque 1 / hard reset a día 0
+con las mismas confirmaciones que la web. La foto de perfil sigue la precedencia de la
+web: foto subida propia (`/api/avatar`, con la sesión), foto de Google
+e iniciales, y al subirla abre el mismo diálogo **«Encuadra tu foto»**
+que la web: recorte cuadrado con arrastre para mover, pinza y slider
+de zoom 1–3, renderizado a 512×512 comprimido antes de subir (el
+original nunca sale del iPhone). Todas las hojas que se cierran
+arrastrando llevan el **asa de arrastre del sistema**
+(`presentationDragIndicator(.visible)`), la rayita arriba que avisa
+de que se puede arrastrar hacia abajo para cerrar: detalle de sesión
+en Mapa (detents medio y grande, abre en grande, con aire generoso
+tras la rayita y márgenes laterales amplios), celebración al
+completar la sesión con su foto de progreso (medio y grande) y
+«Encuadra tu foto» (grande).
+
+Consume la **misma API de Vercel** que la web
+(`https://hst-quest.vercel.app`) con modelos Swift que espejan los DTO
+del backend; la sesión httpOnly persiste en el almacén de cookies de
+URLSession. La lógica del método vive en Swift
+(`ios/HSTQuest/Models/HSTLogic.swift`, espejo de `src/lib/hst.ts`) con
+sus tests en `ios/HSTQuestTests`.
+
+Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
+`ios/` y `resources/` del despliegue, el build web sigue siendo
+`npm run build` con salida `dist/`, producción solo despliega desde
+`main`, y Docker tampoco incluye `ios/` (`.dockerignore`).
+
+- **Bundle ID provisional pero pensado como definitivo:**
+  `com.stefanodo.hstquest`. Tras subir el primer build a App Store
+  Connect ya no se puede cambiar; hay que confirmarlo antes de ese
+  momento. Con cuenta gratuita en un iPhone propio todavía se puede
+  ajustar.
+- **Icono** Liquid Glass de Icon Composer (`ios/HSTQuest/AppIcon.icon`,
+  `icon.json` + capas SVG del mismo anillo degradado del favicon),
+  versionado en el repo: clonar y ejecutar no necesita generar nada.
+  Sigue el modo del sistema del iPhone: la variante clara es la
+  predeterminada (fondo degradado crema a azul del modo claro de la
+  app y anillo con paradas más profundas para contrastar) y la
+  oscura conserva el diseño anterior sobre azul tinta. En
+  `icon.json` son `fill-specializations` e
+  `image-name-specializations` sin clave plana, porque la plana
+  sombrearía a las especializaciones. `npm run ios:assets` solo
+  regenera las capas si cambia `resources/icon.svg`.
+- Permisos de cámara, fototeca y Apple Health declarados en
+  `Info.plist`.
+
+### Probarla en un iPhone con cuenta gratuita (sin pagar todavía)
+
+Requisitos: un Mac con Xcode 26 o posterior (la app usa Liquid Glass
+de iOS 26) y una cuenta de Apple gratuita (Personal Team). El
+deployment target es iOS 26.0, así que se instala en iOS 26 y
+posteriores (p. ej. 27.4). Si Xcode marca el iPhone como incompatible,
+comprueba que el destino no sea «My Mac» —el proyecto declara
+`SDKROOT = iphoneos` y trae scheme compartido— y que tu Xcode soporta
+la versión de iOS del dispositivo: si el iPhone va por delante de
+Xcode, actualiza Xcode o descarga la plataforma iOS en
+Settings → Components.
+
+```bash
+git clone https://github.com/stefanodo/hstquest.git
+cd hstquest && git checkout develop
+open ios/HSTQuest.xcodeproj
+```
+
+En Xcode: target **HSTQuest** → **Signing & Capabilities** → marca
+*Automatically manage signing* y elige tu Personal Team (el que lleva
+tu nombre; si no aparece, entra primero con tu cuenta de Apple en
+Xcode → Settings → Accounts). Hasta elegirlo, Xcode avisa «Signing for
+"HSTQuest" requires a development team»: es normal, el equipo no se
+versiona en el repo (`DEVELOPMENT_TEAM` va vacío a propósito) y se
+elige una vez en cada Mac; si tras un `git pull` Xcode lo
+vuelve a marcar sin equipo, vuelve a elegir tu Personal Team en
+Signing & Capabilities, es el mismo paso. Conecta el
+iPhone por cable o wifi, selecciónalo como destino y pulsa **Run**.
+La primera vez, el iPhone puede pedir confiar en el desarrollador en
+Ajustes → General → VPN y gestión de dispositivos. Los tests Swift se
+ejecutan con **Product → Test**.
+
+Límites de la cuenta gratuita: la firma caduca a los **7 días** (hay que
+volver a ejecutar desde Xcode), máximo 3 apps por dispositivo y solo
+tus dispositivos. No hay TestFlight ni App Store hasta pagar la
+membresía del Apple Developer Program.
+
+Si Xcode falla con «Command SwiftCompile failed with a nonzero exit
+code» sin línea de error y avisos «Could not read serialized
+diagnostics file … .dia», el error real está enmascarado: o es caché
+corrupta o el frontend del compilador cayó comprobando tipos (pasó
+con los cuerpos grandes de Misión y del flujo de foto, ya
+descompuestos en subvistas). Procedimiento en el Mac, en orden:
+1) Product → Clean Build Folder; 2) cierra Xcode y borra la carpeta
+`HSTQuest-…` de `~/Library/Developer/Xcode/DerivedData` (la abre la
+flecha junto a Derived Data en Xcode → Settings → Locations);
+3) File → Packages → Reset Package Caches; 4) reabre el proyecto,
+elige tu Personal Team si se deseleccionó y Run. Para ver el error
+concreto si persiste: Report Navigator (último icono de la barra
+lateral) → último Build → All Messages → despliega la línea
+«Compiling …» en rojo; o compila desde Terminal en la raíz del repo
+con `xcodebuild -project ios/HSTQuest.xcodeproj -scheme HSTQuest
+-destination 'generic/platform=iOS' build 2>&1 | grep -E 'error:|warning:'`,
+que imprime el diagnóstico sin pasar por los .dia.
+
+### Login: Google nativo ya; Sign in with Apple con la cuenta de pago
+
+**Google nativo está integrado** con el SDK oficial
+(`GoogleSignIn-iOS` por SPM, hoja nativa del sistema, nunca un
+WebView). La app se configura con el cliente OAuth de tipo iOS y
+`serverClientID` = cliente web, así el ID token lleva audiencia =
+cliente web y entra por el mismo endpoint `/api/auth/google` de la
+web: misma cuenta, misma sesión httpOnly persistente en URLSession y
+cierre de sesión que también cierra el SDK. El backend acepta además
+la audiencia del cliente iOS (`GOOGLE_IOS_CLIENT_ID`).
+
+El cliente OAuth de tipo **iOS** ya está creado en Google Cloud
+(nombre «HST Quest iOS», bundle ID **`com.stefanodo.hstquest`**) y su
+Client ID —identificador público, no un secreto— vive en
+`ios/HSTQuest/Info.plist`: en `GIDClientID` y en su forma invertida
+como esquema URL, como pide el SDK. Con `git pull` en `develop` y
+**Run** en Xcode, «Continuar con Google» abre la hoja nativa y entra
+con la misma cuenta de la web.
+
+Opcional pero recomendado: crear la variable `GOOGLE_IOS_CLIENT_ID`
+en Vercel con ese mismo Client ID, para que `/api/auth/config` lo
+sirva a la app y el backend acepte también su audiencia. No es
+imprescindible para entrar: el token iOS lleva audiencia = cliente
+web (`serverClientID`) y producción ya la verifica.
+
+**Sign in with Apple exige la cuenta de pago incluso para
+probarlo**: es una capability que el Personal Team gratuito no puede
+firmar (Xcode rechaza el build si se añade el entitlement), y además
+requiere habilitarla en el App ID de la cuenta de desarrollador. Por
+eso el proyecto no incluye todavía el entitlement: añadirlo
+rompería la firma gratuita, y el botón avisa de ello sin prometer
+acceso.
+
+Cuando se pague la membresía, el paso exacto es:
+
+1. En Xcode, target HSTQuest → Signing & Capabilities → **+ Capability**
+   → **Sign in with Apple** (Xcode añade el entitlement y, con firma
+   automática, habilita la capability en el App ID).
+2. Enviar el identity token al backend, que lo verificará contra las
+   claves públicas de Apple comprobando firma, emisor, audiencia (el
+   bundle ID) y caducidad, igual que hoy verifica el de Google, y
+   publicar ese backend en un release.
+
+Convivencia en la misma cuenta: una sola cuenta HST Quest con
+proveedores enlazados. Al entrar con Apple, si el correo verificado
+coincide con una cuenta Google existente, se enlaza a ella y se
+conserva todo el progreso; si el usuario oculta su correo (relay
+privado de Apple), no habrá coincidencia automática y se le ofrecerá
+enlazar entrando también con Google. En la web seguirá el login de
+Google; en iOS, Sign in with Apple junto a Google, como exige Apple
+cuando hay login de terceros.
+
+### Apple Health conectado (HealthKit)
+
+La conexión con la app Salud está integrada
+(`ios/HSTQuest/Services/HealthKitManager.swift`): capability y
+entitlement (`ios/HSTQuest/HSTQuest.entitlements`) en el proyecto,
+que a diferencia de Sign in with Apple **sí se firman con el
+Personal Team gratuito**, así que se prueba en el iPhone sin pagar.
+
+- El permiso se pide **solo al tocar «Conectar con Apple Health» en
+  Ajustes**, nunca al abrir la app. La hoja del sistema pide leer el
+  peso corporal y guardar peso y entrenamientos, con los textos de
+  propósito de `Info.plist` en español. Si se deniega, la app sigue
+  igual con el registro manual.
+- **Peso**: el último peso de Salud precarga el campo de Héroe, y el
+  peso registrado en la app se guarda también en Salud, sin
+  duplicar (identificador de sincronización determinista y no se
+  reescribe si Salud ya tiene el mismo valor en las últimas 12 h).
+- **Entrenamiento**: al completar una sesión se guarda en Salud como
+  fuerza tradicional en interior, con duración estimada por series
+  (4 min por serie, entre 30 y 75 min; la app no cronometra) e
+  identificador por ciclo y sesión para no duplicarlo.
+- **Ajustes** muestra el estado y permite conectar y desconectar.
+  Desconectar detiene el uso en la app; revocar el permiso del
+  sistema se hace en Ajustes de iOS → Salud → HST Quest (Apple no
+  permite hacerlo desde la app).
+- **Privacidad**: los datos de salud solo se leen y escriben en el
+  dispositivo, contra la app Salud. Nada de salud sale a la API ni a
+  terceros, sin publicidad ni minería de datos.
+- **Éxito visible**: conectar, guardar peso y guardar entrenamiento
+  se confirman en pantalla (Ajustes, Héroe y la celebración de
+  Misión); antes de escribir se comprueba por identificador de
+  sincronización que la muestra no exista ya en Salud, y un permiso
+  parcial se anuncia como tal.
+
+### Componentes y rendimiento iOS
+
+La interfaz es SwiftUI nativa con Liquid Glass del sistema: TabView,
+NavigationStack, Picker segmentado, Toggle, Slider, PhotosPicker,
+SignInWithAppleButton, ProgressView, Swift Charts para Actividad y
+la curva de peso, y `.glassEffect`/`.glass`/`.glassProminent` para el
+cristal. Los anillos de Actividad son forma propia porque Apple no
+publica un componente de anillos reutilizable. Sin WebView.
+
+Apariencia: Auto sigue el modo claro u oscuro del iPhone y Claro u
+Oscuro lo fuerzan, al instante desde Ajustes, con paleta Liquid
+Glass clara completa (texto adaptativo `hstPrimary`, fondo ambiental
+por esquema) y el diseño oscuro intacto.
+
+Rendimiento: imágenes remotas con caché en memoria y decodificación
+reducida con ImageIO al tamaño pintado, subidas reducidas antes de
+enviar, listas perezosas, arranque en paralelo y guardado coalescido
+al marcar series.
+
+Marcado fiable: tocar «Hecha» marca la serie al instante y no se
+desmarca sola. Cada cambio local sube una revisión, un solo PUT viaja
+en vuelo (los demás guardados se encolan, nunca llegan al servidor
+fuera de orden) y la confirmación del servidor solo se aplica si
+nadie tocó nada desde que salió la petición; con cambios más nuevos
+la respuesta vieja se descarta y manda lo local. La espera se ve en
+el propio botón de la serie —ProgressView del sistema y «Guardando…»
+sobre Liquid Glass— hasta quedarse Hecha, y un indicador
+«Guardando…» discreto cubre el resto de guardados sin bloquear
+toques.
+
 
 ## Roadmap
 
@@ -499,9 +780,11 @@ HST Quest existe en tres versiones:
 - **Muse**: espacio dentro de Muse, con datos por persona y el Muse de
   cada usuario como héroe guerrero.
 - **Web (este repositorio)**: https://hst-quest.vercel.app
-- **App Store (futuro)**: versión nativa con Apple Health/HealthKit. La web
-  no puede leer Health, por eso el peso corporal se registra a mano; la
-  nativa lo sincronizará.
+- **App Store (en preparación)**: app iOS SwiftUI nativa con Liquid
+  Glass del sistema (ver «App iOS SwiftUI nativa»), primero en el
+  iPhone con cuenta gratuita —con Apple Health ya conectado—,
+  después TestFlight y tienda con Sign in with Apple. La web no
+  puede leer Health; la app sí.
 
 En la web, los siguientes pasos naturales son migrar la persistencia a
 Postgres cuando el volumen lo pida (la interfaz `Repository` ya lo permite

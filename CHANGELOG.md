@@ -9,6 +9,309 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.1.0, sin cambios incompatibles
+de API ni de formato de datos (los campos nuevos del estado son opcionales):
+por SemVer sube la versión menor. Es el release de la app iOS nativa: HST
+Quest llega al iPhone con SwiftUI y Liquid Glass, Apple Health, medallas 3D
+rotables y reinicios soft/hard, compartiendo cuenta y datos con la web.
+
+### Añadido
+
+- **Medallas 3D rotables con reverso grabado, en iOS y en la web**: doce medallas de esmalte y metal estilo premios de
+  Fitness en rejilla de tres por fila en Héroe —las seis históricas
+  (Primera misión, Cazajefes, Escalera perfecta, En racha, Ciclo
+  completo, Renacido) y seis nuevas (Semana perfecta, Negativas
+  superadas, Tonelaje con 10.000 kg acumulados entre ciclos,
+  Archivo vivo con 6 fotos de progreso, Nivel 10 y Veterano con 3
+  ciclos completados)—, cada una con su forma y su esmalte. Sin
+  conseguir, solo el contorno gris; al ganarla se enciende. Al
+  tocar una ganada se abre en grande y se gira con el dedo (3D
+  real en iOS, giro 3D en la web): el reverso es gris metálico
+  con el nombre y la fecha grabados. El estado registra cuándo se
+  gana cada medalla (`medals`, permanente entre ciclos) y el
+  tonelaje acumulado (`stats.tonnageKg`), ambos opcionales en el
+  DTO para estados y clientes antiguos; una medalla ya ganada
+  antes del registro se anota sin fecha, nunca se inventa. Soft y
+  hard reset los borran con el progreso. La medalla en grande
+  tiene **grosor fino con canto liso metálico** en las doce
+  (círculos, escudos y hexágonos, en iOS y en la web): capas de
+  la silueta entre anverso y reverso, sin estrías y con la mitad
+  del grosor del primer intento, brillo que se mueve con el giro
+  y reverso gris con la forma de cada medalla. Suite web en
+  **269 tests**.
+- **Soft reset y hard reset en Ajustes, en iOS y en la web**: hacía falta reiniciar hasta el bloque 1, prístino,
+  sin perder los ejercicios guardados. **Soft reset** conserva
+  héroe, configuración del ciclo, ejercicios con series y máximos
+  exactos, apariencia y foto de perfil, y borra sesiones y series
+  marcadas, XP, nivel, medallas, racha, peso corporal e historial
+  y fotos de progreso (lista autoritativa del servidor, también
+  las subidas desde otro dispositivo; si alguna foto falla, el
+  aviso dice que repetir el soft reset termina el borrado).
+  **Hard reset** es el día 0: borra también ejercicios, máximos y
+  configuración y vuelve a la configuración inicial, conservando
+  cuenta y foto de perfil. Misma lógica pura en ambas plataformas
+  (`softResetState` / `HSTLogic.softReset`), mismas confirmaciones
+  con qué se conserva y qué se pierde, y ningún guardado en vuelo
+  resucita el progreso borrado: antes de reiniciar se cancela el
+  coalescido y se espera al PUT que ya viaje. Sin endpoint nuevo:
+  el soft reset usa el PUT y el borrado de fotos de siempre, así
+  la app iOS lo tiene contra la API actual sin esperar release.
+  Suite web en **251 tests**.
+- **Conexión con Apple Health en la app iOS**: HealthKit
+  de verdad, con capability y entitlement
+  (`ios/HSTQuest/HSTQuest.entitlements`) firmables con el Personal
+  Team gratuito. El permiso se pide solo al tocar «Conectar con
+  Apple Health» en Ajustes (leer peso; guardar peso y
+  entrenamientos), con textos de propósito en español, y la app
+  sigue con registro manual si se deniega. El último peso de Salud
+  precarga el campo de Héroe y el peso registrado se guarda en
+  Salud sin duplicados (identificador de sincronización y mismo
+  valor reciente). Al completar una sesión se guarda el
+  entrenamiento en Salud (fuerza tradicional en interior, duración
+  estimada por series, sin duplicar por ciclo y sesión). Ajustes
+  muestra estado y conectar/desconectar. Nada de salud sale del
+  dispositivo: sin publicidad, sin minería de datos y sin enviar
+  datos de salud a ningún servidor. Suite web en **230 tests**, más
+  los tests Swift de la lógica de Health.
+- **Login nativo de Google en la app iOS**: SDK oficial
+  `GoogleSignIn-iOS` por SPM con hoja nativa, ID token al mismo
+  endpoint `/api/auth/google` de la web (`serverClientID` = cliente
+  web, misma cuenta y sesión httpOnly), cierre de sesión del SDK y
+  errores honestos. El backend acepta las audiencias de los clientes
+  web e iOS y sirve `googleIosClientId` en `/api/auth/config`
+  (variable `GOOGLE_IOS_CLIENT_ID`). Cliente OAuth de tipo iOS
+  creado en Google Cloud con el bundle ID `com.stefanodo.hstquest` y
+  su Client ID (identificador público) en `Info.plist`
+  (`GIDClientID` + esquema URL invertido), cubierto por test exacto.
+  Sign in with Apple sigue esperando la cuenta
+  de pago. Producción no necesita release para entrar: el endpoint
+  actual ya verifica la audiencia web del token iOS. Suite web en
+  **218 tests**.
+- **App iOS SwiftUI nativa** (`ios/HSTQuest.xcodeproj`):
+  Liquid Glass del sistema de iOS 26, pantallas de login, Mapa, Misión,
+  Héroe y Ajustes, misma API de Vercel con modelos que espejan los DTO,
+  lógica HST en Swift con sus tests, bundle ID provisional
+  `com.stefanodo.hstquest` e icono desde el anillo del favicon. Sign in
+  with Apple junto a Google y HealthKit previstos en la arquitectura;
+  Sign in with Apple exige la cuenta de pago de Apple incluso para
+  probarlo, así que el entitlement no va todavía. Sin conflicto con
+  Vercel: `ios/` y `resources/` quedan fuera del despliegue web y de
+  Docker. Suite web en **211 tests**, más los tests Swift de lógica.
+
+### Mejorado
+
+- **Anillos de Actividad en tiempo real por serie, en iOS y en la
+  web** : el círculo de Actividad solo actualizaba al
+  terminar la sesión. Ahora cada «Hecha» en Misión mueve los tres
+  anillos al instante por la fracción de la sesión en curso
+  (ciclo, semana y XP anticipado en proporción con tope en el
+  nivel actual), también visibles en Misión en compacto junto a
+  las series, y las barras de Semana/Ciclo suman esa fracción.
+  Cálculo de presentación en la lógica pura de ambas plataformas
+  (`activityProgressOf` / `HSTLogic.activityProgress`): no otorga
+  XP, no cuenta dos veces una sesión completada y no toca el
+  guardado fiable. Suite web en **247 tests**.
+- **Icono iOS claro predeterminado y oscuro según el sistema**: el icono era el diseño oscuro por defecto y no
+  reflejaba el modo del iPhone. Ahora la variante clara es la
+  predeterminada en Icon Composer (fondo degradado crema a azul,
+  coherente con el fondo ambiental claro de la app, y anillo con
+  paradas más profundas para contrastar) y el diseño anterior
+  pasa a ser la especialización oscura explícita sobre azul tinta,
+  ya no `automatic`. Sin `fill` ni `image-name` planos en
+  `icon.json`, porque la clave plana sombrea a las
+  especializaciones. Suite web en **244 tests**.
+- **Asa de arrastre en las hojas iOS**: la ventana
+  emergente de detalle de sesión no llevaba el diseño recomendado
+  de SwiftUI, la rayita arriba que avisa de que se puede arrastrar
+  con el dedo hacia abajo para cerrar. Ahora todas las hojas que
+  se cierran arrastrando llevan el asa del sistema
+  (`presentationDragIndicator(.visible)`): detalle de sesión en
+  Mapa, con detents medio y grande abriendo en grande y los
+  espacios de la hoja ajustados a esa proporción: aire generoso
+  tras la rayita, antes del eyebrow y del título, y márgenes
+  laterales amplios, sin texto explicativo dentro de la hoja;
+  celebración
+  al completar la sesión, con su foto de progreso, en medio y
+  grande; y «Encuadra tu foto», que ya la llevaba, en grande.
+  Suite web en **243 tests**.
+- **Auditoría SwiftUI y optimización iOS**: confirmado con
+  evidencia que la interfaz es SwiftUI nativa con Liquid Glass del
+  sistema (TabView, NavigationStack, Picker, Toggle, Slider,
+  PhotosPicker, SignInWithAppleButton, `.glassEffect`); los gráficos
+  de Actividad y la curva de peso pasan de dibujo a mano a **Swift
+  Charts** y la barra de progreso a **ProgressView** del sistema. Los
+  anillos de Actividad se quedan como forma propia porque Apple no
+  publica un componente de anillos reutilizable. Optimización real:
+  imágenes con caché en memoria y decodificación reducida con ImageIO
+  (avatar y fotos ya no se descargan ni decodifican enteros en cada
+  pantalla), subidas reducidas antes de enviar (1024 px avatar,
+  1600 px progreso), listas perezosas (`LazyVStack`/`LazyHStack`),
+  arranque con config, sesión, aventura y fotos en paralelo, y
+  guardado coalescido al marcar series (un PUT tras 600 ms sin
+  toques, no uno por serie). Suite web en **237 tests**.
+
+### Corregido
+
+- **La ventana de la medalla en grande cabe entera en el móvil**: en el Preview web desde el iPhone la ventana
+  desbordaba —medalla abajo, tapada por la barra de pestañas y la
+  de Safari, y el cierre fuera de pantalla— porque dentro de la
+  página el contenedor animado (`.fade-in`) anclaba su
+  `position:fixed` a la página entera. Ahora se monta en un
+  portal sobre `<body>`, a pantalla completa real (`100dvh`) y
+  por encima de la barra de pestañas, con todo dentro sin scroll
+  y respetando las áreas seguras; la medalla escala con el ancho
+  y el alto. Y bellissima: halo del color de su esmalte, cierre
+  y «Dar la vuelta» de cristal, entrada con resorte y eyebrow
+  «Medalla conseguida»; en iOS, tamaño según la pantalla útil y
+  el mismo halo. Verificado renderizado en 390×844 y 390×640.
+  Suite web en **269 tests**.
+- **Diálogo «Encuadra tu foto» en iOS**: era el
+  pendiente exacto de la paridad con la web. Al elegir la foto de
+  perfil en Héroe ya no se sube directa: abre la hoja nativa con el
+  mismo título y texto de la web, recorte cuadrado con arrastre
+  para mover, pinza y slider de zoom 1–3 sobre Liquid Glass, y
+  solo se sube el recorte renderizado a 512×512 comprimido; el
+  original nunca sale del iPhone y el servidor vuelve a validar.
+  Cancelar no sube nada y, si la subida falla, el error se queda
+  dentro del diálogo conservando el encuadre.
+- **Marcado de series fiable y espera en el propio botón**: al tocar «Hecha», a veces la serie se deseleccionaba
+  sola hasta estabilizarse. Era la confirmación del servidor: la
+  respuesta del PUT se aplicaba sobre el estado local y pisaba los
+  toques hechos mientras viajaba, y podían viajar varios PUT que
+  llegaran fuera de orden. Ahora cada cambio local sube una
+  revisión, un solo PUT viaja en vuelo (los demás guardados se
+  encolan) y la respuesta solo se aplica si nadie tocó nada desde
+  que salió la petición; con cambios más nuevos se descarta y
+  manda lo local, que ya tiene su guardado en camino. La serie se
+  queda marcada al instante y la espera vive en su propio botón
+  —ProgressView del sistema y «Guardando…» sobre Liquid Glass, con
+  spring y check que rebota al confirmarse— hasta quedarse Hecha;
+  un indicador «Guardando…» discreto cubre el resto de guardados
+  sin bloquear toques. Suite web en **242 tests**.
+- **Guardado iOS que se cancelaba a sí mismo, apariencia local y
+  aviso de concurrencia** : al marcar una serie como
+  Hecha o cambiar de oscuro a claro saltaba «Algo no salió: Sin
+  conexión con el servidor». La causa raíz no era la red ni la API
+  (ruta, método, cuerpo y cookie son los mismos que en la web, y
+  cargar y entrar funcionaban): el guardado coalescido se cancelaba
+  a sí mismo, porque la tarea que tras 600 ms llama a guardar era
+  la misma que guardar cancela, y URLSession abortaba el PUT. La
+  tarea deja de ser el guardado pendiente antes de guardar, una
+  cancelación ya no alerta, y el cliente solo dice «sin conexión»
+  ante un fallo de transporte, con su código; si el servidor
+  responde, manda su estado y su mensaje, y una respuesta ilegible
+  se dice como tal. Además, la apariencia ahora
+  es una preferencia local persistida en el iPhone (UserDefaults,
+  como la preferencia local de la web), manda sobre la copia de la
+  cuenta y su copia al servidor viaja en silencio: sin red se queda
+  aplicada, sin alerta, y al reabrir no la pisa un tema viejo del
+  servidor. Y la etiqueta de `PhotosPicker` en Héroe ya no
+  referencia `app.user` dentro de su clausura `Sendable` (aviso
+  «Main actor-isolated property 'user'…» de Xcode): título y estado
+  se calculan fuera y la clausura solo captura valores simples.
+  Suite web en **240 tests**.
+- **Compilación iOS de Misión y foto de progreso**: tras
+  borrar DerivedData y resetear paquetes, Xcode fallaba compilando
+  `MisionView.swift` y `ProgressPhotoFlow.swift` con «SwiftCompile
+  failed» sin línea de error y diagnósticos `.dia` ausentes. Los
+  símbolos referenciados existen y los patrones ya compilaban en
+  Mapa, Héroe y Ajustes; el problema era el tamaño de los cuerpos
+  (ternarios anidados, `.tint` con opcional y ramas grandes en el
+  mismo ViewBuilder) ahogando el type-checker de SwiftUI, que al
+  caer no escribe el diagnóstico. Ambas vistas quedan descompuestas
+  en subvistas pequeñas con tipos explícitos y textos calculados
+  fuera del ViewBuilder, sin cambio de comportamiento. El README
+  documenta el procedimiento exacto para el Mac si el SwiftCompile
+  genérico vuelve. Suite web en **239 tests**.
+- **Compilación iOS de HeroeView**: faltaba cerrar el
+  `else` del archivo fotográfico en `progressPhotos` y `photoTile`,
+  `weightSection` y el resto de miembros quedaban dentro del cuerpo
+  de la propiedad, con la cascada de errores de Xcode («private» en
+  ámbito local, `photoViewer` fuera de ámbito y avisos derivados).
+  Test nuevo de balance de llaves para todo el Swift en el mismo
+  commit. Suite web en **238 tests**.
+- **Foto de progreso con preview en iOS**: al completar
+  una sesión, la celebración muestra la preview de la foto antes de
+  guardarla, con Guardar, Elegir otra y Omitir, igual que el flujo de
+  la web y en el detalle de sesión del Mapa. Si la subida falla, el
+  error se ve dentro de la ventana, la preview se conserva y se
+  reintenta sin volver a elegirla; antes la celebración se cerraba
+  aunque fallara y la foto se perdía sin explicación. La foto se
+  reduce a 1440 px antes de subir, sin superar el límite del
+  servidor. Y en Héroe se ven todas las fotos del archivo, primera
+  fija y resto en scroll: el carril no llevaba ancho y desbordaba la
+  tarjeta, dejando visibles solo la primera y la última. Y las
+  subidas de foto se garantizan por debajo del límite del servidor
+  (5 MB avatar, 8 MB progreso) comprimiendo por pasos en la app,
+  como la web: el 413 al cambiar la foto de perfil era tamaño de
+  subida, no un despliegue de Vercel.
+- **Modo claro, oscuro y automático en iOS**: la app
+  forzaba oscuro en el punto de entrada y pisaba la preferencia, y
+  todo el texto era blanco fijo. Ahora Auto sigue el modo del
+  iPhone, Claro y Oscuro fuerzan el suyo al instante desde Ajustes
+  (sin esperar a Guardar), con paleta Liquid Glass clara completa y
+  legible en todas las pantallas y el diseño oscuro intacto.
+- **Éxito de Apple Health visible y verificado**: la
+  lectura del último peso ahora espera a que HealthKit responda
+  (antes devolvía el control al instante y guardar peso decidía si
+  duplicaba con un valor viejo); antes de escribir peso o
+  entrenamiento se comprueba por identificador de sincronización que
+  no exista ya en Salud; conectar, guardar peso y guardar
+  entrenamiento confirman el éxito en pantalla (Ajustes, Héroe y la
+  celebración de Misión), y un permiso parcial se dice como tal, con
+  qué falta, en vez de un «conectado» genérico.
+- **Compilación iOS limpia tras la paridad**: error
+  «Value of type 'Int' has no member 'data'» en `APIClient` —el
+  parámetro `session: Int` de `uploadProgressPhoto` sombreaba la
+  `URLSession` del cliente; ahora se llama `sessionIndex`— y aviso
+  de `UIRequiresFullScreen` deprecado desde iOS 26, retirado de
+  `Info.plist` sin reintroducir el aviso de orientaciones (app
+  iPhone en vertical, `TARGETED_DEVICE_FAMILY = 1`). El aviso de
+  firma sin equipo se resuelve eligiendo el Personal Team en cada
+  Mac, también tras un pull si se deselecciona.
+- **Guardado iOS y paridad visual con la web**: al tocar
+  «Hecha» o completar la sesión saltaba «regenStart: Invalid input:
+  expected string, received undefined», porque la codificación
+  sintetizada de Swift omitía el opcional nil y el DTO exige la clave
+  `string | null`; `QuestState` ahora se codifica completo, con
+  `regenStart: null` cuando no hay regeneración, igual que la web.
+  Foto de perfil recuperada con la precedencia de la web (subida
+  propia, Google, iniciales) en Mapa, Héroe y Ajustes, y pantallas a
+  la altura de la web: widget Actividad con anillos y gráfico
+  Semana · Ciclo · Peso, sendero con jefes RM, Misión con progreso de
+  series y completar solo con todas hechas, Héroe con nivel/XP,
+  estadísticas, medallas, archivo fotográfico con la primera foto fija
+  y peso con curva, registro e historial, y Ajustes con ciclo y
+  ejercicios con máximos. Sin cambios de backend: no necesita release
+  para producción. Suite web en **225 tests**.
+- Compilación iOS en el Mac: error «Value of optional type 'String?'
+  must be unwrapped» en `GIDConfiguration` (la inferencia de
+  `compactMap { $0 }` dejaba un opcional anidado; ahora los candidatos
+  son `[String]` explícitos, sin force unwrap), aviso de orientaciones
+  (`UIRequiresFullScreen` en `Info.plist`, app iPhone en vertical) y
+  aviso de `Info.plist` en Copy Bundle Resources (excepción de
+  membresía en el grupo sincronizado del proyecto). El aviso de firma
+  («requires a development team») se resuelve eligiendo el Personal
+  Team en cada Mac; paso exacto en el README. Suite web en **219
+  tests**.
+- Aviso de Xcode «all interface orientations must be supported»: el
+  target declaraba familia iPhone+iPad y en iPad la multitarea exige
+  todas las orientaciones. HST Quest es app iPhone en vertical:
+  `TARGETED_DEVICE_FAMILY = 1` y solo retrato en `Info.plist`.
+- Icono iOS: el PNG del appiconset clásico no viajaba en el repo y
+  Xcode avisaba al clonar de que `AppIcon-1024.png` no existía. El
+  icono es ahora un paquete Icon Composer versionado
+  (`ios/HSTQuest/AppIcon.icon`: `icon.json` + capa SVG del anillo del
+  favicon) con el Liquid Glass del sistema, sin paso de generación
+  antes de ejecutar. Suite web en **211 tests**.
+- Proyecto iOS: faltaba `SDKROOT = iphoneos`, así que Xcode trataba el
+  target como app de Mac («My Mac») y el iPhone salía como destino
+  incompatible. Declaradas las plataformas `iphoneos iphonesimulator`
+  y añadido scheme compartido. El deployment target sigue en iOS 26.0
+  (Liquid Glass del sistema), instalable en iOS 27.4.
+
 ## [1.1.0] - 2026-12-27
 
 Funcionalidad nueva compatible sobre la v1.0.0, sin cambios incompatibles
@@ -165,8 +468,7 @@ datos obligará a subir la versión mayor.
 
 ### Backend y API
 
-- **Express + TypeScript** con endpoints REST y **DTOs validados con Zod 4**
-  como fuente de verdad de la API; errores uniformes
+- **Express + TypeScript** con endpoints REST y **DTOs validados con Zod 4** como fuente de verdad de la API; errores uniformes
   `{ error: { code, message } }` con el código HTTP correcto.
 - **Swagger / OpenAPI 3** generado desde los propios DTOs
   (`@asteasolutions/zod-to-openapi`): UI en `/api/docs` y especificación en
@@ -264,6 +566,7 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
-[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.2.0
 [1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
 [1.0.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.0.0

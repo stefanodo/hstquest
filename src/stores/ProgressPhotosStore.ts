@@ -14,6 +14,11 @@ import { api } from "../services/api";
  * reutiliza; subir o borrar actualiza la lista sin recargar.
  */
 export class ProgressPhotosStore {
+  /** Tras cargar del servidor: medallas ya ganadas, sin fecha. */
+  onLoaded?: () => void;
+  /** Tras subir una foto: puede sellar Archivo vivo con fecha. */
+  onUpsert?: () => void;
+
   photos: ProgressPhoto[] = [];
   loading = false;
   loaded = false;
@@ -48,6 +53,7 @@ export class ProgressPhotosStore {
           this.photos = photos;
           this.loaded = true;
         });
+        this.onLoaded?.();
       } catch (e) {
         runInAction(() => {
           this.loadError =
@@ -67,11 +73,42 @@ export class ProgressPhotosStore {
   upsert(photo: ProgressPhoto): void {
     this.photos = [...this.photos.filter((p) => p.id !== photo.id), photo];
     this.loaded = true;
+    this.onUpsert?.();
   }
 
   /** Quita una foto de la lista tras borrarla en el servidor. */
   remove(id: string): void {
     this.photos = this.photos.filter((p) => p.id !== id);
+  }
+
+  /**
+   * Borra todas las fotos de progreso en el servidor (soft reset).
+   * Primero trae la lista autoritativa: puede haber fotos subidas
+   * desde otro dispositivo que esta store aún no ha cargado. Si
+   * alguna falla, las ya borradas salen de la lista y el error dice
+   * que repitiendo el soft reset se termina el borrado.
+   */
+  async deleteAll(): Promise<void> {
+    const { photos } = await api.listProgressPhotos();
+    runInAction(() => {
+      this.photos = photos;
+      this.loaded = true;
+      this.loadError = null;
+    });
+    let failures = 0;
+    for (const photo of photos) {
+      try {
+        await api.deleteProgressPhoto(photo.id);
+        runInAction(() => this.remove(photo.id));
+      } catch {
+        failures++;
+      }
+    }
+    if (failures > 0) {
+      throw new Error(
+        `El progreso se reinició, pero ${failures} foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas.`
+      );
+    }
   }
 
   clear(): void {

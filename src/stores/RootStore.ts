@@ -24,6 +24,7 @@ export class RootStore {
   readonly quest = new QuestStore({
     onSaved: (msg) => this.toast.push("ok", msg),
     onSaveError: (msg) => this.toast.push("err", msg),
+    photoCount: () => this.progress.photos.length,
     onSessionExpired: () => {
       this.auth.expireSession();
       this.quest.clear();
@@ -32,16 +33,45 @@ export class RootStore {
     },
   });
 
+  constructor() {
+    // Archivo vivo depende de las fotos: al cargarlas se registra
+    // sin fecha si ya estaba ganada; al subir la sexta se sella hoy.
+    this.progress.onLoaded = () => this.quest.syncMedals(null);
+    this.progress.onUpsert = () => this.quest.syncMedals(new Date().toISOString());
+  }
+
   /**
-   * Reinicio de la quest («empezar de cero»): el servidor borra el
-   * estado y también las fotos de progreso, así que la store de
-   * fotos se limpia en el mismo gesto. Sin esto la interfaz seguía
-   * mostrando fotos fantasma ya borradas en el servidor, y al
-   * intentar borrarlas respondía que ya no existían.
+   * Soft reset: vuelta prístina al bloque 1 conservando héroe,
+   * configuración, ejercicios y máximos, apariencia y foto de
+   * perfil. Se guarda el estado limpio y se borran las fotos de
+   * progreso en el servidor y en memoria, en el mismo gesto.
    */
-  async resetQuest(): Promise<void> {
-    await this.quest.reset();
+  async softResetQuest(): Promise<void> {
+    const state = await this.quest.softReset();
+    if (!state) return;
+    await this.progress.deleteAll();
+    this.ui.closeSheet();
+    this.ui.hideCelebrate();
+  }
+
+  /**
+   * Hard reset («día 0»): el servidor borra el estado —también
+   * ejercicios y máximos— y las fotos de progreso, así que la
+   * store de fotos se limpia en el mismo gesto. Sin esto la
+   * interfaz seguía mostrando fotos fantasma ya borradas en el
+   * servidor, y al intentar borrarlas respondía que ya no
+   * existían. La cuenta vuelve a la configuración inicial.
+   */
+  async hardResetQuest(): Promise<void> {
+    await this.quest.hardReset();
     this.progress.clear();
+    this.ui.closeSheet();
+    this.ui.hideCelebrate();
+  }
+
+  /** Compatibilidad: el reinicio histórico era el hard reset. */
+  async resetQuest(): Promise<void> {
+    return this.hardResetQuest();
   }
 
   /** Cierre de sesión completo: servidor, quest en memoria y pestaña. */

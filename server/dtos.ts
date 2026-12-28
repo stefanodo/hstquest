@@ -61,6 +61,21 @@ export const QuestStateDto = z.object({
   regenStart: z.iso.datetime().nullable(),
   theme: z.enum(["auto", "light", "dark"]),
   createdAt: z.iso.datetime(),
+  // Medallas ganadas con su fecha (null = ganada antes de que
+  // existiera el registro; nunca se inventa la fecha). Opcional
+  // con defecto para estados y clientes anteriores a las medallas
+  // 3D: sin el campo, el estado sigue siendo válido.
+  medals: z
+    .record(
+      z.string().regex(/^[a-z0-9-]{1,40}$/),
+      z.object({ earnedAt: z.iso.datetime().nullable() })
+    )
+    .default({}),
+  // Estadísticas de por vida entre ciclos (tonelaje acumulado para
+  // su medalla). Mismo criterio de compatibilidad que `medals`.
+  stats: z
+    .object({ tonnageKg: z.number().min(0).max(1_000_000_000) })
+    .default({ tonnageKg: 0 }),
 });
 export type QuestStateDto = z.infer<typeof QuestStateDto>;
 
@@ -91,6 +106,8 @@ export type AvatarDto = z.infer<typeof AvatarDto>;
 
 export interface AuthConfigDto {
   googleClientId: string | null;
+  /** Cliente OAuth iOS para la app SwiftUI (identificador público). */
+  googleIosClientId: string | null;
   demoEnabled: boolean;
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "hst-quest",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "HST Quest — app gamificada del método HST. Frontend React + Vite, backend Express con DTOs (Zod), login con Google y modo demo.",
   "type": "module",
@@ -16,7 +16,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "generate:api": "tsx scripts/write-openapi.ts && openapi-typescript openapi.json -o src/services/api-types.ts"
+    "generate:api": "tsx scripts/write-openapi.ts && openapi-typescript openapi.json -o src/services/api-types.ts",
+    "ios:assets": "node scripts/generate-ios-assets.mjs",
+    "ios:open": "open ios/HSTQuest.xcodeproj"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.3.0",

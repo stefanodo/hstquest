@@ -85,6 +85,9 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 @media (prefers-reduced-motion:reduce){.neg-thumb,.neg-switch,.neg-toggle,.neg-state{transition:none}}
 /* Actividad */
 .act-top{display:flex;gap:18px;align-items:center}
+.act-top.compact .rings{width:96px;height:96px}
+.act-top.compact .ring-legend{gap:7px}
+.act-top.compact .ring-legend b{font-size:16px}
 .rings{flex:0 0 auto;width:138px;height:138px}
 .rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)}
 .ring-legend{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -122,13 +125,51 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .set.on{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 8px 20px rgba(255,122,0,.35)}
 .progress{height:10px;border-radius:999px;background:rgba(127,135,165,.25);overflow:hidden}
 .progress i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width 1s cubic-bezier(.22,1,.36,1)}
-.medals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.medal{padding:16px;border-radius:22px;opacity:.45}
-.medal.got{opacity:1;border-color:rgba(255,176,32,.6)}
-.medal .disc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(127,135,165,.2);color:var(--muted);margin-bottom:9px}
-.medal.got .disc{background:var(--grad);color:#231300;box-shadow:0 8px 20px rgba(255,122,0,.4)}
-.medal .disc svg{width:22px;height:22px}
-.medal b{display:block;font-size:14px} .medal span{font-size:12px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+/* Medallas de esmalte y metal estilo Fitness: tres por fila, sin
+   tarjeta; sin conseguir solo el contorno gris, ganada se enciende
+   el esmalte y al tocarla gira en 3D con canto liso fino y
+   reverso grabado. */
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;text-align:center;margin-bottom:16px}
+.medal{appearance:none;border:0;background:transparent;font:inherit;color:var(--faint);padding:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+button.medal{cursor:pointer;color:var(--text)}
+.medal .medal-badge{width:min(88px,24vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.medal .medal-badge.locked{color:rgba(127,135,165,.55);filter:none}
+.medal b{display:block;font-size:13px;margin-top:6px}
+.medal span{font-size:11px;color:var(--muted);line-height:1.35;display:block}
+.medal:not(.got) b{color:var(--faint)}
+/* Ventana de la medalla en grande: portal sobre <body>, a
+   pantalla completa real (100dvh) y por encima de la barra de
+   pestañas, con todo dentro sin scroll y respetando las áreas
+   seguras. La medalla es la protagonista: halo del color de su
+   esmalte, sombra profunda y entrada con resorte. */
+.medal-overlay{position:fixed;inset:0;height:100dvh;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6dvh,14px);overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,rgba(20,26,52,.55),rgba(4,6,16,.86) 72%);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);padding:calc(var(--safe-t) + 20px) 24px calc(var(--safe-b) + 20px);text-align:center;color:#f5f7ff;animation:medal-fade .3s ease both}
+@keyframes medal-fade{from{opacity:0}to{opacity:1}}
+.medal-halo{position:absolute;left:50%;top:42%;width:min(88vw,460px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--medal-glow,#ff7a00) 0%,transparent 62%);opacity:.34;filter:blur(46px);pointer-events:none}
+.medal-overlay .medal-eyebrow{position:relative;margin:0;font-size:11px;font-weight:850;letter-spacing:.3em;text-transform:uppercase;color:#ffb020}
+.medal-overlay h2{position:relative;margin:6px 0 0;font-size:clamp(26px,7vw,34px);letter-spacing:-.02em}
+.medal-overlay p{position:relative;margin:0;color:#a7aec7}
+.medal-close{position:absolute;top:calc(var(--safe-t) + 16px);right:16px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.35);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .15s ease}
+.medal-close:active{transform:scale(.94)}
+.medal-scene{position:relative;flex:0 1 auto;width:min(252px,66vw,38dvh);aspect-ratio:1;perspective:1100px;touch-action:none;cursor:grab;animation:medal-pop .55s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes medal-pop{from{opacity:0;transform:scale(.82) translateY(14px)}to{opacity:1;transform:none}}
+.medal-scene:active{cursor:grabbing}
+.medal-coin{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.medal-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.medal-face svg,.medal-edge svg{width:100%;height:100%;display:block}
+.medal-front .medal-badge{filter:drop-shadow(0 30px 44px rgba(0,0,0,.55))}
+/* Canto liso metálico de grosor fino: capas de la silueta entre
+   anverso y reverso, sin estrías, para que al girar de canto la
+   medalla no se vea plana. */
+.medal-edge{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+/* Reverso: placa gris metálica con la forma de la medalla y las
+   letras grabadas (hundidas) encima. */
+.medal-back svg{filter:drop-shadow(0 30px 44px rgba(0,0,0,.55))}
+.medal-engraved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14%;color:#5c6472;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 1px rgba(30,36,48,.55)}
+.medal-engraved-brand{font-size:11px;font-weight:850;letter-spacing:.34em}
+.medal-engraved strong{font-size:clamp(20px,6.4vw,27px);font-weight:900;letter-spacing:.01em;line-height:1.12}
+.medal-engraved span:last-child{font-size:15px;font-weight:750}
+.medal-overlay .medal-flip{position:relative;width:auto;margin-top:10px;padding:14px 30px;color:#f5f7ff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px rgba(0,0,0,.35);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
+@media (prefers-reduced-motion:reduce){.medal-overlay,.medal-scene{animation:none}}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .stat{padding:16px 10px;text-align:center;border-radius:22px}
 .stat b{display:block;font-size:25px} .stat span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}

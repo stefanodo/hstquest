@@ -89,7 +89,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Entrar con Google (verifica el ID token contra las claves públicas de Google) */
+        /** Entrar con Google, web o app iOS (verifica el ID token contra las claves públicas de Google; audiencia cliente web o iOS) */
         post: {
             parameters: {
                 query?: never;
@@ -397,6 +397,21 @@ export interface paths {
                                 theme: "auto" | "light" | "dark";
                                 /** Format: date-time */
                                 createdAt: string;
+                                /** @default {} */
+                                medals: {
+                                    [key: string]: {
+                                        /** Format: date-time */
+                                        earnedAt: string | null;
+                                    };
+                                };
+                                /**
+                                 * @default {
+                                 *       "tonnageKg": 0
+                                 *     }
+                                 */
+                                stats: {
+                                    tonnageKg: number;
+                                };
                             } | null;
                         };
                     };
@@ -470,6 +485,21 @@ export interface paths {
                         theme: "auto" | "light" | "dark";
                         /** Format: date-time */
                         createdAt: string;
+                        /** @default {} */
+                        medals?: {
+                            [key: string]: {
+                                /** Format: date-time */
+                                earnedAt: string | null;
+                            };
+                        };
+                        /**
+                         * @default {
+                         *       "tonnageKg": 0
+                         *     }
+                         */
+                        stats?: {
+                            tonnageKg: number;
+                        };
                     };
                 };
             };
@@ -529,6 +559,21 @@ export interface paths {
                                 theme: "auto" | "light" | "dark";
                                 /** Format: date-time */
                                 createdAt: string;
+                                /** @default {} */
+                                medals: {
+                                    [key: string]: {
+                                        /** Format: date-time */
+                                        earnedAt: string | null;
+                                    };
+                                };
+                                /**
+                                 * @default {
+                                 *       "tonnageKg": 0
+                                 *     }
+                                 */
+                                stats: {
+                                    tonnageKg: number;
+                                };
                             };
                         };
                     };
@@ -1044,6 +1089,7 @@ export interface components {
         };
         AuthConfig: {
             googleClientId: string | null;
+            googleIosClientId: string | null;
             demoEnabled: boolean;
         };
         Avatar: {
@@ -1110,6 +1156,21 @@ export interface components {
             theme: "auto" | "light" | "dark";
             /** Format: date-time */
             createdAt: string;
+            /** @default {} */
+            medals: {
+                [key: string]: {
+                    /** Format: date-time */
+                    earnedAt: string | null;
+                };
+            };
+            /**
+             * @default {
+             *       "tonnageKg": 0
+             *     }
+             */
+            stats: {
+                tonnageKg: number;
+            };
         };
         ProgressPhoto: {
             id: string;

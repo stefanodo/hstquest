@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HST Quest API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }."
   },
   "servers": [
@@ -91,12 +91,17 @@
             "type": "string",
             "nullable": true
           },
+          "googleIosClientId": {
+            "type": "string",
+            "nullable": true
+          },
           "demoEnabled": {
             "type": "boolean"
           }
         },
         "required": [
           "googleClientId",
+          "googleIosClientId",
           "demoEnabled"
         ]
       },
@@ -357,6 +362,39 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "medals": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "earnedAt": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "earnedAt"
+              ]
+            },
+            "default": {}
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "tonnageKg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            },
+            "default": {
+              "tonnageKg": 0
+            },
+            "required": [
+              "tonnageKg"
+            ]
           }
         },
         "required": [
@@ -499,7 +537,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Entrar con Google (verifica el ID token contra las claves públicas de Google)",
+        "summary": "Entrar con Google, web o app iOS (verifica el ID token contra las claves públicas de Google; audiencia cliente web o iOS)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -955,6 +993,39 @@
                         "createdAt": {
                           "type": "string",
                           "format": "date-time"
+                        },
+                        "medals": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "earnedAt": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "earnedAt"
+                            ]
+                          },
+                          "default": {}
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "tonnageKg": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "default": {
+                            "tonnageKg": 0
+                          },
+                          "required": [
+                            "tonnageKg"
+                          ]
                         }
                       },
                       "required": [
@@ -1199,6 +1270,39 @@
                   "createdAt": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "medals": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "earnedAt": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "earnedAt"
+                      ]
+                    },
+                    "default": {}
+                  },
+                  "stats": {
+                    "type": "object",
+                    "properties": {
+                      "tonnageKg": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      }
+                    },
+                    "default": {
+                      "tonnageKg": 0
+                    },
+                    "required": [
+                      "tonnageKg"
+                    ]
                   }
                 },
                 "required": [
@@ -1421,6 +1525,39 @@
                         "createdAt": {
                           "type": "string",
                           "format": "date-time"
+                        },
+                        "medals": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "earnedAt": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "earnedAt"
+                            ]
+                          },
+                          "default": {}
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "tonnageKg": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "default": {
+                            "tonnageKg": 0
+                          },
+                          "required": [
+                            "tonnageKg"
+                          ]
                         }
                       },
                       "required": [
