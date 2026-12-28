@@ -1089,6 +1089,22 @@
         }
       }
     },
+    "Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes your account and everything linked to it from the server: your user, your cycle and progress, your hero photo and your progress photos. It closes your session and there's no way back. If you log in with Google again you'll start from zero, like a new account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva."
+          }
+        }
+      }
+    },
     "Borra todo lo anterior y también tus ejercicios, máximos y la configuración del ciclo: vuelves a la configuración inicial, como el primer día. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás.": {
       "localizations": {
         "en": {
@@ -2013,6 +2029,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elegir otra"
+          }
+        }
+      }
+    },
+    "Eliminando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando…"
+          }
+        }
+      }
+    },
+    "Eliminar mi cuenta y mis datos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete my account and my data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar mi cuenta y mis datos"
           }
         }
       }
@@ -4449,6 +4497,22 @@
         }
       }
     },
+    "Sí, eliminar todo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, delete everything"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, eliminar todo"
+          }
+        }
+      }
+    },
     "Te faltan %lld XP para el nivel %lld.": {
       "localizations": {
         "en": {
@@ -5101,6 +5165,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "sesiones del ciclo · %lld/%lld series"
+          }
+        }
+      }
+    },
+    "¿Eliminar tu cuenta y todos tus datos? Se borran tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso del servidor, y se cierra tu sesión. No hay vuelta atrás.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete your account and all your data? Your user, cycle and progress, hero photo and progress photos are deleted from the server, and your session is closed. There's no way back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar tu cuenta y todos tus datos? Se borran tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso del servidor, y se cierra tu sesión. No hay vuelta atrás."
           }
         }
       }

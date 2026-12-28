@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 308 tests with coverage thresholds —
+continuous deployment and a suite of 315 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -147,6 +147,15 @@ sessions:
   initial setup; the account and profile photo are kept. No in-flight save
   can resurrect deleted progress: before resetting, the coalesced save is
   cancelled and any already travelling is awaited.
+- **Contact page and account deletion**: public contact page in Spanish
+  (`/contacto`) and English (`/en/contact`) with direct channels
+  (LinkedIn and GitHub), recommendations to get started and Stefano's
+  other projects, linked from the landing and announced in the sitemap
+  with `hreflang`. Settings on web and iOS carries **Delete my account
+  and my data**: with a clear confirmation (type DELETE on web,
+  destructive dialog on iOS) the server deletes the user, quest state,
+  hero photo and progress photos (`DELETE /api/account`) and closes the
+  session, with no way back.
 - **Own Liquid Glass design**: translucent surfaces with blur, specular
   highlights, ambient background, floating navigation, boxes aligned to a
   single margin and light and dark modes.
@@ -165,7 +174,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 308 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 315 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -444,7 +453,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (308 tests) |
+| `npm test` | Full Vitest suite (315 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -453,7 +462,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 308 tests
+npm test           # 315 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -600,7 +609,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                308 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                315 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

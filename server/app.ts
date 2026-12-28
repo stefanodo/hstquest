@@ -164,6 +164,22 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     })
   );
 
+  /*
+   * Supresión de la cuenta a petición de su titular: borra usuario,
+   * estado, foto del héroe y fotos de progreso del servidor y
+   * cierra la sesión. Solo la propia sesión puede pedirlo; no hay
+   * parámetro de cuenta que manipular.
+   */
+  api.delete(
+    "/account",
+    requireAuth,
+    wrap(async (req, res) => {
+      await repo.deleteAccount(req.session!.sub);
+      clearSessionCookie(res);
+      res.json({ ok: true });
+    })
+  );
+
   api.post("/auth/logout", (_req, res) => {
     clearSessionCookie(res);
     res.json({ ok: true });

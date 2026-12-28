@@ -120,6 +120,20 @@ export class AuthStore {
     }
   }
 
+  /**
+   * Supresión de la cuenta: el servidor borra usuario y datos y
+   * cierra la sesión; en local se sale igual que al cerrar sesión.
+   * Si el servidor falla, la sesión sigue viva y el error sube.
+   */
+  async deleteAccount(): Promise<void> {
+    await api.deleteAccount();
+    runInAction(() => {
+      this.user = null;
+      this.justLeft = true;
+      this.rememberSession(false);
+    });
+  }
+
   /** La sesión caducó en el servidor (401 al guardar): fuera en local. */
   expireSession(): void {
     this.user = null;

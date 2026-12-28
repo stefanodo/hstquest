@@ -133,6 +133,17 @@ export const app = {
     hardResetDone: "Hard reset hecho. Día 0: a configurar de nuevo.",
     hardResetError: "No se pudo hacer el hard reset",
     resetting: "Reiniciando…",
+    deleteTitle: "Eliminar mi cuenta y mis datos",
+    deleteHelp:
+      "Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.",
+    deleteButton: "Eliminar mi cuenta y mis datos",
+    deleteKeyword: "ELIMINAR",
+    deleteTypeLabel: "Escribe ELIMINAR para confirmar",
+    deleteConfirmButton: "Sí, eliminar todo",
+    deleteCancel: "Cancelar",
+    deleting: "Eliminando…",
+    deleteDone: "Cuenta y datos eliminados. Gracias por entrenar con HST Quest.",
+    deleteError: "No se pudo eliminar la cuenta",
     logoutDone: "Sesión cerrada. Tu progreso queda guardado en tu cuenta.",
     footer:
       "HST Quest v{{version}} · Tu progreso vive en el servidor, asociado a tu cuenta. API documentada en /api/docs.",

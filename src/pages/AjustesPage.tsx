@@ -26,6 +26,11 @@ export const AjustesPage = observer(function AjustesPage() {
   /* Borrador del formulario: estado local efímero (useState). */
   const [draft, setDraft] = useState<Draft | null>(null);
   const [resetting, setResetting] = useState<"soft" | "hard" | null>(null);
+  /* Supresión de cuenta: confirmación en dos pasos escribiendo la
+     palabra clave del idioma activo, para que no sea un toque. */
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteWord, setDeleteWord] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const onSoftReset = async () => {
     setResetting("soft");
@@ -51,6 +56,18 @@ export const AjustesPage = observer(function AjustesPage() {
       toast("err", e instanceof Error ? e.message : t("ajustes.hardResetError"));
     } finally {
       setResetting(null);
+    }
+  };
+  const onDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await root.deleteAccount();
+      toast("ok", t("ajustes.deleteDone"));
+      navigate("/", { replace: true });
+      window.scrollTo(0, 0);
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : t("ajustes.deleteError"));
+      setDeleting(false);
     }
   };
   const onLogout = async () => {
@@ -189,6 +206,51 @@ export const AjustesPage = observer(function AjustesPage() {
                 </button>
               </div>
             </div>
+          </section>
+          <section className="glass card" style={{ margin: 0 }}>
+            <h3>{t("ajustes.deleteTitle")}</h3>
+            <p className="small" style={{ marginTop: 0 }}>{t("ajustes.deleteHelp")}</p>
+            {!confirmingDelete ? (
+              <button
+                type="button"
+                className="btn danger"
+                onClick={() => setConfirmingDelete(true)}
+              >
+                {t("ajustes.deleteButton")}
+              </button>
+            ) : (
+              <div className="stack">
+                <label className="small" htmlFor="delete-account-word">
+                  {t("ajustes.deleteTypeLabel")}
+                </label>
+                <input
+                  id="delete-account-word"
+                  type="text"
+                  value={deleteWord}
+                  autoComplete="off"
+                  onChange={(e) => setDeleteWord(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={deleting || deleteWord.trim().toUpperCase() !== t("ajustes.deleteKeyword")}
+                  onClick={onDeleteAccount}
+                >
+                  {deleting ? t("ajustes.deleting") : t("ajustes.deleteConfirmButton")}
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  disabled={deleting}
+                  onClick={() => {
+                    setConfirmingDelete(false);
+                    setDeleteWord("");
+                  }}
+                >
+                  {t("ajustes.deleteCancel")}
+                </button>
+              </div>
+            )}
           </section>
           <p className="tiny" style={{ textAlign: "center" }}>
             {t("ajustes.footer", { version: APP_VERSION })}
