@@ -2,8 +2,8 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.3.0** · [Live demo](https://hst-quest.vercel.app) ·
-[API and Swagger](https://hst-quest.vercel.app/api/docs) ·
+**Current version: v1.3.0** · [Live demo](https://hstquest.com) ·
+[API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
 A gamified web app for Bryan Haycock's **HST (Hypertrophy-Specific
@@ -306,7 +306,7 @@ Errors always in the same format with the correct HTTP code:
 
 The client shows errors and successes as floating notifications (Radix
 toasts). Full interactive documentation at
-https://hst-quest.vercel.app/api/docs
+https://hstquest.com/api/docs
 
 ## Authentication and hero photo
 
@@ -331,7 +331,8 @@ To activate sign-in on your own deployment you need an OAuth Client ID
 created by the project owner in
 [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
 external consent screen ("HST Quest"), a **Web application** credential and
-authorised JavaScript origins `https://hst-quest.vercel.app` (production),
+authorised JavaScript origins `https://hstquest.com` (production),
+`https://hst-quest.vercel.app` (Vercel production alias),
 `https://hst-quest-git-develop-stefano-dos-projects.vercel.app` (stable
 alias of the `develop` branch Preview), `http://localhost:5173` and
 `http://localhost:3001`. Every origin the login is opened from must be on
@@ -452,7 +453,8 @@ their regression tests.
 The code lives in the `stefanodo/hstquest` repository, connected to the
 `hst-quest` Vercel project: **continuous deployment**. The production branch
 is `main`: every push to `main` that passes the suite and the build deploys
-automatically to https://hst-quest.vercel.app (configuration in
+automatically to https://hstquest.com (with
+https://hst-quest.vercel.app as the Vercel production alias; configuration in
 `vercel.json`). Any other branch (`develop`, `feature/*`, `release/*`,
 `hotfix/*`) generates a **Preview** deployment with its own URL on every
 push, to test the change in a real environment before merging it; production
@@ -771,7 +773,7 @@ HST Quest exists in three versions:
 
 - **Muse**: a space inside Muse, with per-person data and each user's Muse
   as the warrior hero.
-- **Web (this repository)**: https://hst-quest.vercel.app
+- **Web (this repository)**: https://hstquest.com
 - **App Store (in preparation)**: native SwiftUI iOS app with system Liquid
   Glass (see "Native SwiftUI iOS app"), first on the iPhone with a free
   account — with Apple Health already connected — then TestFlight and the

@@ -2,8 +2,8 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.3.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
-[API y Swagger](https://hst-quest.vercel.app/api/docs) ·
+**Versión actual: v1.3.0** · [Demo en vivo](https://hstquest.com) ·
+[API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
 Aplicación web gamificada del método **HST (Hypertrophy-Specific Training)** de
@@ -309,7 +309,7 @@ Errores siempre con el mismo formato y el código HTTP correcto:
 
 El cliente muestra errores y éxitos como notificaciones flotantes (toasts
 Radix). Documentación interactiva completa en
-https://hst-quest.vercel.app/api/docs
+https://hstquest.com/api/docs
 
 ## Autenticación y foto del héroe
 
@@ -335,7 +335,8 @@ creado por el dueño del proyecto en
 [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
 pantalla de consentimiento externa («HST Quest»), credencial de tipo
 **Aplicación web** y orígenes autorizados de JavaScript
-`https://hst-quest.vercel.app` (producción),
+`https://hstquest.com` (producción),
+`https://hst-quest.vercel.app` (alias de producción de Vercel),
 `https://hst-quest-git-develop-stefano-dos-projects.vercel.app` (alias
 estable del Preview de la rama `develop`), `http://localhost:5173` y
 `http://localhost:3001`. Cada origen desde el que se abra el login debe
@@ -460,7 +461,9 @@ de regresión.
 El código vive en el repositorio `stefanodo/hstquest`, conectado al proyecto
 `hst-quest` de Vercel: **despliegue continuo**. La rama de producción es
 `main`: cada push a `main` que pasa la suite y el build despliega
-automáticamente en https://hst-quest.vercel.app (configuración en
+automáticamente en https://hstquest.com (con
+https://hst-quest.vercel.app como alias de producción de Vercel;
+configuración en
 `vercel.json`). Cualquier otra rama (`develop`, `feature/*`, `release/*`,
 `hotfix/*`) genera un despliegue **Preview** con su URL propia en cada push,
 para probar el cambio en un entorno real antes de fusionarlo; producción
@@ -798,7 +801,7 @@ HST Quest existe en tres versiones:
 
 - **Muse**: espacio dentro de Muse, con datos por persona y el Muse de
   cada usuario como héroe guerrero.
-- **Web (este repositorio)**: https://hst-quest.vercel.app
+- **Web (este repositorio)**: https://hstquest.com
 - **App Store (en preparación)**: app iOS SwiftUI nativa con Liquid
   Glass del sistema (ver «App iOS SwiftUI nativa»), primero en el
   iPhone con cuenta gratuita —con Apple Health ya conectado—,
