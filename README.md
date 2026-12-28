@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.4.1** · [Live demo](https://hstquest.com) ·
+**Current version: v1.5.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 297 tests with coverage thresholds —
+continuous deployment and a suite of 303 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -74,6 +74,13 @@ sessions:
   `index.html`, replacing the commented placeholders
   (`google-site-verification` / `msvalidate.01`), then submit
   `https://hstquest.com/sitemap.xml` in both.
+- **Spanish and English everywhere**: landing, method page, web app and
+  the iOS app auto-detect the browser/system language (Spanish by
+  default) and offer a manual ES/EN selector that forces the language
+  and persists. Web uses i18next with typed semantic keys
+  (`src/i18n/locales/{es,en}`); iOS uses native String Catalogs. The
+  structure is ready to add Italian next. Web and iOS versions are
+  always kept in sync — a test enforces it.
 - **Hero and cycle setup**: exercises with their 15RM/10RM/5RM maximums,
   full or short variant, negatives on/off, regeneration days and sets per
   exercise, with a built-in example to get started.
@@ -149,14 +156,46 @@ sessions:
 | Frontend | React 19 + Vite + TypeScript, own Liquid Glass design |
 | State | **MobX** (`mobx` + `mobx-react-lite`): stores per domain, `computed`, `autorun` reactions; own hooks |
 | Routing | **React Router** with protected routes and **lazy loading** per page (`React.lazy` + `Suspense`) |
+| i18n | **i18next** + **react-i18next** + **i18next-browser-languagedetector** on web; native **String Catalogs** (`.xcstrings`) on iOS |
 | Components | **Radix UI** (accessible primitives): Toast, Dialog, Switch, Slider, Label; pure CSS animations |
 | Backend | Node + Express + TypeScript, REST with **DTOs validated with Zod 4** |
 | API contract | **Swagger / OpenAPI 3** generated from the DTOs; frontend types generated with **openapi-typescript** |
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 297 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 303 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
+
+### Translations: i18n technology and control
+
+Spanish and English across landing, method page, web app and iOS,
+with the structure ready for Italian next.
+
+- **Web — i18next**: `i18next` + `react-i18next` +
+  `i18next-browser-languagedetector`, configured in `src/i18n/index.ts`.
+  Resources live in `src/i18n/locales/{es,en}/{common,landing,app}.ts`
+  (namespaces: shared, public landing, signed-in app) with **semantic
+  keys typed against the Spanish resource**: a missing or misspelled
+  key does not compile, and the parity test fails if a language is
+  missing a key or leaves it empty.
+- **Detection and manual control**: the detector reads the saved
+  choice first (`localStorage`, key `hst-quest-language`), then the
+  browser language, and falls back to Spanish. The ES/EN selector
+  (landing header and Settings) forces the language and persists it
+  between visits; `document.documentElement.lang` follows the active
+  language. The method page is static per language
+  (`/metodo-hst`, `/en/hst-method`) with `hreflang` alternates and a
+  bilingual sitemap.
+- **iOS — String Catalogs**: native `.xcstrings` catalogs
+  (`Localizable.xcstrings`, `InfoPlist.xcstrings`) with Spanish as the
+  development language; the system language is auto-detected and
+  Settings offers Automatic / Español / English, persisted and applied
+  without restarting.
+- **Adding a language** (e.g. Italian): create
+  `src/i18n/locales/it/{common,landing,app}.ts` with the same typed
+  shape, add `it` to `SUPPORTED_LANGUAGES` and `resources` in
+  `src/i18n/index.ts`, add the static method page and its `hreflang`,
+  and add the `it` localization in the iOS catalogs. Nothing else.
 
 ## Architecture
 
@@ -400,7 +439,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (297 tests) |
+| `npm test` | Full Vitest suite (303 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -409,7 +448,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 297 tests
+npm test           # 303 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -481,7 +520,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.4.1`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.5.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -556,7 +595,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                297 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                303 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

@@ -2,6 +2,8 @@ import * as Slider from "@radix-ui/react-slider";
 import { ExerciseEditor, Seg } from "./ExerciseEditor";
 import { NegativesSwitch } from "./NegativesSwitch";
 import { clampDecond, type ExerciseDraft, type Variant } from "../lib/hst";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import type { QuestState } from "../lib/types";
 
 /*
@@ -29,24 +31,25 @@ export function DraftForm({
   theme?: QuestState["theme"];
   setTheme?: (t: QuestState["theme"]) => void;
 }) {
+  const { t } = useTranslation("app");
   return (
     <>
       <section className="glass card">
         <div className="stack">
           <div>
-            <label className="f" htmlFor="hero-name">Nombre del héroe</label>
+            <label className="f" htmlFor="hero-name">{t("draft.heroName")}</label>
             <input
               id="hero-name"
               type="text"
               value={draft.name}
-              placeholder="Tu nombre de héroe"
+              placeholder={t("draft.heroNamePlaceholder")}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             />
           </div>
           <div>
-            <label className="f">Variante del ciclo</label>
+            <label className="f">{t("draft.cycleVariant")}</label>
             <Seg<Variant>
-              options={[["full", "Completo 15/10/5"], ["short", "Corto 10/5"]]}
+              options={[["full", t("draft.variantFull")], ["short", t("draft.variantShort")]]}
               value={draft.variant}
               onChange={(v) => setDraft({ ...draft, variant: v })}
             />
@@ -57,7 +60,7 @@ export function DraftForm({
             variant={draft.variant}
           />
           <div>
-            <label className="f">Desacondicionamiento (días de regeneración)</label>
+            <label className="f">{t("draft.decond")}</label>
             <div className="stepper">
               <Slider.Root
                 className="radix-slider"
@@ -66,7 +69,7 @@ export function DraftForm({
                 step={1}
                 value={[draft.decond]}
                 onValueChange={([v]) => setDraft({ ...draft, decond: clampDecond(v) })}
-                aria-label="Días de desacondicionamiento"
+                aria-label={t("draft.decondAria")}
               >
                 <Slider.Track className="radix-slider-track">
                   <Slider.Range className="radix-slider-range" />
@@ -74,14 +77,14 @@ export function DraftForm({
                 <Slider.Thumb className="radix-slider-thumb" />
               </Slider.Root>
               <b className="num">{draft.decond}</b>
-              <span className="small">días, entre 9 y 14 sin entrenar</span>
+              <span className="small">{t("draft.decondHelp")}</span>
             </div>
           </div>
           {theme && setTheme && (
             <div>
-              <label className="f">Apariencia</label>
+              <label className="f">{t("draft.appearance")}</label>
               <Seg<QuestState["theme"]>
-                options={[["auto", "Auto"], ["light", "Claro"], ["dark", "Oscuro"]]}
+                options={[["auto", t("draft.themeAuto")], ["light", t("draft.themeLight")], ["dark", t("draft.themeDark")]]}
                 value={theme}
                 onChange={setTheme}
               />

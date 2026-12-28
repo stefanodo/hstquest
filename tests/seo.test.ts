@@ -46,7 +46,8 @@ describe("SEO en hstquest.com", () => {
 
   test("la landing enlaza la página del método y Vercel la sirve sin SPA", () => {
     const landing = read("src/pages/Landing.tsx");
-    expect(landing).toContain('href="/metodo-hst"');
+    expect(landing).toContain('"/metodo-hst"');
+    expect(landing).toContain('"/en/hst-method"');
     const vercel = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string; destination: string }[];
     };
@@ -54,15 +55,18 @@ describe("SEO en hstquest.com", () => {
       source: "/metodo-hst",
       destination: "/metodo-hst.html",
     });
-    expect(vercel.rewrites[1].source).toContain("robots");
-    expect(vercel.rewrites[1].source).toContain("sitemap");
+    expect(vercel.rewrites[2].source).toContain("robots");
+    expect(vercel.rewrites[2].source).toContain("sitemap");
   });
 
-  test("huecos de verificación de Google y Bing listos para pegar", () => {
+  test("verificación de Google puesta y hueco de Bing listo para pegar", () => {
     const html = read("index.html");
-    expect(html).toContain("google-site-verification");
+    const sinComentarios = html.replace(/<!--[\s\S]*?-->/g, "");
+    expect(sinComentarios).toContain(
+      '<meta name="google-site-verification" content="w2OI6ViK-J7WN__YLLjyr7RvRIaICQ2cFjAwOfsJk1Y">',
+    );
+    expect(html).not.toContain("PEGA_AQUI_EL_CODIGO_DE_GOOGLE");
     expect(html).toContain("msvalidate.01");
-    expect(html).toContain("PEGA_AQUI_EL_CODIGO_DE_GOOGLE");
     expect(html).toContain("PEGA_AQUI_EL_CODIGO_DE_BING");
     expect(html).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(html).not.toContain("hst-quest.vercel.app");

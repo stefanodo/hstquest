@@ -205,7 +205,7 @@ struct AvatarCropView: View {
         guard let jpeg = ImagePipeline.croppedAvatarJPEG(
             image: image, zoom: zoom, offsetX: offsetX, offsetY: offsetY
         ) else {
-            errorText = "No se pudo preparar la foto. Prueba con otra."
+            errorText = String(localized: "No se pudo preparar la foto. Prueba con otra.", bundle: .hstLocalized, locale: .app)
             return
         }
         if await app.uploadAvatar(imageData: jpeg) {
@@ -213,7 +213,7 @@ struct AvatarCropView: View {
         } else {
             // El error se queda dentro del diálogo, sin perder el
             // encuadre, y no se duplica en la alerta general.
-            errorText = app.errorMessage ?? "No se pudo subir la foto."
+            errorText = app.errorMessage ?? String(localized: "No se pudo subir la foto.", bundle: .hstLocalized, locale: .app)
             app.errorMessage = nil
         }
     }
