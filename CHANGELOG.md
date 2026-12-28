@@ -9,6 +9,19 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **SEO en `hstquest.com`**: `robots.txt` (lo público abierto, la app
+  y la API cerradas a los robots) y `sitemap.xml` apuntando al dominio
+  propio, canonical y metadatos sociales ya en el dominio nuevo, y
+  página pública estática del método HST en `/metodo-hst` —qué es,
+  bloques 15/10/5, negativas, regeneración y preguntas frecuentes—,
+  enlazada desde la landing para captar búsquedas sin pasar por la
+  SPA. Huecos comentados en `index.html` para pegar la verificación
+  de Google Search Console (`google-site-verification`) y Bing
+  Webmaster Tools (`msvalidate.01`) y enviar el sitemap en ambos.
+  Suite web en **294 tests**.
+
 ### Cambiado
 
 - **Dominio propio `hstquest.com`**: canonical, `og:url` y datos

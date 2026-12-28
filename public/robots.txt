@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /mapa
+Disallow: /mision
+Disallow: /heroe
+Disallow: /ajustes
+
+Sitemap: https://hstquest.com/sitemap.xml
