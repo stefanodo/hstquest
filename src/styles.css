@@ -403,9 +403,9 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .notfound-digit{font-size:clamp(96px,26vw,168px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--text)}
 .notfound-rings{width:clamp(104px,30vw,176px);height:auto;flex:0 0 auto;transform:rotate(-90deg)}
 .notfound-rings circle{fill:none;stroke-width:10;stroke-linecap:round}
-.notfound-ring-cycle{stroke:var(--orange);stroke-dasharray:245 82}
-.notfound-ring-week{stroke:var(--pink);stroke-dasharray:156 95}
-.notfound-ring-level{stroke:var(--teal);stroke-dasharray:84 92}
+.notfound-ring-cycle{stroke:var(--orange)}
+.notfound-ring-week{stroke:var(--pink)}
+.notfound-ring-level{stroke:var(--teal)}
 .notfound-rings-caption{color:var(--faint);font-weight:800;letter-spacing:.22em;margin:6px 0 26px}
 .notfound-hero h1{font-size:clamp(42px,7.5vw,72px);line-height:1.02;margin:0 0 16px}
 .notfound-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}

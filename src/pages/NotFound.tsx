@@ -40,11 +40,11 @@ export function NotFound() {
           <span className="notfound-digit num">4</span>
           <svg className="notfound-rings" viewBox="0 0 120 120" role="presentation">
             <circle cx="60" cy="60" r="52" className="ring-track" />
-            <circle cx="60" cy="60" r="52" className="notfound-ring notfound-ring-cycle" />
+            <circle cx="60" cy="60" r="52" className="notfound-ring notfound-ring-cycle" style={{ strokeDasharray: "245 82" }} />
             <circle cx="60" cy="60" r="40" className="ring-track" />
-            <circle cx="60" cy="60" r="40" className="notfound-ring notfound-ring-week" />
+            <circle cx="60" cy="60" r="40" className="notfound-ring notfound-ring-week" style={{ strokeDasharray: "156 95" }} />
             <circle cx="60" cy="60" r="28" className="ring-track" />
-            <circle cx="60" cy="60" r="28" className="notfound-ring notfound-ring-level" />
+            <circle cx="60" cy="60" r="28" className="notfound-ring notfound-ring-level" style={{ strokeDasharray: "84 92" }} />
           </svg>
           <span className="notfound-digit num">4</span>
         </div>
