@@ -9,6 +9,23 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-28
+
+Hotfix sobre la v1.8.1, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **333 tests**.
+
+### Corregido
+
+- **Login de Google en el móvil**: el sitio estático llevaba la
+  cabecera COOP `same-origin`, que corta `window.opener` del popup
+  de Google en navegadores sin FedCM (Safari en iPhone): el usuario
+  elegía cuenta y el popup se quedaba varado en
+  `accounts.google.com/gsi/transform`, sin que la credencial
+  volviera a la página. Ahora es `same-origin-allow-popups`, que
+  mantiene el aislamiento y deja pasar el popup de login, con test
+  de regresión sobre `vercel.json`.
+
 ## [1.8.1] - 2026-12-28
 
 Hotfix sobre la v1.8.0, sin cambios incompatibles de API ni de

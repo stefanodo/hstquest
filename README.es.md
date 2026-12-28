@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.8.1** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.2** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -530,7 +530,9 @@ de regresión.
   con `nosniff`, marcos denegados, referrer recortado, permisos del
   navegador cerrados y CSP cerrada (Swagger con la suya para su
   CDN); el sitio estático lleva las suyas en `vercel.json`, abriendo
-  Google solo para el login. Límites por IP en memoria: 300
+  Google solo para el login. Su COOP es `same-origin-allow-popups`:
+  el `same-origin` a secas corta el popup de Google en navegadores
+  sin FedCM (Safari en iPhone) y la credencial nunca vuelve. Límites por IP en memoria: 300
   peticiones/minuto en la API y 20/minuto en el login, con `429` y
   `Retry-After` al superarlo.
 - **Copia de seguridad diaria automática**: un cron de Vercel
@@ -568,7 +570,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.8.1`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.2`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
