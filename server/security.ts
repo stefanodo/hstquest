@@ -32,7 +32,7 @@ export function securityHeaders(req: Request, res: Response, next: NextFunction)
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-  res.setHeader("Content-Security-Policy", req.path === "/docs" ? DOCS_CSP : API_CSP);
+  res.setHeader("Content-Security-Policy", req.path.endsWith("/docs") ? DOCS_CSP : API_CSP);
   next();
 }
 
