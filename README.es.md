@@ -928,7 +928,10 @@ orden de reglas.
 Al eliminar la cuenta se envía un justificante de baja que deja
 constancia de que, a petición del usuario, sus datos ya no constan en
 la base de datos, con una invitación animosa a regresar cuando desee
-y una medalla de participación dentro del correo como recuerdo.
+y una medalla de participación incrustada en el propio correo
+(adjunto inline CID, sin URL de imagen externa que se rompa)
+como recuerdo, bajo el logo de la app y enviado como
+**HST Quest Support** <support@hstquest.com>.
 
 ## Licencia
 

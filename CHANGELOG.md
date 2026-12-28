@@ -27,14 +27,24 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Medalla del justificante incrustada en el correo**: la imagen
+  de la medalla de participación salía rota en Mail porque el
+  correo la pedía por URL al Preview de develop, que está tras el
+  SSO de Vercel. Ahora el PNG se genera en el servidor y viaja
+  dentro del propio correo como adjunto inline (CID de Resend),
+  sin depender de ninguna URL ni de que producción sirva
+  `/api/medal`; esa ruta pública se conserva. Si la generación
+  fallara, el correo sale igual con la URL pública de respaldo.
+  El remitente se presenta como **HST Quest Support**
+  <support@hstquest.com> y la cabecera del correo lleva el logo
+  de la app, también incrustado.
+
 - **Justificante de baja diagnosticable**: si el proveedor de correo
   no está configurado en el despliegue que atiende el borrado (las
   variables creadas en Vercel no llegan a despliegues anteriores:
   hay que redeployar) o Resend rechaza el envío (p. ej. dominio sin
   verificar), el motivo queda ahora en los logs del servidor, sin
-  datos del usuario ni la clave; antes el fallo era silencioso. La
-  medalla del correo se pide al origen que envía, así en el Preview
-  de develop no depende de que producción sirva ya `/api/medal`.
+  datos del usuario ni la clave; antes el fallo era silencioso.
 
 - **Color del enlace de soporte según el modo**: el hipervínculo
   `support@hstquest.com` de Ajustes, la landing y la 404 ya no usa
