@@ -14,6 +14,26 @@ export class AuthStore {
   config: AuthConfig | null = null;
   user: User | null = null;
   loading = true;
+  /**
+   * Pista local de que este navegador ya tuvo sesión: la raíz la usa
+   * para no enseñar la landing un instante a quien sigue dentro.
+   * No es la sesión (esa vive en la cookie httpOnly), solo un aviso.
+   */
+  /** Acaba de salir o caducar: el guard vuelve a la landing, no al login. */
+  justLeft = false;
+  hadSession =
+    typeof window !== "undefined" &&
+    window.localStorage.getItem("hst-quest:has-session") === "1";
+
+  private rememberSession(has: boolean): void {
+    this.hadSession = has;
+    try {
+      if (has) window.localStorage.setItem("hst-quest:has-session", "1");
+      else window.localStorage.removeItem("hst-quest:has-session");
+    } catch {
+      /* localStorage no disponible: la pista es opcional. */
+    }
+  }
 
   constructor() {
     makeAutoObservable(this);
@@ -41,11 +61,14 @@ export class AuthStore {
       const { user } = await api.me();
       runInAction(() => {
         this.user = user;
+        this.justLeft = false;
+        this.rememberSession(!!user);
       });
     } catch (e) {
       if (!(e instanceof ApiClientError && e.status === 401)) throw e;
       runInAction(() => {
         this.user = null;
+        this.rememberSession(false);
       });
     } finally {
       runInAction(() => {
@@ -56,6 +79,8 @@ export class AuthStore {
 
   setUser(user: User | null): void {
     this.user = user;
+    if (user) this.justLeft = false;
+    this.rememberSession(!!user);
   }
 
   /** Foto del héroe subida/quitada: actualiza la URL versionada. */
@@ -67,6 +92,8 @@ export class AuthStore {
     const { user } = await api.loginDemo(name);
     runInAction(() => {
       this.user = user;
+      this.justLeft = false;
+      this.rememberSession(true);
     });
     return user;
   }
@@ -75,6 +102,8 @@ export class AuthStore {
     const { user } = await api.loginGoogle(credential);
     runInAction(() => {
       this.user = user;
+      this.justLeft = false;
+      this.rememberSession(true);
     });
     return user;
   }
@@ -85,6 +114,8 @@ export class AuthStore {
     } finally {
       runInAction(() => {
         this.user = null;
+        this.justLeft = true;
+        this.rememberSession(false);
       });
     }
   }
@@ -92,5 +123,7 @@ export class AuthStore {
   /** La sesión caducó en el servidor (401 al guardar): fuera en local. */
   expireSession(): void {
     this.user = null;
+    this.justLeft = true;
+    this.rememberSession(false);
   }
 }

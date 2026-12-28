@@ -1,6 +1,6 @@
 import { lazy } from "react";
-import { Navigate, type RouteObject } from "react-router";
-import { HomeGate } from "../pages/Landing";
+import { type RouteObject } from "react-router";
+import { FallbackGate, HomeGate } from "../pages/Landing";
 import { Login } from "../pages/Login";
 import { QuestLayout, RequireAuth } from "./QuestLayout";
 
@@ -13,7 +13,7 @@ import { QuestLayout, RequireAuth } from "./QuestLayout";
  *   /mision    Misión del día       │ protegidas: sin sesión → /login
  *   /heroe     Nivel y medallas     │
  *   /ajustes   Cuenta y ciclo       ┘
- *   *          redirige a /mapa (sin sesión, RequireAuth manda a /login)
+ *   *          a la raíz: sin sesión, la landing; con sesión, la misión
  *
  * Las páginas protegidas se cargan con React.lazy: Vite divide el
  * bundle por ruta y cada página llega solo cuando se visita.
@@ -42,5 +42,6 @@ export const routes: RouteObject[] = [
     ],
   },
   { path: "/", element: <HomeGate /> },
-  { path: "*", element: <Navigate to="/mapa" replace /> },
+  { path: "/index.html", element: <FallbackGate /> },
+  { path: "*", element: <FallbackGate /> },
 ];

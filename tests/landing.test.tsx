@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { MemoryRouter, useLocation, useRoutes } from "react-router";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import App from "../src/App.js";
 import { ToastProvider } from "../src/components/Toasts.js";
 import type { QuestState } from "../src/lib/types.js";
 import { routes } from "../src/routes/routes.js";
@@ -39,7 +41,7 @@ function LocationProbe() {
   return <output data-testid="ruta">{location.pathname}</output>;
 }
 
-function renderRoot(store: RootStore) {
+function renderRoot(store: RootStore, path = "/") {
   function TestApp() {
     const element = useRoutes(routes);
     return (
@@ -52,7 +54,7 @@ function renderRoot(store: RootStore) {
   return render(
     <StoresProvider store={store}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/"]}>
+        <MemoryRouter initialEntries={[path]}>
           <TestApp />
         </MemoryRouter>
       </ToastProvider>
@@ -154,5 +156,80 @@ describe("Landing pública en la raíz", () => {
     expect(styles).toContain("@keyframes landing-rise");
     expect(styles).toContain("@keyframes landing-float");
     expect(styles).not.toMatch(/\.landing[^{]*\{[^}]*cursor:\s*(none|url)/);
+  });
+});
+
+describe("Flujo exacto: landing, login tras el botón, salir a la landing", () => {
+  test("llegar a /login sin pulsar «Entrar a entrenar» devuelve a la landing", async () => {
+    const store = guestStore();
+    renderRoot(store, "/login");
+    await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/"));
+    expect(screen.getByText("Gratis para entrenar.")).toBeTruthy();
+    expect(screen.queryByText("Entra en tu cuenta")).toBeNull();
+    store.ui.dispose();
+  });
+
+  test("pulsar «Entrar a entrenar» lleva al login", async () => {
+    const store = guestStore();
+    renderRoot(store);
+    await userEvent.click(screen.getAllByRole("link", { name: "Entrar a entrenar" })[0]);
+    await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/login"));
+    expect(screen.getByText("Entra en tu cuenta")).toBeTruthy();
+    store.ui.dispose();
+  });
+
+  test("una ruta desconocida sin sesión cae en la landing, nunca en el login", async () => {
+    const store = guestStore();
+    renderRoot(store, "/lo-que-sea");
+    await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/"));
+    expect(screen.getByText("Gratis para entrenar.")).toBeTruthy();
+    store.ui.dispose();
+  });
+
+  test("App completa: la raíz sin sesión es la landing, no el login", async () => {
+    window.history.pushState({}, "", "/");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        String(url).includes("/api/auth/config")
+          ? new Response(JSON.stringify({ googleClientId: "x", demoEnabled: false }), {
+              status: 200,
+              headers: { "content-type": "application/json" },
+            })
+          : new Response(JSON.stringify({ error: "sin sesión" }), {
+              status: 401,
+              headers: { "content-type": "application/json" },
+            })
+      )
+    );
+    render(<App />);
+    expect(await screen.findByText("Gratis para entrenar.")).toBeTruthy();
+    expect(screen.queryByText("Entra en tu cuenta")).toBeNull();
+    expect(window.location.pathname).toBe("/");
+  });
+
+  test("App completa: con sesión se mantiene dentro y al salir vuelve a la landing", async () => {
+    window.history.pushState({}, "", "/ajustes");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const u = String(url);
+        const json = (body: unknown) =>
+          new Response(JSON.stringify(body), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        if (u.includes("/api/auth/config")) return json({ googleClientId: null, demoEnabled: true });
+        if (u.includes("/api/auth/me")) return json({ user });
+        if (u.includes("/api/auth/logout")) return json({ ok: true });
+        if (u.includes("/api/state")) return json({ state });
+        return json({});
+      })
+    );
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Salir" }));
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(await screen.findByText("Gratis para entrenar.")).toBeTruthy();
+    expect(screen.queryByText("Entra en tu cuenta")).toBeNull();
   });
 });

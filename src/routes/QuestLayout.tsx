@@ -177,6 +177,13 @@ export const RequireAuth = observer(function RequireAuth() {
     );
   }
   if (!auth.user) {
+    /*
+     * Al salir (o caducar) se vuelve a la landing, no al login: el
+     * guard reacciona antes que el Shell, así que la marca de salida
+     * manda aquí. Quien llega sin sesión a una ruta protegida sí va
+     * al login, con su destino guardado para volver tras entrar.
+     */
+    if (auth.justLeft) return <Navigate to="/" replace />;
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   return <Outlet />;
