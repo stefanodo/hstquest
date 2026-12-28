@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.6.1, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release de la cuenta en manos del usuario y el blindaje de producción:
+eliminar cuenta y datos desde Ajustes, página 404 propia, documentación
+de la API protegida, cabeceras de seguridad, límite de peticiones y copia
+de seguridad diaria automática. Suite web en **327 tests**.
+
 ### Añadido
 
 - **Cabeceras de seguridad y límite de peticiones**: cada respuesta
