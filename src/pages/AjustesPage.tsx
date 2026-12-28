@@ -55,7 +55,7 @@ export const AjustesPage = observer(function AjustesPage() {
   const onState = (s: typeof state, toastMsg?: string) => quest.apply(s, toastMsg);
 
   /* Al cerrar sesión, MobX puede repintar esta página con usuario nulo
-     antes de que el guard navegue a /login: no reventar en ese instante. */
+     antes de volver a la landing: no reventar en ese instante. */
   if (!user || !state) return null;
 
   const ajustesDraft: Draft =
@@ -95,7 +95,7 @@ export const AjustesPage = observer(function AjustesPage() {
                 className="btn"
                 onClick={async () => {
                   await onLogout();
-                  navigate("/login", { replace: true });
+                  navigate("/login", { replace: true, state: { entrar: true } });
                 }}
               >
                 Salir y entrar con Google

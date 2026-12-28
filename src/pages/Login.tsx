@@ -164,6 +164,15 @@ export const Login = observer(function Login() {
     );
   }
   if (auth.user) return <Navigate to="/mapa" replace />;
+  /*
+   * Flujo exacto: la primera página es la landing y el login va
+   * después de pulsar «Entrar a entrenar». Llegar a /login sin esa
+   * intención (historial del navegador, pestaña restaurada, enlace
+   * viejo) devuelve a la landing; solo entra quien pulsó el botón
+   * o quien venía de una ruta protegida con destino guardado.
+   */
+  const intent = location.state as { entrar?: boolean; from?: string } | null;
+  if (!intent?.entrar && !intent?.from) return <Navigate to="/" replace />;
 
   return (
     <div className="fade-in login-wrap">

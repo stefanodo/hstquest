@@ -17,15 +17,26 @@ correcciones, respectivamente.
   contra app y precios con Gratis destacado y Plus (5,99 €/mes o
   39,99 €/año) después, sin empujar—, botón «Entrar a entrenar», SEO y
   metadatos sociales. Con sesión, la raíz va directa a la misión sin
-  pasar por la landing. Suite web en **284 tests**.
+  pasar por la landing. Suite web en **289 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (284 tests) y los builds web y servidor en cada pull request
+  completa (289 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.
 - **README bilingüe**: `README.md` en inglés como principal y
   `README.es.md` en español, enlazados entre sí al principio de cada
   uno, con la misma versión, número de tests y cobertura en ambos.
+
+### Corregido
+
+- **Flujo de entrada exacto**: la primera página es la landing, el
+  login va después de pulsar «Entrar a entrenar», con sesión la
+  persona se mantiene en la app y al salir vuelve a la landing.
+  Llegar a `/login` sin pulsar el botón (historial o pestaña
+  restaurada) y las rutas desconocidas caen en la landing, nunca en
+  el login; cerrar sesión ya no aterriza en el login por el guard
+  de rutas protegidas. Cinco tests nuevos del flujo completo con la
+  App entera.
 
 ## [1.2.0] - 2026-12-28
 

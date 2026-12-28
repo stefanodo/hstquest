@@ -102,7 +102,7 @@ export function Landing() {
           <a href="#como">Cómo funciona</a>
           <a href="#planes">Gratis y Plus</a>
         </nav>
-        <Link className="landing-nav-cta" to="/login">
+        <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
           Entrar
         </Link>
       </header>
@@ -125,7 +125,7 @@ export function Landing() {
             y sin letra pequeña.
           </p>
           <div className="landing-actions">
-            <Link className="btn landing-cta" to="/login">
+            <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
               Entrar a entrenar
             </Link>
             <a className="btn ghost landing-cta-ghost" href="#como">
@@ -194,7 +194,7 @@ export function Landing() {
               <li>Misiones, XP, niveles y las doce medallas</li>
               <li>Apple Health en iPhone y la misma cuenta en web</li>
             </ul>
-            <Link className="btn landing-cta" to="/login">
+            <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
               Entrar a entrenar
             </Link>
           </article>
@@ -220,26 +220,32 @@ export function Landing() {
 
       <section className="landing-final">
         <h2>Tu próximo ciclo empieza sin libreta.</h2>
-        <Link className="btn landing-cta" to="/login">
+        <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
           Entrar a entrenar
         </Link>
       </section>
 
       <footer className="landing-footer">
         <span>HST Quest · Método HST de Bryan Haycock</span>
-        <Link to="/login">Entrar a la app</Link>
+        <Link to="/login" state={{ entrar: true }}>Entrar a la app</Link>
       </footer>
     </main>
   );
 }
 
 /**
- * Puerta de la raíz: con sesión, directo a la misión sin pasar por
- * la landing; sin sesión, la landing es la primera vista.
+ * Puerta de la raíz, flujo exacto: la primera página es la landing;
+ * el login va después de pulsar «Entrar a entrenar»; con sesión la
+ * persona se mantiene en la app (directo a su misión) y al salir
+ * vuelve a la landing. Sin sesión la landing se pinta al instante,
+ * sin esperar a la configuración: es la primera vista. Solo quien
+ * ya tenía sesión en este navegador (pista local) ve la carga un
+ * instante, para no enseñarle la landing antes de su misión.
  */
 export const HomeGate = observer(function HomeGate() {
   const { auth } = useStores();
-  if (auth.loading || !auth.config) {
+  if (auth.user) return <Navigate to="/mision" replace />;
+  if (auth.loading && auth.hadSession) {
     return (
       <div className="fade-in login-wrap" style={{ textAlign: "center" }}>
         <p className="eyebrow">HST Quest</p>
@@ -247,6 +253,13 @@ export const HomeGate = observer(function HomeGate() {
       </div>
     );
   }
-  if (auth.user) return <Navigate to="/mision" replace />;
   return <Landing />;
 });
+
+/**
+ * Ruta desconocida (o /index.html): nunca al login. Sin sesión, a la
+ * landing; con sesión, la raíz ya manda a la misión.
+ */
+export function FallbackGate() {
+  return <Navigate to="/" replace />;
+}
