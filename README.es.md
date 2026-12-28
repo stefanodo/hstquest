@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.3.0** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.4.0** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -426,7 +426,7 @@ completa y los builds web y servidor en cada pull request hacia `main` y
 `develop` y en cada push a `develop`.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**93,81 % de líneas y 95,59 % de funciones** en el conjunto medido; la lógica
+**93,83 % de líneas y 95,60 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
 stores MobX al 99,30 % / 97,14 % y los hooks al 100 % / 100 %.
@@ -490,7 +490,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.3.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.4.0`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -511,7 +511,13 @@ entrada exacto —landing primero, login solo tras «Entrar a entrenar», con
 sesión dentro de la app y al salir de vuelta a la landing—, más la CI de
 GitHub Actions con el check obligatorio **Tests and builds** y el README
 bilingüe. Funcionalidad nueva compatible sin cambios incompatibles de
-API, y por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+API, y por eso sube la versión menor. La **v1.4.0** (28 de diciembre
+de 2026) es el release del dominio propio: hstquest.com como casa
+canónica, SEO (robots, sitemap y página estática del método HST) y
+tarjeta social Open Graph grande para que al compartir el enlace se
+vea «HST sin la libreta» sin rastro del alias de Vercel.
+Funcionalidad nueva compatible sin cambios incompatibles de API, y
+por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución

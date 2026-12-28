@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.3.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del dominio propio: `hstquest.com` como casa canónica, SEO
+completo y tarjeta social grande al compartir el enlace, sin rastro de
+`vercel.app`. Suite web en **297 tests**, cobertura medida
+**93,83 % de líneas y 95,60 % de funciones**.
+
 ### Añadido
 
 - **Tarjeta social al compartir `hstquest.com`**: imagen Open Graph
