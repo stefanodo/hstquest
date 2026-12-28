@@ -86,7 +86,7 @@ struct AjustesView: View {
     private var accountCard: some View {
         GlassCard {
             HStack(spacing: 14) {
-                AvatarView(user: app.user, url: app.avatarURL, size: 56)
+                AvatarView(user: app.user, url: app.avatarURL, size: 56, showsPlusBadge: HSTLogic.isPlusMember(mode: app.freemiumMode))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.user?.name ?? "Sin sesión")
                         .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)

@@ -238,6 +238,8 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 
 /* Foto del héroe */
 .avatar-img{border-radius:50%;object-fit:cover;border:1px solid var(--stroke);display:block}
+.avatar-wrap{position:relative;display:inline-flex;flex:0 0 auto}
+.plus-badge{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);z-index:2;padding:2px 8px;border-radius:999px;background:var(--grad);color:#231300;font-weight:900;letter-spacing:.14em;line-height:1.5;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 6px 16px rgba(255,122,0,.45),inset 0 1px 0 rgba(255,255,255,.65);pointer-events:none;white-space:nowrap}
 .hero-avatar{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 18px;text-align:center}
 .hero-avatar-frame{position:relative;width:104px;height:104px}
 .hero-avatar-frame .avatar-img,.hero-avatar-frame .avatar-fallback{box-shadow:var(--shadow);border:2px solid rgba(255,176,32,.55)}

@@ -13,6 +13,7 @@ import {
   PLUS_TRIAL_DAYS,
   PLUS_YEARLY_EUR,
   hasPlusHistory,
+  isPlusMember,
   plusAccess,
 } from "../src/lib/freemium";
 
@@ -56,6 +57,10 @@ test("simulación apagada es la app de hoy; encendida corta y Plus desbloquea", 
   assert.equal(plusAccess("free", false), "unlocked");
   assert.equal(plusAccess("plus", true), "unlocked");
   assert.equal(plusAccess("plus", false), "unlocked");
+  // Distintivo Plus junto a la foto: solo quien es Plus lo lleva.
+  assert.equal(isPlusMember("plus"), true);
+  assert.equal(isPlusMember("free"), false);
+  assert.equal(isPlusMember("off"), false);
 });
 
 test("web: interruptor en Ajustes apagado por defecto y paywall en Héroe", () => {
@@ -67,6 +72,11 @@ test("web: interruptor en Ajustes apagado por defecto y paywall en Héroe", () =
   assert.match(paywall, /Tu historia/);
   assert.match(read("src/pages/AjustesPage.tsx"), /<PlusSettingsCard \/>/);
   assert.match(read("src/pages/HeroePage.tsx"), /<PlusHistorySection \/>/);
+  // Distintivo en la foto compartida: Ajustes, Mapa y Héroe lo heredan.
+  const avatar = read("src/components/HeroAvatar.tsx");
+  assert.match(avatar, /isPlusMember\(ui\.freemiumMode\)/);
+  assert.match(avatar, /className="plus-badge"/);
+  assert.match(read("src/styles.css"), /\.plus-badge\{/);
 });
 
 test("iOS espejo: misma lógica, UserDefaults apagado por defecto y mismas pantallas", () => {
@@ -85,4 +95,15 @@ test("iOS espejo: misma lógica, UserDefaults apagado por defecto y mismas panta
   assert.match(read("ios/HSTQuest/Views/HeroeView.swift"), /PlusHistorySection\(\)/);
   const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
   assert.match(swiftTests, /freemiumSimuladoCortaTrasElPrimerCiclo/);
+  // Distintivo iOS espejo: AvatarView lo pinta y las tres pantallas
+  // con foto lo activan solo en modo Plus.
+  assert.match(logic, /func isPlusMember/);
+  assert.match(read("ios/HSTQuest/Views/Glass.swift"), /showsPlusBadge/);
+  for (const view of ["AjustesView", "MapaView", "HeroeView"]) {
+    assert.match(
+      read(`ios/HSTQuest/Views/${view}.swift`),
+      /showsPlusBadge: HSTLogic\.isPlusMember\(mode: app\.freemiumMode\)/
+    );
+  }
+  assert.match(swiftTests, /isPlusMember\(mode: "plus"\)/);
 });

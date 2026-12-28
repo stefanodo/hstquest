@@ -95,6 +95,9 @@ struct AvatarView: View {
     var user: User?
     var url: URL?
     var size: CGFloat = 56
+    /// Distintivo dorado «PLUS» sobre el borde inferior de la foto,
+    /// solo si el usuario es Plus (simulación activa en modo Plus).
+    var showsPlusBadge = false
 
     var body: some View {
         Group {
@@ -110,6 +113,24 @@ struct AvatarView: View {
         .clipShape(.circle)
         .overlay(Circle().strokeBorder(Color.hstPrimary(0.35), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+        .overlay(alignment: .bottom) {
+            if showsPlusBadge {
+                Text("PLUS")
+                    .font(.system(size: size >= 80 ? 11 : 9, weight: .black))
+                    .tracking(1.4)
+                    .foregroundStyle(Color(red: 0.14, green: 0.07, blue: 0.0))
+                    .padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(
+                        LinearGradient(colors: [.yellow, .orange],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: .capsule
+                    )
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.75), lineWidth: 1.5))
+                    .shadow(color: .orange.opacity(0.45), radius: 6, y: 3)
+                    .offset(y: 7)
+                    .accessibilityLabel("HST Quest Plus activo")
+            }
+        }
         .accessibilityLabel("Foto de perfil de \(user?.name ?? "héroe")")
     }
 

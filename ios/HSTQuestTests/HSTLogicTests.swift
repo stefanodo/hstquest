@@ -299,5 +299,9 @@ struct FreemiumLogicTests {
         #expect(HSTLogic.plusMonthlyEur == 5.99)
         #expect(HSTLogic.plusYearlyEur == 39.99)
         #expect(HSTLogic.plusTrialDays == 14)
+        // Distintivo Plus: solo en modo Plus, nunca gratuito ni apagado.
+        #expect(HSTLogic.isPlusMember(mode: "plus"))
+        #expect(!HSTLogic.isPlusMember(mode: "free"))
+        #expect(!HSTLogic.isPlusMember(mode: "off"))
     }
 }

@@ -21,10 +21,13 @@ correcciones, respectivamente.
   en Ajustes, apagada por defecto (apagada, web e iOS se comportan
   como hoy), paywall «Tu historia» en Héroe y botón «Simular Plus»
   que desbloquea sin pagar, misma lógica pura en web
-  (`src/lib/freemium.ts`) e iOS (`HSTLogic`). Suite web en
-  **283 tests**.
+  (`src/lib/freemium.ts`) e iOS (`HSTLogic`). Con Plus activo, la foto
+  de perfil lleva el distintivo dorado «PLUS» en Ajustes, Mapa y
+  Héroe, en web e iOS; el usuario gratuito no lleva distintivo.
+  Suite web en
+  **284 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (283 tests) y los builds web y servidor en cada pull request
+  completa (284 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.

@@ -79,6 +79,16 @@ export function hasPlusHistory(input: {
   );
 }
 
+/**
+ * Distintivo Plus junto a la foto de perfil: solo quien es Plus lo
+ * lleva. En simulación, el modo "plus"; el usuario gratuito ("free")
+ * y la simulación apagada ("off") no llevan distintivo. Cuando el
+ * cobro sea real, esta función leerá el derecho comprado.
+ */
+export function isPlusMember(mode: FreemiumMode): boolean {
+  return mode === "plus";
+}
+
 export type PlusAccess = "hidden" | "locked" | "unlocked";
 
 /**

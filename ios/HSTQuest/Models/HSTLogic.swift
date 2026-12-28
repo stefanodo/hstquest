@@ -326,6 +326,13 @@ enum HSTLogic {
         return totalSessions > 0 && completed >= totalSessions && phase == "regen"
     }
 
+    /// Distintivo Plus junto a la foto de perfil: solo quien es
+    /// Plus lo lleva (en simulación, el modo "plus"); el usuario
+    /// gratuito y la simulación apagada no llevan distintivo.
+    static func isPlusMember(mode: String) -> Bool {
+        mode == "plus"
+    }
+
     /// Qué se ve de Plus según el modo local de simulación:
     /// "off" nada (como hoy), "plus" desbloqueado, "free" el corte
     /// solo si ya hay historia; sin historia, adelanto desbloqueado.
