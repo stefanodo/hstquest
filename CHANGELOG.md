@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Añadido
 
 - **Verificación de Google Search Console**: la etiqueta meta
