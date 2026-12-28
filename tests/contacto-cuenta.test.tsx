@@ -332,8 +332,24 @@ describe("Confirmación por correo tras el borrado", () => {
       await sender.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "en" })
     ).toBe("sent");
     expect(calls[0].url).toBe("https://api.resend.com/emails");
-    expect(calls[0].body).toContain("Your HST Quest account has been deleted");
+    expect(calls[0].body).toContain("Proof of closure");
+    expect(calls[0].body).toContain("none of your data remains in our live systems");
+    expect(calls[0].body).toContain("the door stays wide open");
+    expect(calls[0].body).toContain("https://hstquest.com/api/medal");
+    expect(calls[0].body).toContain("Participation medal");
     expect(calls[0].body).toContain("a@b.es");
+    // El justificante en español dice lo mismo y invita a volver.
+    expect(
+      await sender.sendDeletionConfirmation({ to: "a@b.es", name: "Ana", language: "es" })
+    ).toBe("sent");
+    expect(calls[1].body).toContain("Justificante de baja");
+    expect(calls[1].body).toContain("ya no consta ningún dato tuyo");
+    expect(calls[1].body).toContain("la puerta queda abierta de par en par");
+    expect(calls[1].body).toContain("Medalla de participación");
+    // La medalla es SVG de formas, sin texto que el servidor no pueda pintar.
+    const { participationMedalSvg } = await import("../server/medal-card.ts");
+    expect(participationMedalSvg()).toContain("<svg");
+    expect(participationMedalSvg()).not.toContain("<text");
   });
 
   test("el endpoint confirma por correo tras borrar y lo reporta", async () => {

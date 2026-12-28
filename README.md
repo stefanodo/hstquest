@@ -884,6 +884,10 @@ Questions or problems: [support@hstquest.com](mailto:support@hstquest.com).
 The same address is linked from the landing footer, the HST method pages,
 the 404 page and Settings on web and iOS, in a link colour that adapts to
 light and dark mode instead of the browser default.
+Deleting an account emails a proof of closure stating that, at the
+user's request, their data is no longer in the database, with a warm
+invitation to return whenever they wish, with a participation medal
+inside the email as a keepsake.
 
 ## Licence
 

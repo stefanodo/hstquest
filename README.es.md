@@ -919,6 +919,10 @@ Dudas o problemas: [support@hstquest.com](mailto:support@hstquest.com).
 La misma dirección se enlaza desde el pie de la landing, las páginas del
 método HST, la página 404 y Ajustes en web e iOS, con un color de enlace
 que se adapta al modo claro y oscuro en vez del del navegador.
+Al eliminar la cuenta se envía un justificante de baja que deja
+constancia de que, a petición del usuario, sus datos ya no constan en
+la base de datos, con una invitación animosa a regresar cuando desee
+y una medalla de participación dentro del correo como recuerdo.
 
 ## Licencia
 
