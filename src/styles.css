@@ -234,6 +234,17 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .radix-slider-thumb{display:block;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--stroke);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
 .radix-sheet{position:fixed;left:0;right:0;margin-inline:auto;bottom:0;z-index:61;outline:none}
 .radix-celebrate{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:71;width:min(420px,calc(100% - 40px));text-align:center;padding:34px 24px;outline:none;overflow:hidden}
+/* Diálogo de borrado de cuenta: centrado en altura, no hoja
+   inferior, para que el teclado del móvil no lo tape al escribir
+   BORRAR CUENTA. El centrado va con `translate` (propiedad
+   separada) y la animación usa `transform`, así la entrada no
+   sobrescribe el centrado. */
+.delete-account-dialog{position:fixed;left:0;right:0;top:50%;translate:0 -50%;margin-inline:auto;z-index:61;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border-radius:30px;padding:22px 20px 24px;outline:none;will-change:transform,opacity;backface-visibility:hidden}
+.delete-account-dialog[data-state="open"]{animation:delete-dialog-in .32s cubic-bezier(.22,1,.36,1) both}
+.delete-account-dialog[data-state="closed"]{animation:delete-dialog-out .22s cubic-bezier(.32,0,.67,0) both}
+@keyframes delete-dialog-in{from{transform:translate3d(0,16px,0) scale(.98);opacity:0}to{transform:translate3d(0,0,0) scale(1);opacity:1}}
+@keyframes delete-dialog-out{from{transform:translate3d(0,0,0) scale(1);opacity:1}to{transform:translate3d(0,10px,0) scale(.99);opacity:0}}
+@media (prefers-reduced-motion:reduce){.delete-account-dialog{animation:none}}
 .toast[data-state="closed"]{opacity:0;transition:opacity .25s}
 
 /* Foto del héroe */
