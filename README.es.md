@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 333 tests con umbrales de
+Docker, despliegue continuo y una suite de 340 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -189,7 +189,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 333 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 340 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -425,6 +425,20 @@ cambian en cada push y no se autorizan; para probar el login en Preview
 se usa el alias de rama. El Client ID se define como `GOOGLE_CLIENT_ID`
 en el entorno del servidor, nunca en el código.
 
+En iOS el botón va en **modo redirect**, no popup: por ITP el popup de
+Google se queda varado en `accounts.google.com/gsi/transform` y la
+credencial nunca vuelve a la página, ni con el COOP correcto. Google
+hace POST a `/api/auth/google/redirect` (con `g_csrf_token` de doble
+envío, validado en servidor), se crea la sesión y se redirige a
+`/mapa`. Para que Google lo acepte, esas URI deben estar registradas
+tal cual como **URI de redirección autorizadas** del mismo cliente web:
+`https://hstquest.com/api/auth/google/redirect`,
+`https://hst-quest-git-develop-stefano-dos-projects.vercel.app/api/auth/google/redirect`
+y `http://localhost:5173/api/auth/google/redirect`. En el resto de
+navegadores se mantiene el popup, con FedCM en Chrome de escritorio
+(la `Permissions-Policy` delega `identity-credentials-get` a Google y
+la CSP abre `form-action` a `accounts.google.com` para el redirect).
+
 ## Desarrollo local
 
 Requisitos: Node ≥ 20.
@@ -471,7 +485,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (333 tests) |
+| `npm test` | Suite completa de Vitest (340 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -480,7 +494,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 333 tests
+npm test           # 340 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -493,7 +507,7 @@ completa y los builds web y servidor en cada pull request hacia `main` y
 `develop` y en cada push a `develop`.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**93,05 % de líneas y 94,24 % de funciones** en el conjunto medido
+**92,89 % de líneas y 94,29 % de funciones** en el conjunto medido
 (medido en la v1.8.2); la lógica pura del método (`src/lib/hst.ts`) y la
 de fotos de progreso (`src/lib/progress-photos.ts`) están al **100 % de
 líneas y funciones**, las stores MobX al 99,32 % / 97,22 % y los hooks
@@ -675,7 +689,7 @@ server/               Backend Express + TypeScript
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
-tests/                333 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                340 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)

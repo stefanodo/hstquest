@@ -132,6 +132,57 @@ describe("Botón de Google en /login", () => {
   });
 });
 
+describe("Botón de Google en iOS: modo redirect, sin popup", () => {
+  const IPHONE_UA =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+
+  test("en iPhone inicializa redirect a /api/auth/google/redirect y sin callback", async () => {
+    const original = Object.getOwnPropertyDescriptor(window.navigator, "userAgent");
+    Object.defineProperty(window.navigator, "userAgent", {
+      value: IPHONE_UA,
+      configurable: true,
+    });
+    try {
+      const g = googleMock();
+      (window as { google?: unknown }).google = g.api;
+      const store = new RootStore();
+      store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+      store.auth.loading = false;
+      renderLogin(store);
+      await waitFor(() => expect(g.initialize).toHaveBeenCalledTimes(1));
+      const cfg = g.initialize.mock.calls[0][0] as Record<string, unknown>;
+      expect(cfg.ux_mode).toBe("redirect");
+      expect(cfg.login_uri).toBe(
+        `${window.location.origin}/api/auth/google/redirect`
+      );
+      // Con callback, Google puede darle prioridad sobre login_uri.
+      expect(cfg.callback).toBeUndefined();
+      store.ui.dispose();
+    } finally {
+      if (original) Object.defineProperty(window.navigator, "userAgent", original);
+    }
+  });
+
+  test("la vuelta con ?error=google se queda en /login y lo dice", async () => {
+    const store = new RootStore();
+    store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+    store.auth.loading = false;
+    render(
+      <StoresProvider store={store}>
+        <ToastProvider>
+          <MemoryRouter initialEntries={["/login?error=google"]}>
+            <Login />
+          </MemoryRouter>
+        </ToastProvider>
+      </StoresProvider>
+    );
+    expect(
+      await screen.findByText(/Google no pudo completar el acceso/)
+    ).toBeTruthy();
+    store.ui.dispose();
+  });
+});
+
 const questState: QuestState = {
   profile: { name: "Stefano", variant: "full", negatives: false, decond: 12, cycle: 1 },
   exercises: [{ id: "sq", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90 }],
