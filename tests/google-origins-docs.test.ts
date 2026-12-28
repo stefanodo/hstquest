@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
-const readme = read("README.md");
+const readme = read("README.es.md");
 const contributing = read("CONTRIBUTING.md");
 const changelog = read("CHANGELOG.md");
 
