@@ -304,4 +304,16 @@ struct FreemiumLogicTests {
         #expect(!HSTLogic.isPlusMember(mode: "free"))
         #expect(!HSTLogic.isPlusMember(mode: "off"))
     }
+
+    @Test func extrasPlusSoloConPlusActivo() {
+        // Temas y marcos: con Plus lo elegido; sin Plus, lo de siempre.
+        #expect(HSTLogic.effectivePlusTheme(mode: "plus", theme: "oceano") == "oceano")
+        #expect(HSTLogic.effectivePlusTheme(mode: "free", theme: "oceano") == "amanecer")
+        #expect(HSTLogic.effectivePlusTheme(mode: "off", theme: "dorado") == "amanecer")
+        #expect(HSTLogic.effectiveMedalFrame(mode: "plus", frame: "neon") == "neon")
+        #expect(HSTLogic.effectiveMedalFrame(mode: "free", frame: "dorado") == "clasico")
+        #expect(HSTLogic.normalizeReminderTime("07:05") == "07:05")
+        #expect(HSTLogic.normalizeReminderTime("25:99") == "18:00")
+        #expect(HSTLogic.normalizeReminderTime(nil) == "18:00")
+    }
 }

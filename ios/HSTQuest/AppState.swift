@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UserNotifications
 
 /// Estado de la app: sesión, aventura y fotos, contra la API de Vercel.
 /// Espejo de las stores MobX de la web (AuthStore + QuestStore +
@@ -54,6 +55,40 @@ final class AppState {
 
     private static let freemiumDefaultsKey = "hst-quest:freemium-simulation"
 
+    /// Extras Plus locales: tema cosmético, marco de medalla y
+    /// recordatorios inteligentes. Solo se aplican con Plus activo;
+    /// sin Plus la app es la de siempre. Viven solo en este iPhone.
+    var plusTheme: String {
+        didSet { UserDefaults.standard.set(plusTheme, forKey: Self.plusThemeDefaultsKey) }
+    }
+    var medalFrame: String {
+        didSet { UserDefaults.standard.set(medalFrame, forKey: Self.medalFrameDefaultsKey) }
+    }
+    var reminderSession: Bool {
+        didSet {
+            UserDefaults.standard.set(reminderSession, forKey: Self.reminderSessionDefaultsKey)
+            reschedulePlusReminders()
+        }
+    }
+    var reminderTime: String {
+        didSet {
+            UserDefaults.standard.set(reminderTime, forKey: Self.reminderTimeDefaultsKey)
+            reschedulePlusReminders()
+        }
+    }
+    var reminderRegen: Bool {
+        didSet {
+            UserDefaults.standard.set(reminderRegen, forKey: Self.reminderRegenDefaultsKey)
+            reschedulePlusReminders()
+        }
+    }
+
+    private static let plusThemeDefaultsKey = "hst-quest:plus-theme"
+    private static let medalFrameDefaultsKey = "hst-quest:plus-medal-frame"
+    private static let reminderSessionDefaultsKey = "hst-quest:plus-reminder-session"
+    private static let reminderTimeDefaultsKey = "hst-quest:plus-reminder-time"
+    private static let reminderRegenDefaultsKey = "hst-quest:plus-reminder-regen"
+
     init() {
         let stored = UserDefaults.standard.string(forKey: Self.themeDefaultsKey)
         themeOverride = ["auto", "light", "dark"].contains(stored ?? "")
@@ -61,6 +96,91 @@ final class AppState {
         let storedMode = UserDefaults.standard.string(forKey: Self.freemiumDefaultsKey)
         freemiumMode = ["off", "free", "plus"].contains(storedMode ?? "")
             ? (storedMode ?? "off") : "off"
+        let defaults = UserDefaults.standard
+        plusTheme = HSTLogic.plusThemes.contains {
+            $0.id == defaults.string(forKey: Self.plusThemeDefaultsKey)
+        } ? defaults.string(forKey: Self.plusThemeDefaultsKey)! : "amanecer"
+        medalFrame = HSTLogic.plusMedalFrames.contains {
+            $0.id == defaults.string(forKey: Self.medalFrameDefaultsKey)
+        } ? defaults.string(forKey: Self.medalFrameDefaultsKey)! : "clasico"
+        reminderSession = defaults.bool(forKey: Self.reminderSessionDefaultsKey)
+        reminderTime = HSTLogic.normalizeReminderTime(
+            defaults.string(forKey: Self.reminderTimeDefaultsKey))
+        reminderRegen = defaults.bool(forKey: Self.reminderRegenDefaultsKey)
+    }
+
+    /// Tema y marco que se pintan de verdad (sin Plus, los de siempre).
+    var effectivePlusTheme: String {
+        HSTLogic.effectivePlusTheme(mode: freemiumMode, theme: plusTheme)
+    }
+    var effectiveMedalFrame: String {
+        HSTLogic.effectiveMedalFrame(mode: freemiumMode, frame: medalFrame)
+    }
+
+    /// Recordatorios inteligentes Plus como notificaciones locales
+    /// del sistema: sesión pendiente cada día a tu hora y fin de la
+    /// regeneración el día que termina. Sin Plus o con el aviso
+    /// apagado, se retiran. El permiso se pide solo al activar un
+    /// aviso en Ajustes, nunca al abrir la app.
+    func reschedulePlusReminders(requestPermission: Bool = false) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(
+            withIdentifiers: ["hst-quest-plus-session", "hst-quest-plus-regen"])
+        guard HSTLogic.isPlusMember(mode: freemiumMode),
+              reminderSession || reminderRegen else { return }
+        if requestPermission {
+            center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
+                if granted {
+                    Task { @MainActor in self?.schedulePlusReminders() }
+                }
+            }
+        } else {
+            center.getNotificationSettings { [weak self] settings in
+                if settings.authorizationStatus == .authorized {
+                    Task { @MainActor in self?.schedulePlusReminders() }
+                }
+            }
+        }
+    }
+
+    private func schedulePlusReminders() {
+        guard HSTLogic.isPlusMember(mode: freemiumMode) else { return }
+        let center = UNUserNotificationCenter.current()
+        let parts = HSTLogic.normalizeReminderTime(reminderTime)
+            .split(separator: ":").compactMap { Int($0) }
+        var time = DateComponents()
+        time.hour = parts.first ?? 18
+        time.minute = parts.count > 1 ? parts[1] : 0
+        if reminderSession, quest?.phase == "training" {
+            let content = UNMutableNotificationContent()
+            content.title = "Tu sesión de hoy te espera"
+            content.body = "Tienes una sesión HST pendiente. Entra en Misión y a por ella."
+            content.sound = .default
+            center.add(UNNotificationRequest(
+                identifier: "hst-quest-plus-session", content: content,
+                trigger: UNCalendarNotificationTrigger(
+                    dateMatching: time, repeats: true)))
+        }
+        if reminderRegen, let quest, quest.phase == "regen",
+           let start = quest.regenStart.flatMap({ HSTLogic.parseDate($0) }) {
+            let total = HSTLogic.regenStatus(
+                regenStart: quest.regenStart,
+                decond: quest.profile.decond)?.total ?? quest.profile.decond
+            let end = start.addingTimeInterval(Double(total) * 86_400)
+            var when = Calendar.current.dateComponents(
+                [.year, .month, .day], from: end)
+            when.hour = time.hour
+            when.minute = time.minute
+            guard let fire = Calendar.current.date(from: when), fire > Date() else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Regeneración terminada"
+            content.body = "Hoy termina tu regeneración: el ciclo siguiente te espera en HST Quest."
+            content.sound = .default
+            center.add(UNNotificationRequest(
+                identifier: "hst-quest-plus-regen", content: content,
+                trigger: UNCalendarNotificationTrigger(
+                    dateMatching: when, repeats: false)))
+        }
     }
 
     var effectiveTheme: String { themeOverride ?? quest?.theme ?? "auto" }
@@ -166,6 +286,7 @@ final class AppState {
             applyLocalThemeToQuest()
             photos = (await photosTask) ?? []
             backfillMedals()
+            reschedulePlusReminders()
             // Sin pedir permiso: solo lee si ya estaba conectado.
             await health.refreshLatestWeight()
         } catch {

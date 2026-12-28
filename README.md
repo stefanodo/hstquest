@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 284 tests with coverage thresholds —
+continuous deployment and a suite of 288 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -134,7 +134,14 @@ sessions:
   "Tu historia" paywall in Hero can be tested, with a "Simular Plus"
   button that unlocks without paying, on web and iOS. While Plus is
   active, the profile photo carries a gold "PLUS" badge in Settings,
-  Map and Hero; free users carry no badge.
+  Map and Hero; free users carry no badge. Plus also unlocks, in the
+  simulation, exclusive cosmetic themes (Amanecer, Océano, Violeta,
+  Dorado) and medal frames (classic, gold, neon) chosen in Settings —
+  cosmetics only, they revert without Plus —, a cycle report PDF with
+  your real data generated on the client to share from Hero, and smart
+  reminders configurable in Settings: pending session at your chosen
+  time and end of regeneration (browser notification or in-app notice
+  on web; local system notifications on iOS).
 - **Own Liquid Glass design**: translucent surfaces with blur, specular
   highlights, ambient background, floating navigation, boxes aligned to a
   single margin and light and dark modes.
@@ -152,7 +159,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 284 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 288 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ## Architecture
@@ -396,7 +403,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (284 tests) |
+| `npm test` | Full Vitest suite (288 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -405,7 +412,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 284 tests
+npm test           # 288 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -548,7 +555,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                284 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                288 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

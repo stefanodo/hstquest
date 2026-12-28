@@ -3,6 +3,7 @@ import { observer } from "mobx-react-lite";
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { NavigationMenu } from "../components/NavigationMenu";
+import { PlusReminderWatcher } from "../components/PlusPaywall";
 // Lazy: el botón de foto de progreso solo se descarga al celebrar
 // una sesión, al abrir el detalle de una sesión completada en el Mapa
 // (o al visitar Héroe, que comparte el chunk).
@@ -66,6 +67,7 @@ export const QuestLayout = observer(function QuestLayout() {
         </Suspense>
       </div>
       <NavigationMenu />
+      <PlusReminderWatcher />
       <Dialog.Root open={!!sheetSession} onOpenChange={(open) => !open && ui.closeSheet()}>
         <Dialog.Portal>
           <Dialog.Overlay className="sheet-back" />

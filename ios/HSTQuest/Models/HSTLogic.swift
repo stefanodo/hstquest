@@ -341,4 +341,79 @@ enum HSTLogic {
         if mode == "plus" { return "unlocked" }
         return history ? "locked" : "unlocked"
     }
+
+    // MARK: - Extras Plus: temas, marcos, recordatorios e informe
+
+    /// Temas cosméticos Plus; «amanecer» es el aspecto de siempre.
+    static let plusThemes: [(id: String, name: String)] = [
+        ("amanecer", "Amanecer"), ("oceano", "Océano"),
+        ("violeta", "Violeta"), ("dorado", "Dorado"),
+    ]
+    /// Marcos de medalla Plus; «clasico» es el de siempre.
+    static let plusMedalFrames: [(id: String, name: String)] = [
+        ("clasico", "Clásico"), ("dorado", "Dorado"), ("neon", "Neón"),
+    ]
+
+    /// Tema que se pinta de verdad: sin Plus, el de siempre.
+    static func effectivePlusTheme(mode: String, theme: String) -> String {
+        isPlusMember(mode: mode) && plusThemes.contains { $0.id == theme }
+            ? theme : "amanecer"
+    }
+
+    /// Marco que se pinta de verdad: sin Plus, el clásico.
+    static func effectiveMedalFrame(mode: String, frame: String) -> String {
+        isPlusMember(mode: mode) && plusMedalFrames.contains { $0.id == frame }
+            ? frame : "clasico"
+    }
+
+    /// Normaliza una hora "HH:MM" guardada; si no vale, 18:00.
+    static func normalizeReminderTime(_ raw: String?) -> String {
+        guard let raw else { return "18:00" }
+        let parts = raw.split(separator: ":")
+        guard parts.count == 2, let hh = Int(parts[0]), let mm = Int(parts[1]),
+              (0...23).contains(hh), (0...59).contains(mm) else { return "18:00" }
+        return String(format: "%02d:%02d", hh, mm)
+    }
+
+    /// Líneas del informe de ciclo en PDF, con los datos reales.
+    /// Misma fuente que la web (`cycleReportLines`).
+    static func cycleReportLines(
+        quest: QuestState, completed: Int, totalSessions: Int,
+        level: Int, streakWeeks: Int, medals: [Medal],
+        photoCount: Int, generatedAt: Date = Date()
+    ) -> [String] {
+        let day = DateFormatter()
+        day.locale = Locale(identifier: "es_ES")
+        day.dateFormat = "d 'de' MMMM 'de' yyyy"
+        var lines = [
+            "HST QUEST — Informe de ciclo",
+            "\(quest.profile.name) · Ciclo \(quest.profile.cycle) · \(day.string(from: generatedAt))",
+            "",
+            "Variante: \(quest.profile.variant == "short" ? "Corto 10/5" : "Completo 15/10/5")"
+                + (quest.profile.negatives ? " + negativas excéntricas" : ""),
+            "Sesiones completadas: \(completed) de \(totalSessions)",
+            "Fase actual: \(quest.phase == "regen" ? "regeneración" : "entrenamiento")",
+            "Nivel \(level) · \(quest.xp) XP · racha de \(streakWeeks) semanas",
+            "Tonelaje acumulado: \(fmt(quest.stats.tonnageKg)) kg",
+            "Fotos de progreso en el archivo: \(photoCount)",
+            "",
+            "Ejercicios y máximos (15RM / 10RM / 5RM):",
+        ]
+        lines += quest.exercises.map { e in
+            "- \(e.name) (\(e.group == "lower" ? "tren inferior" : "tren superior"), \(e.sets) series): "
+                + "\(fmt(e.rm15)) / \(fmt(e.rm10)) / \(fmt(e.rm5)) kg"
+        }
+        lines += ["", "Medallas: \(medals.filter { $0.got }.count) de \(medals.count)"]
+        lines += medals.filter { $0.got }.map { m in
+            let when = m.earnedAt.flatMap { parseDate($0) }
+                .map { day.string(from: $0) } ?? "fecha no registrada"
+            return "- \(m.name) (\(when))"
+        }
+        if let first = quest.weightLogs.first, let last = quest.weightLogs.last {
+            lines += ["", "Peso corporal: de \(fmt(first.kg)) kg a \(fmt(last.kg)) kg "
+                + "(\(quest.weightLogs.count) registros)"]
+        }
+        lines += ["", "Generado con HST Quest Plus. El método HST es gratis para siempre."]
+        return lines
+    }
 }

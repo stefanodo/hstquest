@@ -9,20 +9,29 @@ import { readFileSync } from "node:fs";
 import {
   FREE_FOREVER,
   PLUS_FEATURES,
+  PLUS_MEDAL_FRAMES,
   PLUS_MONTHLY_EUR,
+  PLUS_THEMES,
   PLUS_TRIAL_DAYS,
   PLUS_YEARLY_EUR,
+  buildCycleReportPdf,
+  cycleReportLines,
+  effectiveMedalFrame,
+  effectivePlusTheme,
   hasPlusHistory,
   isPlusMember,
+  normalizeReminderTime,
+  normalizeReminders,
   plusAccess,
+  reminderDue,
 } from "../src/lib/freemium";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("Plus guarda la historia, nunca el método: cuatro funciones y precio propuesto", () => {
+test("Plus guarda la historia, nunca el método: siete funciones y precio propuesto", () => {
   assert.deepEqual(
     PLUS_FEATURES.map((f) => f.id),
-    ["archive", "planner", "photo-lab", "stats"]
+    ["archive", "planner", "photo-lab", "stats", "themes", "report", "reminders"]
   );
   assert.equal(PLUS_MONTHLY_EUR, 5.99);
   assert.equal(PLUS_YEARLY_EUR, 39.99);
@@ -106,4 +115,149 @@ test("iOS espejo: misma lógica, UserDefaults apagado por defecto y mismas panta
     );
   }
   assert.match(swiftTests, /isPlusMember\(mode: "plus"\)/);
+});
+
+test("temas y marcos Plus: solo cosmética y solo con Plus activo", () => {
+  assert.deepEqual(PLUS_THEMES.map((t) => t.id), ["amanecer", "oceano", "violeta", "dorado"]);
+  assert.deepEqual(PLUS_MEDAL_FRAMES.map((f) => f.id), ["clasico", "dorado", "neon"]);
+  // Con Plus se pinta lo elegido; gratuito o apagado, lo de siempre.
+  assert.equal(effectivePlusTheme("plus", "oceano"), "oceano");
+  assert.equal(effectivePlusTheme("free", "oceano"), "amanecer");
+  assert.equal(effectivePlusTheme("off", "dorado"), "amanecer");
+  assert.equal(effectiveMedalFrame("plus", "neon"), "neon");
+  assert.equal(effectiveMedalFrame("free", "dorado"), "clasico");
+  assert.equal(effectiveMedalFrame("off", "neon"), "clasico");
+  // Cableado web: UiStore aplica el tema y lo retira sin Plus, la
+  // rejilla de medallas lleva el marco y Ajustes ofrece elegir.
+  const ui = read("src/stores/UiStore.ts");
+  assert.match(ui, /effectivePlusTheme\(this\.freemiumMode, this\.plusTheme\)/);
+  assert.match(ui, /delete document\.documentElement\.dataset\.plusTheme/);
+  assert.match(read("src/styles.css"), /html\[data-plus-theme="oceano"\]/);
+  assert.match(read("src/styles.css"), /\.medal-frame-neon \.medal-badge/);
+  assert.match(read("src/pages/HeroePage.tsx"), /effectiveMedalFrame\(ui\.freemiumMode, ui\.medalFrame\)/);
+  const paywall = read("src/components/PlusPaywall.tsx");
+  assert.match(paywall, /Tema Plus/);
+  assert.match(paywall, /Marco de medalla Plus/);
+});
+
+test("recordatorios inteligentes: a tu hora, una vez al día y solo Plus", () => {
+  assert.equal(normalizeReminderTime("7:05"), "18:00");
+  assert.equal(normalizeReminderTime("07:05"), "07:05");
+  assert.equal(normalizeReminderTime("25:99"), "18:00");
+  assert.deepEqual(normalizeReminders({ session: true, time: "09:30", regen: "sí" }), {
+    session: true,
+    time: "09:30",
+    regen: false,
+  });
+  const prefs = { session: true, time: "18:00", regen: true };
+  const base = {
+    prefs,
+    phase: "training",
+    sessionPending: true,
+    regenEnd: null,
+    alreadyNotified: [] as string[],
+  };
+  // Antes de la hora no toca; a la hora, sesión pendiente avisa.
+  assert.equal(reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 17, 59) }), null);
+  const due = reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 18, 5) });
+  assert.equal(due?.kind, "session");
+  // Ya avisado hoy no se repite; sin sesión pendiente no avisa.
+  assert.equal(
+    reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 19, 0), alreadyNotified: [due!.key] }),
+    null
+  );
+  assert.equal(
+    reminderDue({ ...base, mode: "plus", now: new Date(2026, 11, 28, 19, 0), sessionPending: false }),
+    null
+  );
+  // Gratuito y apagado nunca reciben recordatorios.
+  assert.equal(reminderDue({ ...base, mode: "free", now: new Date(2026, 11, 28, 19, 0) }), null);
+  assert.equal(reminderDue({ ...base, mode: "off", now: new Date(2026, 11, 28, 19, 0) }), null);
+  // Fin de regeneración: avisa el día que termina, a la misma hora.
+  const regen = reminderDue({
+    ...base,
+    mode: "plus",
+    now: new Date(2026, 11, 30, 18, 30),
+    phase: "regen",
+    sessionPending: false,
+    regenEnd: new Date(2026, 11, 30, 9, 0).toISOString(),
+  });
+  assert.equal(regen?.kind, "regen");
+  // Cableado web: configurables en Ajustes y vigilante en el layout.
+  const paywall = read("src/components/PlusPaywall.tsx");
+  assert.match(paywall, /Recordatorios inteligentes/);
+  assert.match(paywall, /PlusReminderWatcher/);
+  assert.match(paywall, /Notification\.requestPermission/);
+  assert.match(read("src/routes/QuestLayout.tsx"), /<PlusReminderWatcher \/>/);
+});
+
+test("informe de ciclo en PDF: datos reales y PDF válido generado en cliente", () => {
+  const lines = cycleReportLines({
+    heroName: "Stefano",
+    cycle: 2,
+    variantLabel: "Completo 15/10/5",
+    negatives: true,
+    completed: 18,
+    totalSessions: 18,
+    xp: 2400,
+    level: 6,
+    streakWeeks: 4,
+    tonnageKg: 12345.6,
+    phase: "regen",
+    exercises: [
+      { name: "Press banca", group: "upper", sets: 2, rm15: 60, rm10: 70, rm5: 82.5 },
+    ],
+    medals: [
+      { name: "Primera misión", got: true, earnedAt: "2026-12-21T10:00:00.000Z" },
+      { name: "Veterano", got: false, earnedAt: null },
+    ],
+    weightLogs: [
+      { date: "2026-12-01T10:00:00.000Z", kg: 80 },
+      { date: "2026-12-28T10:00:00.000Z", kg: 78.5 },
+    ],
+    photoCount: 6,
+    generatedAt: new Date(2026, 11, 28, 12, 0),
+  });
+  const text = lines.join("\n");
+  assert.match(text, /Stefano · Ciclo 2/);
+  assert.match(text, /Sesiones completadas: 18 de 18/);
+  assert.match(text, /Press banca.*60 \/ 70 \/ 82,5 kg/);
+  assert.match(text, /Medallas: 1 de 2/);
+  assert.match(text, /Primera misión/);
+  assert.doesNotMatch(text, /Veterano/);
+  assert.match(text, /de 80 kg a 78,5 kg/);
+  const pdf = buildCycleReportPdf(lines);
+  const head = Buffer.from(pdf.slice(0, 8)).toString("latin1");
+  assert.equal(head, "%PDF-1.4");
+  const body = Buffer.from(pdf).toString("latin1");
+  assert.match(body, /Informe de ciclo/);
+  assert.match(body, /%%EOF$/);
+  // Cableado web: botón solo con Plus, compartir o descargar.
+  const paywall = read("src/components/PlusPaywall.tsx");
+  assert.match(paywall, /Informe de ciclo en PDF/);
+  assert.match(paywall, /navigator\.canShare/);
+});
+
+test("iOS espejo de los extras Plus: temas, marcos, recordatorios e informe", () => {
+  const logic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(logic, /static let plusThemes/);
+  assert.match(logic, /func effectivePlusTheme/);
+  assert.match(logic, /func effectiveMedalFrame/);
+  assert.match(logic, /func normalizeReminderTime/);
+  assert.match(logic, /func cycleReportLines/);
+  const app = read("ios/HSTQuest/AppState.swift");
+  assert.match(app, /UNUserNotificationCenter/);
+  assert.match(app, /func reschedulePlusReminders/);
+  assert.match(app, /hst-quest-plus-session/);
+  assert.match(app, /hst-quest-plus-regen/);
+  const views = read("ios/HSTQuest/Views/PlusViews.swift");
+  assert.match(views, /PlusExtrasSettings/);
+  assert.match(views, /Recordatorios inteligentes/);
+  assert.match(views, /CycleReportFile: Transferable/);
+  assert.match(views, /UIGraphicsPDFRenderer/);
+  assert.match(views, /Informe de ciclo en PDF/);
+  assert.match(read("ios/HSTQuest/Views/Glass.swift"), /app\.effectivePlusTheme/);
+  assert.match(read("ios/HSTQuest/Views/MedalViews.swift"), /app\.effectiveMedalFrame/);
+  const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
+  assert.match(swiftTests, /extrasPlusSoloConPlusActivo/);
 });

@@ -24,10 +24,18 @@ correcciones, respectivamente.
   (`src/lib/freemium.ts`) e iOS (`HSTLogic`). Con Plus activo, la foto
   de perfil lleva el distintivo dorado «PLUS» en Ajustes, Mapa y
   Héroe, en web e iOS; el usuario gratuito no lleva distintivo.
-  Suite web en
-  **284 tests**.
+  Plus desbloquea además tres extras tras la simulación, en web e
+  iOS: temas cosméticos exclusivos (Amanecer, Océano, Violeta,
+  Dorado) y marcos de medalla (clásico, dorado, neón) elegidos en
+  Ajustes —solo estética, sin Plus vuelven los de siempre—, informe
+  de ciclo en PDF con los datos reales generado en el cliente para
+  compartir desde Héroe, y recordatorios inteligentes configurables
+  en Ajustes (sesión pendiente a tu hora y fin de la regeneración;
+  notificación del navegador o aviso en la app en web,
+  notificaciones locales del sistema en iOS). Suite web en
+  **288 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (284 tests) y los builds web y servidor en cada pull request
+  completa (288 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.

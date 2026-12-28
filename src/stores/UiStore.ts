@@ -1,6 +1,16 @@
 import { autorun, makeAutoObservable } from "mobx";
 import type { QuestState } from "../lib/types";
-import { FREEMIUM_MODES, type FreemiumMode } from "../lib/freemium";
+import {
+  FREEMIUM_MODES,
+  MEDAL_FRAME_IDS,
+  PLUS_THEME_IDS,
+  effectivePlusTheme,
+  normalizeReminders,
+  type FreemiumMode,
+  type MedalFrame,
+  type PlusTheme,
+  type ReminderPrefs,
+} from "../lib/freemium";
 
 export type Tab = "mapa" | "mision" | "heroe" | "ajustes";
 export type ThemePref = QuestState["theme"];
@@ -10,6 +20,10 @@ const THEME_KEY = "hst-quest:theme";
 const TAB_KEY = "hst-quest:tab";
 const CHART_KEY = "hst-quest:chart";
 const FREEMIUM_KEY = "hst-quest:freemium-simulation";
+const PLUS_THEME_KEY = "hst-quest:plus-theme";
+const MEDAL_FRAME_KEY = "hst-quest:plus-medal-frame";
+const REMINDERS_KEY = "hst-quest:plus-reminders";
+const REMINDED_KEY = "hst-quest:plus-reminded";
 
 function readPref<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -18,6 +32,26 @@ function readPref<T extends string>(key: string, allowed: readonly T[], fallback
     return allowed.includes(value as T) ? (value as T) : fallback;
   } catch {
     return fallback;
+  }
+}
+
+function readJsonPref(key: string): unknown {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? null : (JSON.parse(raw) as unknown);
+  } catch {
+    return null;
+  }
+}
+
+/** Lee una preferencia JSON guardada con writePref (doble capa). */
+function parseStoredJson(key: string): unknown {
+  const raw = readJsonPref(key);
+  if (typeof raw !== "string") return raw;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
   }
 }
 
@@ -47,6 +81,17 @@ export class UiStore {
   /** Simulación freemium local, apagada por defecto: con "off" la
    * app se comporta como siempre, sin ningún corte visible. */
   freemiumMode: FreemiumMode = readPref<FreemiumMode>(FREEMIUM_KEY, FREEMIUM_MODES, "off");
+  /** Tema cosmético Plus elegido; solo se pinta con Plus activo. */
+  plusTheme: PlusTheme = readPref<PlusTheme>(PLUS_THEME_KEY, PLUS_THEME_IDS, "amanecer");
+  /** Marco de medalla Plus elegido; solo se pinta con Plus activo. */
+  medalFrame: MedalFrame = readPref<MedalFrame>(MEDAL_FRAME_KEY, MEDAL_FRAME_IDS, "clasico");
+  /** Recordatorios inteligentes Plus, configurables en Ajustes. */
+  reminders: ReminderPrefs = normalizeReminders(parseStoredJson(REMINDERS_KEY));
+  /** Claves de recordatorios ya avisados (un aviso por día y tipo). */
+  remindedKeys: string[] = (() => {
+    const raw = parseStoredJson(REMINDED_KEY);
+    return Array.isArray(raw) ? raw.filter((k): k is string => typeof k === "string") : [];
+  })();
   sheetSessionIdx: number | null = null;
   celebrate: {
     xp: number;
@@ -66,6 +111,18 @@ export class UiStore {
       autorun(() => writePref(TAB_KEY, this.tab)),
       autorun(() => writePref(CHART_KEY, this.chart)),
       autorun(() => writePref(FREEMIUM_KEY, this.freemiumMode)),
+      autorun(() => writePref(PLUS_THEME_KEY, this.plusTheme)),
+      autorun(() => writePref(MEDAL_FRAME_KEY, this.medalFrame)),
+      autorun(() => writePref(REMINDERS_KEY, JSON.stringify(this.reminders))),
+      autorun(() => writePref(REMINDED_KEY, JSON.stringify(this.remindedKeys))),
+      autorun(() => {
+        /* Tema Plus solo cosmético y solo con Plus activo: al
+           apagar la simulación o volver a gratuito, el aspecto de
+           siempre vuelve solo. */
+        const theme = effectivePlusTheme(this.freemiumMode, this.plusTheme);
+        if (theme === "amanecer") delete document.documentElement.dataset.plusTheme;
+        else document.documentElement.dataset.plusTheme = theme;
+      }),
       autorun(() => {
         if (this.theme === "light" || this.theme === "dark") {
           document.documentElement.dataset.theme = this.theme;
@@ -98,6 +155,25 @@ export class UiStore {
 
   setFreemiumMode(mode: FreemiumMode): void {
     this.freemiumMode = mode;
+  }
+
+  setPlusTheme(theme: PlusTheme): void {
+    this.plusTheme = theme;
+  }
+
+  setMedalFrame(frame: MedalFrame): void {
+    this.medalFrame = frame;
+  }
+
+  setReminders(prefs: ReminderPrefs): void {
+    this.reminders = normalizeReminders(prefs);
+  }
+
+  markReminded(key: string): void {
+    if (!this.remindedKeys.includes(key)) {
+      // Solo importa hoy y ayer: la lista no crece sin fin.
+      this.remindedKeys = [...this.remindedKeys.slice(-6), key];
+    }
   }
 
   openSheet(sessionIdx: number): void {

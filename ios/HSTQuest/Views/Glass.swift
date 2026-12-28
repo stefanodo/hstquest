@@ -34,6 +34,17 @@ extension Color {
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.
 struct AmbientBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(AppState.self) private var app
+
+    /// Ambiente del tema cosmético Plus; sin Plus, Amanecer.
+    private var orbs: [Color] {
+        switch app.effectivePlusTheme {
+        case "oceano": return [.cyan, .blue, .teal, .indigo]
+        case "violeta": return [.purple, .pink, .indigo, .purple]
+        case "dorado": return [.yellow, .orange, .brown, .orange]
+        default: return [.orange, .pink, .blue, .teal]
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -51,16 +62,16 @@ struct AmbientBackground: View {
                     ],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
-            Circle().fill(Color.orange.opacity(colorScheme == .dark ? 0.42 : 0.30))
+            Circle().fill(orbs[0].opacity(colorScheme == .dark ? 0.42 : 0.30))
                 .frame(width: 460).blur(radius: 90)
                 .offset(x: -150, y: -280)
-            Circle().fill(Color.pink.opacity(colorScheme == .dark ? 0.32 : 0.22))
+            Circle().fill(orbs[1].opacity(colorScheme == .dark ? 0.32 : 0.22))
                 .frame(width: 400).blur(radius: 90)
                 .offset(x: 170, y: -130)
-            Circle().fill(Color.blue.opacity(colorScheme == .dark ? 0.36 : 0.20))
+            Circle().fill(orbs[2].opacity(colorScheme == .dark ? 0.36 : 0.20))
                 .frame(width: 460).blur(radius: 100)
                 .offset(x: 30, y: 340)
-            Circle().fill(Color.teal.opacity(colorScheme == .dark ? 0.20 : 0.16))
+            Circle().fill(orbs[3].opacity(colorScheme == .dark ? 0.20 : 0.16))
                 .frame(width: 300).blur(radius: 90)
                 .offset(x: -170, y: 260)
         }

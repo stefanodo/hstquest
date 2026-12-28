@@ -7,11 +7,12 @@ import { MedalsGrid } from "../components/Medals";
 import { PlusHistorySection } from "../components/PlusPaywall";
 import { useToast } from "../components/Toasts";
 import { fmt } from "../lib/hst";
+import { effectiveMedalFrame } from "../lib/freemium";
 import { useStores } from "../stores/context";
 
 /** Página Héroe (/heroe): nivel, estadísticas, medallas y peso corporal. */
 export const HeroePage = observer(function HeroePage() {
-  const { quest } = useStores();
+  const { quest, ui } = useStores();
   const toast = useToast();
   const state = quest.state!;
   const lvl = quest.level;
@@ -61,7 +62,7 @@ export const HeroePage = observer(function HeroePage() {
           <h2>Medallas</h2>
           <span className="tag">{medals.filter((m) => m.got).length} / {medals.length}</span>
         </div>
-        <MedalsGrid medals={medals} />
+        <MedalsGrid medals={medals} frame={effectiveMedalFrame(ui.freemiumMode, ui.medalFrame)} />
         <ProgressPhotosSection />
         <PlusHistorySection />
         <div className="block-head">

@@ -286,3 +286,30 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .progress-viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .progress-viewer-bar .chip:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.progress-viewer{animation:none}.progress-photo-open:active{transform:none}}
+
+/* Temas cosméticos Plus (solo con Plus activo; UiStore pone
+   data-plus-theme y lo retira sin Plus). Cambian acento y ambiente,
+   nunca el método ni la legibilidad en claro/oscuro. */
+html[data-plus-theme="oceano"]{--amber:#22d3ee;--orange:#0284c7;--gold:#67e8f9;--pink:#38bdf8;--teal:#2dd4bf;--violet:#818cf8;--grad:linear-gradient(120deg,var(--gold),var(--orange))}
+html[data-plus-theme="oceano"] .ambient i:nth-child(1){background:radial-gradient(circle,#0284c7,transparent 65%)}
+html[data-plus-theme="oceano"] .ambient i:nth-child(2){background:radial-gradient(circle,#06b6d4,transparent 65%)}
+html[data-plus-theme="oceano"] .ambient i:nth-child(3){background:radial-gradient(circle,#2563eb,transparent 65%)}
+html[data-plus-theme="violeta"]{--amber:#c4b5fd;--orange:#7c3aed;--gold:#e9d5ff;--pink:#e879f9;--teal:#a78bfa;--violet:#8b5cf6;--grad:linear-gradient(120deg,var(--gold),var(--orange))}
+html[data-plus-theme="violeta"] .ambient i:nth-child(1){background:radial-gradient(circle,#7c3aed,transparent 65%)}
+html[data-plus-theme="violeta"] .ambient i:nth-child(2){background:radial-gradient(circle,#d946ef,transparent 65%)}
+html[data-plus-theme="violeta"] .ambient i:nth-child(3){background:radial-gradient(circle,#4f46e5,transparent 65%)}
+html[data-plus-theme="dorado"]{--amber:#fbbf24;--orange:#b45309;--gold:#fde68a;--pink:#f59e0b;--teal:#facc15;--violet:#d97706;--grad:linear-gradient(120deg,var(--gold),var(--orange))}
+html[data-plus-theme="dorado"] .ambient i:nth-child(1){background:radial-gradient(circle,#d97706,transparent 65%)}
+html[data-plus-theme="dorado"] .ambient i:nth-child(2){background:radial-gradient(circle,#f59e0b,transparent 65%)}
+html[data-plus-theme="dorado"] .ambient i:nth-child(3){background:radial-gradient(circle,#92400e,transparent 65%)}
+
+/* Marcos de medalla Plus: halo cosmético alrededor de la medalla
+   ganada. El clásico no añade nada; dorado y neón solo con Plus. */
+.medal-frame-dorado .medal-badge{filter:drop-shadow(0 0 10px rgba(255,210,62,.85)) drop-shadow(0 6px 14px rgba(184,134,11,.45))}
+.medal-frame-neon .medal-badge{filter:drop-shadow(0 0 10px rgba(46,230,200,.9)) drop-shadow(0 0 22px rgba(139,123,255,.55))}
+
+/* Selectores Plus en Ajustes (temas, marcos, recordatorios) */
+.plus-choice{display:flex;flex-wrap:wrap;gap:8px}
+.plus-choice .chip.on{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 6px 18px rgba(255,122,0,.35)}
+.plus-reminder-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.plus-reminder-row input[type="time"]{font:inherit;font-weight:800;color:var(--text);background:rgba(127,135,165,.14);border:1px solid var(--stroke);border-radius:14px;padding:10px 12px}
