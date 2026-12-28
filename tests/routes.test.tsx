@@ -105,7 +105,7 @@ describe("Rutas protegidas", () => {
     store.ui.dispose();
   });
 
-  test("la raíz y las rutas desconocidas caen en /mapa", async () => {
+  test("las rutas desconocidas caen en /mapa", async () => {
     const store = readyStore();
     renderApp(store, "/no-existe");
     await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/mapa"));

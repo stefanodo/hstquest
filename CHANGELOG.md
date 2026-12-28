@@ -11,8 +11,15 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Landing pública en la raíz**: primera vista antes de la app con el
+  pitch «HST sin la libreta» —hero asimétrico con el móvil, kilos
+  calculados, ciclo gamificado y Apple Health, comparativa libreta
+  contra app y precios con Gratis destacado y Plus (5,99 €/mes o
+  39,99 €/año) después, sin empujar—, botón «Entrar a entrenar», SEO y
+  metadatos sociales. Con sesión, la raíz va directa a la misión sin
+  pasar por la landing. Suite web en **284 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (278 tests) y los builds web y servidor en cada pull request
+  completa (284 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.
