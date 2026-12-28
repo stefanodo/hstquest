@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.8.0** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.1** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -159,7 +159,9 @@ sueltas:
   Ningún guardado en vuelo puede resucitar el progreso borrado: antes de
   reiniciar se cancela el coalescido y se espera al que ya viaje.
 - **Supresión de cuenta**: Ajustes en web e iOS lleva **Eliminar mi
-  cuenta y mis datos**: desde un botón en la sección de reinicios, con un diálogo de
+  cuenta y mis datos**: solo desde un botón en la sección de reinicios, al
+  final de Ajustes, nunca en la tarjeta de cuenta de arriba, donde resultaba
+  muy agresivo, con un diálogo de
   confirmación (escribir BORRAR CUENTA, igual en web e iOS) el servidor borra el usuario, el
   estado de la quest, la foto del héroe y las fotos de progreso
   (`DELETE /api/account`) y cierra la sesión, sin vuelta atrás. La
@@ -566,7 +568,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.8.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.1`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
