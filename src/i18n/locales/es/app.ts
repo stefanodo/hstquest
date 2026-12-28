@@ -137,10 +137,8 @@ export const app = {
     deleteHelp:
       "Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.",
     deleteButton: "Eliminar mi cuenta y mis datos",
-    deleteKeyword: "ELIMINAR",
-    deleteTypeLabel: "Escribe ELIMINAR para confirmar",
-    deleteAgree:
-      "Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás.",
+    deleteKeyword: "BORRAR CUENTA",
+    deleteTypeLabel: "Escribe BORRAR CUENTA para confirmar",
     deleteConfirmButton: "Sí, eliminar todo",
     deleteCancel: "Cancelar",
     deleting: "Eliminando…",

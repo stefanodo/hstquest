@@ -128,14 +128,15 @@ export const landing = {
   },
   contact: {
     eyebrow: "Contacto",
-    title: "Hablemos de tu ciclo.",
+    title: "Ayuda para tu ciclo.",
     intro:
-      "HST Quest lo construye Stefano Dell'Olio Prada. Si tienes una duda con el método, una idea para la app o quieres contarme cómo te va el ciclo, escríbeme por LinkedIn o abre un issue en GitHub: respondo yo, sin formularios que se pierden.",
-    channelsTitle: "Dónde encontrarme",
-    linkedin: "LinkedIn · Stefano Dell'Olio Prada",
-    linkedinText: "La vía rápida para dudas, ideas y propuestas.",
-    github: "GitHub · stefanodo/hstquest",
-    githubText: "Código, releases y reporte de errores de HST Quest.",
+      "Dudas con el método, con tu cuenta o con tus datos: esta página reúne la ayuda del producto, las recomendaciones para empezar y otros proyectos del mismo equipo.",
+    channelsTitle: "Ayuda del producto",
+    method: "El método HST",
+    methodText: "Qué es HST, cómo se reparten los bloques 15/10/5 y cómo funciona la regeneración.",
+    account: "Tu cuenta y tus datos",
+    accountText: "Entra en la app y gestiona tu cuenta desde Ajustes, incluido el borrado completo de tus datos.",
+    open: "Abrir",
     recommendationsTitle: "Recomendaciones para empezar",
     recommendations: [
       "Mide tus máximos 15RM, 10RM y 5RM con calma antes del primer ciclo: de ahí salen todos los kilos.",
@@ -147,7 +148,7 @@ export const landing = {
     projects: [
       {
         name: "uxui media",
-        text: "Productora de marketing que llevo con mi hermano Domenico: marketing digital, fotografía y vídeo.",
+        text: "Productora de marketing: marketing digital, fotografía y vídeo.",
         href: "https://developer-iota-ten.vercel.app",
       },
       {
@@ -155,16 +156,11 @@ export const landing = {
         text: "RPG por turnos en Bevy/Rust, jugable en el navegador, camino de la App Store.",
         href: "https://torre-del-amanecer.vercel.app",
       },
-      {
-        name: "Más código en GitHub",
-        text: "El resto de proyectos y experimentos, con HST Quest como escaparate principal.",
-        href: "https://github.com/stefanodo",
-      },
     ],
     visit: "Visitar",
     dataTitle: "Tus datos, tu decisión",
     dataText:
-      "Tu progreso vive en el servidor asociado a tu cuenta. Si quieres que desaparezca, en Ajustes tienes el botón «Eliminar mi cuenta y mis datos»: borra tu usuario, tu estado, tu foto del héroe y tus fotos de progreso, sin vuelta atrás. Si no puedes entrar a tu cuenta, escríbeme por LinkedIn y lo elimino yo.",
+      "Tu progreso vive en el servidor asociado a tu cuenta. Si quieres que desaparezca, en Ajustes, en la sección de reinicios, tienes el botón «Eliminar mi cuenta y mis datos», con un diálogo que pide escribir BORRAR CUENTA: borra tu usuario, tu estado, tu foto del héroe y tus fotos de progreso, sin vuelta atrás. Si no puedes entrar, accede con la misma cuenta con la que te registraste y haz el borrado desde Ajustes.",
     backHome: "Volver a la portada",
   },
   loading: "Cargando tu aventura…",

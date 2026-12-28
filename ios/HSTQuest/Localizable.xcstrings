@@ -2065,18 +2065,18 @@
         }
       }
     },
-    "ELIMINAR": {
+    "BORRAR CUENTA": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DELETE"
+            "value": "DELETE ACCOUNT"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ELIMINAR"
+            "value": "BORRAR CUENTA"
           }
         }
       }
@@ -2321,18 +2321,18 @@
         }
       }
     },
-    "Escribe ELIMINAR para confirmar": {
+    "Escribe BORRAR CUENTA para confirmar. Se borra tu cuenta y todos tus datos, sin vuelta atrás.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Type DELETE to confirm"
+            "value": "Type DELETE ACCOUNT to confirm. Your account and all your data are deleted, with no way back."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe ELIMINAR para confirmar"
+            "value": "Escribe BORRAR CUENTA para confirmar. Se borra tu cuenta y todos tus datos, sin vuelta atrás."
           }
         }
       }

@@ -130,14 +130,15 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
   },
   contact: {
     eyebrow: "Contact",
-    title: "Let's talk about your cycle.",
+    title: "Help for your cycle.",
     intro:
-      "HST Quest is built by Stefano Dell'Olio Prada. If you have a question about the method, an idea for the app, or want to tell me how your cycle is going, message me on LinkedIn or open an issue on GitHub: I reply myself, no forms that get lost.",
-    channelsTitle: "Where to find me",
-    linkedin: "LinkedIn · Stefano Dell'Olio Prada",
-    linkedinText: "The fast lane for questions, ideas and proposals.",
-    github: "GitHub · stefanodo/hstquest",
-    githubText: "Code, releases and bug reports for HST Quest.",
+      "Questions about the method, your account or your data: this page gathers the product help, the recommendations to get started and other projects from the same team.",
+    channelsTitle: "Product help",
+    method: "The HST method",
+    methodText: "What HST is, how the 15/10/5 blocks are laid out and how deconditioning works.",
+    account: "Your account and your data",
+    accountText: "Open the app and manage your account from Settings, including the complete deletion of your data.",
+    open: "Open",
     recommendationsTitle: "Recommendations to get started",
     recommendations: [
       "Measure your 15RM, 10RM and 5RM maxes calmly before the first cycle: every weight comes from them.",
@@ -149,7 +150,7 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     projects: [
       {
         name: "uxui media",
-        text: "Marketing production company I run with my brother Domenico: digital marketing, photography and video.",
+        text: "Marketing production company: digital marketing, photography and video.",
         href: "https://developer-iota-ten.vercel.app",
       },
       {
@@ -157,16 +158,11 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
         text: "Turn-based RPG in Bevy/Rust, playable in the browser, on its way to the App Store.",
         href: "https://torre-del-amanecer.vercel.app",
       },
-      {
-        name: "More code on GitHub",
-        text: "The rest of my projects and experiments, with HST Quest as the main showcase.",
-        href: "https://github.com/stefanodo",
-      },
     ],
     visit: "Visit",
     dataTitle: "Your data, your call",
     dataText:
-      "Your progress lives on the server linked to your account. If you want it gone, Settings has the “Delete my account and my data” button: it deletes your user, your state, your hero photo and your progress photos, with no way back. If you can't get into your account, message me on LinkedIn and I'll delete it myself.",
+      "Your progress lives on the server linked to your account. If you want it gone, Settings, in the resets section, has the “Delete my account and my data” button, with a dialog that asks you to type DELETE ACCOUNT: it deletes your user, your state, your hero photo and your progress photos, with no way back. If you can't get in, sign in with the same account you registered with and delete it from Settings.",
     backHome: "Back to the home page",
   },
   loading: "Loading your adventure…",

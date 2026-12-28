@@ -21,10 +21,11 @@ import { RootStore } from "../src/stores/RootStore.js";
 import { StoresProvider } from "../src/stores/context.js";
 
 /*
- * Contacto público y supresión de cuenta: la página enlaza los
- * canales de Stefano, recomendaciones y otros proyectos en los
- * dos idiomas, y el botón de Ajustes borra de verdad la cuenta
- * y todos sus datos en el servidor, con confirmación escrita.
+ * Contacto público y supresión de cuenta: la página es contacto
+ * del producto, sin canales personales, con recomendaciones y
+ * otros proyectos en los dos idiomas, y el botón de Ajustes
+ * borra de verdad la cuenta y todos sus datos en el servidor,
+ * con diálogo de confirmación escribiendo BORRAR CUENTA.
  */
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,20 +85,23 @@ afterEach(() => {
 });
 
 describe("Página de contacto pública", () => {
-  test("en español: canales, recomendaciones, otros proyectos y datos", async () => {
+  test("en español: ayuda del producto, recomendaciones, otros proyectos y datos", async () => {
     const store = guestStore();
     renderPath(store, "/contacto");
-    expect(await screen.findByRole("heading", { name: "Hablemos de tu ciclo." })).toBeTruthy();
-    expect(screen.getByText(/LinkedIn · Stefano Dell'Olio Prada/)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Ayuda para tu ciclo." })).toBeTruthy();
+    expect(screen.getByText("Ayuda del producto")).toBeTruthy();
+    expect(screen.getByText("El método HST")).toBeTruthy();
+    expect(screen.getByText("Tu cuenta y tus datos")).toBeTruthy();
     expect(screen.getByText("Recomendaciones para empezar")).toBeTruthy();
     expect(screen.getByText(/Mide tus máximos 15RM/)).toBeTruthy();
     expect(screen.getByText("uxui media")).toBeTruthy();
     expect(screen.getByText("La Torre del Amanecer")).toBeTruthy();
     expect(screen.getByText(/Eliminar mi cuenta y mis datos/)).toBeTruthy();
-    const linkedin = screen
-      .getAllByRole("link", { name: "Visitar" })
-      .map((a) => a.getAttribute("href"));
-    expect(linkedin).toContain("https://www.linkedin.com/in/stefanodellolioprada");
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href") || "");
+    expect(hrefs.some((h) => h.includes("linkedin.com"))).toBe(false);
+    expect(hrefs.some((h) => h.includes("github.com"))).toBe(false);
+    expect(document.body.textContent).not.toContain("Stefano");
+    expect(hrefs).toContain("/metodo-hst");
     store.ui.dispose();
   });
 
@@ -105,11 +109,30 @@ describe("Página de contacto pública", () => {
     await i18n.changeLanguage("en");
     const store = guestStore();
     renderPath(store, "/en/contact");
-    expect(await screen.findByRole("heading", { name: "Let's talk about your cycle." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Help for your cycle." })).toBeTruthy();
+    expect(screen.getByText("Product help")).toBeTruthy();
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href") || "");
+    expect(hrefs.some((h) => h.includes("linkedin.com"))).toBe(false);
+    expect(hrefs.some((h) => h.includes("github.com"))).toBe(false);
+    expect(document.body.textContent).not.toContain("Stefano");
+    expect(hrefs).toContain("/en/hst-method");
     expect(screen.getByText("Recommendations to get started")).toBeTruthy();
     expect(screen.getByText("Other projects")).toBeTruthy();
     expect(screen.getByText(/Delete my account and my data/)).toBeTruthy();
     store.ui.dispose();
+  });
+
+  test("sin canales personales en página ni textos de contacto", () => {
+    for (const path of [
+      "src/pages/ContactoPage.tsx",
+      "src/i18n/locales/es/landing.ts",
+      "src/i18n/locales/en/landing.ts",
+    ]) {
+      const source = read(path);
+      expect(source).not.toContain("linkedin.com");
+      expect(source).not.toContain("github.com/stefanodo");
+      expect(source).not.toContain("Stefano Dell");
+    }
   });
 
   test("la landing enlaza a contacto y el sitemap lo anuncia con hreflang", () => {
@@ -252,7 +275,7 @@ describe("Supresión de cuenta en el servidor", () => {
 });
 
 describe("Botón de eliminar cuenta en Ajustes", () => {
-  test("exige escribir ELIMINAR y marcar que está de acuerdo antes de borrar", async () => {
+  test("diálogo en reinicios: exige escribir BORRAR CUENTA antes de borrar", async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
       status: 200,
@@ -271,13 +294,14 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     store.quest.state = state;
     renderPath(store, "/ajustes");
     const user = userEvent.setup();
+    /* El botón vive en la sección de reinicios, junto a soft/hard. */
+    expect(await screen.findByText("Reiniciar la aventura")).toBeTruthy();
     await user.click(await screen.findByRole("button", { name: "Eliminar mi cuenta y mis datos" }));
-    const confirm = screen.getByRole("button", { name: "Sí, eliminar todo" });
+    const confirm = await screen.findByRole("button", { name: "Sí, eliminar todo" });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    await user.type(screen.getByLabelText(/Escribe ELIMINAR/), "ELIMINAR");
-    /* El texto solo no basta: falta marcar «Estoy de acuerdo». */
+    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), "BORRAR");
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    await user.click(screen.getByLabelText(/Estoy de acuerdo/));
+    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), " CUENTA");
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
     await user.click(confirm);
     await waitFor(() => expect(store.auth.user).toBeNull());
@@ -288,11 +312,12 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     store.ui.dispose();
   });
 
-  test("iOS lleva el mismo borrado con confirmación escrita y acuerdo", () => {
+  test("iOS lleva el mismo diálogo en la sección de reinicios", () => {
     const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
-    expect(ajustes).toContain("deleteAccountCard");
-    expect(ajustes).toContain('TextField("ELIMINAR", text: $deleteWord)');
-    expect(ajustes).toContain("Toggle(isOn: $deleteAgreed)");
+    expect(ajustes).toContain("deleteAccountSection");
+    expect(ajustes).not.toContain("deleteAccountCard");
+    expect(ajustes).toContain('TextField("BORRAR CUENTA", text: $deleteWord)');
+    expect(ajustes).toContain(".alert(");
     expect(ajustes).toContain('Button(role: .destructive)');
     expect(read("ios/HSTQuest/Services/APIClient.swift")).toContain("api/account?lang=");
     expect(read("ios/HSTQuest/AppState.swift")).toContain("func deleteAccount()");
