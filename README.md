@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.3.0** · [Live demo](https://hstquest.com) ·
+**Current version: v1.4.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -421,7 +421,7 @@ no push. GitHub Actions CI (`.github/workflows/ci.yml`, check
 every pull request to `main` and `develop` and on every push to `develop`.
 
 Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
-**93.81 % of lines and 95.59 % of functions** across the measured set; the
+**93.83 % of lines and 95.60 % of functions** across the measured set; the
 pure method logic (`src/lib/hst.ts`) and the progress-photo logic
 (`src/lib/progress-photos.ts`) are at **100 % of lines and functions**, the
 MobX stores at 99.30 % / 97.14 % and the hooks at 100 % / 100 %.
@@ -481,7 +481,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.3.0`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.4.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -501,7 +501,12 @@ after "Entrar a entrenar", session stays in the app and signing out
 returns to the landing — plus GitHub Actions CI with the mandatory
 **Tests and builds** check and the bilingual README. Compatible new
 functionality with no breaking API changes, and therefore bumps the
-minor version. Full history in
+minor version. **v1.4.0** (28 December 2026) is the own-domain
+release: hstquest.com as the canonical home, SEO (robots, sitemap
+and the static HST method page) and a large Open Graph social card
+so sharing the link shows "HST without the notebook" with no trace
+of the Vercel alias. Compatible new functionality with no breaking
+API changes, and therefore bumps the minor version. Full history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
