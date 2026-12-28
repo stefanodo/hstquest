@@ -38,6 +38,24 @@ describe("correo de soporte", () => {
     expect(read("en.html")).toContain('"email":"support@hstquest.com"');
   });
 
+  test("el enlace de soporte se lee en claro y en oscuro", () => {
+    const css = read("src/styles.css");
+    // Color propio por modo, no el azul/morado por defecto del navegador.
+    expect(css).toContain("--link:#ffb020");
+    expect(css).toContain("--link:#9a4a00");
+    expect(css).toContain("a.support-link{display:inline-flex");
+    expect(css).toContain("color:var(--link)");
+    expect(css).toContain("text-decoration:none");
+    expect(css).toContain("a.support-link:visited{color:var(--link)}");
+    for (const page of ["src/pages/Landing.tsx", "src/pages/NotFound.tsx", "src/pages/AjustesPage.tsx"]) {
+      expect(read(page)).toContain('className="support-link" href={SUPPORT_MAILTO}');
+    }
+    // El pie de la landing lleva el mismo estilo en método y abrir la app.
+    const landing = read("src/pages/Landing.tsx");
+    expect(landing).toContain('className="support-link" href={methodHref}');
+    expect(landing).toContain('className="support-link" to="/login"');
+  });
+
   test("OpenAPI, correo de borrado e iOS usan el mismo canal, sin nombre personal", () => {
     const doc = openApiDocument() as { info: { contact?: { email?: string } } };
     expect(doc.info.contact?.email).toBe("support@hstquest.com");

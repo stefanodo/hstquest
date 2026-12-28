@@ -16,7 +16,16 @@ correcciones, respectivamente.
   inglés y sin página de contacto personal: pie de la landing,
   páginas del método HST, página 404, Ajustes en web e iOS, datos
   estructurados de la landing, contacto de OpenAPI y firma del
-  correo de confirmación de borrado. Suite web en **331 tests**.
+  correo de confirmación de borrado. Suite web en **332 tests**.
+
+### Corregido
+
+- **Color del enlace de soporte según el modo**: el hipervínculo
+  `support@hstquest.com` de Ajustes, la landing y la 404 ya no usa
+  el azul/morado por defecto del navegador, que se perdía sobre el
+  fondo claro y sobre el oscuro; ahora es ámbar en oscuro y naranja
+  oscuro en claro, también tras visitarlo, y sin el subrayado
+  clásico: pastilla de cristal con borde y fondo de ese color.
 
 ## [1.7.0] - 2026-12-28
 
