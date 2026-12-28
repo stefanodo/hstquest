@@ -40,9 +40,15 @@ const Shell = observer(function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quest.state?.theme]);
 
-  /* Al cerrar sesión (o caducar), de vuelta a /login. */
+  /* Al cerrar sesión (o caducar), de vuelta a /login. La raíz es la
+   * landing pública: quien llega sin sesión se queda en ella. */
   useEffect(() => {
-    if (!auth.loading && !auth.user && window.location.pathname !== "/login") {
+    if (
+      !auth.loading &&
+      !auth.user &&
+      window.location.pathname !== "/login" &&
+      window.location.pathname !== "/"
+    ) {
       navigate("/login", { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

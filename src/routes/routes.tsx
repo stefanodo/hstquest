@@ -1,18 +1,19 @@
 import { lazy } from "react";
 import { Navigate, type RouteObject } from "react-router";
+import { HomeGate } from "../pages/Landing";
 import { Login } from "../pages/Login";
 import { QuestLayout, RequireAuth } from "./QuestLayout";
 
 /*
  * Mapa de rutas de HST Quest (React Router):
  *
+ *   /          landing pública; con sesión, directo a /mision
  *   /login     página de acceso (pública)
  *   /mapa      Mapa del ciclo        ┐
  *   /mision    Misión del día       │ protegidas: sin sesión → /login
  *   /heroe     Nivel y medallas     │
  *   /ajustes   Cuenta y ciclo       ┘
- *   /          redirige a /mapa
- *   *          redirige a /mapa
+ *   *          redirige a /mapa (sin sesión, RequireAuth manda a /login)
  *
  * Las páginas protegidas se cargan con React.lazy: Vite divide el
  * bundle por ruta y cada página llega solo cuando se visita.
@@ -40,6 +41,6 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  { path: "/", element: <Navigate to="/mapa" replace /> },
+  { path: "/", element: <HomeGate /> },
   { path: "*", element: <Navigate to="/mapa" replace /> },
 ];
