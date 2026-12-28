@@ -9,6 +9,46 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.3.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del dominio propio: `hstquest.com` como casa canónica, SEO
+completo y tarjeta social grande al compartir el enlace, sin rastro de
+`vercel.app`. Suite web en **297 tests**, cobertura medida
+**93,83 % de líneas y 95,60 % de funciones**.
+
+### Añadido
+
+- **Tarjeta social al compartir `hstquest.com`**: imagen Open Graph
+  grande (1200×630, PNG generado en el servidor desde SVG con
+  sharp en `/api/og`) con el pitch «HST sin la libreta», los
+  anillos de actividad y «GRATIS · hstquest.com», en la landing y
+  en la página del método, con `twitter:summary_large_image`.
+  Canonical, `og:url` e imagen en el dominio propio: al compartir
+  el enlace ya no aparece `vercel.app` por ninguna parte.
+  Suite web en **297 tests**.
+
+- **SEO en `hstquest.com`**: `robots.txt` (lo público abierto, la app
+  y la API cerradas a los robots) y `sitemap.xml` apuntando al dominio
+  propio, canonical y metadatos sociales ya en el dominio nuevo, y
+  página pública estática del método HST en `/metodo-hst` —qué es,
+  bloques 15/10/5, negativas, regeneración y preguntas frecuentes—,
+  enlazada desde la landing para captar búsquedas sin pasar por la
+  SPA. Huecos comentados en `index.html` para pegar la verificación
+  de Google Search Console (`google-site-verification`) y Bing
+  Webmaster Tools (`msvalidate.01`) y enviar el sitemap en ambos.
+  Suite web en **294 tests**.
+
+### Cambiado
+
+- **Dominio propio `hstquest.com`**: canonical, `og:url` y datos
+  estructurados de la landing apuntan al dominio nuevo, y el README
+  bilingüe enlaza la demo y la API en `https://hstquest.com`, con
+  `https://hst-quest.vercel.app` como alias de producción de Vercel.
+  El login con Google exige añadir `https://hstquest.com` a los
+  orígenes autorizados de JavaScript en Google Cloud Console.
+
 ## [1.3.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.2.0, sin cambios incompatibles

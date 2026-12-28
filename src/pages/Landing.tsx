@@ -100,6 +100,7 @@ export function Landing() {
         </span>
         <nav aria-label="Secciones de la landing">
           <a href="#como">Cómo funciona</a>
+          <a href="/metodo-hst">El método HST</a>
           <a href="#planes">Gratis y Plus</a>
         </nav>
         <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
@@ -227,6 +228,7 @@ export function Landing() {
 
       <footer className="landing-footer">
         <span>HST Quest · Método HST de Bryan Haycock</span>
+        <a href="/metodo-hst">Qué es el método HST</a>
         <Link to="/login" state={{ entrar: true }}>Entrar a la app</Link>
       </footer>
     </main>

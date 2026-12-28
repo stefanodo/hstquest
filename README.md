@@ -2,8 +2,8 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.3.0** · [Live demo](https://hst-quest.vercel.app) ·
-[API and Swagger](https://hst-quest.vercel.app/api/docs) ·
+**Current version: v1.4.0** · [Live demo](https://hstquest.com) ·
+[API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
 A gamified web app for Bryan Haycock's **HST (Hypertrophy-Specific
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 289 tests with coverage thresholds —
+continuous deployment and a suite of 297 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -62,6 +62,18 @@ sessions:
   notebook-versus-app comparison, the free plan up front and Plus after
   it, with SEO and social metadata. Signed-in users skip it and land
   straight on their mission.
+- **SEO on hstquest.com**: `robots.txt` and `sitemap.xml` point at the
+  own domain, canonical and social metadata live there too — sharing the
+  link shows a large Open Graph card ("HST without the notebook",
+  generated at `https://hstquest.com/api/og`) with no trace of the
+  Vercel alias — and a
+  static public page explains the HST method at
+  [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
+  from the landing. To verify the site in Google Search Console and
+  Bing Webmaster Tools, paste the meta tags they give you into
+  `index.html`, replacing the commented placeholders
+  (`google-site-verification` / `msvalidate.01`), then submit
+  `https://hstquest.com/sitemap.xml` in both.
 - **Hero and cycle setup**: exercises with their 15RM/10RM/5RM maximums,
   full or short variant, negatives on/off, regeneration days and sets per
   exercise, with a built-in example to get started.
@@ -143,7 +155,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 289 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 297 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ## Architecture
@@ -306,7 +318,7 @@ Errors always in the same format with the correct HTTP code:
 
 The client shows errors and successes as floating notifications (Radix
 toasts). Full interactive documentation at
-https://hst-quest.vercel.app/api/docs
+https://hstquest.com/api/docs
 
 ## Authentication and hero photo
 
@@ -331,7 +343,8 @@ To activate sign-in on your own deployment you need an OAuth Client ID
 created by the project owner in
 [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
 external consent screen ("HST Quest"), a **Web application** credential and
-authorised JavaScript origins `https://hst-quest.vercel.app` (production),
+authorised JavaScript origins `https://hstquest.com` (production),
+`https://hst-quest.vercel.app` (Vercel production alias),
 `https://hst-quest-git-develop-stefano-dos-projects.vercel.app` (stable
 alias of the `develop` branch Preview), `http://localhost:5173` and
 `http://localhost:3001`. Every origin the login is opened from must be on
@@ -387,7 +400,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (289 tests) |
+| `npm test` | Full Vitest suite (297 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -396,7 +409,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 289 tests
+npm test           # 297 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -408,7 +421,7 @@ no push. GitHub Actions CI (`.github/workflows/ci.yml`, check
 every pull request to `main` and `develop` and on every push to `develop`.
 
 Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
-**93.81 % of lines and 95.59 % of functions** across the measured set; the
+**93.83 % of lines and 95.60 % of functions** across the measured set; the
 pure method logic (`src/lib/hst.ts`) and the progress-photo logic
 (`src/lib/progress-photos.ts`) are at **100 % of lines and functions**, the
 MobX stores at 99.30 % / 97.14 % and the hooks at 100 % / 100 %.
@@ -452,7 +465,8 @@ their regression tests.
 The code lives in the `stefanodo/hstquest` repository, connected to the
 `hst-quest` Vercel project: **continuous deployment**. The production branch
 is `main`: every push to `main` that passes the suite and the build deploys
-automatically to https://hst-quest.vercel.app (configuration in
+automatically to https://hstquest.com (with
+https://hst-quest.vercel.app as the Vercel production alias; configuration in
 `vercel.json`). Any other branch (`develop`, `feature/*`, `release/*`,
 `hotfix/*`) generates a **Preview** deployment with its own URL on every
 push, to test the change in a real environment before merging it; production
@@ -467,7 +481,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.3.0`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.4.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -487,7 +501,12 @@ after "Entrar a entrenar", session stays in the app and signing out
 returns to the landing — plus GitHub Actions CI with the mandatory
 **Tests and builds** check and the bilingual README. Compatible new
 functionality with no breaking API changes, and therefore bumps the
-minor version. Full history in
+minor version. **v1.4.0** (28 December 2026) is the own-domain
+release: hstquest.com as the canonical home, SEO (robots, sitemap
+and the static HST method page) and a large Open Graph social card
+so sharing the link shows "HST without the notebook" with no trace
+of the Vercel alias. Compatible new functionality with no breaking
+API changes, and therefore bumps the minor version. Full history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
@@ -537,7 +556,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                289 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                297 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)
@@ -771,7 +790,7 @@ HST Quest exists in three versions:
 
 - **Muse**: a space inside Muse, with per-person data and each user's Muse
   as the warrior hero.
-- **Web (this repository)**: https://hst-quest.vercel.app
+- **Web (this repository)**: https://hstquest.com
 - **App Store (in preparation)**: native SwiftUI iOS app with system Liquid
   Glass (see "Native SwiftUI iOS app"), first on the iPhone with a free
   account — with Apple Health already connected — then TestFlight and the
