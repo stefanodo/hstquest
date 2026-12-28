@@ -1,6 +1,6 @@
 # HST Quest
 
-**Versión actual: v1.1.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
+**Versión actual: v1.2.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
 [API y Swagger](https://hst-quest.vercel.app/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -465,7 +465,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.1.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.2.0`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -475,7 +475,11 @@ tests. La **v1.1.0** (27 de diciembre de 2026) añade las fotos de progreso
 de cuerpo completo como funcionalidad nueva compatible, sin cambios
 incompatibles de API, y por eso sube la versión menor. Un cambio
 incompatible de API o de formato de datos subirá la mayor; las correcciones,
-el parche. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+el parche. La **v1.2.0** (28 de diciembre de 2026) es el release de la app
+iOS nativa en SwiftUI con Liquid Glass —login con Google, Apple Health,
+medallas 3D rotables con reverso grabado, soft/hard reset y anillos de
+Actividad en tiempo real en iOS y en la web—, funcionalidad nueva compatible
+sin cambios incompatibles de API, y por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución

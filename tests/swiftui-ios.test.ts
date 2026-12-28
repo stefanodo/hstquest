@@ -25,7 +25,8 @@ test("no queda Capacitor: ni dependencias ni configuración", () => {
 test("proyecto Xcode SwiftUI con bundle ID y Liquid Glass del sistema", () => {
   const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
   assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = com\.stefanodo\.hstquest;/);
-  assert.match(pbx, /MARKETING_VERSION = 1\.1\.0;/);
+  const pkg = JSON.parse(read("package.json")) as { version: string };
+  assert.match(pbx, new RegExp(`MARKETING_VERSION = ${pkg.version.replaceAll(".", "\\.")};`));
   assert.match(pbx, /IPHONEOS_DEPLOYMENT_TARGET = 26\.0;/);
   // App iPhone en vertical: familia iPhone (1) y solo retrato. Con
   // iPad en la familia, Xcode avisa «all interface orientations must
