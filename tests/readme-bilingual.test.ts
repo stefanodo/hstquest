@@ -31,10 +31,10 @@ describe("README bilingüe (inglés principal, español enlazado)", () => {
       [...text.matchAll(/(\d+) tests/g)].map((m) => m[1]);
     expect(testCounts(en).length).toBeGreaterThan(0);
     expect(new Set(testCounts(en))).toEqual(new Set(testCounts(es)));
-    expect(en).toContain("93.87 %");
-    expect(en).toContain("95.60 %");
-    expect(es).toContain("93,87 %");
-    expect(es).toContain("95,60 %");
+    expect(en).toContain("93.05 %");
+    expect(en).toContain("94.24 %");
+    expect(es).toContain("93,05 %");
+    expect(es).toContain("94,24 %");
   });
 
   test("ambos tienen las mismas secciones principales y la licencia de escaparate", () => {

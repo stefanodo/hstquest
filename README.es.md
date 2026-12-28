@@ -493,10 +493,11 @@ completa y los builds web y servidor en cada pull request hacia `main` y
 `develop` y en cada push a `develop`.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**93,87 % de líneas y 95,60 % de funciones** en el conjunto medido; la lógica
-pura del método (`src/lib/hst.ts`) y la de fotos de progreso
-(`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
-stores MobX al 99,30 % / 97,14 % y los hooks al 100 % / 100 %.
+**93,05 % de líneas y 94,24 % de funciones** en el conjunto medido
+(medido en la v1.8.2); la lógica pura del método (`src/lib/hst.ts`) y la
+de fotos de progreso (`src/lib/progress-photos.ts`) están al **100 % de
+líneas y funciones**, las stores MobX al 99,32 % / 97,22 % y los hooks
+al 100 % / 100 %.
 `vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
 
 La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
@@ -561,9 +562,7 @@ configuración en
 para probar el cambio en un entorno real antes de fusionarlo; producción
 nunca despliega desde una rama que no sea `main`. En producción
 los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
-`fra1`): el progreso sobrevive a cold starts y redeploys. En el plan Hobby
-Blob es gratuito dentro de sus límites y sin facturación por exceso: si se
-superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
+`fra1`): el progreso sobrevive a cold starts y redeploys.
 
 ## Versionado y releases
 
@@ -597,7 +596,27 @@ canónica, SEO (robots, sitemap y página estática del método HST) y
 tarjeta social Open Graph grande para que al compartir el enlace se
 vea «HST sin la libreta» sin rastro del alias de Vercel.
 Funcionalidad nueva compatible sin cambios incompatibles de API, y
-por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+por eso sube la versión menor. La **v1.4.1** (28 de diciembre de 2026)
+corrige el texto de la tarjeta social en producción (trazados vectoriales,
+sin fuentes del servidor). La **v1.5.0** (28 de diciembre de 2026) añade
+español e inglés en landing, web app e iOS, con autodetección y selector
+manual, y deja las versiones web e iOS siempre sincronizadas. La **v1.6.0**
+(28 de diciembre de 2026) añade la landing en inglés en `/en` con su
+tarjeta social, canonical y `hreflang` propios. La **v1.6.1** (28 de
+diciembre de 2026) corrige un error de compilación iOS y el espaciado de
+Ajustes. La **v1.7.0** (28 de diciembre de 2026) añade la página 404
+bilingüe, cabeceras de seguridad y límite de peticiones, documentación de
+la API protegida en producción, copia de seguridad diaria automática y
+borrado de cuenta desde Ajustes en web e iOS (escribir **BORRAR CUENTA** /
+**DELETE ACCOUNT**). La **v1.8.0** (28 de diciembre de 2026) añade el
+correo de soporte oficial support@hstquest.com y el justificante de baja
+por correo con su medalla de participación, enviado de verdad con Resend.
+La **v1.8.1** (28 de diciembre de 2026) deja la entrada de borrado de
+cuenta en iOS solo en la sección de reinicios, nunca en la tarjeta de
+cuenta. La **v1.8.2** (28 de diciembre de 2026, actual en producción)
+corrige el login de Google en el móvil: el COOP del sitio estático es
+`same-origin-allow-popups` para que el popup de Google pueda devolver la
+credencial en navegadores sin FedCM. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
@@ -629,7 +648,9 @@ src/                  Frontend React + TypeScript
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
                       NegativesSwitch, ProgressPhotos, RegenCard, Toasts, Icons
-  pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
+  pages/              Landing, Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage,
+                      NotFound (404 bilingüe); lazy por ruta
+  i18n/               Configuración i18next + recursos ES/EN tipados (common, landing, app)
   routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada al 100 %)
@@ -643,10 +664,17 @@ server/               Backend Express + TypeScript
   avatar.ts           Foto del héroe: magic bytes, límites y re-codificación sharp sin EXIF
   progress-photo.ts   Foto de progreso: mismo patrón, WebP encajado en 1080×1440 sin recortar
   repository.ts       Repositorio intercambiable (Vercel Blob / archivo / memoria; Postgres sin tocar endpoints)
+  email.ts            Justificante de baja por correo vía Resend (medalla/logo incrustados, remitente con nombre, reply-to)
+  backup.ts           Copia diaria de Blob + poda a 14 días (cron, protegida con CRON_SECRET)
+  security.ts         Cabeceras de seguridad de la API, CSP y límite de peticiones por IP
+  medal-card.ts       PNG de la medalla de participación generado en servidor (sharp)
+  og-card.ts          PNG de la tarjeta social (ES/EN) generado en servidor
   errors.ts           Errores uniformes { error: { code, message } }
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
-api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
+api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express): auth, state,
+                      account, avatar, progress-photos, og, medal, docs, health, cron/backup
+public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
 tests/                333 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)

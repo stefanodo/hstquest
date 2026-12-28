@@ -9,6 +9,21 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Changelog y README bilingüe al día con la v1.8.2**: el historial de
+  versiones del README (inglés y español) se había quedado en la v1.4.0
+  y ahora resume también v1.4.1–v1.8.2; la cobertura anunciada era la de
+  la v1.6.0 (93,87 % / 95,60 %) y pasa a la medida en la v1.8.2
+  (**93,05 % de líneas y 94,24 % de funciones**, stores MobX
+  99,32 % / 97,22 %), con el test de paridad bilingüe actualizado en el
+  mismo commit; la estructura del proyecto recoge `src/i18n`, la landing
+  y la 404, `server/email.ts`, `server/backup.ts`, `server/security.ts`,
+  las tarjetas generadas en servidor y las entradas `api/` actuales; y
+  los enlaces de comparación del final del changelog apuntan al último
+  tag publicado. Sin cambios de código de producto: suite en
+  **333 tests**.
+
 ## [1.8.2] - 2026-12-28
 
 Hotfix sobre la v1.8.1, sin cambios incompatibles de API ni de
@@ -863,7 +878,8 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
-[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.8.0
 [1.3.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.3.0
 [1.2.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.2.0
 [1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
