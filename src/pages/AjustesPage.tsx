@@ -1,3 +1,4 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -26,11 +27,12 @@ export const AjustesPage = observer(function AjustesPage() {
   /* Borrador del formulario: estado local efímero (useState). */
   const [draft, setDraft] = useState<Draft | null>(null);
   const [resetting, setResetting] = useState<"soft" | "hard" | null>(null);
-  /* Supresión de cuenta: confirmación en dos pasos escribiendo la
-     palabra clave del idioma activo, para que no sea un toque. */
+  /* Supresión de cuenta: diálogo con input de confirmación; el
+     usuario tiene que introducir BORRAR CUENTA en mayúsculas
+     (DELETE ACCOUNT en inglés) y se valida tal cual, sin
+     normalizar, para que nunca sea un toque accidental. */
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteWord, setDeleteWord] = useState("");
-  const [deleteAgreed, setDeleteAgreed] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const onSoftReset = async () => {
@@ -206,70 +208,73 @@ export const AjustesPage = observer(function AjustesPage() {
                   {resetting === "hard" ? t("ajustes.resetting") : t("ajustes.hardResetButton")}
                 </button>
               </div>
-            </div>
-          </section>
-          <section className="glass card" style={{ margin: 0 }}>
-            <h3>{t("ajustes.deleteTitle")}</h3>
-            <p className="small" style={{ marginTop: 0 }}>{t("ajustes.deleteHelp")}</p>
-            {auth.config?.emailConfirmation && (
-              <p className="small">{t("ajustes.deleteEmailNote")}</p>
-            )}
-            {!confirmingDelete ? (
-              <button
-                type="button"
-                className="btn danger"
-                onClick={() => setConfirmingDelete(true)}
-              >
-                {t("ajustes.deleteButton")}
-              </button>
-            ) : (
-              <div className="stack">
-                <label className="small" htmlFor="delete-account-word">
-                  {t("ajustes.deleteTypeLabel")}
-                </label>
-                <input
-                  id="delete-account-word"
-                  type="text"
-                  value={deleteWord}
-                  autoComplete="off"
-                  onChange={(e) => setDeleteWord(e.target.value)}
-                />
-                <label className="small" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                  <input
-                    type="checkbox"
-                    checked={deleteAgreed}
-                    onChange={(e) => setDeleteAgreed(e.target.checked)}
-                    style={{ marginTop: 3 }}
-                  />
-                  <span>{t("ajustes.deleteAgree")}</span>
-                </label>
+              <div>
+                <p className="small" style={{ marginTop: 0 }}>
+                  <b>{t("ajustes.deleteTitle")}.</b> {t("ajustes.deleteHelp")}
+                </p>
                 <button
                   type="button"
                   className="btn danger"
-                  disabled={
-                    deleting ||
-                    !deleteAgreed ||
-                    deleteWord.trim().toUpperCase() !== t("ajustes.deleteKeyword")
-                  }
-                  onClick={onDeleteAccount}
+                  disabled={resetting !== null}
+                  onClick={() => setConfirmingDelete(true)}
                 >
-                  {deleting ? t("ajustes.deleting") : t("ajustes.deleteConfirmButton")}
-                </button>
-                <button
-                  type="button"
-                  className="btn ghost"
-                  disabled={deleting}
-                  onClick={() => {
-                    setConfirmingDelete(false);
-                    setDeleteWord("");
-                    setDeleteAgreed(false);
-                  }}
-                >
-                  {t("ajustes.deleteCancel")}
+                  {t("ajustes.deleteButton")}
                 </button>
               </div>
-            )}
+            </div>
           </section>
+          <Dialog.Root
+            open={confirmingDelete}
+            onOpenChange={(open) => {
+              if (!deleting) {
+                setConfirmingDelete(open);
+                if (!open) setDeleteWord("");
+              }
+            }}
+          >
+            <Dialog.Portal>
+              <Dialog.Overlay className="sheet-back" />
+              <Dialog.Content className="glass sheet radix-sheet" aria-describedby={undefined}>
+                <Dialog.Title asChild>
+                  <h3 style={{ marginTop: 0 }}>{t("ajustes.deleteTitle")}</h3>
+                </Dialog.Title>
+                <p className="small">{t("ajustes.deleteHelp")}</p>
+                {auth.config?.emailConfirmation && (
+                  <p className="small">{t("ajustes.deleteEmailNote")}</p>
+                )}
+                <div className="stack">
+                  <label className="small" htmlFor="delete-account-word">
+                    {t("ajustes.deleteTypeLabel")}
+                  </label>
+                  <input
+                    id="delete-account-word"
+                    type="text"
+                    value={deleteWord}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    placeholder={t("ajustes.deleteKeyword")}
+                    onChange={(e) => setDeleteWord(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn danger"
+                    disabled={
+                      deleting ||
+                      deleteWord.trim() !== t("ajustes.deleteKeyword")
+                    }
+                    onClick={onDeleteAccount}
+                  >
+                    {deleting ? t("ajustes.deleting") : t("ajustes.deleteConfirmButton")}
+                  </button>
+                  <Dialog.Close asChild>
+                    <button type="button" className="btn ghost" disabled={deleting}>
+                      {t("ajustes.deleteCancel")}
+                    </button>
+                  </Dialog.Close>
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
           <p className="tiny" style={{ textAlign: "center" }}>
             {t("ajustes.footer", { version: APP_VERSION })}
           </p>

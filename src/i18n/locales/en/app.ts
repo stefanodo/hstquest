@@ -135,10 +135,8 @@ export const app: Widen<typeof import("../es/app").app> = {
     deleteHelp:
       "Deletes your account and everything linked to it from the server: your user, your cycle and progress, your hero photo and your progress photos. It closes your session and there's no way back. If you log in with Google again you'll start from zero, like a new account.",
     deleteButton: "Delete my account and my data",
-    deleteKeyword: "DELETE",
-    deleteTypeLabel: "Type DELETE to confirm",
-    deleteAgree:
-      "I agree: I want to delete my account and all my data, and I understand there's no way back.",
+    deleteKeyword: "DELETE ACCOUNT",
+    deleteTypeLabel: "Type DELETE ACCOUNT to confirm",
     deleteConfirmButton: "Yes, delete everything",
     deleteCancel: "Cancel",
     deleting: "Deleting…",

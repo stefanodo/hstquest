@@ -3,17 +3,18 @@ import { Link, useNavigate } from "react-router";
 import { LanguageSelector } from "../components/LanguageSelector";
 
 /*
- * Página pública de contacto (/contacto y /en/contact): canales
- * directos de Stefano, recomendaciones para empezar con HST,
- * otros proyectos y cómo ejercer la supresión de datos. Sin
- * formulario: LinkedIn y GitHub son la vía, sin datos que se
- * pierdan por el camino. Textos del namespace "landing".
+ * Página pública de contacto (/contacto y /en/contact): contacto
+ * del producto, sin canales personales. Ayuda con el método y la
+ * cuenta, recomendaciones para empezar con HST, otros proyectos
+ * y cómo ejercer la supresión de datos. Textos del namespace
+ * "landing".
  */
 export function ContactoPage() {
   const { t, i18n } = useTranslation("landing");
   const navigate = useNavigate();
   const english = i18n.language?.startsWith("en");
   const homeHref = english ? "/en" : "/";
+  const methodHref = english ? "/en/hst-method" : "/metodo-hst";
   const recommendations = t("contact.recommendations", { returnObjects: true });
   const projects = t("contact.projects", { returnObjects: true });
   return (
@@ -47,29 +48,19 @@ export function ContactoPage() {
         <div className="landing-blocks">
           <article className="glass landing-block">
             <span className="landing-block-n num">01</span>
-            <h3>{t("contact.linkedin")}</h3>
-            <p>{t("contact.linkedinText")}</p>
-            <a
-              className="btn ghost"
-              href="https://www.linkedin.com/in/stefanodellolioprada"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("contact.visit")}
+            <h3>{t("contact.method")}</h3>
+            <p>{t("contact.methodText")}</p>
+            <a className="btn ghost" href={methodHref}>
+              {t("contact.open")}
             </a>
           </article>
           <article className="glass landing-block">
             <span className="landing-block-n num">02</span>
-            <h3>{t("contact.github")}</h3>
-            <p>{t("contact.githubText")}</p>
-            <a
-              className="btn ghost"
-              href="https://github.com/stefanodo/hstquest"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("contact.visit")}
-            </a>
+            <h3>{t("contact.account")}</h3>
+            <p>{t("contact.accountText")}</p>
+            <Link className="btn ghost" to="/login" state={{ entrar: true }}>
+              {t("contact.open")}
+            </Link>
           </article>
         </div>
       </section>
