@@ -161,6 +161,7 @@ sueltas:
 | Frontend | React 19 + Vite + TypeScript, diseño Liquid Glass propio |
 | Estado | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio, `computed`, reacciones `autorun`; hooks propios |
 | Rutas | **React Router** con rutas protegidas y **lazy loading** por página (`React.lazy` + `Suspense`) |
+| i18n | **i18next** + **react-i18next** + **i18next-browser-languagedetector** en web; **String Catalogs** nativos (`.xcstrings`) en iOS |
 | Componentes | **Radix UI** (primitivas accesibles): Toast, Dialog, Switch, Slider, Label; animaciones CSS puras |
 | Backend | Node + Express + TypeScript, REST con **DTOs validados con Zod 4** |
 | Contrato API | **Swagger / OpenAPI 3** generado desde los DTOs; tipos del frontend generados con **openapi-typescript** |
@@ -169,6 +170,37 @@ sueltas:
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
 | Tests | **Vitest** + Testing Library + cobertura v8: 303 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
+
+### Traducciones: tecnología i18n y control
+
+Español e inglés en landing, página del método, web app e iOS, con la
+estructura lista para italiano después.
+
+- **Web — i18next**: `i18next` + `react-i18next` +
+  `i18next-browser-languagedetector`, configurado en
+  `src/i18n/index.ts`. Los recursos viven en
+  `src/i18n/locales/{es,en}/{common,landing,app}.ts` (namespaces:
+  compartido, landing pública y app con sesión) con **claves
+  semánticas tipadas contra el recurso español**: una clave ausente o
+  mal escrita no compila, y el test de paridad falla si a un idioma le
+  falta una clave o la deja vacía.
+- **Detección y control manual**: el detector lee primero la elección
+  guardada (`localStorage`, clave `hst-quest-language`), después el
+  idioma del navegador, y cae a español. El selector ES/EN (cabecera
+  de la landing y Ajustes) fuerza el idioma y lo persiste entre
+  visitas; `document.documentElement.lang` sigue al idioma activo. La
+  página del método es estática por idioma (`/metodo-hst`,
+  `/en/hst-method`) con alternates `hreflang` y sitemap bilingüe.
+- **iOS — String Catalogs**: catálogos nativos `.xcstrings`
+  (`Localizable.xcstrings`, `InfoPlist.xcstrings`) con español como
+  idioma de desarrollo; se autodetecta el idioma del sistema y en
+  Ajustes hay Automático / Español / English, persistente y aplicado
+  sin reiniciar.
+- **Añadir un idioma** (p. ej. italiano): crear
+  `src/i18n/locales/it/{common,landing,app}.ts` con la misma forma
+  tipada, sumar `it` a `SUPPORTED_LANGUAGES` y a `resources` en
+  `src/i18n/index.ts`, añadir la página estática del método con su
+  `hreflang` y la localización `it` en los catálogos iOS. Nada más.
 
 ## Arquitectura
 
