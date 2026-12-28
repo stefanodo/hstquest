@@ -200,7 +200,12 @@ describe("Foto de progreso desde el detalle de sesión del Mapa", () => {
       expect(store.progress.photos[0]?.url).toBe("/api/progress-photos/c1-s0?v=2")
     );
     expect(store.progress.photos).toHaveLength(1);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Una sola subida a su hueco; otros fetch de la app no cuentan.
+    const uploads = fetchMock.mock.calls.filter(
+      ([path, init]) =>
+        path === "/api/progress-photos" && init?.method === "POST"
+    );
+    expect(uploads).toHaveLength(1);
     store.ui.dispose();
   });
 
