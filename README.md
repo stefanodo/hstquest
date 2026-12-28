@@ -1,150 +1,147 @@
 # HST Quest
 
-**Versión actual: v1.2.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
-[API y Swagger](https://hst-quest.vercel.app/api/docs) ·
+**Language:** **English** · [Español](README.es.md)
+
+**Current version: v1.2.0** · [Live demo](https://hst-quest.vercel.app) ·
+[API and Swagger](https://hst-quest.vercel.app/api/docs) ·
 [Changelog](CHANGELOG.md)
 
-Aplicación web gamificada del método **HST (Hypertrophy-Specific Training)** de
-Bryan Haycock. Convierte un ciclo de hipertrofia de 6–8 semanas en una aventura
-con mapa, misiones diarias, XP, niveles y medallas, sin perder el rigor del
-método: cargas calculadas sesión a sesión, progresión automática entre ciclos y
-fase de regeneración obligatoria.
+A gamified web app for Bryan Haycock's **HST (Hypertrophy-Specific
+Training)** method. It turns a 6–8 week hypertrophy cycle into an adventure
+with a map, daily missions, XP, levels and medals, without losing the
+rigour of the method: loads calculated session by session, automatic
+progression between cycles and a mandatory regeneration phase.
 
-Proyecto full-stack de principio a fin —frontend React, backend Express con
-contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 269 tests con umbrales de
-cobertura— construido como producto real en producción y escaparate técnico.
+A full-stack project end to end — React frontend, Express backend with an
+OpenAPI contract, real Google authentication, cloud persistence, Docker,
+continuous deployment and a suite of 273 tests with coverage thresholds —
+built as a real product in production and a technical showcase.
 
-## Tabla de contenidos
+## Table of contents
 
-- [El método HST](#el-método-hst)
-- [Qué hace la app](#qué-hace-la-app)
+- [The HST method](#the-hst-method)
+- [What the app does](#what-the-app-does)
 - [Stack](#stack)
-- [Arquitectura](#arquitectura)
-- [Decisiones técnicas](#decisiones-técnicas)
+- [Architecture](#architecture)
+- [Technical decisions](#technical-decisions)
 - [API](#api)
-- [Autenticación y foto del héroe](#autenticación-y-foto-del-héroe)
-- [Desarrollo local](#desarrollo-local)
-- [Variables de entorno](#variables-de-entorno)
+- [Authentication and hero photo](#authentication-and-hero-photo)
+- [Local development](#local-development)
+- [Environment variables](#environment-variables)
 - [Scripts](#scripts)
-- [Tests y cobertura](#tests-y-cobertura)
-- [Seguridad](#seguridad)
-- [Despliegue](#despliegue)
-- [Versionado y releases](#versionado-y-releases)
-- [Flujo de ramas y contribución](#flujo-de-ramas-y-contribución)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [App iOS SwiftUI nativa](#app-ios-swiftui-nativa)
+- [Tests and coverage](#tests-and-coverage)
+- [Security](#security)
+- [Deployment](#deployment)
+- [Versioning and releases](#versioning-and-releases)
+- [Branch flow and contributing](#branch-flow-and-contributing)
+- [Project structure](#project-structure)
+- [Native SwiftUI iOS app](#native-swiftui-ios-app)
 - [Roadmap](#roadmap)
-- [Licencia](#licencia)
+- [Licence](#licence)
 
-## El método HST
+## The HST method
 
-HST es un método de hipertrofia basado en ciclos completos, no en sesiones
-sueltas:
+HST is a hypertrophy method built around complete cycles, not isolated
+sessions:
 
-- Entrenamiento **full-body 3 veces por semana**, 1–2 series por ejercicio
-  (la app permite elegir 1, 2 o 3), subiendo la carga en cada sesión.
-- Bloques de dos semanas por rango de repeticiones: **15, 10 y 5**, con una
-  escalera del 70 % al 100 % que culmina en el máximo del bloque (15RM, 10RM
-  y 5RM) en la sexta sesión.
-- Bloque opcional de **negativas** (semanas 7–8) y variante corta 10/5.
-- **Desacondicionamiento estratégico**: 9–14 días de descanso total para que
-  el músculo recupere sensibilidad a cargas menores.
-- Al reiniciar, los máximos suben **+2,5 kg en tren superior y +5 kg en tren
-  inferior** y la escalera vuelve a empezar, más arriba.
+- **Full-body training 3 times per week**, 1–2 sets per exercise (the app
+  lets you choose 1, 2 or 3), increasing the load every session.
+- Two-week blocks per rep range: **15, 10 and 5**, with a ladder from 70 %
+  to 100 % that culminates in the block maximum (15RM, 10RM and 5RM) in
+  the sixth session.
+- Optional **negatives** block (weeks 7–8) and a short 10/5 variant.
+- **Strategic deconditioning**: 9–14 days of complete rest so the muscle
+  regains sensitivity to lighter loads.
+- On restart, maximums go up **+2.5 kg for upper body and +5 kg for lower
+  body** and the ladder starts again, higher.
 
-## Qué hace la app
+## What the app does
 
-- **Configuración del héroe y del ciclo**: ejercicios con sus máximos
-  15RM/10RM/5RM, variante completa o corta, negativas sí/no, días de
-  regeneración y series por ejercicio, con un ejemplo incluido para empezar.
-- **Mapa del ciclo** con nodos de sesión y «jefes RM» al final de cada bloque.
-- **Misión del día** con los kilos exactos de la escalera y series marcables
-  que se guardan en el servidor asociadas a tu cuenta.
-- **Gamificación**: XP, niveles, medallas, racha semanal y celebración al
-  completar cada sesión.
-- **Widget «Actividad»** estilo Salud de Apple: tres anillos animados
-  (ciclo, semana y nivel/XP) y gráfico animado Semana · Ciclo · Peso,
-  calculado desde las sesiones y registros reales. En tiempo real:
-  cada serie marcada mueve los anillos al instante por la fracción
-  de la sesión en curso (también en Misión, en compacto junto a las
-  series), sin esperar a completar la sesión; el XP real y el nivel
-  solo cambian al completar, como siempre.
-- **Héroe**: nivel, medallas, historial y registro manual de peso corporal
-  con su curva; foto del héroe propia o la de tu cuenta de Google.
-- **Medallas 3D** de esmalte y metal, estilo premios de Fitness, en web e
-  iOS: doce en rejilla de tres por fila —Primera misión, Cazajefes,
-  Escalera perfecta, En racha, Ciclo completo, Renacido, Semana perfecta
-  (3 sesiones en una semana), Negativas superadas, Tonelaje (10.000 kg
-  movidos, acumulado entre ciclos), Archivo vivo (6 fotos de progreso),
-  Nivel 10 y Veterano (3 ciclos completados)—, cada una con su forma
-  (círculo, escudo o hexágono) y su esmalte. Sin conseguir, solo el
-  contorno gris; al ganarla se enciende el esmalte. Al tocar una ganada
-  se abre en grande y se gira con el dedo o el ratón (3D real en iOS):
-  la medalla tiene **grosor fino con canto liso metálico** (sin
-  estrías, la mitad del primer intento grueso) para que de canto no
-  se vea plana, el brillo se mueve con el giro y, al dar la vuelta,
-  el reverso —con la forma de cada medalla, círculo, escudo o
-  hexágono— es **gris metálico con las letras grabadas**, el nombre
-  de la medalla y la fecha en que se consiguió.
-  La fecha se registra al ganarla (`medals` en el estado, permanente
-  entre ciclos); una medalla ya ganada antes del registro se muestra
-  sin fecha, nunca se inventa. Soft y hard reset borran medallas y
-  tonelaje con el resto del progreso. La ventana de la medalla en
-  grande cabe entera en la pantalla del móvil sin scroll —medalla,
-  nombre, «Dar la vuelta» y cierre de cristal en el área segura,
-  por encima de la barra de pestañas— con halo del color de su
-  esmalte; en la web se monta en un portal sobre `<body>` para que
-  ningún contenedor animado la ancle a la página.
-- **Fotos de progreso de cuerpo completo**: al completar cada sesión, la
-  celebración ofrece tomar la foto de esa sesión (omisible y sustituible);
-  el detalle de una sesión ya completada en el Mapa ofrece lo mismo, para
-  añadir la foto de una sesión pasada —p. ej. tras borrarla— o sustituirla.
-  En Héroe se montan en un carrusel deslizable en orden cronológico, con la
-  primera foto fija al inicio y las siguientes desplazándose junto a ella
-  para comparar siempre contra la primera, con su
-  etiqueta de ciclo, bloque, sesión y fecha; clic para ampliar en visor con
-  anterior/siguiente y borrado. La comparación antes/después la da el
-  propio carrusel con la primera foto fija, sin sección duplicada. Sin
-  fotos todavía, la
-  sección muestra el mismo cuadro con un marco vacío que explica que al
-  finalizar la sesión podrás agregar la foto de fin de sesión y mantener
-  un archivo fotográfico de progreso. Privadas por cuenta,
-  con el mismo flujo securizado que la foto del héroe.
-- **Regeneración y continuidad**: cuenta atrás del descanso y arranque del
-  ciclo siguiente con los máximos incrementados, conservando progreso, XP y
-  medallas.
-- **Soft reset y hard reset** en Ajustes, en web e iOS, con confirmación
-  que dice qué se conserva y qué se pierde. **Soft reset**: vuelta prístina
-  al bloque 1 (ciclo 1, sesión 1) conservando héroe, configuración del
-  ciclo, ejercicios con series y máximos exactos, apariencia y foto de
-  perfil; borra sesiones y series marcadas, XP, nivel, medallas, racha,
-  peso corporal e historial y fotos de progreso. **Hard reset**: día 0,
-  borra también ejercicios, máximos y configuración y vuelve a la
-  configuración inicial; la cuenta y la foto de perfil se conservan.
-  Ningún guardado en vuelo puede resucitar el progreso borrado: antes de
-  reiniciar se cancela el coalescido y se espera al que ya viaje.
-- **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
-  especulares, fondo ambiental, navegación flotante, cajas alineadas a un
-  mismo margen y modos claro y oscuro.
+- **Hero and cycle setup**: exercises with their 15RM/10RM/5RM maximums,
+  full or short variant, negatives on/off, regeneration days and sets per
+  exercise, with a built-in example to get started.
+- **Cycle map** with session nodes and "RM bosses" at the end of each block.
+- **Mission of the day** with the exact kilos from the ladder and tickable
+  sets saved on the server under your account.
+- **Gamification**: XP, levels, medals, weekly streak and a celebration
+  when you complete each session.
+- **"Activity" widget** in the style of Apple Health: three animated rings
+  (cycle, week and level/XP) and an animated Week · Cycle · Weight chart,
+  calculated from real sessions and records. In real time: every ticked set
+  moves the rings instantly by the fraction of the current session (also in
+  Mission, compact next to the sets), without waiting to complete the
+  session; real XP and level only change on completion, as always.
+- **Hero**: level, medals, history and manual body-weight logging with its
+  curve; your own hero photo or your Google account photo.
+- **3D medals** in enamel and metal, Fitness-award style, on web and iOS:
+  twelve in a grid of three per row — Primera misión, Cazajefes, Escalera
+  perfecta, En racha, Ciclo completo, Renacido, Semana perfecta (3 sessions
+  in a week), Negativas superadas, Tonelaje (10,000 kg moved, accumulated
+  across cycles), Archivo vivo (6 progress photos), Nivel 10 and Veterano
+  (3 completed cycles) — each with its own shape (circle, shield or
+  hexagon) and enamel. Unearned, only the grey outline; when earned, the
+  enamel lights up. Tapping an earned one opens it large and it rotates
+  with finger or mouse (real 3D on iOS): the medal has a **thin thickness
+  with a smooth metallic edge** (no reeding, half of the first thick
+  attempt) so it does not look flat edge-on, the shine moves with the
+  rotation and, when flipped, the back — in each medal's own shape, circle,
+  shield or hexagon — is **metallic grey with engraved lettering**, the
+  medal's name and the date it was earned. The date is recorded when it is
+  earned (`medals` in the state, permanent across cycles); a medal already
+  earned before recording existed is shown without a date, never invented.
+  Soft and hard reset delete medals and tonnage with the rest of the
+  progress. The large-medal window fits entirely on the phone screen
+  without scrolling — medal, name, "Dar la vuelta" (flip) and a glass close
+  button in the safe area, above the tab bar — with a halo in its enamel
+  colour; on the web it mounts in a portal over `<body>` so no animated
+  container anchors it to the page.
+- **Full-body progress photos**: on completing each session, the celebration
+  offers to take that session's photo (skippable and replaceable); the
+  detail of an already completed session in the Map offers the same, to add
+  a past session's photo — e.g. after deleting it — or replace it. In Hero
+  they mount in a swipeable carousel in chronological order, with the first
+  photo fixed at the start and the following ones sliding next to it so you
+  always compare against the first, with their cycle, block, session and
+  date label; click to enlarge in a viewer with previous/next and delete.
+  The before/after comparison comes from the carousel itself with the first
+  photo fixed, with no duplicated section. With no photos yet, the section
+  shows the same box with an empty frame explaining that at the end of the
+  session you can add the end-of-session photo and keep a photographic
+  progress archive. Private per account, with the same secured flow as the
+  hero photo.
+- **Regeneration and continuity**: rest countdown and start of the next
+  cycle with increased maximums, keeping progress, XP and medals.
+- **Soft reset and hard reset** in Settings, on web and iOS, with a
+  confirmation that says what is kept and what is lost. **Soft reset**:
+  pristine return to block 1 (cycle 1, session 1) keeping hero, cycle
+  configuration, exercises with exact sets and maximums, appearance and
+  profile photo; deletes sessions and ticked sets, XP, level, medals,
+  streak, body weight and history and progress photos. **Hard reset**: day
+  0, also deletes exercises, maximums and configuration and returns to the
+  initial setup; the account and profile photo are kept. No in-flight save
+  can resurrect deleted progress: before resetting, the coalesced save is
+  cancelled and any already travelling is awaited.
+- **Own Liquid Glass design**: translucent surfaces with blur, specular
+  highlights, ambient background, floating navigation, boxes aligned to a
+  single margin and light and dark modes.
 
 ## Stack
 
-| Capa | Tecnología |
+| Layer | Technology |
 | --- | --- |
-| Frontend | React 19 + Vite + TypeScript, diseño Liquid Glass propio |
-| Estado | **MobX** (`mobx` + `mobx-react-lite`): stores por dominio, `computed`, reacciones `autorun`; hooks propios |
-| Rutas | **React Router** con rutas protegidas y **lazy loading** por página (`React.lazy` + `Suspense`) |
-| Componentes | **Radix UI** (primitivas accesibles): Toast, Dialog, Switch, Slider, Label; animaciones CSS puras |
-| Backend | Node + Express + TypeScript, REST con **DTOs validados con Zod 4** |
-| Contrato API | **Swagger / OpenAPI 3** generado desde los DTOs; tipos del frontend generados con **openapi-typescript** |
-| Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
-| Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
-| Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 269 tests, umbrales ≥ 80 % |
-| Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
+| Frontend | React 19 + Vite + TypeScript, own Liquid Glass design |
+| State | **MobX** (`mobx` + `mobx-react-lite`): stores per domain, `computed`, `autorun` reactions; own hooks |
+| Routing | **React Router** with protected routes and **lazy loading** per page (`React.lazy` + `Suspense`) |
+| Components | **Radix UI** (accessible primitives): Toast, Dialog, Switch, Slider, Label; pure CSS animations |
+| Backend | Node + Express + TypeScript, REST with **DTOs validated with Zod 4** |
+| API contract | **Swagger / OpenAPI 3** generated from the DTOs; frontend types generated with **openapi-typescript** |
+| Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
+| Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
+| Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
+| Tests | **Vitest** + Testing Library + v8 coverage: 273 tests, thresholds ≥ 80 % |
+| Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -166,452 +163,443 @@ flowchart LR
   API -->|verifica firma| JWKS[JWKS de Google]
 ```
 
-El mismo código Express corre en los dos entornos: en Vercel como funciones
-serverless (`api/*.ts`, una entrada por ruta) y en Docker/local como servidor
-único que también sirve el frontend compilado. Docker no corre en Vercel; es
-la vía para local o cualquier host con Docker.
+The same Express code runs in both environments: on Vercel as serverless
+functions (`api/*.ts`, one entry per route) and in Docker/local as a single
+server that also serves the compiled frontend. Docker does not run on
+Vercel; it is the route for local or any host with Docker.
 
-### Estado: MobX + hooks
+### State: MobX + hooks
 
-El estado compartido vive en **stores MobX por dominio** (`src/stores/`),
-inyectadas con contexto React y consumidas con el hook tipado `useStores()`;
-los componentes que leen observables se envuelven en `observer`.
+Shared state lives in **MobX stores per domain** (`src/stores/`), injected
+with React context and consumed with the typed `useStores()` hook;
+components that read observables are wrapped in `observer`.
 
-| Store | Qué guarda | Derivados / reacciones |
+| Store | What it holds | Derived / reactions |
 | --- | --- | --- |
-| `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
-| `QuestStore` | Estado de la aventura y sincronización con el servidor (debounce 350 ms) | `computed`: sesiones, bloques, nivel, racha, medallas, misión actual, % del ciclo |
-| `UiStore` | Tema, gráfico del widget, hoja de sesión, celebración | `autorun`: persiste preferencias en `localStorage`, aplica el tema, sincroniza entre pestañas |
-| `ProgressPhotosStore` | Fotos de progreso por sesión, carga perezosa compartida | `sorted` cronológico, `photoFor(ciclo, sesión)` |
-| `ToastStore` | Notificaciones flotantes (Radix Toast solo pinta) | — |
-| `RootStore` | Raíz: crea las stores y las conecta por callbacks (guardado → toast, 401 → cerrar sesión) | `logout()` coordinado |
+| `AuthStore` | Access configuration, user, initial load | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
+| `QuestStore` | Adventure state and synchronisation with the server (350 ms debounce) | `computed`: sessions, blocks, level, streak, medals, current mission, % of cycle |
+| `UiStore` | Theme, widget chart, session sheet, celebration | `autorun`: persists preferences in `localStorage`, applies the theme, syncs across tabs |
+| `ProgressPhotosStore` | Progress photos per session, shared lazy loading | chronological `sorted`, `photoFor(cycle, session)` |
+| `ToastStore` | Floating notifications (Radix Toast only paints) | — |
+| `RootStore` | Root: creates the stores and connects them by callbacks (save → toast, 401 → log out) | coordinated `logout()` |
 
-**Criterio `useState` frente a MobX:** si el estado lo leen varias pantallas,
-sobrevive a la navegación o tiene derivados que otros calculan, va a una
-store. Si es efímero y de un solo componente —el borrador del formulario, el
-peso tecleado, el `busy` del login, la animación de los anillos— se queda en
-`useState`, que es donde menos ceremonia cuesta.
+**`useState` vs MobX criterion:** if state is read by several screens,
+survives navigation or has derived values others calculate, it goes to a
+store. If it is ephemeral and belongs to a single component — the form
+draft, the typed weight, the login `busy`, the rings animation — it stays
+in `useState`, where it costs the least ceremony.
 
-Hooks propios (`src/hooks/`), todos usados de verdad: `useLocalStorage<T>`
-tipado, tolerante a valores corruptos y sincronizado entre pestañas;
-`useMediaQuery`/`useIsMobile`; `useOnlineStatus` con aviso al perder o
-recuperar la conexión; `useDebouncedCallback` con cancelación.
+Own hooks (`src/hooks/`), all genuinely used: typed `useLocalStorage<T>`,
+tolerant of corrupt values and synced across tabs;
+`useMediaQuery`/`useIsMobile`; `useOnlineStatus` with a notice on losing or
+regaining connection; `useDebouncedCallback` with cancellation.
 
-### Rutas y lazy loading
+### Routes and lazy loading
 
-| Ruta | Página | Acceso |
+| Route | Page | Access |
 | --- | --- | --- |
-| `/login` | Acceso con Google | Pública |
-| `/mapa` | Mapa del ciclo y widget Actividad | Protegida |
-| `/mision` | Misión del día | Protegida |
-| `/heroe` | Nivel, medallas, foto y peso | Protegida |
-| `/ajustes` | Cuenta, ciclo, ejercicios y versión | Protegida |
-| `/` y cualquier otra | Redirige a `/mapa` | — |
+| `/login` | Sign in with Google | Public |
+| `/mapa` | Cycle map and Activity widget | Protected |
+| `/mision` | Mission of the day | Protected |
+| `/heroe` | Level, medals, photo and weight | Protected |
+| `/ajustes` | Account, cycle, exercises and version | Protected |
+| `/` and anything else | Redirects to `/mapa` | — |
 
-`RequireAuth` redirige a `/login` sin sesión conservando el destino para
-volver tras entrar; con sesión, `/login` redirige a `/mapa`. Sin quest
-creada, cualquier ruta protegida muestra la configuración inicial. Las cuatro
-páginas protegidas se importan con `React.lazy`: Vite genera un chunk por
-ruta que solo se descarga al visitarla. El menú es un componente reutilizable
-(`NavigationMenu` con `NavLink`); el estado activo sale de la ruta actual.
-En Vercel, `vercel.json` reescribe todo lo que no empieza por `/api/` a
-`index.html`, así que recargar en `/mision` o compartir el enlace funciona
-sin romper la API ni Swagger.
+`RequireAuth` redirects to `/login` without a session, keeping the
+destination to return after signing in; with a session, `/login` redirects
+to `/mapa`. With no quest created, any protected route shows the initial
+setup. The four protected pages are imported with `React.lazy`: Vite
+generates one chunk per route, downloaded only when visited. The menu is a
+reusable component (`NavigationMenu` with `NavLink`); the active state
+comes from the current route. On Vercel, `vercel.json` rewrites everything
+not starting with `/api/` to `index.html`, so reloading on `/mision` or
+sharing the link works without breaking the API or Swagger.
 
-### Contrato: DTOs → OpenAPI → tipos del frontend
+### Contract: DTOs → OpenAPI → frontend types
 
-1. El backend define los DTOs con **Zod** en `server/dtos.ts` y valida cada
-   petición con ellos. Son la fuente de verdad de la API.
-2. `server/openapi.ts` genera la especificación **OpenAPI** desde esos mismos
-   DTOs (`@asteasolutions/zod-to-openapi`); la UI de **Swagger** vive en
-   `/api/docs` y la especificación en `/api/openapi.json`.
-3. `npm run generate:api` escribe `openapi.json` (versionado) y regenera los
-   tipos TypeScript del frontend en `src/services/api-types.ts` con
-   **openapi-typescript**. El cliente (`src/services/api.ts`) consume tipos
-   generados: no hay DTOs escritos a mano duplicados que puedan desincronizarse.
+1. The backend defines the DTOs with **Zod** in `server/dtos.ts` and
+   validates every request with them. They are the API's source of truth.
+2. `server/openapi.ts` generates the **OpenAPI** specification from those
+   same DTOs (`@asteasolutions/zod-to-openapi`); the **Swagger** UI lives
+   at `/api/docs` and the specification at `/api/openapi.json`.
+3. `npm run generate:api` writes `openapi.json` (versioned) and regenerates
+   the frontend TypeScript types in `src/services/api-types.ts` with
+   **openapi-typescript**. The client (`src/services/api.ts`) consumes
+   generated types: there are no hand-written duplicated DTOs that can
+   drift out of sync.
 
-## Decisiones técnicas
+## Technical decisions
 
-- **DTOs como fuente de verdad, no al revés.** Validación, documentación y
-  tipos del cliente salen de una sola definición; un cambio de contrato se
-  propaga con un comando y el compilador señala lo que rompe.
-- **MobX frente a estado global con reducers.** El dominio es rico en
-  derivados (sesiones, nivel, racha, medallas, misión actual): `computed`
-  los mantiene siempre consistentes sin recalcular a mano ni sincronizar
-  copias. El estado efímero sigue en `useState` por criterio explícito.
-- **Radix UI frente a librería de componentes cerrada.** Primitivas accesibles
-  sin imponer aspecto: el Liquid Glass es CSS propio sobre comportamiento
-  probado (foco, teclado, ARIA), en vez de pelear con temas ajenos.
-- **Animaciones CSS puras, sin librería.** `translate3d` + opacidad con
-  easing suave y `prefers-reduced-motion`. La hoja de sesión centra fuera de
-  `transform` para que la animación de entrada no pise el centrado (bug real
-  corregido y cubierto por test de regresión).
-- **Repositorio intercambiable.** La interfaz `Repository` separa los
-  endpoints del almacenamiento: Blob privado en producción, archivo en
-  Docker, memoria en local y Postgres el día que el volumen lo pida, sin
-  tocar la API.
-- **Sesión propia tras Google.** Google solo autentica; la sesión es un JWT
-  HS256 en cookie `httpOnly` emitido por el backend tras verificar el ID
-  token contra el JWKS. Sin sesión, la API responde `401` y la app solo
-  muestra el login.
-- **Selector de cuenta sin popup.** `use_fedcm_for_button` + `itp_support`:
-  en Chrome de escritorio el selector lo muestra el navegador (FedCM) y no
-  depende de que un popup sobreviva al bloqueador; donde FedCM no existe se
-  cae al flujo clásico, y un `error_callback` avisa con toast si aun así
-  falla, en vez de silencio.
-- **La foto nunca se guarda tal cual.** El cliente recorta y comprime; el
-  servidor no se fía de extensión ni de Content-Type (magic bytes), limita
-  tamaño y megapíxeles, y re-codifica con sharp descartando EXIF y GPS. Lo
-  almacenado es siempre un WebP generado por el servidor, privado por
-  cuenta y sin URL pública: 512×512 cuadrado para el héroe y encajado en
-  1080×1440 sin recortar para las fotos de progreso de cuerpo completo
-  (una por hueco ciclo+sesión, sustituible, con tope de 200 por cuenta).
-- **Caché explícita.** HTML y rutas SPA revalidan siempre (al recargar entra
-  la versión nueva); los assets con hash son inmutables un año.
-- **Todo cambio crea sus tests.** Regla del proyecto, aplicada en el mismo
-  commit, con umbrales de cobertura que hacen fallar la suite.
+- **DTOs as source of truth, not the other way round.** Validation,
+  documentation and client types come from a single definition; a contract
+  change propagates with one command and the compiler points at what
+  breaks.
+- **MobX over global state with reducers.** The domain is rich in derived
+  values (sessions, level, streak, medals, current mission): `computed`
+  keeps them always consistent without recalculating by hand or syncing
+  copies. Ephemeral state stays in `useState` by explicit criterion.
+- **Radix UI over a closed component library.** Accessible primitives
+  without imposing a look: the Liquid Glass is own CSS over proven
+  behaviour (focus, keyboard, ARIA), instead of fighting someone else's
+  themes.
+- **Pure CSS animations, no library.** `translate3d` + opacity with smooth
+  easing and `prefers-reduced-motion`. The session sheet centres outside
+  `transform` so the entry animation does not override the centring (a real
+  bug, fixed and covered by a regression test).
+- **Swappable repository.** The `Repository` interface separates endpoints
+  from storage: private Blob in production, file in Docker, memory locally
+  and Postgres the day volume demands it, without touching the API.
+- **Own session after Google.** Google only authenticates; the session is
+  an HS256 JWT in an `httpOnly` cookie issued by the backend after
+  verifying the ID token against the JWKS. Without a session, the API
+  responds `401` and the app only shows the login.
+- **Account picker without popup.** `use_fedcm_for_button` + `itp_support`:
+  in desktop Chrome the picker is shown by the browser (FedCM) and does not
+  depend on a popup surviving the blocker; where FedCM does not exist it
+  falls back to the classic flow, and an `error_callback` warns with a toast
+  if it still fails, instead of silence.
+- **The photo is never stored as-is.** The client crops and compresses; the
+  server does not trust extension or Content-Type (magic bytes), limits
+  size and megapixels, and re-encodes with sharp discarding EXIF and GPS.
+  What is stored is always a server-generated WebP, private per account and
+  with no public URL: 512×512 square for the hero and fitted into 1080×1440
+  without cropping for full-body progress photos (one per cycle+session
+  slot, replaceable, capped at 200 per account).
+- **Explicit caching.** HTML and SPA routes always revalidate (reloading
+  brings the new version); hashed assets are immutable for a year.
+- **Every change creates its tests.** A project rule, applied in the same
+  commit, with coverage thresholds that fail the suite.
 
 ## API
 
-| Método | Ruta | Auth | Descripción |
+| Method | Route | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/api/health` | — | Estado del servicio |
+| GET | `/api/health` | — | Service status |
 | GET | `/api/docs` | — | Swagger UI |
-| GET | `/api/openapi.json` | — | Especificación OpenAPI |
-| GET | `/api/auth/config` | — | Client ID de Google y si el demo está activo |
-| POST | `/api/auth/google` | — | Entrar con Google (`{ credential }`) |
-| POST | `/api/auth/demo` | — | Entrar en modo demo (`{ name }`, solo si está activo) |
-| POST | `/api/auth/logout` | — | Cerrar sesión |
-| GET | `/api/auth/me` | Cookie | Usuario de la sesión |
-| GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
-| PUT | `/api/state` | Cookie | Guardar estado (DTO validado) |
-| DELETE | `/api/state` | Cookie | Hard reset: borra estado y fotos de progreso |
-| POST | `/api/avatar` | Cookie | Subir la foto del héroe (multipart, campo `avatar`) |
-| GET | `/api/avatar` | Cookie | Foto del héroe (solo su dueño, sin URL pública) |
-| DELETE | `/api/avatar` | Cookie | Quitar la foto propia |
-| GET | `/api/progress-photos` | Cookie | Fotos de progreso de la cuenta, en orden cronológico |
-| POST | `/api/progress-photos` | Cookie | Subir la foto de una sesión (multipart `photo` + `cycle`/`block`/`session`; sustituye el hueco) |
-| GET | `/api/progress-photos/:id` | Cookie | Foto de progreso (solo su dueño, sin URL pública) |
-| DELETE | `/api/progress-photos/:id` | Cookie | Borrar una foto de progreso |
+| GET | `/api/openapi.json` | — | OpenAPI specification |
+| GET | `/api/auth/config` | — | Google Client ID and whether demo is active |
+| POST | `/api/auth/google` | — | Sign in with Google (`{ credential }`) |
+| POST | `/api/auth/demo` | — | Sign in in demo mode (`{ name }`, only if active) |
+| POST | `/api/auth/logout` | — | Log out |
+| GET | `/api/auth/me` | Cookie | Session user |
+| GET | `/api/state` | Cookie | The account's quest state |
+| PUT | `/api/state` | Cookie | Save state (validated DTO) |
+| DELETE | `/api/state` | Cookie | Hard reset: deletes state and progress photos |
+| POST | `/api/avatar` | Cookie | Upload the hero photo (multipart, `avatar` field) |
+| GET | `/api/avatar` | Cookie | Hero photo (owner only, no public URL) |
+| DELETE | `/api/avatar` | Cookie | Remove your own photo |
+| GET | `/api/progress-photos` | Cookie | The account's progress photos, in chronological order |
+| POST | `/api/progress-photos` | Cookie | Upload a session's photo (multipart `photo` + `cycle`/`block`/`session`; replaces the slot) |
+| GET | `/api/progress-photos/:id` | Cookie | Progress photo (owner only, no public URL) |
+| DELETE | `/api/progress-photos/:id` | Cookie | Delete a progress photo |
 
-Errores siempre con el mismo formato y el código HTTP correcto:
+Errors always in the same format with the correct HTTP code:
 
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "profile.decond: Too big: expected number to be <=14" } }
 ```
 
-El cliente muestra errores y éxitos como notificaciones flotantes (toasts
-Radix). Documentación interactiva completa en
+The client shows errors and successes as floating notifications (Radix
+toasts). Full interactive documentation at
 https://hst-quest.vercel.app/api/docs
 
-## Autenticación y foto del héroe
+## Authentication and hero photo
 
-El login real con Google está activo en producción. El flujo: Google Identity
-Services entrega un ID token, el backend lo verifica contra las claves
-públicas de Google (firma, emisor, audiencia y caducidad) y emite la sesión.
-El modo demo, claramente etiquetado, solo existe mientras no haya Client ID
-configurado; al activarlo, el demo se desactiva por defecto (se puede
-mantener con `ALLOW_DEMO_AUTH=true`) y Ajustes ofrece salir de una sesión
-demo heredada para entrar con Google.
+Real Google sign-in is active in production. The flow: Google Identity
+Services delivers an ID token, the backend verifies it against Google's
+public keys (signature, issuer, audience and expiry) and issues the
+session. Demo mode, clearly labelled, only exists while no Client ID is
+configured; when it is activated, demo is disabled by default (it can be
+kept with `ALLOW_DEMO_AUTH=true`) and Settings offers logging out of an
+inherited demo session to sign in with Google.
 
-**Precedencia de la foto del héroe:** foto propia subida por el usuario >
-foto de perfil de Google (por defecto al conectar la cuenta, desde el claim
-`picture` del ID token) > placeholder con iniciales. Quitar la foto propia
-restaura la de Google. En el móvil, el selector ofrece Archivos, fototeca o
-cámara (`accept="image/*"` sin `capture`, para que la hoja nativa de
-iOS/Android dé las tres opciones). El flujo completo de subida securizada
-está descrito en [Decisiones técnicas](#decisiones-técnicas); la foto se ve
-en Héroe, en la cabecera del Mapa y en la fila de cuenta de Ajustes.
+**Hero photo precedence:** your own uploaded photo > Google profile photo
+(by default when connecting the account, from the ID token's `picture`
+claim) > initials placeholder. Removing your own photo restores Google's.
+On mobile, the picker offers Files, photo library or camera
+(`accept="image/*"` without `capture`, so the native iOS/Android sheet
+gives all three options). The full secured upload flow is described in
+[Technical decisions](#technical-decisions); the photo is seen in Hero, in
+the Map header and in the Settings account row.
 
-Para activar el login en un despliegue propio hace falta un OAuth Client ID
-creado por el dueño del proyecto en
+To activate sign-in on your own deployment you need an OAuth Client ID
+created by the project owner in
 [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
-pantalla de consentimiento externa («HST Quest»), credencial de tipo
-**Aplicación web** y orígenes autorizados de JavaScript
-`https://hst-quest.vercel.app` (producción),
-`https://hst-quest-git-develop-stefano-dos-projects.vercel.app` (alias
-estable del Preview de la rama `develop`), `http://localhost:5173` y
-`http://localhost:3001`. Cada origen desde el que se abra el login debe
-estar en esa lista: si falta, Google bloquea el acceso con
-`Error 400: origin_mismatch`. Las URL únicas de cada despliegue Preview
-cambian en cada push y no se autorizan; para probar el login en Preview
-se usa el alias de rama. El Client ID se define como `GOOGLE_CLIENT_ID`
-en el entorno del servidor, nunca en el código.
+external consent screen ("HST Quest"), a **Web application** credential and
+authorised JavaScript origins `https://hst-quest.vercel.app` (production),
+`https://hst-quest-git-develop-stefano-dos-projects.vercel.app` (stable
+alias of the `develop` branch Preview), `http://localhost:5173` and
+`http://localhost:3001`. Every origin the login is opened from must be on
+that list: if one is missing, Google blocks access with
+`Error 400: origin_mismatch`. The unique URLs of each Preview deployment
+change on every push and are not authorised; to test sign-in in Preview,
+use the branch alias. The Client ID is set as `GOOGLE_CLIENT_ID` in the
+server environment, never in code.
 
-## Desarrollo local
+## Local development
 
-Requisitos: Node ≥ 20.
+Requirements: Node ≥ 20.
 
 ```bash
 npm install
-npm run dev:api   # backend en http://localhost:3001 (tsx, recarga en caliente)
-npm run dev       # frontend Vite con proxy /api -> :3001
+npm run dev:api   # backend at http://localhost:3001 (tsx, hot reload)
+npm run dev       # Vite frontend with /api proxy -> :3001
 ```
 
-Sin variables de entorno funciona en **modo demo** (entrar con un nombre),
-con persistencia en memoria.
+With no environment variables it runs in **demo mode** (sign in with a
+name), with in-memory persistence.
 
-Con Docker, el mismo backend y el frontend compilado en una imagen única,
-con persistencia en volumen:
+With Docker, the same backend and the compiled frontend in a single image,
+with persistence in a volume:
 
 ```bash
 docker compose up --build
-# http://localhost:3001  ·  Swagger en http://localhost:3001/api/docs
+# http://localhost:3001  ·  Swagger at http://localhost:3001/api/docs
 ```
 
-## Variables de entorno
+## Environment variables
 
-Solo nombres; los valores viven en Vercel (cifrados) o en el entorno local,
-nunca en el repositorio. Plantilla en `.env.example`.
+Names only; values live in Vercel (encrypted) or the local environment,
+never in the repository. Template in `.env.example`.
 
-| Variable | Para qué | Obligatoria |
+| Variable | What for | Required |
 | --- | --- | --- |
-| `GOOGLE_CLIENT_ID` | OAuth Client ID web de Google; activa el login real | En producción |
-| `GOOGLE_IOS_CLIENT_ID` | OAuth Client ID iOS (bundle ID `com.stefanodo.hstquest`); lo sirve `/api/auth/config` a la app SwiftUI | Opcional: la app ya lo lleva en `Info.plist` |
-| `AUTH_SECRET` | Firma las sesiones JWT; sin él son efímeras | En producción |
-| `BLOB_READ_WRITE_TOKEN` | Persistencia en Vercel Blob; lo inyecta Vercel al conectar el store | En Vercel |
-| `ALLOW_DEMO_AUTH` | Mantiene el modo demo junto a Google (`true`) | No |
-| `DATA_FILE` | Ruta del archivo JSON en Docker (`/data/hst-quest.json`) | En Docker |
-| `VITE_GOOGLE_CLIENT_ID` | Solo build local; en Vercel la app pide el Client ID a `/api/auth/config` | No |
+| `GOOGLE_CLIENT_ID` | Google web OAuth Client ID; activates real sign-in | In production |
+| `GOOGLE_IOS_CLIENT_ID` | iOS OAuth Client ID (bundle ID `com.stefanodo.hstquest`); served by `/api/auth/config` to the SwiftUI app | Optional: the app already carries it in `Info.plist` |
+| `AUTH_SECRET` | Signs JWT sessions; without it they are ephemeral | In production |
+| `BLOB_READ_WRITE_TOKEN` | Persistence in Vercel Blob; injected by Vercel when connecting the store | On Vercel |
+| `ALLOW_DEMO_AUTH` | Keeps demo mode alongside Google (`true`) | No |
+| `DATA_FILE` | Path of the JSON file in Docker (`/data/hst-quest.json`) | In Docker |
+| `VITE_GOOGLE_CLIENT_ID` | Local build only; on Vercel the app asks `/api/auth/config` for the Client ID | No |
 
 ## Scripts
 
-| Script | Qué hace |
+| Script | What it does |
 | --- | --- |
-| `npm run dev` | Frontend Vite en desarrollo (proxy `/api` → `:3001`) |
-| `npm run dev:api` | Backend Express con recarga en caliente |
-| `npm run build` | Typecheck del frontend + build de producción a `dist/` |
-| `npm run build:server` | Compila el backend a `dist-server/` |
-| `npm start` | Sirve backend + frontend compilado (Docker/local) |
-| `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (269 tests) |
-| `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
-| `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
-| `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
-| `npm run ios:open` | Abre el proyecto iOS SwiftUI en Xcode (solo Mac) |
+| `npm run dev` | Vite frontend in development (`/api` proxy → `:3001`) |
+| `npm run dev:api` | Express backend with hot reload |
+| `npm run build` | Frontend typecheck + production build to `dist/` |
+| `npm run build:server` | Compiles the backend to `dist-server/` |
+| `npm start` | Serves backend + compiled frontend (Docker/local) |
+| `npm run preview` | Previews the frontend build |
+| `npm test` | Full Vitest suite (273 tests) |
+| `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
+| `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
+| `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
+| `npm run ios:open` | Opens the SwiftUI iOS project in Xcode (Mac only) |
 
-## Tests y cobertura
+## Tests and coverage
 
 ```bash
-npm test           # 269 tests
-npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
+npm test           # 273 tests
+npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
-**Regla del proyecto: todo cambio introducido crea sus tests en el mismo
-commit** —lógica, endpoint, DTO, adaptador de persistencia, componente,
-store, hook, ruta o configuración— manteniendo la cobertura ≥ 80 % de líneas
-y funciones. Sin tests, no se sube.
+**Project rule: every change creates its tests in the same commit** —
+logic, endpoint, DTO, persistence adapter, component, store, hook, route or
+configuration — keeping coverage ≥ 80 % of lines and functions. No tests,
+no push.
 
-Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**93,45 % de líneas y 95,23 % de funciones** en el conjunto medido; la lógica
-pura del método (`src/lib/hst.ts`) y la de fotos de progreso
-(`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
-stores MobX al 99,20 % / 97,93 % y los hooks al 96,87 % / 96 %.
-`vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
+Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
+**93.45 % of lines and 95.23 % of functions** across the measured set; the
+pure method logic (`src/lib/hst.ts`) and the progress-photo logic
+(`src/lib/progress-photos.ts`) are at **100 % of lines and functions**, the
+MobX stores at 99.20 % / 97.93 % and the hooks at 96.87 % / 96 %.
+`vitest.config.ts` sets 80 % thresholds on lines and functions.
 
-La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
-regeneración), API/DTO/auth/Swagger con errores uniformes, repositorio Blob,
-stores MobX (estado inicial, acciones, `computed`, reacciones), hooks con
-`renderHook`, rutas protegidas y lazy loading, menú según ruta, hoja de
-sesión, foto del héroe y fotos de progreso en cliente (recorte, carrusel,
-visor, reinicio sin fantasmas) y servidor (magic bytes, sharp, límites, hueco
-ciclo+sesión, sustitución y borrado), login de Google (pintado del botón,
-FedCM, aviso de error),
-`.gitignore`, versión del release y flujo de ramas documentado. Los bugs
-reales encontrados en producción
-—botón de Google que no se pintaba, popup bloqueado en escritorio, arrays
-dispersos convertidos en `null`, salto de la hoja de sesión— tienen su test
-de regresión.
+The suite covers, by area: HST method logic (ladder, blocks, cycles,
+regeneration), API/DTO/auth/Swagger with uniform errors, Blob repository,
+MobX stores (initial state, actions, `computed`, reactions), hooks with
+`renderHook`, protected routes and lazy loading, menu by route, session
+sheet, hero photo and progress photos on client (crop, carousel, viewer,
+reset without ghosts) and server (magic bytes, sharp, limits, cycle+session
+slot, replacement and deletion), Google sign-in (button rendering, FedCM,
+error notice), `.gitignore`, release version and documented branch flow.
+Real bugs found in production — Google button not painting, popup blocked
+on desktop, sparse arrays turned into `null`, session sheet jump — have
+their regression tests.
 
-## Seguridad
+## Security
 
-- **Secretos solo en Vercel**, cifrados y entregados al servidor en tiempo de
-  ejecución. Auditoría del repositorio, de su historial y del bundle servido:
-  ningún secreto ni valor de variable; el código solo referencia nombres.
-  `.gitignore` ignora cualquier variante de `.env` (`.env*` con excepción
-  `!.env.example`), verificado por test.
-- **Dependencias auditadas** (421 paquetes del lockfile contra la base OSV):
-  sin vulnerabilidades conocidas. La migración a Zod 4.6.7 cerró la
-  vulnerabilidad alta GHSA-mrhx-c7xc-m3w5, sin parche en la rama 3.x; los DTO
-  acotan los arrays y el cuerpo JSON está limitado a 1 MB.
-- **Rutas securizadas**: sin sesión, `401` en la API y solo login en la app.
-  Sesión JWT HS256 en cookie `httpOnly`.
-- **Subida de foto endurecida**: sesión obligatoria, límite multipart,
-  magic bytes, tope de megapíxeles, re-codificación sin EXIF/GPS y
-  almacenamiento privado por cuenta sin URL pública. Aplica igual a la foto
-  del héroe y a las fotos de progreso de cuerpo completo (estas últimas con
-  tope de 200 por cuenta y borrado individual; el soft reset y el hard
-  reset las borran todas).
-- **Datos por cuenta**: estado y fotos viven en un store Blob privado, un
-  JSON por usuario; nadie accede a los datos de otra cuenta.
+- **Secrets only in Vercel**, encrypted and delivered to the server at
+  runtime. Audit of the repository, its history and the served bundle: no
+  secret or variable value; the code only references names. `.gitignore`
+  ignores every `.env` variant (`.env*` with a `!.env.example` exception),
+  verified by test.
+- **Dependencies audited** (421 lockfile packages against the OSV
+  database): no known vulnerabilities. The migration to Zod 4.6.7 closed
+  the high vulnerability GHSA-mrhx-c7xc-m3w5, unpatched in the 3.x branch;
+  DTOs bound arrays and the JSON body is limited to 1 MB.
+- **Secured routes**: without a session, `401` in the API and only login in
+  the app. HS256 JWT session in an `httpOnly` cookie.
+- **Hardened photo upload**: mandatory session, multipart limit, magic
+  bytes, megapixel cap, re-encoding without EXIF/GPS and private per-account
+  storage with no public URL. Applies equally to the hero photo and to
+  full-body progress photos (the latter capped at 200 per account with
+  individual deletion; soft reset and hard reset delete them all).
+- **Per-account data**: state and photos live in a private Blob store, one
+  JSON per user; nobody accesses another account's data.
 
-## Despliegue
+## Deployment
 
-El código vive en el repositorio `stefanodo/hstquest`, conectado al proyecto
-`hst-quest` de Vercel: **despliegue continuo**. La rama de producción es
-`main`: cada push a `main` que pasa la suite y el build despliega
-automáticamente en https://hst-quest.vercel.app (configuración en
-`vercel.json`). Cualquier otra rama (`develop`, `feature/*`, `release/*`,
-`hotfix/*`) genera un despliegue **Preview** con su URL propia en cada push,
-para probar el cambio en un entorno real antes de fusionarlo; producción
-nunca despliega desde una rama que no sea `main`. En producción
-los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
-`fra1`): el progreso sobrevive a cold starts y redeploys. En el plan Hobby
-Blob es gratuito dentro de sus límites y sin facturación por exceso: si se
-superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
+The code lives in the `stefanodo/hstquest` repository, connected to the
+`hst-quest` Vercel project: **continuous deployment**. The production branch
+is `main`: every push to `main` that passes the suite and the build deploys
+automatically to https://hst-quest.vercel.app (configuration in
+`vercel.json`). Any other branch (`develop`, `feature/*`, `release/*`,
+`hotfix/*`) generates a **Preview** deployment with its own URL on every
+push, to test the change in a real environment before merging it; production
+never deploys from a branch other than `main`. In production, data lives in
+**Vercel Blob** (private store `hst-quest-data`, region `fra1`): progress
+survives cold starts and redeploys. On the Hobby plan Blob is free within
+its limits with no overage billing: if they are exceeded, access is blocked
+until the next cycle, not charged.
 
-## Versionado y releases
+## Versioning and releases
 
-[Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
-La versión vive en `package.json` como única fuente de verdad; el build la
-inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.2.0`). La versión de la API OpenAPI coincide con la del
-release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
-CHANGELOG no se desincronicen.
+[Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
+lives in `package.json` as the single source of truth; the build injects it
+into the frontend (Vite `define`) and the Settings page shows it
+(`HST Quest v1.2.0`). The OpenAPI version matches the release, and a test
+watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
+drift apart.
 
-El primer release formal fue **v1.0.0** (27 de diciembre de 2026): producto
-completo en producción, API pública definida en OpenAPI y protegida por
-tests. La **v1.1.0** (27 de diciembre de 2026) añade las fotos de progreso
-de cuerpo completo como funcionalidad nueva compatible, sin cambios
-incompatibles de API, y por eso sube la versión menor. Un cambio
-incompatible de API o de formato de datos subirá la mayor; las correcciones,
-el parche. La **v1.2.0** (28 de diciembre de 2026) es el release de la app
-iOS nativa en SwiftUI con Liquid Glass —login con Google, Apple Health,
-medallas 3D rotables con reverso grabado, soft/hard reset y anillos de
-Actividad en tiempo real en iOS y en la web—, funcionalidad nueva compatible
-sin cambios incompatibles de API, y por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
-[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+The first formal release was **v1.0.0** (27 December 2026): complete
+product in production, public API defined in OpenAPI and protected by
+tests. **v1.1.0** (27 December 2026) adds full-body progress photos as
+compatible new functionality, with no breaking API changes, and therefore
+bumps the minor version. A breaking API or data-format change will bump the
+major; fixes, the patch. **v1.2.0** (28 December 2026) is the native SwiftUI
+iOS app release with Liquid Glass — Google sign-in, Apple Health, rotatable
+3D medals with engraved backs, soft/hard reset and real-time Activity rings
+on iOS and web — compatible new functionality with no breaking API changes,
+and therefore bumps the minor version. Full history in
+[CHANGELOG.md](CHANGELOG.md), in
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
-## Flujo de ramas y contribución
+## Branch flow and contributing
 
-Flujo tipo GitFlow adaptado a despliegue continuo; detalle completo en
+GitFlow-style flow adapted to continuous deployment; full detail in
 [CONTRIBUTING.md](CONTRIBUTING.md):
 
-- **`main`**: solo código publicado y etiquetado (`vX.Y.Z`). Es la rama de
-  producción de Vercel; en ella no se trabaja directamente.
-- **`develop`**: integración del trabajo diario. Las ramas
-  **`feature/<nombre>`** nacen de `develop` y vuelven a `develop` al
-  terminar.
-- **`release/x.y.z`**: se crea desde `develop` solo cuando toca preparar la
-  siguiente versión (no se mantiene una rama de release vacía). Ahí solo
-  entran correcciones, la subida de versión y el cierre del CHANGELOG. Al
-  cerrar, se fusiona en `main`, se etiqueta `vX.Y.Z`, se crea el release en
-  GitHub y se fusiona `main` de vuelta en `develop`.
-- **`hotfix/x.y.z`**: corrección urgente desde `main`, fusionada en `main`
-  con su etiqueta y de vuelta en `develop`.
-- Cada push fuera de `main` genera un despliegue **Preview** en Vercel;
-  producción solo despliega desde `main`. Todo cambio crea sus tests en el
-  mismo commit y entra en el `[Unreleased]` del CHANGELOG.
+- **`main`**: only published, tagged code (`vX.Y.Z`). It is Vercel's
+  production branch; no direct work happens on it.
+- **`develop`**: day-to-day integration. **`feature/<name>`** branches are
+  born from `develop` and return to `develop` when done.
+- **`release/x.y.z`**: created from `develop` only when it is time to
+  prepare the next version (no empty release branch is kept). Only fixes,
+  the version bump and the CHANGELOG closing go in there. On closing, it is
+  merged into `main`, tagged `vX.Y.Z`, the GitHub release is created and
+  `main` is merged back into `develop`.
+- **`hotfix/x.y.z`**: urgent fix from `main`, merged into `main` with its
+  tag and back into `develop`.
+- Every push outside `main` generates a **Preview** deployment on Vercel;
+  production only deploys from `main`. Every change creates its tests in the
+  same commit and goes into the CHANGELOG's `[Unreleased]`.
 
-## Estructura del proyecto
+## Project structure
 
 ```
-src/                  Frontend React + TypeScript
+src/                  React + TypeScript frontend
   stores/             MobX: RootStore + AuthStore, QuestStore, ProgressPhotosStore, UiStore, ToastStore
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
                       NegativesSwitch, ProgressPhotos, RegenCard, Toasts, Icons
-  pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
-  routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
-  services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
-  lib/hst.ts          Lógica pura del método HST (compartida y testeada al 100 %)
-  lib/avatar-crop.ts  Matemáticas del recorte cuadrado de la foto (puras y testeadas)
-  lib/progress-photos.ts  Orden y etiquetas de las fotos de progreso (puras)
-  lib/version.ts      Versión del release inyectada desde package.json
-server/               Backend Express + TypeScript
-  dtos.ts             DTOs Zod: fuente de verdad de la API
-  openapi.ts          Especificación OpenAPI generada desde los DTOs + Swagger UI
-  auth.ts             Sesión JWT, verificación Google, middleware de rutas securizadas
-  avatar.ts           Foto del héroe: magic bytes, límites y re-codificación sharp sin EXIF
-  progress-photo.ts   Foto de progreso: mismo patrón, WebP encajado en 1080×1440 sin recortar
-  repository.ts       Repositorio intercambiable (Vercel Blob / archivo / memoria; Postgres sin tocar endpoints)
-  errors.ts           Errores uniformes { error: { code, message } }
-  app.ts              Endpoints (mismo app en Vercel y en Docker)
-  index.ts            Entrada Docker/local (API + frontend compilado)
-api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                269 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
-                      foto del héroe, fotos de progreso, login Google, .gitignore y versión
-scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
-ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
-resources/            Icono iOS en SVG (el PNG se genera)
-openapi.json          Especificación generada (versionada)
-CHANGELOG.md          Historial de versiones (Keep a Changelog + SemVer)
-CONTRIBUTING.md       Flujo de ramas (develop / feature / release / hotfix), SemVer y regla de tests
-Dockerfile            Imagen única frontend + backend
+  pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy per route)
+  routes/             routes.tsx (route map) + QuestLayout (secured layout, RequireAuth, dialogs)
+  services/           api.ts (typed client) + api-types.ts (GENERATED from OpenAPI)
+  lib/hst.ts          Pure HST method logic (shared and 100 % tested)
+  lib/avatar-crop.ts  Square photo crop maths (pure and tested)
+  lib/progress-photos.ts  Progress photo ordering and labels (pure)
+  lib/version.ts      Release version injected from package.json
+server/               Express + TypeScript backend
+  dtos.ts             Zod DTOs: API source of truth
+  openapi.ts          OpenAPI specification generated from the DTOs + Swagger UI
+  auth.ts             JWT session, Google verification, secured-route middleware
+  avatar.ts           Hero photo: magic bytes, limits and sharp re-encoding without EXIF
+  progress-photo.ts   Progress photo: same pattern, WebP fitted into 1080×1440 without cropping
+  repository.ts       Swappable repository (Vercel Blob / file / memory; Postgres without touching endpoints)
+  errors.ts           Uniform errors { error: { code, message } }
+  app.ts              Endpoints (same app on Vercel and Docker)
+  index.ts            Docker/local entry (API + compiled frontend)
+api/*.ts              Vercel serverless entries (one per route, same Express)
+tests/                273 tests: logic, API, repository, stores, hooks, routes, components,
+                      hero photo, progress photos, Google sign-in, .gitignore and version
+scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
+ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)
+resources/            iOS icon in SVG (the PNG is generated)
+openapi.json          Generated specification (versioned)
+README.md             Main README in English (this version)
+README.es.md          README in Spanish
+CHANGELOG.md          Version history (Keep a Changelog + SemVer)
+CONTRIBUTING.md       Branch flow (develop / feature / release / hotfix), SemVer and test rule
+Dockerfile            Single frontend + backend image
 ```
 
-## App iOS SwiftUI nativa
+## Native SwiftUI iOS app
 
-La versión iOS es **SwiftUI nativa** (`ios/HSTQuest.xcodeproj`), con el
-**Liquid Glass del sistema** de iOS 26 —`.glassEffect`,
-`GlassEffectContainer`, botones `.glass` y `.glassProminent`, TabView y
-toolbar del sistema— y las capacidades de Apple, en vez de una web
-envuelta. Paridad con la web: login; Mapa con foto de perfil, racha,
-widget Actividad (anillos ciclo/semana/nivel en tiempo real por
-serie marcada y gráfico Semana · Ciclo · Peso) y sendero de sesiones
-con jefes RM; Misión con kilos exactos, anillos de Actividad
-compactos que se mueven con cada «Hecha», series marcables y
-completar solo con todas las series hechas; Héroe
-con foto grande, nivel y XP, estadísticas, medallas, archivo
-fotográfico con la primera foto fija y peso corporal con curva,
-registro e historial; Ajustes con cuenta, ciclo y ejercicios con sus
-máximos 15RM/10RM/5RM y soft reset al bloque 1 / hard reset a día 0
-con las mismas confirmaciones que la web. La foto de perfil sigue la precedencia de la
-web: foto subida propia (`/api/avatar`, con la sesión), foto de Google
-e iniciales, y al subirla abre el mismo diálogo **«Encuadra tu foto»**
-que la web: recorte cuadrado con arrastre para mover, pinza y slider
-de zoom 1–3, renderizado a 512×512 comprimido antes de subir (el
-original nunca sale del iPhone). Todas las hojas que se cierran
-arrastrando llevan el **asa de arrastre del sistema**
-(`presentationDragIndicator(.visible)`), la rayita arriba que avisa
-de que se puede arrastrar hacia abajo para cerrar: detalle de sesión
-en Mapa (detents medio y grande, abre en grande, con aire generoso
-tras la rayita y márgenes laterales amplios), celebración al
-completar la sesión con su foto de progreso (medio y grande) y
-«Encuadra tu foto» (grande).
+The iOS version is **native SwiftUI** (`ios/HSTQuest.xcodeproj`), with the
+iOS 26 **system Liquid Glass** — `.glassEffect`, `GlassEffectContainer`,
+`.glass` and `.glassProminent` buttons, system TabView and toolbar — and
+Apple's capabilities, instead of a wrapped web view. Parity with the web:
+login; Map with profile photo, streak, Activity widget (cycle/week/level
+rings in real time per ticked set and Week · Cycle · Weight chart) and
+session trail with RM bosses; Mission with exact kilos, compact Activity
+rings that move with every "Hecha" (done), tickable sets and completion only
+with all sets done; Hero with large photo, level and XP, statistics,
+medals, photographic archive with the first photo fixed and body weight with
+curve, logging and history; Settings with account, cycle and exercises with
+their 15RM/10RM/5RM maximums and soft reset to block 1 / hard reset to day 0
+with the same confirmations as the web. The profile photo follows the web
+precedence: your own uploaded photo (`/api/avatar`, with the session),
+Google photo and initials, and uploading it opens the same **"Encuadra tu
+foto"** (frame your photo) dialog as the web: square crop with drag to move,
+pinch and 1–3 zoom slider, rendered to compressed 512×512 before uploading
+(the original never leaves the iPhone). Every sheet that closes by dragging
+carries the **system drag indicator**
+(`presentationDragIndicator(.visible)`), the little bar at the top that
+signals it can be dragged down to close: session detail in Map (medium and
+large detents, opens large, with generous air after the bar and wide side
+margins), session-completion celebration with its progress photo (medium
+and large) and "Encuadra tu foto" (large).
 
-Consume la **misma API de Vercel** que la web
-(`https://hst-quest.vercel.app`) con modelos Swift que espejan los DTO
-del backend; la sesión httpOnly persiste en el almacén de cookies de
-URLSession. La lógica del método vive en Swift
-(`ios/HSTQuest/Models/HSTLogic.swift`, espejo de `src/lib/hst.ts`) con
-sus tests en `ios/HSTQuestTests`.
+It consumes the **same Vercel API** as the web
+(`https://hst-quest.vercel.app`) with Swift models mirroring the backend
+DTOs; the httpOnly session persists in URLSession's cookie store. The method
+logic lives in Swift (`ios/HSTQuest/Models/HSTLogic.swift`, mirror of
+`src/lib/hst.ts`) with its tests in `ios/HSTQuestTests`.
 
-Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
-`ios/` y `resources/` del despliegue, el build web sigue siendo
-`npm run build` con salida `dist/`, producción solo despliega desde
-`main`, y Docker tampoco incluye `ios/` (`.dockerignore`).
+No conflict with Vercel, verified by test: `.vercelignore` excludes `ios/`
+and `resources/` from the deployment, the web build is still
+`npm run build` with `dist/` output, production only deploys from `main`,
+and Docker does not include `ios/` either (`.dockerignore`).
 
-- **Bundle ID provisional pero pensado como definitivo:**
-  `com.stefanodo.hstquest`. Tras subir el primer build a App Store
-  Connect ya no se puede cambiar; hay que confirmarlo antes de ese
-  momento. Con cuenta gratuita en un iPhone propio todavía se puede
-  ajustar.
-- **Icono** Liquid Glass de Icon Composer (`ios/HSTQuest/AppIcon.icon`,
-  `icon.json` + capas SVG del mismo anillo degradado del favicon),
-  versionado en el repo: clonar y ejecutar no necesita generar nada.
-  Sigue el modo del sistema del iPhone: la variante clara es la
-  predeterminada (fondo degradado crema a azul del modo claro de la
-  app y anillo con paradas más profundas para contrastar) y la
-  oscura conserva el diseño anterior sobre azul tinta. En
-  `icon.json` son `fill-specializations` e
-  `image-name-specializations` sin clave plana, porque la plana
-  sombrearía a las especializaciones. `npm run ios:assets` solo
-  regenera las capas si cambia `resources/icon.svg`.
-- Permisos de cámara, fototeca y Apple Health declarados en
+- **Provisional bundle ID, intended as final:** `com.stefanodo.hstquest`.
+  After uploading the first build to App Store Connect it can no longer be
+  changed; it must be confirmed before that moment. With a free account on
+  your own iPhone it can still be adjusted.
+- **Icon** Liquid Glass from Icon Composer (`ios/HSTQuest/AppIcon.icon`,
+  `icon.json` + SVG layers of the same gradient ring as the favicon),
+  versioned in the repo: cloning and running needs nothing generated. It
+  follows the iPhone's system mode: the light variant is the default
+  (cream-to-blue gradient background from the app's light mode and a ring
+  with deeper stops for contrast) and the dark one keeps the previous
+  design on ink blue. In `icon.json` they are `fill-specializations` and
+  `image-name-specializations` with no flat key, because the flat key would
+  shadow the specializations. `npm run ios:assets` only regenerates the
+  layers if `resources/icon.svg` changes.
+- Camera, photo library and Apple Health permissions declared in
   `Info.plist`.
 
-### Probarla en un iPhone con cuenta gratuita (sin pagar todavía)
+### Trying it on an iPhone with a free account (without paying yet)
 
-Requisitos: un Mac con Xcode 26 o posterior (la app usa Liquid Glass
-de iOS 26) y una cuenta de Apple gratuita (Personal Team). El
-deployment target es iOS 26.0, así que se instala en iOS 26 y
-posteriores (p. ej. 27.4). Si Xcode marca el iPhone como incompatible,
-comprueba que el destino no sea «My Mac» —el proyecto declara
-`SDKROOT = iphoneos` y trae scheme compartido— y que tu Xcode soporta
-la versión de iOS del dispositivo: si el iPhone va por delante de
-Xcode, actualiza Xcode o descarga la plataforma iOS en
-Settings → Components.
+Requirements: a Mac with Xcode 26 or later (the app uses iOS 26 Liquid
+Glass) and a free Apple account (Personal Team). The deployment target is
+iOS 26.0, so it installs on iOS 26 and later (e.g. 27.4). If Xcode marks the
+iPhone as incompatible, check the destination is not "My Mac" — the project
+declares `SDKROOT = iphoneos` and ships a shared scheme — and that your
+Xcode supports the device's iOS version: if the iPhone is ahead of Xcode,
+update Xcode or download the iOS platform in Settings → Components.
 
 ```bash
 git clone https://github.com/stefanodo/hstquest.git
@@ -619,179 +607,168 @@ cd hstquest && git checkout develop
 open ios/HSTQuest.xcodeproj
 ```
 
-En Xcode: target **HSTQuest** → **Signing & Capabilities** → marca
-*Automatically manage signing* y elige tu Personal Team (el que lleva
-tu nombre; si no aparece, entra primero con tu cuenta de Apple en
-Xcode → Settings → Accounts). Hasta elegirlo, Xcode avisa «Signing for
-"HSTQuest" requires a development team»: es normal, el equipo no se
-versiona en el repo (`DEVELOPMENT_TEAM` va vacío a propósito) y se
-elige una vez en cada Mac; si tras un `git pull` Xcode lo
-vuelve a marcar sin equipo, vuelve a elegir tu Personal Team en
-Signing & Capabilities, es el mismo paso. Conecta el
-iPhone por cable o wifi, selecciónalo como destino y pulsa **Run**.
-La primera vez, el iPhone puede pedir confiar en el desarrollador en
-Ajustes → General → VPN y gestión de dispositivos. Los tests Swift se
-ejecutan con **Product → Test**.
+In Xcode: **HSTQuest** target → **Signing & Capabilities** → tick
+*Automatically manage signing* and choose your Personal Team (the one with
+your name; if it does not appear, first sign in with your Apple account in
+Xcode → Settings → Accounts). Until you choose it, Xcode warns "Signing for
+"HSTQuest" requires a development team": that is normal, the team is not
+versioned in the repo (`DEVELOPMENT_TEAM` is deliberately empty) and is
+chosen once on each Mac; if after a `git pull` Xcode marks it team-less
+again, choose your Personal Team again in Signing & Capabilities, it is the
+same step. Connect the iPhone by cable or Wi-Fi, select it as destination
+and press **Run**. The first time, the iPhone may ask you to trust the
+developer in Settings → General → VPN & Device Management. Swift tests run
+with **Product → Test**.
 
-Límites de la cuenta gratuita: la firma caduca a los **7 días** (hay que
-volver a ejecutar desde Xcode), máximo 3 apps por dispositivo y solo
-tus dispositivos. No hay TestFlight ni App Store hasta pagar la
-membresía del Apple Developer Program.
+Free account limits: signing expires after **7 days** (run again from
+Xcode), maximum 3 apps per device and only your devices. No TestFlight or
+App Store until paying the Apple Developer Program membership.
 
-Si Xcode falla con «Command SwiftCompile failed with a nonzero exit
-code» sin línea de error y avisos «Could not read serialized
-diagnostics file … .dia», el error real está enmascarado: o es caché
-corrupta o el frontend del compilador cayó comprobando tipos (pasó
-con los cuerpos grandes de Misión y del flujo de foto, ya
-descompuestos en subvistas). Procedimiento en el Mac, en orden:
-1) Product → Clean Build Folder; 2) cierra Xcode y borra la carpeta
-`HSTQuest-…` de `~/Library/Developer/Xcode/DerivedData` (la abre la
-flecha junto a Derived Data en Xcode → Settings → Locations);
-3) File → Packages → Reset Package Caches; 4) reabre el proyecto,
-elige tu Personal Team si se deseleccionó y Run. Para ver el error
-concreto si persiste: Report Navigator (último icono de la barra
-lateral) → último Build → All Messages → despliega la línea
-«Compiling …» en rojo; o compila desde Terminal en la raíz del repo
-con `xcodebuild -project ios/HSTQuest.xcodeproj -scheme HSTQuest
--destination 'generic/platform=iOS' build 2>&1 | grep -E 'error:|warning:'`,
-que imprime el diagnóstico sin pasar por los .dia.
+If Xcode fails with "Command SwiftCompile failed with a nonzero exit code"
+with no error line and "Could not read serialized diagnostics file … .dia"
+warnings, the real error is masked: either corrupt cache or the compiler
+frontend fell over type-checking (it happened with the large Mission and
+photo-flow bodies, now decomposed into subviews). Procedure on the Mac, in
+order: 1) Product → Clean Build Folder; 2) close Xcode and delete the
+`HSTQuest-…` folder from `~/Library/Developer/Xcode/DerivedData` (the arrow
+next to Derived Data in Xcode → Settings → Locations opens it);
+3) File → Packages → Reset Package Caches; 4) reopen the project, choose
+your Personal Team if it was deselected and Run. To see the concrete error
+if it persists: Report Navigator (last icon in the sidebar) → latest Build
+→ All Messages → expand the red "Compiling …" line; or build from Terminal
+at the repo root with `xcodebuild -project ios/HSTQuest.xcodeproj -scheme
+HSTQuest -destination 'generic/platform=iOS' build 2>&1 | grep -E
+'error:|warning:'`, which prints the diagnostic without going through the
+.dia files.
 
-### Login: Google nativo ya; Sign in with Apple con la cuenta de pago
+### Login: native Google now; Sign in with Apple with the paid account
 
-**Google nativo está integrado** con el SDK oficial
-(`GoogleSignIn-iOS` por SPM, hoja nativa del sistema, nunca un
-WebView). La app se configura con el cliente OAuth de tipo iOS y
-`serverClientID` = cliente web, así el ID token lleva audiencia =
-cliente web y entra por el mismo endpoint `/api/auth/google` de la
-web: misma cuenta, misma sesión httpOnly persistente en URLSession y
-cierre de sesión que también cierra el SDK. El backend acepta además
-la audiencia del cliente iOS (`GOOGLE_IOS_CLIENT_ID`).
+**Native Google is integrated** with the official SDK (`GoogleSignIn-iOS`
+via SPM, native system sheet, never a WebView). The app is configured with
+the iOS-type OAuth client and `serverClientID` = web client, so the ID token
+carries audience = web client and enters through the same
+`/api/auth/google` endpoint as the web: same account, same persistent
+httpOnly session in URLSession and sign-out that also signs out the SDK. The
+backend also accepts the iOS client's audience (`GOOGLE_IOS_CLIENT_ID`).
 
-El cliente OAuth de tipo **iOS** ya está creado en Google Cloud
-(nombre «HST Quest iOS», bundle ID **`com.stefanodo.hstquest`**) y su
-Client ID —identificador público, no un secreto— vive en
-`ios/HSTQuest/Info.plist`: en `GIDClientID` y en su forma invertida
-como esquema URL, como pide el SDK. Con `git pull` en `develop` y
-**Run** en Xcode, «Continuar con Google» abre la hoja nativa y entra
-con la misma cuenta de la web.
+The **iOS**-type OAuth client is already created in Google Cloud (name "HST
+Quest iOS", bundle ID **`com.stefanodo.hstquest`**) and its Client ID — a
+public identifier, not a secret — lives in `ios/HSTQuest/Info.plist`: in
+`GIDClientID` and in its reversed form as the URL scheme, as the SDK
+requires. With `git pull` on `develop` and **Run** in Xcode, "Continuar con
+Google" (continue with Google) opens the native sheet and signs in with the
+same account as the web.
 
-Opcional pero recomendado: crear la variable `GOOGLE_IOS_CLIENT_ID`
-en Vercel con ese mismo Client ID, para que `/api/auth/config` lo
-sirva a la app y el backend acepte también su audiencia. No es
-imprescindible para entrar: el token iOS lleva audiencia = cliente
-web (`serverClientID`) y producción ya la verifica.
+Optional but recommended: create the `GOOGLE_IOS_CLIENT_ID` variable in
+Vercel with that same Client ID, so `/api/auth/config` serves it to the app
+and the backend also accepts its audience. It is not essential for signing
+in: the iOS token carries audience = web client (`serverClientID`) and
+production already verifies it.
 
-**Sign in with Apple exige la cuenta de pago incluso para
-probarlo**: es una capability que el Personal Team gratuito no puede
-firmar (Xcode rechaza el build si se añade el entitlement), y además
-requiere habilitarla en el App ID de la cuenta de desarrollador. Por
-eso el proyecto no incluye todavía el entitlement: añadirlo
-rompería la firma gratuita, y el botón avisa de ello sin prometer
-acceso.
+**Sign in with Apple requires the paid account even to test it**: it is a
+capability the free Personal Team cannot sign (Xcode rejects the build if
+the entitlement is added), and it also requires enabling it on the developer
+account's App ID. That is why the project does not include the entitlement
+yet: adding it would break free signing, and the button says so without
+promising access.
 
-Cuando se pague la membresía, el paso exacto es:
+When the membership is paid, the exact step is:
 
-1. En Xcode, target HSTQuest → Signing & Capabilities → **+ Capability**
-   → **Sign in with Apple** (Xcode añade el entitlement y, con firma
-   automática, habilita la capability en el App ID).
-2. Enviar el identity token al backend, que lo verificará contra las
-   claves públicas de Apple comprobando firma, emisor, audiencia (el
-   bundle ID) y caducidad, igual que hoy verifica el de Google, y
-   publicar ese backend en un release.
+1. In Xcode, HSTQuest target → Signing & Capabilities → **+ Capability** →
+   **Sign in with Apple** (Xcode adds the entitlement and, with automatic
+   signing, enables the capability on the App ID).
+2. Send the identity token to the backend, which will verify it against
+   Apple's public keys checking signature, issuer, audience (the bundle ID)
+   and expiry, just as it verifies Google's today, and publish that backend
+   in a release.
 
-Convivencia en la misma cuenta: una sola cuenta HST Quest con
-proveedores enlazados. Al entrar con Apple, si el correo verificado
-coincide con una cuenta Google existente, se enlaza a ella y se
-conserva todo el progreso; si el usuario oculta su correo (relay
-privado de Apple), no habrá coincidencia automática y se le ofrecerá
-enlazar entrando también con Google. En la web seguirá el login de
-Google; en iOS, Sign in with Apple junto a Google, como exige Apple
-cuando hay login de terceros.
+Coexistence in the same account: a single HST Quest account with linked
+providers. Signing in with Apple, if the verified email matches an existing
+Google account, links to it and keeps all progress; if the user hides their
+email (Apple private relay), there will be no automatic match and they will
+be offered linking by also signing in with Google. On the web, Google
+sign-in remains; on iOS, Sign in with Apple alongside Google, as Apple
+requires when there is third-party sign-in.
 
-### Apple Health conectado (HealthKit)
+### Apple Health connected (HealthKit)
 
-La conexión con la app Salud está integrada
-(`ios/HSTQuest/Services/HealthKitManager.swift`): capability y
-entitlement (`ios/HSTQuest/HSTQuest.entitlements`) en el proyecto,
-que a diferencia de Sign in with Apple **sí se firman con el
-Personal Team gratuito**, así que se prueba en el iPhone sin pagar.
+The connection with the Health app is integrated
+(`ios/HSTQuest/Services/HealthKitManager.swift`): capability and entitlement
+(`ios/HSTQuest/HSTQuest.entitlements`) in the project, which unlike Sign in
+with Apple **do sign with the free Personal Team**, so it can be tested on
+the iPhone without paying.
 
-- El permiso se pide **solo al tocar «Conectar con Apple Health» en
-  Ajustes**, nunca al abrir la app. La hoja del sistema pide leer el
-  peso corporal y guardar peso y entrenamientos, con los textos de
-  propósito de `Info.plist` en español. Si se deniega, la app sigue
-  igual con el registro manual.
-- **Peso**: el último peso de Salud precarga el campo de Héroe, y el
-  peso registrado en la app se guarda también en Salud, sin
-  duplicar (identificador de sincronización determinista y no se
-  reescribe si Salud ya tiene el mismo valor en las últimas 12 h).
-- **Entrenamiento**: al completar una sesión se guarda en Salud como
-  fuerza tradicional en interior, con duración estimada por series
-  (4 min por serie, entre 30 y 75 min; la app no cronometra) e
-  identificador por ciclo y sesión para no duplicarlo.
-- **Ajustes** muestra el estado y permite conectar y desconectar.
-  Desconectar detiene el uso en la app; revocar el permiso del
-  sistema se hace en Ajustes de iOS → Salud → HST Quest (Apple no
-  permite hacerlo desde la app).
-- **Privacidad**: los datos de salud solo se leen y escriben en el
-  dispositivo, contra la app Salud. Nada de salud sale a la API ni a
-  terceros, sin publicidad ni minería de datos.
-- **Éxito visible**: conectar, guardar peso y guardar entrenamiento
-  se confirman en pantalla (Ajustes, Héroe y la celebración de
-  Misión); antes de escribir se comprueba por identificador de
-  sincronización que la muestra no exista ya en Salud, y un permiso
-  parcial se anuncia como tal.
+- Permission is requested **only on tapping "Conectar con Apple Health"
+  (connect with Apple Health) in Settings**, never on opening the app. The
+  system sheet asks to read body weight and save weight and workouts, with
+  the purpose strings from `Info.plist` in Spanish. If denied, the app
+  carries on the same with manual logging.
+- **Weight**: the latest Health weight preloads the Hero field, and weight
+  logged in the app is also saved to Health, without duplicating
+  (deterministic sync identifier, and it is not rewritten if Health already
+  has the same value within the last 12 h).
+- **Workout**: completing a session saves it to Health as indoor traditional
+  strength, with duration estimated from sets (4 min per set, between 30
+  and 75 min; the app does not time it) and an identifier per cycle and
+  session to avoid duplicating it.
+- **Settings** shows the status and lets you connect and disconnect.
+  Disconnecting stops use in the app; revoking the system permission is done
+  in iOS Settings → Health → HST Quest (Apple does not allow doing it from
+  the app).
+- **Privacy**: health data is only read and written on the device, against
+  the Health app. No health data leaves to the API or third parties, with no
+  advertising or data mining.
+- **Visible success**: connecting, saving weight and saving a workout are
+  confirmed on screen (Settings, Hero and the Mission celebration); before
+  writing, the sync identifier is checked so the sample does not already
+  exist in Health, and partial permission is announced as such.
 
-### Componentes y rendimiento iOS
+### iOS components and performance
 
-La interfaz es SwiftUI nativa con Liquid Glass del sistema: TabView,
-NavigationStack, Picker segmentado, Toggle, Slider, PhotosPicker,
-SignInWithAppleButton, ProgressView, Swift Charts para Actividad y
-la curva de peso, y `.glassEffect`/`.glass`/`.glassProminent` para el
-cristal. Los anillos de Actividad son forma propia porque Apple no
-publica un componente de anillos reutilizable. Sin WebView.
+The interface is native SwiftUI with system Liquid Glass: TabView,
+NavigationStack, segmented Picker, Toggle, Slider, PhotosPicker,
+SignInWithAppleButton, ProgressView, Swift Charts for Activity and the
+weight curve, and `.glassEffect`/`.glass`/`.glassProminent` for the glass.
+The Activity rings are a custom shape because Apple does not publish a
+reusable rings component. No WebView.
 
-Apariencia: Auto sigue el modo claro u oscuro del iPhone y Claro u
-Oscuro lo fuerzan, al instante desde Ajustes, con paleta Liquid
-Glass clara completa (texto adaptativo `hstPrimary`, fondo ambiental
-por esquema) y el diseño oscuro intacto.
+Appearance: Auto follows the iPhone's light or dark mode and Light or Dark
+force it, instantly from Settings, with a complete light Liquid Glass
+palette (adaptive `hstPrimary` text, ambient background per scheme) and the
+dark design intact.
 
-Rendimiento: imágenes remotas con caché en memoria y decodificación
-reducida con ImageIO al tamaño pintado, subidas reducidas antes de
-enviar, listas perezosas, arranque en paralelo y guardado coalescido
-al marcar series.
+Performance: remote images with in-memory cache and ImageIO downsampling to
+the painted size, uploads reduced before sending, lazy lists, parallel
+startup and coalesced saving when ticking sets.
 
-Marcado fiable: tocar «Hecha» marca la serie al instante y no se
-desmarca sola. Cada cambio local sube una revisión, un solo PUT viaja
-en vuelo (los demás guardados se encolan, nunca llegan al servidor
-fuera de orden) y la confirmación del servidor solo se aplica si
-nadie tocó nada desde que salió la petición; con cambios más nuevos
-la respuesta vieja se descarta y manda lo local. La espera se ve en
-el propio botón de la serie —ProgressView del sistema y «Guardando…»
-sobre Liquid Glass— hasta quedarse Hecha, y un indicador
-«Guardando…» discreto cubre el resto de guardados sin bloquear
-toques.
-
+Reliable ticking: tapping "Hecha" ticks the set instantly and it does not
+untick itself. Every local change raises a revision, a single PUT travels in
+flight (other saves queue, never reaching the server out of order) and the
+server confirmation is only applied if nobody touched anything since the
+request left; with newer changes the old response is discarded and local
+state wins. The wait is visible in the set's own button — system
+ProgressView and "Guardando…" (saving) over Liquid Glass — until it stays
+"Hecha", and a discreet "Guardando…" indicator covers the rest of the saves
+without blocking touches.
 
 ## Roadmap
 
-HST Quest existe en tres versiones:
+HST Quest exists in three versions:
 
-- **Muse**: espacio dentro de Muse, con datos por persona y el Muse de
-  cada usuario como héroe guerrero.
-- **Web (este repositorio)**: https://hst-quest.vercel.app
-- **App Store (en preparación)**: app iOS SwiftUI nativa con Liquid
-  Glass del sistema (ver «App iOS SwiftUI nativa»), primero en el
-  iPhone con cuenta gratuita —con Apple Health ya conectado—,
-  después TestFlight y tienda con Sign in with Apple. La web no
-  puede leer Health; la app sí.
+- **Muse**: a space inside Muse, with per-person data and each user's Muse
+  as the warrior hero.
+- **Web (this repository)**: https://hst-quest.vercel.app
+- **App Store (in preparation)**: native SwiftUI iOS app with system Liquid
+  Glass (see "Native SwiftUI iOS app"), first on the iPhone with a free
+  account — with Apple Health already connected — then TestFlight and the
+  store with Sign in with Apple. The web cannot read Health; the app can.
 
-En la web, los siguientes pasos naturales son migrar la persistencia a
-Postgres cuando el volumen lo pida (la interfaz `Repository` ya lo permite
-sin tocar endpoints) y seguir iterando el diseño Liquid Glass.
+On the web, the natural next steps are migrating persistence to Postgres
+when volume demands it (the `Repository` interface already allows it without
+touching endpoints) and continuing to iterate the Liquid Glass design.
 
-## Licencia
+## Licence
 
-Repositorio público de escaparate profesional: el código se muestra con
-fines de portfolio. Todos los derechos reservados; sin licencia de uso,
-copia o distribución salvo autorización expresa del autor.
+Public professional-showcase repository: the code is shown for portfolio
+purposes. All rights reserved; no licence for use, copying or distribution
+without the author's express authorisation.

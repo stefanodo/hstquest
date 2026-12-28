@@ -132,7 +132,7 @@ test("la app entra con Google nativo y cierra sesión del SDK", () => {
 });
 
 test("README y CHANGELOG documentan el login Google iOS y su paso en Google Cloud", () => {
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /GOOGLE_IOS_CLIENT_ID/);
   assert.match(readme, /GoogleSignIn-iOS/);
   assert.match(readme, /com\.stefanodo\.hstquest/);

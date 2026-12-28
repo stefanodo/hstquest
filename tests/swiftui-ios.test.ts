@@ -95,7 +95,7 @@ test("Vercel no despliega la app iOS: ios/ fuera del build web", () => {
 });
 
 test("el README documenta SwiftUI, cuenta gratuita y Sign in with Apple", () => {
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /## App iOS SwiftUI nativa/);
   assert.match(readme, /com\.stefanodo\.hstquest/);
   assert.match(readme, /7 días/);
@@ -200,7 +200,7 @@ test("icono iOS claro predeterminado y oscuro con el diseño anterior", () => {
   assert.match(dark, /#ff7a00/);
   const script = read("scripts/generate-ios-assets.mjs");
   assert.match(script, /ring-light\.svg/);
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /variante clara es la\s*predeterminada/);
   assert.match(readme, /modo del sistema/);
 });
@@ -233,7 +233,7 @@ test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.
   // La firma no se versiona: DEVELOPMENT_TEAM vacío a propósito, cada
   // Mac elige su Personal Team (paso exacto en el README).
   assert.match(pbx, /DEVELOPMENT_TEAM = "";/);
-  assert.match(read("README.md"), /Signing for/);
+  assert.match(read("README.es.md"), /Signing for/);
   // Error real en el Mac de Stefano (27 dic 2026): «Value of type
   // 'Int' has no member 'data'» en APIClient. El parámetro session:
   // Int de uploadProgressPhoto sombreaba la URLSession del cliente.
@@ -644,7 +644,7 @@ test("Misión y foto descompuestas: el type-checker no se ahoga", () => {
   assert.match(flow, /let jpeg: Data\?/);
   // Procedimiento exacto para el Mac si el SwiftCompile genérico
   // vuelve: limpieza, DerivedData, paquetes y cómo ver el error.
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /Clean Build Folder/);
   assert.match(readme, /Reset Package Caches/);
   assert.match(readme, /Report Navigator/);
@@ -752,10 +752,10 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const content = read("ios/HSTQuest/ContentView.swift");
   assert.match(content, /if app\.isSaving \{\s*SavingPill\(\)/);
   assert.match(content, /\.allowsHitTesting\(false\)/);
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /269 tests/);
+  assert.match(readme, /273 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -792,7 +792,7 @@ test("encuadre de foto de perfil en iOS como en la web", () => {
   assert.match(pipeline, /let output: CGFloat = 512/);
   const state = read("ios/HSTQuest/AppState.swift");
   assert.match(state, /func uploadAvatar\(imageData: Data\) async -> Bool/);
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /diálogo \*\*«Encuadra tu foto»\*\*/);
   assert.match(readme, /recorte cuadrado con arrastre para mover, pinza y slider/);
 });
@@ -840,7 +840,7 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
     views.match(/\.presentationDragIndicator\(\.visible\)/g)?.length,
     4,
   );
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /\*\*asa de arrastre del sistema\*\*/);
   assert.match(readme, /detalle de sesión\s*en Mapa \(detents medio y grande, abre en grande, con aire generoso/);
 });
@@ -876,7 +876,7 @@ test("anillos de Actividad en tiempo real por serie, en iOS y en la web", () => 
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
   assert.match(swiftTests, /anillosDeActividadPorSerieSinCompletar/);
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /cada serie marcada\s*mueve los anillos al instante/);
 });
 
@@ -929,7 +929,7 @@ test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {
   assert.match(questStore, /await this\.savePromise;/);
   const swiftTests = read("ios/HSTQuestTests/HSTLogicTests.swift");
   assert.match(swiftTests, /softResetVuelvePristinoAlBloque1ConservandoMaximos/);
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /\*\*Soft reset\*\*/);
   assert.match(readme, /\*\*Hard reset\*\*/);
 });
@@ -991,7 +991,7 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   const upload = state.slice(state.indexOf("func uploadProgressPhoto"));
   assert.match(upload, /if var current = self\.quest/);
   assert.doesNotMatch(upload.slice(0, upload.indexOf("func deleteProgressPhoto")), /if var quest \{/);
-  const readme = read("README.md");
+  const readme = read("README.es.md");
   assert.match(readme, /\*\*Medallas 3D\*\*/);
   assert.match(readme, /canto liso/i);
 });

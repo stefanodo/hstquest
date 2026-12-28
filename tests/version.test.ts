@@ -42,11 +42,11 @@ describe("versión del release (SemVer, única fuente de verdad)", () => {
   });
 
   test("README anuncia la misma versión", () => {
-    expect(read("README.md")).toContain(`v${pkg.version}`);
+    expect(read("README.es.md")).toContain(`v${pkg.version}`);
   });
 
   test("README declara el repositorio público de portfolio, sin licencia de uso", () => {
-    const readme = read("README.md");
+    const readme = read("README.es.md");
     expect(readme).toContain("Repositorio público de escaparate profesional");
     expect(readme).toContain("Todos los derechos reservados");
     expect(readme).toContain("sin licencia de uso");

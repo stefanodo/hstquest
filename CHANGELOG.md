@@ -9,6 +9,12 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **README bilingüe**: `README.md` en inglés como principal y
+  `README.es.md` en español, enlazados entre sí al principio de cada
+  uno, con la misma versión, número de tests y cobertura en ambos.
+
 ## [1.2.0] - 2026-12-28
 
 Funcionalidad nueva compatible sobre la v1.1.0, sin cambios incompatibles
