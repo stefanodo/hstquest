@@ -301,9 +301,9 @@ test("cabeceras de seguridad en la API y CSP propia en Swagger", async () => {
    * Regresión login móvil (28 dic 2026): el sitio estático no puede
    * llevar COOP `same-origin`, porque corta `window.opener` del popup
    * de Google en navegadores sin FedCM (Safari en iPhone) y la
-   * credencial nunca vuelve a la página: el login se queda en
-   * silencio. `same-origin-allow-popups` mantiene el aislamiento y
-   * deja pasar el popup de login.
+   * credencial nunca vuelve a la página: el popup se queda varado en
+   * accounts.google.com/gsi/transform. `same-origin-allow-popups`
+   * mantiene el aislamiento y deja pasar el popup de login.
    */
   const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as {
     headers: { headers: { key: string; value: string }[] }[];

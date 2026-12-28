@@ -11,11 +11,18 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Borrado de cuenta en iOS solo abajo**: la fila «Eliminar mi cuenta
+  y mis datos» no va en la tarjeta de cuenta, arriba de Ajustes, donde
+  resultaba muy agresiva; queda solo en la sección de reinicios, al
+  final, igual que en la web. Un test de regresión vigila que no
+  vuelva a la tarjeta de cuenta.
+
 - **Login de Google en el móvil**: el sitio estático llevaba la
   cabecera COOP `same-origin`, que corta `window.opener` del popup
   de Google en navegadores sin FedCM (Safari en iPhone): el usuario
-  elegía cuenta y la credencial nunca volvía a la página, así que
-  el login no hacía nada. Ahora es `same-origin-allow-popups`, que
+  elegía cuenta y el popup se quedaba varado en
+  `accounts.google.com/gsi/transform`, sin que la credencial
+  volviera a la página. Ahora es `same-origin-allow-popups`, que
   mantiene el aislamiento y deja pasar el popup de login, con test
   de regresión sobre `vercel.json`.
 
