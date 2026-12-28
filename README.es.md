@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 323 tests con umbrales de
+Docker, despliegue continuo y una suite de 327 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -184,7 +184,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 323 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 327 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -466,7 +466,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (323 tests) |
+| `npm test` | Suite completa de Vitest (327 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -475,7 +475,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 323 tests
+npm test           # 327 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -521,6 +521,17 @@ de regresión.
   acotan los arrays y el cuerpo JSON está limitado a 1 MB.
 - **Rutas securizadas**: sin sesión, `401` en la API y solo login en la app.
   Sesión JWT HS256 en cookie `httpOnly`.
+- **Cabeceras de seguridad y límite de peticiones**: la API responde
+  con `nosniff`, marcos denegados, referrer recortado, permisos del
+  navegador cerrados y CSP cerrada (Swagger con la suya para su
+  CDN); el sitio estático lleva las suyas en `vercel.json`, abriendo
+  Google solo para el login. Límites por IP en memoria: 300
+  peticiones/minuto en la API y 20/minuto en el login, con `429` y
+  `Retry-After` al superarlo.
+- **Copia de seguridad diaria automática**: un cron de Vercel
+  (03:00 UTC) llama a `/api/cron/backup`, protegido con el Bearer de
+  `CRON_SECRET`; copia todo el prefijo privado de Blob a
+  `hst-quest-backups/<fecha>/` y poda las copias de más de 14 días.
 - **Subida de foto endurecida**: sesión obligatoria, límite multipart,
   magic bytes, tope de megapíxeles, re-codificación sin EXIF/GPS y
   almacenamiento privado por cuenta sin URL pública. Aplica igual a la foto
@@ -629,7 +640,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                323 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                327 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)

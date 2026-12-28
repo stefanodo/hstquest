@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import express, { type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
 import { AVATAR_MAX_BYTES, processAvatarUpload } from "./avatar.js";
@@ -36,6 +36,8 @@ import {
   type DeletionEmailSender,
 } from "./email.js";
 import { createRepository, type Repository } from "./repository.js";
+import { runDailyBackup, vercelBackupClient, type BackupClient } from "./backup.js";
+import { createRateLimiter, securityHeaders } from "./security.js";
 
 /*
  * API HST Quest. El mismo `app` se sirve como función serverless en
@@ -69,10 +71,15 @@ export function docsRequireAuth(env: NodeJS.ProcessEnv = process.env): boolean {
 
 export function createApp(
   repo: Repository = createRepository(),
-  emailSender: DeletionEmailSender = createDeletionEmailSender()
+  emailSender: DeletionEmailSender = createDeletionEmailSender(),
+  backupClient: BackupClient = vercelBackupClient
 ): express.Express {
   const app = express();
   app.disable("x-powered-by");
+  /* Tras el proxy de Vercel, req.ip es la IP real del cliente:
+     la usa el límite de peticiones por IP. */
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
   app.use(express.json({ limit: "1mb" }));
 
   /** URL versionada de la foto: al cambiarla, el navegador no sirve la vieja. */
@@ -138,6 +145,10 @@ export function createApp(
     );
 
   const api = express.Router();
+  /* Límite general por IP; el de auth, más bajo, frena la fuerza
+     bruta contra el login. */
+  api.use(createRateLimiter({ windowMs: 60_000, max: 300 }));
+  const authRateLimiter = createRateLimiter({ windowMs: 60_000, max: 20 });
 
   /* Puerta de la documentación: sesión en producción, abierta en
      develop/Preview y en local (ver docsRequireAuth). */
@@ -168,6 +179,7 @@ export function createApp(
 
   api.post(
     "/auth/google",
+    authRateLimiter,
     wrap(async (req, res) => {
       const dto = GoogleLoginDto.parse(req.body);
       const user = await verifyGoogleCredential(dto.credential);
@@ -179,6 +191,7 @@ export function createApp(
 
   api.post(
     "/auth/demo",
+    authRateLimiter,
     wrap(async (req, res) => {
       if (!demoEnabled()) {
         throw new ApiError(403, "DEMO_DISABLED", "El modo demo está desactivado; entra con Google");
@@ -421,6 +434,27 @@ export function createApp(
       const deleted = await repo.deleteProgressPhoto(req.session!.sub, id);
       if (!deleted) throw notFound("Esa foto de progreso no existe");
       res.json({ ok: true });
+    })
+  );
+
+  /*
+   * Copia diaria automática: la llama el cron de Vercel
+   * (vercel.json) con el Bearer de CRON_SECRET. Sin secreto
+   * configurado no copia nada (503); con secreto erróneo, 401.
+   */
+  api.get(
+    "/cron/backup",
+    wrap(async (req, res) => {
+      const secret = process.env.CRON_SECRET;
+      if (!secret) {
+        throw new ApiError(503, "BACKUP_NOT_CONFIGURED", "CRON_SECRET sin configurar");
+      }
+      const given = Buffer.from(req.headers.authorization ?? "");
+      const expected = Buffer.from(`Bearer ${secret}`);
+      if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+        throw unauthorized();
+      }
+      res.json({ ok: true, ...(await runDailyBackup(backupClient)) });
     })
   );
 

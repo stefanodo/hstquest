@@ -283,3 +283,102 @@ test("en producción /api/docs y /api/openapi.json exigen sesión; en Preview, a
     else process.env.VERCEL_ENV = previous;
   }
 });
+
+import { createRateLimiter } from "../server/security.ts";
+import { runDailyBackup, type BackupClient } from "../server/backup.ts";
+
+test("cabeceras de seguridad en la API y CSP propia en Swagger", async () => {
+  const res = await fetch(`${base}/api/health`);
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(res.headers.get("x-frame-options"), "DENY");
+  assert.equal(res.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+  assert.match(res.headers.get("permissions-policy") ?? "", /camera=\(\)/);
+  assert.match(res.headers.get("content-security-policy") ?? "", /default-src 'none'/);
+  const docs = await fetch(`${base}/api/docs`);
+  assert.match(docs.headers.get("content-security-policy") ?? "", /cdn\.jsdelivr\.net/);
+});
+
+test("límite de peticiones por IP: al superar el máximo, 429 con Retry-After", () => {
+  const limiter = createRateLimiter({ windowMs: 60_000, max: 2 });
+  const headers: Record<string, string> = {};
+  const req = { ip: "203.0.113.7", socket: {} } as never;
+  const res = {
+    setHeader: (k: string, v: string) => {
+      headers[k] = v;
+    },
+  } as never;
+  const errors: unknown[] = [];
+  const next = (err?: unknown) => errors.push(err ?? null);
+  limiter(req, res, next);
+  limiter(req, res, next);
+  limiter(req, res, next);
+  assert.deepEqual(errors.slice(0, 2), [null, null]);
+  const limited = errors[2] as { status?: number; code?: string };
+  assert.equal(limited.status, 429);
+  assert.equal(limited.code, "RATE_LIMITED");
+  assert.ok(Number(headers["Retry-After"]) >= 1);
+});
+
+function fakeBackupClient(seed: Record<string, string>) {
+  const store = new Map(Object.entries(seed).map(([k, v]) => [k, Buffer.from(v)]));
+  const client: BackupClient = {
+    async list(prefix) {
+      return [...store.keys()].filter((k) => k.startsWith(prefix));
+    },
+    async getBytes(pathname) {
+      return store.get(pathname) ?? null;
+    },
+    async putBytes(pathname, body) {
+      store.set(pathname, body);
+    },
+    async del(pathname) {
+      store.delete(pathname);
+    },
+  };
+  return { client, store };
+}
+
+test("copia diaria: duplica hst-quest/ con fecha y poda las de más de 14 días", async () => {
+  const { client, store } = fakeBackupClient({
+    "hst-quest/users/u1.json": "{}",
+    "hst-quest/states/u1.json": "{}",
+    "hst-quest-backups/2026-12-01/hst-quest/users/u1.json": "vieja",
+    "hst-quest-backups/2026-12-27/hst-quest/users/u1.json": "reciente",
+  });
+  const result = await runDailyBackup(client, new Date("2026-12-28T03:00:00Z"));
+  assert.deepEqual(result, { date: "2026-12-28", copied: 2, pruned: 1 });
+  assert.ok(store.has("hst-quest-backups/2026-12-28/hst-quest/users/u1.json"));
+  assert.ok(store.has("hst-quest-backups/2026-12-28/hst-quest/states/u1.json"));
+  assert.ok(!store.has("hst-quest-backups/2026-12-01/hst-quest/users/u1.json"));
+  assert.ok(store.has("hst-quest-backups/2026-12-27/hst-quest/users/u1.json"));
+});
+
+test("cron de copia: sin CRON_SECRET no copia, con Bearer erróneo 401, con el bueno copia", async () => {
+  const { client, store } = fakeBackupClient({ "hst-quest/users/u1.json": "{}" });
+  const app = createApp(new MemoryRepository(), undefined, client);
+  const srv = app.listen(0);
+  await new Promise<void>((r) => srv.once("listening", r));
+  const addr = srv.address();
+  const url = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}/api/cron/backup`;
+  const previous = process.env.CRON_SECRET;
+  try {
+    delete process.env.CRON_SECRET;
+    assert.equal((await fetch(url)).status, 503);
+    process.env.CRON_SECRET = "secreto-de-prueba";
+    assert.equal((await fetch(url)).status, 401);
+    assert.equal(
+      (await fetch(url, { headers: { Authorization: "Bearer otro" } })).status,
+      401
+    );
+    const ok = await fetch(url, { headers: { Authorization: "Bearer secreto-de-prueba" } });
+    assert.equal(ok.status, 200);
+    const body = await ok.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.copied, 1);
+    assert.ok([...store.keys()].some((k) => k.startsWith("hst-quest-backups/")));
+  } finally {
+    if (previous === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previous;
+    srv.close();
+  }
+});

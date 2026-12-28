@@ -11,6 +11,20 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Cabeceras de seguridad y límite de peticiones**: cada respuesta
+  de la API lleva `nosniff`, `X-Frame-Options: DENY`, referrer
+  recortado, permisos del navegador cerrados y CSP cerrada (Swagger
+  con la suya para su CDN); el sitio estático lleva las suyas en
+  `vercel.json`, con CSP que solo abre Google para el login. Límite
+  por IP en memoria: 300 peticiones/minuto en la API y 20/minuto en
+  el login, con `429` y `Retry-After` al superarlo.
+- **Copia de seguridad diaria automática**: cron de Vercel cada día
+  a las 03:00 UTC a `/api/cron/backup`, protegido con el Bearer de
+  `CRON_SECRET` (sin secreto configurado no copia nada). Duplica
+  todo `hst-quest/` del store Blob privado bajo
+  `hst-quest-backups/<fecha>/` y poda las copias de más de 14 días.
+  Suite web en **327 tests**.
+
 - **Documentación de la API protegida en producción**: `/api/docs`
   y `/api/openapi.json` exigen sesión iniciada en producción y
   quedan abiertos en el Preview de develop y en local,
