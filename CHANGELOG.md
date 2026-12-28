@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Verificación de Google Search Console**: la etiqueta meta
+  `google-site-verification` de `hstquest.com` ya va activa en
+  `index.html`, sustituyendo el hueco comentado; el hueco de Bing
+  (`msvalidate.01`) sigue preparado. La verificación de la
+  propiedad solo funcionará cuando el release que la lleva esté en
+  producción; entonces toca pulsar «Verificar» en Search Console y
+  enviar `https://hstquest.com/sitemap.xml`.
+
 ## [1.4.1] - 2026-12-28
 
 ### Corregido

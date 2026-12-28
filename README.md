@@ -69,11 +69,12 @@ sessions:
   Vercel alias — and a
   static public page explains the HST method at
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
-  from the landing. To verify the site in Google Search Console and
-  Bing Webmaster Tools, paste the meta tags they give you into
-  `index.html`, replacing the commented placeholders
-  (`google-site-verification` / `msvalidate.01`), then submit
-  `https://hstquest.com/sitemap.xml` in both.
+  from the landing. The Google Search Console verification meta tag
+  (`google-site-verification`) is already in `index.html`; Bing
+  Webmaster Tools still has its commented placeholder
+  (`msvalidate.01`) to replace with the tag it gives you. Once the
+  release carrying the tag is in production, verify the property and
+  submit `https://hstquest.com/sitemap.xml` in both.
 - **Hero and cycle setup**: exercises with their 15RM/10RM/5RM maximums,
   full or short variant, negatives on/off, regeneration days and sets per
   exercise, with a built-in example to get started.
