@@ -41,9 +41,10 @@ describe("tarjeta social de hstquest.com", () => {
     const svg = ogCardSvg();
     expect(svg).toContain('width="1200"');
     expect(svg).toContain('height="630"');
-    expect(svg).toContain("HST sin la");
-    expect(svg).toContain("libreta.");
-    expect(svg).toContain("GRATIS · hstquest.com");
+    expect(svg).toContain("<title>HST Quest — HST sin la libreta.");
+    expect(svg).toContain("GRATIS · hstquest.com</title>");
+    // Sin <text>: Vercel no tiene fuentes y saldría en cajitas.
+    expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
     expect(OG_IMAGE_URL).toBe("https://hstquest.com/api/og");
   });
