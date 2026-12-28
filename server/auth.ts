@@ -104,13 +104,34 @@ export function clearSessionCookie(res: Response): void {
   res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
 }
 
-function readCookie(req: Request): string | null {
+function readCookieValue(req: Request, name: string): string | null {
   const raw = req.headers.cookie || "";
   for (const part of raw.split(";")) {
     const [k, ...rest] = part.trim().split("=");
-    if (k === COOKIE) return rest.join("=");
+    if (k === name) return rest.join("=");
   }
   return null;
+}
+
+function readCookie(req: Request): string | null {
+  return readCookieValue(req, COOKIE);
+}
+
+/*
+ * Modo redirect de Google (iOS): Google hace POST form-encoded a
+ * /api/auth/google/redirect con la credencial y un g_csrf_token que
+ * también deja en cookie. Hay que comprobar que cuerpo y cookie
+ * coinciden (doble envío) antes de aceptar la credencial: sin eso,
+ * cualquier sitio podría plantar una sesión con un POST cruzado.
+ */
+export function googleRedirectCsrfOk(req: Request): boolean {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const fromBody = typeof body.g_csrf_token === "string" ? body.g_csrf_token : "";
+  const fromCookie = readCookieValue(req, "g_csrf_token") ?? "";
+  if (!fromBody || !fromCookie) return false;
+  const a = Buffer.from(fromBody);
+  const b = Buffer.from(fromCookie);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 declare global {

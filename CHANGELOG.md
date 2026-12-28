@@ -11,6 +11,28 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Login de Google en iOS por redirect, sin popup**: con el COOP ya
+  corregido en la v1.8.2, el login en producción seguía fallando en
+  el móvil. En iOS el popup de Google Identity Services no es fiable
+  por ITP —la credencial no vuelve a la página y el usuario se queda
+  en `accounts.google.com/gsi/transform`— y la documentación de
+  compatibilidad de Google pide modo redirect en navegadores iOS.
+  Ahora el botón detecta iOS (incluido iPad disfrazado de Mac) y va
+  en redirect: Google hace POST a `/api/auth/google/redirect` con
+  `credential` y `g_csrf_token` de doble envío, el servidor valida el
+  CSRF, verifica la credencial como en `/api/auth/google`, crea la
+  sesión y redirige a `/mapa`; si algo falla, vuelve a
+  `/login?error=google` y lo dice en pantalla. El resto de
+  navegadores sigue en popup con FedCM. La CSP abre `form-action` a
+  `accounts.google.com` (sin eso bloquea el redirect) y la
+  `Permissions-Policy` delega `identity-credentials-get` a Google
+  para el selector FedCM de Chrome. OpenAPI regenerado. Antes de
+  publicar hay que registrar en Google Cloud, como URI de
+  redirección autorizadas del cliente web,
+  `https://hstquest.com/api/auth/google/redirect` y la del alias de
+  Preview de `develop`. Suite en **340 tests**, con regresión del
+  modo por navegador, del endpoint y de su CSRF.
+
 - **Changelog y README bilingüe al día con la v1.8.2**: el historial de
   versiones del README (inglés y español) se había quedado en la v1.4.0
   y ahora resume también v1.4.1–v1.8.2; la cobertura anunciada era la de

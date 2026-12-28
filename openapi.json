@@ -626,6 +626,40 @@
         }
       }
     },
+    "/api/auth/google/redirect": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Vuelta del login de Google en modo redirect (iOS): POST form-encoded de Google con credential y g_csrf_token; valida el CSRF de doble envío, crea la sesión y redirige a /mapa (a /login?error=google si falla)",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "credential": {
+                    "type": "string"
+                  },
+                  "g_csrf_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "credential",
+                  "g_csrf_token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "303": {
+            "description": "Redirección a /mapa con sesión creada, o a /login?error=google"
+          }
+        }
+      }
+    },
     "/api/auth/demo": {
       "post": {
         "tags": [

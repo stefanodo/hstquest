@@ -6,6 +6,7 @@ import {
   clearSessionCookie,
   demoEnabled,
   googleClientId,
+  googleRedirectCsrfOk,
   googleIosClientId,
   requireAuth,
   setSessionCookie,
@@ -186,6 +187,34 @@ export function createApp(
       await repo.upsertUser(user);
       setSessionCookie(res, user);
       res.json({ user: await withAvatar(user) });
+    })
+  );
+
+  /*
+   * Vuelta del login de Google en modo redirect (iOS, donde el
+   * popup se queda varado en gsi/transform por ITP): Google hace
+   * POST form-encoded con credential y g_csrf_token. Se valida el
+   * CSRF de doble envío, se verifica la credencial igual que en
+   * /auth/google, se crea la sesión y se redirige a /mapa. Si algo
+   * falla, de vuelta a /login?error=google para decirlo en pantalla
+   * en vez de dejar al usuario en una página muerta de Google.
+   */
+  api.post(
+    "/auth/google/redirect",
+    authRateLimiter,
+    express.urlencoded({ extended: false, limit: "16kb" }),
+    wrap(async (req, res) => {
+      try {
+        if (!googleRedirectCsrfOk(req)) throw new ApiError(403, "CSRF", "CSRF no válido");
+        const credential =
+          typeof req.body?.credential === "string" ? req.body.credential : "";
+        const user = await verifyGoogleCredential(credential);
+        await repo.upsertUser(user);
+        setSessionCookie(res, user);
+        res.redirect(303, "/mapa");
+      } catch {
+        res.redirect(303, "/login?error=google");
+      }
     })
   );
 
