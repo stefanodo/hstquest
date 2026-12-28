@@ -27,7 +27,14 @@ describe("SEO en hstquest.com", () => {
   test("sitemap.xml lista la landing y la página del método en el dominio", () => {
     const sitemap = read("public/sitemap.xml");
     expect(sitemap).toContain("<loc>https://hstquest.com/</loc>");
+    expect(sitemap).toContain("<loc>https://hstquest.com/en</loc>");
     expect(sitemap).toContain("<loc>https://hstquest.com/metodo-hst</loc>");
+    expect(sitemap).toContain(
+      '<xhtml:link rel="alternate" hreflang="en" href="https://hstquest.com/en"/>'
+    );
+    expect(sitemap).toContain(
+      '<xhtml:link rel="alternate" hreflang="es" href="https://hstquest.com/"/>'
+    );
     expect(sitemap).not.toContain("vercel.app");
   });
 
@@ -55,8 +62,43 @@ describe("SEO en hstquest.com", () => {
       source: "/metodo-hst",
       destination: "/metodo-hst.html",
     });
-    expect(vercel.rewrites[2].source).toContain("robots");
-    expect(vercel.rewrites[2].source).toContain("sitemap");
+    expect(vercel.rewrites).toContainEqual({
+      source: "/en",
+      destination: "/en.html",
+    });
+    const catchAll = vercel.rewrites[vercel.rewrites.length - 1];
+    expect(catchAll.source).toContain("robots");
+    expect(catchAll.source).toContain("sitemap");
+    expect(catchAll.source).toContain("en\\.html");
+  });
+
+  test("landing en inglés en /en con canonical y hreflang cruzados", () => {
+    const es = read("index.html");
+    const en = read("en.html");
+    for (const html of [es, en]) {
+      expect(html).toContain(
+        '<link rel="alternate" hreflang="es" href="https://hstquest.com/">'
+      );
+      expect(html).toContain(
+        '<link rel="alternate" hreflang="en" href="https://hstquest.com/en">'
+      );
+      expect(html).toContain(
+        '<link rel="alternate" hreflang="x-default" href="https://hstquest.com/">'
+      );
+      expect(html).not.toContain("vercel.app");
+    }
+    expect(en).toContain('<html lang="en">');
+    expect(en).toContain("<title>HST Quest — HST without the notebook</title>");
+    expect(en).toContain('rel="canonical" href="https://hstquest.com/en"');
+    expect(en).toContain('property="og:url" content="https://hstquest.com/en"');
+    expect(en).toContain('property="og:locale" content="en_US"');
+    expect(en).toContain(
+      'property="og:image" content="https://hstquest.com/api/og?lang=en"'
+    );
+    expect(es).toContain('property="og:locale" content="es_ES"');
+    expect(es).toContain(
+      'property="og:image" content="https://hstquest.com/api/og"'
+    );
   });
 
   test("verificación de Google puesta y hueco de Bing listo para pegar", () => {

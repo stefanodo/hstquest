@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import handler from "../api/og";
-import { OG_IMAGE_URL, ogCardSvg } from "../server/og-card";
+import { OG_IMAGE_URL, OG_IMAGE_URL_EN, ogCardSvg } from "../server/og-card";
 
 /*
  * Tarjeta social al compartir hstquest.com: imagen Open Graph
@@ -49,7 +49,26 @@ describe("tarjeta social de hstquest.com", () => {
     expect(OG_IMAGE_URL).toBe("https://hstquest.com/api/og");
   });
 
-  test("el endpoint sirve un PNG de verdad", async () => {
+  test("la tarjeta en inglés lleva su pitch y su URL", () => {
+    const svg = ogCardSvg("en");
+    expect(svg).toContain(
+      "<title>HST Quest — HST without the notebook. FREE · hstquest.com</title>"
+    );
+    expect(svg).not.toContain("<text");
+    expect(svg).not.toContain("vercel");
+    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/api/og?lang=en");
+    const en = read("en.html");
+    expect(en).toContain(
+      'name="twitter:image" content="https://hstquest.com/api/og?lang=en"'
+    );
+    expect(en).toContain('"image":"https://hstquest.com/api/og?lang=en"');
+    const methodEn = read("public/en/hst-method.html");
+    expect(methodEn).toContain(
+      'property="og:image" content="https://hstquest.com/api/og?lang=en"'
+    );
+  });
+
+  test("el endpoint sirve un PNG de verdad en cada idioma", async () => {
     const headers = new Map<string, string>();
     let status = 0;
     let body: Buffer | null = null;
@@ -63,7 +82,7 @@ describe("tarjeta social de hstquest.com", () => {
         body = buf;
       },
     };
-    await handler({}, res);
+    await handler({ url: "/api/og?lang=en" }, res);
     expect(status).toBe(200);
     expect(headers.get("Content-Type")).toBe("image/png");
     expect(body).not.toBeNull();

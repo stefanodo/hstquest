@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { useStores } from "../stores/context";
 
@@ -64,6 +64,7 @@ function Telefono() {
 
 export function Landing() {
   const { t, i18n } = useTranslation("landing");
+  const navigate = useNavigate();
   const methodHref = i18n.language?.startsWith("en") ? "/en/hst-method" : "/metodo-hst";
   const blocks = t("how.blocks", { returnObjects: true });
   const notebook = t("compare.notebook", { returnObjects: true });
@@ -84,7 +85,10 @@ export function Landing() {
           {t("nav.enter")}
         </Link>
         {/* Selector en la esquina superior derecha, último de la cabecera. */}
-        <LanguageSelector className="landing-language" />
+        <LanguageSelector
+          className="landing-language"
+          onSelect={(lng) => navigate(lng === "en" ? "/en" : "/")}
+        />
       </header>
 
       <section className="landing-hero">
@@ -221,8 +225,18 @@ export function Landing() {
  */
 export const HomeGate = observer(function HomeGate() {
   const { auth } = useStores();
-  const { t } = useTranslation("landing");
+  const { t, i18n } = useTranslation("landing");
+  const { pathname } = useLocation();
   if (auth.user) return <Navigate to="/mision" replace />;
+  /*
+   * Idioma y URL de acuerdo: la raíz es la landing en español y
+   * /en la inglesa, cada una con su tarjeta social. Quien llega
+   * a la raíz con el inglés detectado o guardado va a /en; el
+   * selector hace el mismo viaje al forzarlo a mano.
+   */
+  const english = i18n.language?.startsWith("en");
+  if (pathname === "/" && english) return <Navigate to="/en" replace />;
+  if (pathname === "/en" && !english) return <Navigate to="/" replace />;
   if (auth.loading && auth.hadSession) {
     return (
       <div className="fade-in login-wrap" style={{ textAlign: "center" }}>

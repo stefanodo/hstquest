@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.5.0** · [Live demo](https://hstquest.com) ·
+**Current version: v1.6.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 303 tests with coverage thresholds —
+continuous deployment and a suite of 306 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -64,8 +64,10 @@ sessions:
   straight on their mission.
 - **SEO on hstquest.com**: `robots.txt` and `sitemap.xml` point at the
   own domain, canonical and social metadata live there too — sharing the
-  link shows a large Open Graph card ("HST without the notebook",
-  generated at `https://hstquest.com/api/og`) with no trace of the
+  link shows a large Open Graph card in the language of the URL
+  (Spanish at the root, English at
+  [hstquest.com/en](https://hstquest.com/en), generated at
+  `https://hstquest.com/api/og` and `?lang=en`) with no trace of the
   Vercel alias — and a
   static public page explains the HST method at
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
@@ -163,7 +165,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 303 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 306 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -178,14 +180,17 @@ with the structure ready for Italian next.
   keys typed against the Spanish resource**: a missing or misspelled
   key does not compile, and the parity test fails if a language is
   missing a key or leaves it empty.
-- **Detection and manual control**: the detector reads the saved
-  choice first (`localStorage`, key `hst-quest-language`), then the
-  browser language, and falls back to Spanish. The ES/EN selector
-  (landing header and Settings) forces the language and persists it
-  between visits; `document.documentElement.lang` follows the active
-  language. The method page is static per language
-  (`/metodo-hst`, `/en/hst-method`) with `hreflang` alternates and a
-  bilingual sitemap.
+- **Detection and manual control**: the detector reads the language
+  of the URL first (`/en` is the English landing, the root is
+  Spanish), then the saved choice (`localStorage`, key
+  `hst-quest-language`) and the browser language, falling back to
+  Spanish. The ES/EN selector (landing header and Settings) forces
+  the language and persists it between visits; on the landing it
+  also navigates to the URL of each language, so sharing shows the
+  social card in that language. `document.documentElement.lang`
+  follows the active language. The landing and the method page are
+  static per language (`/`, `/en`, `/metodo-hst`, `/en/hst-method`)
+  with crossed `hreflang` alternates and a bilingual sitemap.
 - **iOS — String Catalogs**: native `.xcstrings` catalogs
   (`Localizable.xcstrings`, `InfoPlist.xcstrings`) with Spanish as the
   development language; the system language is auto-detected and
@@ -439,7 +444,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (303 tests) |
+| `npm test` | Full Vitest suite (306 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -448,7 +453,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 303 tests
+npm test           # 306 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -460,7 +465,7 @@ no push. GitHub Actions CI (`.github/workflows/ci.yml`, check
 every pull request to `main` and `develop` and on every push to `develop`.
 
 Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
-**93.83 % of lines and 95.60 % of functions** across the measured set; the
+**93.87 % of lines and 95.60 % of functions** across the measured set; the
 pure method logic (`src/lib/hst.ts`) and the progress-photo logic
 (`src/lib/progress-photos.ts`) are at **100 % of lines and functions**, the
 MobX stores at 99.30 % / 97.14 % and the hooks at 100 % / 100 %.
@@ -520,7 +525,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.5.0`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.6.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -595,7 +600,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                303 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                306 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

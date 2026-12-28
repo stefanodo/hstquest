@@ -9,6 +9,23 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-28
+
+### Añadido
+
+- **Landing en inglés en `/en` con su tarjeta social**: la raíz
+  sigue en español y `https://hstquest.com/en` sirve la landing en
+  inglés con metadatos, canonical y tarjeta Open Graph propios
+  («HST without the notebook», imagen en `/api/og?lang=en`), para
+  que al compartir cada URL salga la tarjeta en su idioma.
+  `hreflang` cruzado es/en/x-default entre ambas, sitemap
+  actualizado con `/en` y sus alternates, y la página del método en
+  inglés comparte ya la tarjeta inglesa.
+- **El selector de idioma lleva a la URL de cada idioma**: en la
+  landing, ES va a `/` y EN a `/en`; la detección lee primero el
+  idioma de la URL y quien llega a la raíz con el inglés detectado
+  o guardado aterriza en `/en`. Suite web en **306 tests**.
+
 ## [1.5.0] - 2026-12-28
 
 ### Añadido

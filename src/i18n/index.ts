@@ -16,10 +16,12 @@ import { landing as landingEs } from "./locales/es/landing";
  * landing,app}.ts con la misma forma tipada y sumándolo a
  * SUPPORTED_LANGUAGES y a resources: nada más.
  *
- * Detección: primero la elección manual guardada (localStorage),
- * después el idioma del navegador; si no es ninguno de los
- * soportados, español. El selector (LanguageSelector) fuerza el
- * idioma y la elección persiste entre visitas.
+ * Detección: primero el idioma de la URL (/en es inglés; la
+ * raíz, español), después la elección manual guardada
+ * (localStorage) y el idioma del navegador; si no es ninguno de
+ * los soportados, español. El selector (LanguageSelector) fuerza
+ * el idioma, persiste entre visitas y en la landing lleva a la
+ * URL de cada idioma, para compartir la tarjeta en su idioma.
  *
  * Namespaces: common (compartido), landing (página pública) y
  * app (web app tras el login). Las claves son semánticas y están
@@ -55,7 +57,8 @@ void i18n
     ns: ["common", "landing", "app"],
     interpolation: { escapeValue: false },
     detection: {
-      order: ["localStorage", "navigator"],
+      order: ["path", "localStorage", "navigator"],
+      lookupFromPathIndex: 0,
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
       caches: ["localStorage"],
     },
