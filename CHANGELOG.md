@@ -45,6 +45,14 @@ correcciones, respectivamente.
   v1.8.2). Decisión de Stefano: exportar datos es de Plus, anotado
   sin implementar todavía. Suite web en **345 tests**.
 
+### Corregido
+
+- **Changelog y README bilingüe al día con la v1.8.2** también en esta
+  rama: historial de versiones hasta v1.8.2, cobertura de stores medida
+  (97,54 % / 94,95 %; total 92,69 % / 93,54 %, suite en **345 tests**),
+  estructura del proyecto actualizada y enlaces de comparación al último
+  tag publicado.
+
 ## [1.8.2] - 2026-12-28
 
 Hotfix sobre la v1.8.1, sin cambios incompatibles de API ni de
@@ -899,7 +907,8 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
-[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.8.0
 [1.3.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.3.0
 [1.2.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.2.0
 [1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
