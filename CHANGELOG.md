@@ -16,7 +16,7 @@ correcciones, respectivamente.
   inglés y sin página de contacto personal: pie de la landing,
   páginas del método HST, página 404, Ajustes en web e iOS, datos
   estructurados de la landing, contacto de OpenAPI y firma del
-  correo de confirmación de borrado. Suite web en **332 tests**.
+  correo de confirmación de borrado. Suite web en **333 tests**.
 
 - **Justificante de baja por correo**: la confirmación de borrado es
   ahora un justificante en español e inglés que deja constancia de
@@ -26,6 +26,15 @@ correcciones, respectivamente.
   y lleva dentro una medalla de participación como recuerdo.
 
 ### Corregido
+
+- **Justificante de baja diagnosticable**: si el proveedor de correo
+  no está configurado en el despliegue que atiende el borrado (las
+  variables creadas en Vercel no llegan a despliegues anteriores:
+  hay que redeployar) o Resend rechaza el envío (p. ej. dominio sin
+  verificar), el motivo queda ahora en los logs del servidor, sin
+  datos del usuario ni la clave; antes el fallo era silencioso. La
+  medalla del correo se pide al origen que envía, así en el Preview
+  de develop no depende de que producción sirva ya `/api/medal`.
 
 - **Color del enlace de soporte según el modo**: el hipervínculo
   `support@hstquest.com` de Ajustes, la landing y la 404 ya no usa

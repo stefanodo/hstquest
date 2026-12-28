@@ -228,6 +228,7 @@ export function createApp(
             to: user.email,
             name: user.name,
             language: req.query.lang === "en" ? "en" : "es",
+            origin: req.get("origin") ?? undefined,
           })
         : "no_email";
       res.json({ ok: true, emailConfirmation });
