@@ -275,7 +275,7 @@ describe("Supresión de cuenta en el servidor", () => {
 });
 
 describe("Botón de eliminar cuenta en Ajustes", () => {
-  test("diálogo en reinicios: exige escribir BORRAR CUENTA antes de borrar", async () => {
+  test("diálogo en reinicios: exige BORRAR CUENTA en mayúsculas exactas", async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
       status: 200,
@@ -299,9 +299,12 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     await user.click(await screen.findByRole("button", { name: "Eliminar mi cuenta y mis datos" }));
     const confirm = await screen.findByRole("button", { name: "Sí, eliminar todo" });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), "BORRAR");
+    /* En minúsculas no valida: tiene que introducirlo en
+       mayúsculas, tal cual. */
+    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), "borrar cuenta");
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), " CUENTA");
+    await user.clear(screen.getByLabelText(/Escribe BORRAR CUENTA/));
+    await user.type(screen.getByLabelText(/Escribe BORRAR CUENTA/), "BORRAR CUENTA");
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
     await user.click(confirm);
     await waitFor(() => expect(store.auth.user).toBeNull());
@@ -318,6 +321,8 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     expect(ajustes).not.toContain("deleteAccountCard");
     expect(ajustes).toContain('TextField("BORRAR CUENTA", text: $deleteWord)');
     expect(ajustes).toContain(".alert(");
+    /* Validación tal cual en mayúsculas, sin normalizar. */
+    expect(ajustes).not.toContain("deleteWord.trimmingCharacters(in: .whitespaces).uppercased()");
     expect(ajustes).toContain('Button(role: .destructive)');
     expect(read("ios/HSTQuest/Services/APIClient.swift")).toContain("api/account?lang=");
     expect(read("ios/HSTQuest/AppState.swift")).toContain("func deleteAccount()");

@@ -27,9 +27,10 @@ export const AjustesPage = observer(function AjustesPage() {
   /* Borrador del formulario: estado local efímero (useState). */
   const [draft, setDraft] = useState<Draft | null>(null);
   const [resetting, setResetting] = useState<"soft" | "hard" | null>(null);
-  /* Supresión de cuenta: diálogo con input de confirmación
-     escribiendo BORRAR CUENTA (DELETE ACCOUNT en inglés), para
-     que nunca sea un toque accidental. */
+  /* Supresión de cuenta: diálogo con input de confirmación; el
+     usuario tiene que introducir BORRAR CUENTA en mayúsculas
+     (DELETE ACCOUNT en inglés) y se valida tal cual, sin
+     normalizar, para que nunca sea un toque accidental. */
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteWord, setDeleteWord] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -259,7 +260,7 @@ export const AjustesPage = observer(function AjustesPage() {
                     className="btn danger"
                     disabled={
                       deleting ||
-                      deleteWord.trim().toUpperCase() !== t("ajustes.deleteKeyword")
+                      deleteWord.trim() !== t("ajustes.deleteKeyword")
                     }
                     onClick={onDeleteAccount}
                   >

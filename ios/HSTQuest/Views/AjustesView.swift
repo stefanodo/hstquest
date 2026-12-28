@@ -466,8 +466,9 @@ struct AjustesView: View {
 
     /// Supresión de la cuenta y todos sus datos en el servidor,
     /// igual que en la web: botón en la sección de reinicios y
-    /// diálogo con input escribiendo BORRAR CUENTA para confirmar,
-    /// sin vuelta atrás.
+    /// diálogo con input: el usuario tiene que introducir
+    /// BORRAR CUENTA en mayúsculas y se valida tal cual, sin
+    /// normalizar, sin vuelta atrás.
     private var deleteAccountSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Eliminar mi cuenta y mis datos")
@@ -509,7 +510,7 @@ struct AjustesView: View {
             }
             .disabled(
                 deletingAccount
-                    || deleteWord.trimmingCharacters(in: .whitespaces).uppercased()
+                    || deleteWord.trimmingCharacters(in: .whitespaces)
                         != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
             )
             Button("Cancelar", role: .cancel) { deleteWord = "" }
