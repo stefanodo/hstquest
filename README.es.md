@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.2.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
+**Versión actual: v1.3.0** · [Demo en vivo](https://hst-quest.vercel.app) ·
 [API y Swagger](https://hst-quest.vercel.app/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -413,10 +413,10 @@ completa y los builds web y servidor en cada pull request hacia `main` y
 `develop` y en cada push a `develop`.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**93,45 % de líneas y 95,23 % de funciones** en el conjunto medido; la lógica
+**93,81 % de líneas y 95,59 % de funciones** en el conjunto medido; la lógica
 pura del método (`src/lib/hst.ts`) y la de fotos de progreso
 (`src/lib/progress-photos.ts`) están al **100 % de líneas y funciones**, las
-stores MobX al 99,20 % / 97,93 % y los hooks al 96,87 % / 96 %.
+stores MobX al 99,30 % / 97,14 % y los hooks al 100 % / 100 %.
 `vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
 
 La suite cubre, por área: lógica del método HST (escalera, bloques, ciclos,
@@ -475,7 +475,7 @@ superan, el acceso se bloquea hasta el siguiente ciclo, no se cobra.
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.2.0`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.3.0`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -489,7 +489,14 @@ el parche. La **v1.2.0** (28 de diciembre de 2026) es el release de la app
 iOS nativa en SwiftUI con Liquid Glass —login con Google, Apple Health,
 medallas 3D rotables con reverso grabado, soft/hard reset y anillos de
 Actividad en tiempo real en iOS y en la web—, funcionalidad nueva compatible
-sin cambios incompatibles de API, y por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+sin cambios incompatibles de API, y por eso sube la versión menor. La
+**v1.3.0** (28 de diciembre de 2026) es el release de la landing pública:
+«HST sin la libreta» como primera vista antes de la app, con el flujo de
+entrada exacto —landing primero, login solo tras «Entrar a entrenar», con
+sesión dentro de la app y al salir de vuelta a la landing—, más la CI de
+GitHub Actions con el check obligatorio **Tests and builds** y el README
+bilingüe. Funcionalidad nueva compatible sin cambios incompatibles de
+API, y por eso sube la versión menor. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución

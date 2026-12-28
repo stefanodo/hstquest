@@ -49,7 +49,7 @@ struct AjustesView: View {
                         }
                         resetCard
                         healthCard
-                        Text("HST Quest v1.2.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
+                        Text("HST Quest v1.3.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
                             .font(.caption).foregroundStyle(Color.hstPrimary(0.55))
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)

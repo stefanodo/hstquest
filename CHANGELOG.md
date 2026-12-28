@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.2.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release de la landing pública: «HST sin la libreta» como primera vista
+antes de la app, con el flujo de entrada exacto, la CI de GitHub Actions
+con check obligatorio y el README bilingüe. Suite web en **289 tests**,
+cobertura medida **93,81 % de líneas y 95,59 % de funciones**.
+
 ### Añadido
 
 - **Landing pública en la raíz**: primera vista antes de la app con el
@@ -595,7 +604,8 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
-[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.3.0
 [1.2.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.2.0
 [1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
 [1.0.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.0.0
