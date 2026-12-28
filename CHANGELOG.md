@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-28
+
 ### Corregido
 
 - **Compilación iOS en `MapaView`**: Xcode fallaba con «Type '()'
