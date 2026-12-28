@@ -285,7 +285,7 @@ test("paridad visual con la web: actividad, medallas, peso y jefes RM", () => {
   assert.match(read("ios/HSTQuest/Views/Glass.swift"), /sesiones del ciclo/);
   assert.match(mapa, /Racha de/);
   const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
-  assert.match(heroe, /SectionHead\(\s*title: "Medallas"/);
+  assert.match(heroe, /SectionHead\(\s*title: String\(localized: "Medallas"/);
   assert.match(heroe, /MedalBadgeView\(medal: medal/);
   assert.match(heroe, /MedalDetailView\(medal: medal\)/);
   assert.match(heroe, /StatTile\(value:.*Sesiones/);
@@ -745,7 +745,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /pending: app\.isSetPending\(/);
   assert.match(mision, /struct SetToggleButton: View \{\s*var done: Bool\s*var pending: Bool/);
-  assert.match(mision, /if pending \{ return "Guardando…" \}/);
+  assert.match(mision, /if pending \{ return String\(localized: "Guardando…"/);
   assert.match(mision, /ProgressView\(\)\s*\.controlSize\(\.small\)/);
   assert.match(mision, /\.symbolEffect\(\.bounce, value: done\)/);
   assert.match(mision, /\.buttonStyle\(\.glass\)/);
@@ -817,7 +817,7 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
   // arriba, aire generoso antes del eyebrow y del título y
   // márgenes laterales amplios, sin texto explicativo en la hoja.
   assert.match(mapa, /\.padding\(\.horizontal, 24\)\s*\.padding\(\.top, 24\)\s*\.padding\(\.bottom, 24\)/);
-  assert.match(mapa, /Eyebrow\(text: "Bloque[^\n]*\n\s*\.padding\(\.top, 4\)/);
+  assert.match(mapa, /Eyebrow\(text: String\(localized: "Bloque[^\n]*\n\s*\.padding\(\.top, 4\)/);
   assert.match(mapa, /\.font\(\.largeTitle\.weight\(\.black\)\)\.foregroundStyle\(Color\.hstPrimary\)\s*\.padding\(\.top, 6\)/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /\.sheet\(item: \$celebration\)/);
@@ -892,7 +892,7 @@ test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {
   const swiftLogic = read("ios/HSTQuest/Models/HSTLogic.swift");
   assert.match(swiftLogic, /static func softReset\(quest: QuestState/);
   assert.match(swiftLogic, /next\.profile\.cycle = 1/);
-  const web = read("src/pages/AjustesPage.tsx");
+  const web = read("src/pages/AjustesPage.tsx") + read("src/i18n/locales/es/app.ts");
   for (const text of [
     "Soft reset · volver al bloque 1",
     "Hard reset · día 0",
@@ -965,7 +965,7 @@ test("medallas 3D rotables con reverso gris grabado y fecha, en iOS y en la web"
   assert.match(medalViews, /glossShift/);
   assert.match(medalViews, /canto liso/i);
   assert.doesNotMatch(medalViews, /dash:/);
-  const web = read("src/components/Medals.tsx");
+  const web = read("src/components/Medals.tsx") + read("src/i18n/locales/es/app.ts");
   assert.match(web, /medal-back/);
   assert.match(web, /MEDAL_HALF_THICKNESS = 6/);
   assert.match(web, /medal-edge/);

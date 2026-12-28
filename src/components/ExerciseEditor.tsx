@@ -1,5 +1,27 @@
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import type { ExerciseDraft, Group } from "../lib/hst";
 import { IconTrash } from "./Icons";
+
+/*
+ * Preajustes por clave: la etiqueta se traduce y el nombre que se
+ * guarda al pulsarlos es el del idioma activo; desde ahí es un dato
+ * del usuario y no se retraduce. PRESETS conserva los nombres en
+ * español (compatibilidad y para reconocer ejercicios ya guardados
+ * en español al filtrar los chips usados).
+ */
+export const PRESET_KEYS = [
+  "squat",
+  "benchPress",
+  "deadlift",
+  "barbellRow",
+  "overheadPress",
+  "pullUps",
+  "bicepsCurl",
+  "legPress",
+  "parallelDips",
+  "standingCalfRaises",
+] as const;
 
 export const PRESETS = [
   "Sentadilla", "Press banca", "Peso muerto", "Remo con barra", "Press militar",
@@ -40,9 +62,17 @@ export function ExerciseEditor({
   exercises: ExerciseDraft[];
   onChange: (ex: ExerciseDraft[]) => void;
 }) {
+  const { t } = useTranslation("app");
   const update = (i: number, patch: Partial<ExerciseDraft>) =>
     onChange(exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)));
-  const unused = PRESETS.filter((p) => !exercises.some((e) => e.name === p));
+  const presets = PRESET_KEYS.map((key, i) => ({
+    key,
+    label: t(`exerciseEditor.presets.${key}`),
+    spanish: PRESETS[i],
+  }));
+  const unused = presets.filter(
+    (p) => !exercises.some((e) => e.name === p.label || e.name === p.spanish)
+  );
 
   return (
     <>
@@ -54,26 +84,26 @@ export function ExerciseEditor({
                 <input
                   type="text"
                   value={e.name}
-                  placeholder="Ejercicio"
-                  aria-label="Nombre del ejercicio"
+                  placeholder={t("exerciseEditor.placeholder")}
+                  aria-label={t("exerciseEditor.nameAria")}
                   onChange={(ev) => update(i, { name: ev.target.value })}
                 />
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label="Quitar ejercicio"
+                  aria-label={t("exerciseEditor.removeAria")}
                   onClick={() => onChange(exercises.filter((_, j) => j !== i))}
                 >
                   <IconTrash />
                 </button>
               </div>
               <Seg<Group>
-                options={[["upper", "Tren Superior"], ["lower", "Tren Inferior"]]}
+                options={[["upper", t("exerciseEditor.groupUpper")], ["lower", t("exerciseEditor.groupLower")]]}
                 value={e.group}
                 onChange={(v) => update(i, { group: v })}
               />
               <Seg<number>
-                options={[[1, "1 serie"], [2, "2 series"], [3, "3 series"]]}
+                options={[[1, t("exerciseEditor.sets1")], [2, t("exerciseEditor.sets2")], [3, t("exerciseEditor.sets3")]]}
                 value={+e.sets}
                 onChange={(v) => update(i, { sets: v })}
               />
@@ -104,14 +134,14 @@ export function ExerciseEditor({
       <div className="chips" style={{ marginTop: 14 }}>
         {unused.map((p) => (
           <button
-            key={p}
+            key={p.key}
             type="button"
             className="chip"
             onClick={() =>
-              onChange([...exercises, { id: uid(), name: p, group: "upper", sets: 2, rm15: "", rm10: "", rm5: "" }])
+              onChange([...exercises, { id: uid(), name: p.label, group: "upper", sets: 2, rm15: "", rm10: "", rm5: "" }])
             }
           >
-            + {p}
+            + {p.label}
           </button>
         ))}
         <button
@@ -121,7 +151,7 @@ export function ExerciseEditor({
             onChange([...exercises, { id: uid(), name: "", group: "upper", sets: 2, rm15: "", rm10: "", rm5: "" }])
           }
         >
-          + Ejercicio propio
+          {t("exerciseEditor.customExercise")}
         </button>
       </div>
     </>

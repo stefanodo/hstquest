@@ -1,5 +1,7 @@
 import * as Label from "@radix-ui/react-label";
 import * as Switch from "@radix-ui/react-switch";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import type { Variant } from "../lib/hst";
 
 /**
@@ -17,22 +19,21 @@ export function NegativesSwitch({
   onCheckedChange: (value: boolean) => void;
   variant: Variant;
 }) {
-  const weeks = variant === "full" ? "semanas 7–8" : "semanas 5–6";
+  const { t } = useTranslation("app");
+  const weeks = variant === "full" ? t("negatives.weeksFull") : t("negatives.weeksShort");
   return (
     <div className={`neg-toggle${checked ? " on" : ""}`}>
       <div className="neg-copy">
         <div className="neg-head">
           <Label.Root className="neg-title" htmlFor="negatives-switch">
-            Bloque de negativas
+            {t("negatives.title")}
           </Label.Root>
           <span className="neg-state" aria-hidden="true">
-            {checked ? "Activado" : "Desactivado"}
+            {checked ? t("negatives.on") : t("negatives.off")}
           </span>
         </div>
         <p className="neg-help">
-          {checked
-            ? `Al final del ciclo añades las ${weeks} de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración.`
-            : `Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración. Actívalo para añadir las ${weeks} de excéntricas.`}
+          {checked ? t("negatives.helpOn", { weeks }) : t("negatives.helpOff", { weeks })}
         </p>
       </div>
       <Switch.Root
@@ -40,7 +41,7 @@ export function NegativesSwitch({
         className="neg-switch"
         checked={checked}
         onCheckedChange={onCheckedChange}
-        aria-label="Bloque de negativas"
+        aria-label={t("negatives.title")}
       >
         <span className="neg-track-shine" aria-hidden="true" />
         <Switch.Thumb className="neg-thumb">

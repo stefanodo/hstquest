@@ -20,7 +20,7 @@ describe("versión del release (SemVer, única fuente de verdad)", () => {
 
   test("Ajustes muestra la versión desde APP_VERSION, sin número escrito a mano", () => {
     const ajustes = read("src/pages/AjustesPage.tsx");
-    expect(ajustes).toContain("HST Quest v{APP_VERSION}");
+    expect(ajustes).toContain("APP_VERSION");
     expect(ajustes).not.toMatch(/HST Quest v\d+\.\d+\.\d+/);
   });
 
@@ -43,6 +43,19 @@ describe("versión del release (SemVer, única fuente de verdad)", () => {
 
   test("README anuncia la misma versión", () => {
     expect(read("README.es.md")).toContain(`v${pkg.version}`);
+  });
+
+  test("iOS lleva la misma versión que la web, siempre sincronizadas", () => {
+    // Regla de Stefano: versiones de web e iOS siempre sincronizadas.
+    // package.json es la fuente; MARKETING_VERSION debe coincidir en
+    // todas las configuraciones y Ajustes iOS no escribe el número a mano.
+    const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
+    const marketing = [...pbx.matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]);
+    expect(marketing.length).toBeGreaterThan(0);
+    for (const v of marketing) expect(v).toBe(pkg.version);
+    const ajustesIos = read("ios/HSTQuest/Views/AjustesView.swift");
+    expect(ajustesIos).not.toMatch(/HST Quest v\d+\.\d+\.\d+/);
+    expect(ajustesIos).toContain("CFBundleShortVersionString");
   });
 
   test("README declara el repositorio público de portfolio, sin licencia de uso", () => {

@@ -46,7 +46,8 @@ describe("SEO en hstquest.com", () => {
 
   test("la landing enlaza la página del método y Vercel la sirve sin SPA", () => {
     const landing = read("src/pages/Landing.tsx");
-    expect(landing).toContain('href="/metodo-hst"');
+    expect(landing).toContain('"/metodo-hst"');
+    expect(landing).toContain('"/en/hst-method"');
     const vercel = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string; destination: string }[];
     };
@@ -54,8 +55,8 @@ describe("SEO en hstquest.com", () => {
       source: "/metodo-hst",
       destination: "/metodo-hst.html",
     });
-    expect(vercel.rewrites[1].source).toContain("robots");
-    expect(vercel.rewrites[1].source).toContain("sitemap");
+    expect(vercel.rewrites[2].source).toContain("robots");
+    expect(vercel.rewrites[2].source).toContain("sitemap");
   });
 
   test("huecos de verificación de Google y Bing listos para pegar", () => {

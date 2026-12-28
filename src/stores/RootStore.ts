@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { AuthStore } from "./AuthStore";
 import { ProgressPhotosStore } from "./ProgressPhotosStore";
 import { QuestStore } from "./QuestStore";
@@ -29,7 +30,7 @@ export class RootStore {
       this.auth.expireSession();
       this.quest.clear();
       this.progress.clear();
-      this.toast.push("err", "Tu sesión ha caducado. Entra otra vez.");
+      this.toast.push("err", i18n.t("stores.sessionExpired", { ns: "app" }));
     },
   });
 

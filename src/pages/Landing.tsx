@@ -1,5 +1,7 @@
 import { observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router";
+import { LanguageSelector } from "../components/LanguageSelector";
 import { useStores } from "../stores/context";
 
 /*
@@ -12,49 +14,19 @@ import { useStores } from "../stores/context";
  * Sin emoticonos en el diseño: numeración editorial.
  * Quien ya tiene sesión no pasa por aquí: HomeGate lo manda
  * directo a su misión.
+ *
+ * Todos los textos salen del namespace "landing" (es/en); el
+ * selector de idioma va en la cabecera y el enlace al método
+ * apunta a la página estática del idioma activo.
  */
 
-const BLOQUES = [
-  {
-    n: "01",
-    titulo: "Kilos calculados",
-    texto:
-      "Escribes tus máximos 15RM, 10RM y 5RM una vez. Cada sesión amanece con los kilos exactos de la escalera, del 70 % al jefe RM. Ni calculadora ni apuntes a mano.",
-  },
-  {
-    n: "02",
-    titulo: "Ciclo gamificado",
-    texto:
-      "Mapa del ciclo, misión del día, XP, niveles y doce medallas 3D que se giran con el dedo. El método de Haycock entero, con la regeneración respetada como parte del juego.",
-  },
-  {
-    n: "03",
-    titulo: "Apple Health",
-    texto:
-      "En iPhone, tu peso y tus entrenamientos de fuerza se guardan en Salud. En la web, la misma cuenta y el mismo progreso. Abrir y entrenar, en cualquier pantalla.",
-  },
-];
-
-const LIBRETA = [
-  "Recalcular la escalera en cada bloque",
-  "Apuntar kilos, series y fechas a mano",
-  "Perder la cuenta de en qué sesión vas",
-  "La regeneración, si te acuerdas",
-];
-
-const APP = [
-  "Los kilos de hoy, ya calculados",
-  "Series marcadas y guardadas en tu cuenta",
-  "Mapa del ciclo: siempre sabes dónde estás",
-  "Cuenta atrás de regeneración y siguiente ciclo listo",
-];
-
 function Telefono() {
+  const { t } = useTranslation("landing");
   return (
     <div className="landing-phone" aria-hidden="true">
       <div className="landing-phone-screen">
-        <p className="eyebrow">Misión del día · Bloque 2</p>
-        <p className="landing-phone-title">Sesión 4 de 6</p>
+        <p className="eyebrow">{t("phone.eyebrow")}</p>
+        <p className="landing-phone-title">{t("phone.title")}</p>
         <div className="landing-rings">
           <svg viewBox="0 0 120 120" role="presentation">
             <circle cx="60" cy="60" r="52" className="ring-track" />
@@ -65,32 +37,37 @@ function Telefono() {
             <circle cx="60" cy="60" r="28" className="ring ring-level" style={{ strokeDasharray: 176 }} />
           </svg>
           <div className="landing-rings-legend">
-            <span>Ciclo</span>
-            <span>Semana</span>
-            <span>Nivel</span>
+            <span>{t("phone.rings.cycle")}</span>
+            <span>{t("phone.rings.week")}</span>
+            <span>{t("phone.rings.level")}</span>
           </div>
         </div>
         <div className="landing-phone-row">
-          <span>Sentadilla · 2×10</span>
-          <b className="num">67,5 kg</b>
+          <span>{t("phone.exercises.squat")}</span>
+          <b className="num">{t("phone.weights.squat")}</b>
         </div>
         <div className="landing-phone-row">
-          <span>Press banca · 2×10</span>
-          <b className="num">52,5 kg</b>
+          <span>{t("phone.exercises.benchPress")}</span>
+          <b className="num">{t("phone.weights.benchPress")}</b>
         </div>
         <div className="landing-phone-row done">
-          <span>Remo · 2×10</span>
-          <b className="num">Hecha</b>
+          <span>{t("phone.exercises.row")}</span>
+          <b className="num">{t("phone.done")}</b>
         </div>
-        <div className="landing-phone-cta">Completar sesión · +120 XP</div>
+        <div className="landing-phone-cta">{t("phone.cta")}</div>
       </div>
       <span className="landing-chip chip-a">15 · 10 · 5</span>
-      <span className="landing-chip chip-b">Gratis</span>
+      <span className="landing-chip chip-b">{t("phone.chipFree")}</span>
     </div>
   );
 }
 
 export function Landing() {
+  const { t, i18n } = useTranslation("landing");
+  const methodHref = i18n.language?.startsWith("en") ? "/en/hst-method" : "/metodo-hst";
+  const blocks = t("how.blocks", { returnObjects: true });
+  const notebook = t("compare.notebook", { returnObjects: true });
+  const app = t("compare.app", { returnObjects: true });
   return (
     <main className="landing">
       <header className="landing-nav">
@@ -98,80 +75,79 @@ export function Landing() {
           <i aria-hidden="true" />
           HST Quest
         </span>
-        <nav aria-label="Secciones de la landing">
-          <a href="#como">Cómo funciona</a>
-          <a href="/metodo-hst">El método HST</a>
-          <a href="#planes">Gratis y Plus</a>
+        <nav aria-label={t("nav.ariaLabel")}>
+          <a href="#como">{t("nav.howItWorks")}</a>
+          <a href={methodHref}>{t("nav.method")}</a>
+          <a href="#planes">{t("nav.plans")}</a>
         </nav>
+        <LanguageSelector />
         <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
-          Entrar
+          {t("nav.enter")}
         </Link>
       </header>
 
       <section className="landing-hero">
         <div className="landing-hero-copy">
-          <p className="eyebrow">Método HST de Bryan Haycock</p>
+          <p className="eyebrow">{t("hero.eyebrow")}</p>
           <h1>
-            HST sin
+            {t("hero.titleLine1")}
             <br />
-            la <em>libreta</em>.
+            {t("hero.titleLine2Prefix")}
+            <em>{t("hero.titleEmphasis")}</em>
+            {t("hero.titleSuffix")}
           </h1>
-          <p className="landing-pitch">
-            Tus kilos calculados, tu ciclo en el bolsillo y nada más que abrir y
-            entrenar. Sin hojas de papel, sin apuntes y sin aplicaciones
-            engorrosas que piden más tiempo que la propia sesión.
-          </p>
+          <p className="landing-pitch">{t("hero.pitch")}</p>
           <p className="landing-free">
-            <strong>Gratis para entrenar.</strong> El método completo, sin tarjeta
-            y sin letra pequeña.
+            <strong>{t("hero.freeStrong")}</strong>
+            {t("hero.freeRest")}
           </p>
           <div className="landing-actions">
             <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
-              Entrar a entrenar
+              {t("ctaTrain")}
             </Link>
             <a className="btn ghost landing-cta-ghost" href="#como">
-              Ver cómo funciona
+              {t("hero.seeHow")}
             </a>
           </div>
           <ul className="landing-strip">
-            <li>3 sesiones por semana</li>
-            <li>Bloques 15 · 10 · 5</li>
-            <li>Regeneración respetada</li>
+            {t("hero.strip", { returnObjects: true }).map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
         </div>
         <Telefono />
       </section>
 
       <section className="landing-section" id="como">
-        <p className="eyebrow">Cómo funciona</p>
-        <h2>Abres, miras los kilos y entrenas.</h2>
+        <p className="eyebrow">{t("how.eyebrow")}</p>
+        <h2>{t("how.title")}</h2>
         <div className="landing-blocks">
-          {BLOQUES.map((b) => (
-            <article key={b.n} className="glass landing-block">
-              <span className="landing-block-n num">{b.n}</span>
-              <h3>{b.titulo}</h3>
-              <p>{b.texto}</p>
+          {blocks.map((b, i) => (
+            <article key={b.title} className="glass landing-block">
+              <span className="landing-block-n num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
             </article>
           ))}
         </div>
       </section>
 
       <section className="landing-section landing-compare">
-        <p className="eyebrow">Libreta contra app</p>
-        <h2>La libreta no calcula. Esto sí.</h2>
+        <p className="eyebrow">{t("compare.eyebrow")}</p>
+        <h2>{t("compare.title")}</h2>
         <div className="landing-compare-grid">
           <article className="landing-compare-col notebook">
-            <h3>La libreta</h3>
+            <h3>{t("compare.notebookTitle")}</h3>
             <ul>
-              {LIBRETA.map((item) => (
+              {notebook.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
           </article>
           <article className="glass landing-compare-col app">
-            <h3>HST Quest</h3>
+            <h3>{t("compare.appTitle")}</h3>
             <ul>
-              {APP.map((item) => (
+              {app.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -180,56 +156,54 @@ export function Landing() {
       </section>
 
       <section className="landing-section" id="planes">
-        <p className="eyebrow">Planes</p>
-        <h2>Entrenar es gratis. Plus guarda tu historia.</h2>
+        <p className="eyebrow">{t("plans.eyebrow")}</p>
+        <h2>{t("plans.title")}</h2>
         <div className="landing-plans">
           <article className="glass landing-plan featured">
-            <span className="landing-plan-tag">Para entrenar</span>
-            <h3>Gratis</h3>
+            <span className="landing-plan-tag">{t("plans.free.tag")}</span>
+            <h3>{t("plans.free.name")}</h3>
             <p className="landing-price num">
-              0 €<span> para siempre</span>
+              {t("plans.free.price")}
+              <span>{t("plans.free.priceSuffix")}</span>
             </p>
             <ul>
-              <li>Método HST completo: 15/10/5, negativas y regeneración</li>
-              <li>Kilos calculados sesión a sesión</li>
-              <li>Misiones, XP, niveles y las doce medallas</li>
-              <li>Apple Health en iPhone y la misma cuenta en web</li>
+              {t("plans.free.features", { returnObjects: true }).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
             <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
-              Entrar a entrenar
+              {t("ctaTrain")}
             </Link>
           </article>
           <article className="glass landing-plan">
-            <span className="landing-plan-tag plus">Cuando quieras más</span>
-            <h3>Plus</h3>
+            <span className="landing-plan-tag plus">{t("plans.plus.tag")}</span>
+            <h3>{t("plans.plus.name")}</h3>
             <p className="landing-price num">
-              5,99 €<span>/mes</span>
+              {t("plans.plus.price")}
+              <span>{t("plans.plus.priceSuffix")}</span>
             </p>
-            <p className="small">o 39,99 €/año</p>
+            <p className="small">{t("plans.plus.yearly")}</p>
             <ul>
-              <li>Archivo de ciclos anteriores y comparativa</li>
-              <li>Foto Lab y estadísticas históricas</li>
-              <li>Planificador, recordatorios y widget</li>
+              {t("plans.plus.features", { returnObjects: true }).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
-            <p className="small">
-              Existe para quien termina un ciclo y quiere conservar su historia.
-              Sin empujar: el entrenamiento sigue gratis.
-            </p>
+            <p className="small">{t("plans.plus.note")}</p>
           </article>
         </div>
       </section>
 
       <section className="landing-final">
-        <h2>Tu próximo ciclo empieza sin libreta.</h2>
+        <h2>{t("final.title")}</h2>
         <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
-          Entrar a entrenar
+          {t("ctaTrain")}
         </Link>
       </section>
 
       <footer className="landing-footer">
-        <span>HST Quest · Método HST de Bryan Haycock</span>
-        <a href="/metodo-hst">Qué es el método HST</a>
-        <Link to="/login" state={{ entrar: true }}>Entrar a la app</Link>
+        <span>{t("footer.brand")}</span>
+        <a href={methodHref}>{t("footer.method")}</a>
+        <Link to="/login" state={{ entrar: true }}>{t("footer.enterApp")}</Link>
       </footer>
     </main>
   );
@@ -246,12 +220,13 @@ export function Landing() {
  */
 export const HomeGate = observer(function HomeGate() {
   const { auth } = useStores();
+  const { t } = useTranslation("landing");
   if (auth.user) return <Navigate to="/mision" replace />;
   if (auth.loading && auth.hadSession) {
     return (
       <div className="fade-in login-wrap" style={{ textAlign: "center" }}>
         <p className="eyebrow">HST Quest</p>
-        <h1>Cargando tu aventura…</h1>
+        <h1>{t("loading")}</h1>
       </div>
     );
   }
