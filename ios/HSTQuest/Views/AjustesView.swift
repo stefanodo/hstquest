@@ -35,6 +35,9 @@ struct AjustesView: View {
     }
 
     @State private var resetConfirmation: ResetConfirmation?
+    @State private var confirmingDeleteAccount = false
+    @State private var deleteWord = ""
+    @State private var deletingAccount = false
 
     var body: some View {
         NavigationStack {
@@ -391,6 +394,7 @@ struct AjustesView: View {
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                 softResetSection
                 hardResetSection
+                deleteAccountSection
             }
         }
         // Un solo diálogo para ambos reinicios: encadenar dos
@@ -457,6 +461,61 @@ struct AjustesView: View {
             .buttonStyle(.glass)
             .controlSize(.large)
             .disabled(app.isResetting)
+        }
+    }
+
+    /// Supresión de la cuenta y todos sus datos en el servidor,
+    /// igual que en la web: botón en la sección de reinicios y
+    /// diálogo con input: el usuario tiene que introducir
+    /// BORRAR CUENTA en mayúsculas y se valida tal cual, sin
+    /// normalizar, sin vuelta atrás.
+    private var deleteAccountSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Eliminar mi cuenta y mis datos")
+                .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+            Text("Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.")
+                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+            if app.config?.emailConfirmation == true {
+                Text("Al terminar te enviaremos una confirmación por correo.")
+                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+            }
+            Button(role: .destructive) {
+                deleteWord = ""
+                confirmingDeleteAccount = true
+            } label: {
+                Text("Eliminar mi cuenta y mis datos")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .disabled(app.isResetting)
+        }
+        .alert(
+            "Eliminar mi cuenta y mis datos",
+            isPresented: $confirmingDeleteAccount
+        ) {
+            TextField("BORRAR CUENTA", text: $deleteWord)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+            Button(role: .destructive) {
+                deletingAccount = true
+                Task {
+                    await app.deleteAccount()
+                    deletingAccount = false
+                    deleteWord = ""
+                }
+            } label: {
+                Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
+            }
+            .disabled(
+                deletingAccount
+                    || deleteWord.trimmingCharacters(in: .whitespaces)
+                        != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
+            )
+            Button("Cancelar", role: .cancel) { deleteWord = "" }
+        } message: {
+            Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
         }
     }
 

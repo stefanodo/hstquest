@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.6.1** · [Live demo](https://hstquest.com) ·
+**Current version: v1.7.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 308 tests with coverage thresholds —
+continuous deployment and a suite of 327 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -62,6 +62,10 @@ sessions:
   notebook-versus-app comparison, the free plan up front and Plus after
   it, with SEO and social metadata. Signed-in users skip it and land
   straight on their mission.
+- **Custom 404 page** in Spanish and English: an unknown route shows
+  "This set doesn't exist" with the activity rings (15 · 10 · 5) as
+  the zero between the two fours, evenly spaced on both sides, a way
+  back to the landing and a link to the HST method — never the login.
 - **SEO on hstquest.com**: `robots.txt` and `sitemap.xml` point at the
   own domain, canonical and social metadata live there too — sharing the
   link shows a large Open Graph card in the language of the URL
@@ -147,6 +151,14 @@ sessions:
   initial setup; the account and profile photo are kept. No in-flight save
   can resurrect deleted progress: before resetting, the coalesced save is
   cancelled and any already travelling is awaited.
+- **Account deletion**: Settings on web and iOS carries **Delete my account
+  and my data**: from a button in the resets section, with a confirmation dialog
+  (type DELETE ACCOUNT, on web and iOS alike) the server deletes the user, quest state,
+  hero photo and progress photos (`DELETE /api/account`) and closes the
+  session, with no way back. A confirmation email to the account holder
+  is prepared (`server/email.ts`): it activates by configuring a
+  transactional provider (`RESEND_API_KEY` + `EMAIL_FROM` in Vercel);
+  until then nothing is sent and deletion never depends on the email.
 - **Own Liquid Glass design**: translucent surfaces with blur, specular
   highlights, ambient background, floating navigation, boxes aligned to a
   single margin and light and dark modes.
@@ -165,7 +177,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 308 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 327 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -282,7 +294,10 @@ sharing the link works without breaking the API or Swagger.
    validates every request with them. They are the API's source of truth.
 2. `server/openapi.ts` generates the **OpenAPI** specification from those
    same DTOs (`@asteasolutions/zod-to-openapi`); the **Swagger** UI lives
-   at `/api/docs` and the specification at `/api/openapi.json`.
+   at `/api/docs` and the specification at `/api/openapi.json`. Both are
+   protected in production (signed-in session required) and open in
+   Preview/local, automatically by environment (`VERCEL_ENV`, falling
+   back to `NODE_ENV` outside Vercel).
 3. `npm run generate:api` writes `openapi.json` (versioned) and regenerates
    the frontend TypeScript types in `src/services/api-types.ts` with
    **openapi-typescript**. The client (`src/services/api.ts`) consumes
@@ -336,8 +351,8 @@ sharing the link works without breaking the API or Swagger.
 | Method | Route | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/health` | — | Service status |
-| GET | `/api/docs` | — | Swagger UI |
-| GET | `/api/openapi.json` | — | OpenAPI specification |
+| GET | `/api/docs` | Cookie in production | Swagger UI (open in Preview/local) |
+| GET | `/api/openapi.json` | Cookie in production | OpenAPI specification (open in Preview/local) |
 | GET | `/api/auth/config` | — | Google Client ID and whether demo is active |
 | POST | `/api/auth/google` | — | Sign in with Google (`{ credential }`) |
 | POST | `/api/auth/demo` | — | Sign in in demo mode (`{ name }`, only if active) |
@@ -444,7 +459,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (308 tests) |
+| `npm test` | Full Vitest suite (327 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -453,7 +468,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 308 tests
+npm test           # 327 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -496,6 +511,16 @@ their regression tests.
   DTOs bound arrays and the JSON body is limited to 1 MB.
 - **Secured routes**: without a session, `401` in the API and only login in
   the app. HS256 JWT session in an `httpOnly` cookie.
+- **Security headers and rate limiting**: API responses carry
+  `nosniff`, frame denial, a trimmed referrer, closed browser
+  permissions and a closed CSP (Swagger gets its own for its CDN);
+  the static site carries its own in `vercel.json`, opening Google
+  only for sign-in. Per-IP in-memory limits: 300 requests/minute on
+  the API, 20/minute on sign-in, `429` with `Retry-After` beyond.
+- **Daily automatic backup**: a Vercel cron (03:00 UTC) calls
+  `/api/cron/backup`, guarded by the `CRON_SECRET` bearer; it copies
+  the whole private Blob prefix to `hst-quest-backups/<date>/` and
+  prunes copies older than 14 days.
 - **Hardened photo upload**: mandatory session, multipart limit, magic
   bytes, megapixel cap, re-encoding without EXIF/GPS and private per-account
   storage with no public URL. Applies equally to the hero photo and to
@@ -525,7 +550,7 @@ until the next cycle, not charged.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.6.1`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.7.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -600,7 +625,7 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express)
-tests/                308 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                327 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

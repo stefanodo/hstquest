@@ -131,6 +131,20 @@ export const app: Widen<typeof import("../es/app").app> = {
     hardResetDone: "Hard reset done. Day 0: set it up again.",
     hardResetError: "Could not do the hard reset",
     resetting: "Resetting…",
+    deleteTitle: "Delete my account and my data",
+    deleteHelp:
+      "Deletes your account and everything linked to it from the server: your user, your cycle and progress, your hero photo and your progress photos. It closes your session and there's no way back. If you log in with Google again you'll start from zero, like a new account.",
+    deleteButton: "Delete my account and my data",
+    deleteKeyword: "DELETE ACCOUNT",
+    deleteDialogText:
+      "Your account will be deleted, along with all your data in our database. This cannot be undone.",
+    deleteTypeLabel: "To proceed, type DELETE ACCOUNT",
+    deleteConfirmButton: "Yes, delete everything",
+    deleteCancel: "Cancel",
+    deleting: "Deleting…",
+    deleteDone: "Account and data deleted. Thanks for training with HST Quest.",
+    deleteError: "Could not delete the account",
+    deleteEmailNote: "When it's done we'll send you a confirmation email.",
     logoutDone: "Session closed. Your progress stays saved in your account.",
     footer:
       "HST Quest v{{version}} · Your progress lives on the server, linked to your account. API documented at /api/docs.",

@@ -1,3 +1,4 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -26,6 +27,13 @@ export const AjustesPage = observer(function AjustesPage() {
   /* Borrador del formulario: estado local efímero (useState). */
   const [draft, setDraft] = useState<Draft | null>(null);
   const [resetting, setResetting] = useState<"soft" | "hard" | null>(null);
+  /* Supresión de cuenta: diálogo con input de confirmación; el
+     usuario tiene que introducir BORRAR CUENTA en mayúsculas
+     (DELETE ACCOUNT en inglés) y se valida tal cual, sin
+     normalizar, para que nunca sea un toque accidental. */
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteWord, setDeleteWord] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const onSoftReset = async () => {
     setResetting("soft");
@@ -51,6 +59,18 @@ export const AjustesPage = observer(function AjustesPage() {
       toast("err", e instanceof Error ? e.message : t("ajustes.hardResetError"));
     } finally {
       setResetting(null);
+    }
+  };
+  const onDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await root.deleteAccount();
+      toast("ok", t("ajustes.deleteDone"));
+      navigate("/", { replace: true });
+      window.scrollTo(0, 0);
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : t("ajustes.deleteError"));
+      setDeleting(false);
     }
   };
   const onLogout = async () => {
@@ -188,8 +208,73 @@ export const AjustesPage = observer(function AjustesPage() {
                   {resetting === "hard" ? t("ajustes.resetting") : t("ajustes.hardResetButton")}
                 </button>
               </div>
+              <div>
+                <p className="small" style={{ marginTop: 0 }}>
+                  <b>{t("ajustes.deleteTitle")}.</b> {t("ajustes.deleteHelp")}
+                </p>
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={resetting !== null}
+                  onClick={() => setConfirmingDelete(true)}
+                >
+                  {t("ajustes.deleteButton")}
+                </button>
+              </div>
             </div>
           </section>
+          <Dialog.Root
+            open={confirmingDelete}
+            onOpenChange={(open) => {
+              if (!deleting) {
+                setConfirmingDelete(open);
+                if (!open) setDeleteWord("");
+              }
+            }}
+          >
+            <Dialog.Portal>
+              <Dialog.Overlay className="sheet-back" />
+              <Dialog.Content className="glass delete-account-dialog" aria-describedby={undefined}>
+                <Dialog.Title asChild>
+                  <h3 style={{ marginTop: 0 }}>{t("ajustes.deleteTitle")}</h3>
+                </Dialog.Title>
+                <p className="small">{t("ajustes.deleteDialogText")}</p>
+                {auth.config?.emailConfirmation && (
+                  <p className="small">{t("ajustes.deleteEmailNote")}</p>
+                )}
+                <div className="stack">
+                  <label className="small" htmlFor="delete-account-word">
+                    {t("ajustes.deleteTypeLabel")}
+                  </label>
+                  <input
+                    id="delete-account-word"
+                    type="text"
+                    value={deleteWord}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    placeholder={t("ajustes.deleteKeyword")}
+                    onChange={(e) => setDeleteWord(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn danger"
+                    disabled={
+                      deleting ||
+                      deleteWord.trim() !== t("ajustes.deleteKeyword")
+                    }
+                    onClick={onDeleteAccount}
+                  >
+                    {deleting ? t("ajustes.deleting") : t("ajustes.deleteConfirmButton")}
+                  </button>
+                  <Dialog.Close asChild>
+                    <button type="button" className="btn ghost" disabled={deleting}>
+                      {t("ajustes.deleteCancel")}
+                    </button>
+                  </Dialog.Close>
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
           <p className="tiny" style={{ textAlign: "center" }}>
             {t("ajustes.footer", { version: APP_VERSION })}
           </p>

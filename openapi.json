@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HST Quest API",
-    "version": "1.6.1",
+    "version": "1.7.0",
     "description": "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }."
   },
   "servers": [
@@ -97,12 +97,16 @@
           },
           "demoEnabled": {
             "type": "boolean"
+          },
+          "emailConfirmation": {
+            "type": "boolean"
           }
         },
         "required": [
           "googleClientId",
           "googleIosClientId",
-          "demoEnabled"
+          "demoEnabled",
+          "emailConfirmation"
         ]
       },
       "Avatar": {
@@ -758,6 +762,59 @@
                   },
                   "required": [
                     "user"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account": {
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Eliminar la cuenta y todos sus datos (usuario, estado, foto del héroe y fotos de progreso) a petición de su titular; cierra la sesión",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cuenta y datos eliminados; emailConfirmation dice si la confirmación por correo se envió, no hay proveedor configurado, la cuenta no tenía correo o el envío falló",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "emailConfirmation": {
+                      "type": "string",
+                      "enum": [
+                        "sent",
+                        "not_configured",
+                        "no_email",
+                        "failed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "emailConfirmation"
                   ]
                 }
               }

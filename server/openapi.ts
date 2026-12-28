@@ -44,6 +44,7 @@ const AuthConfigDto = registry.register(
     googleClientId: z.string().nullable(),
     googleIosClientId: z.string().nullable(),
     demoEnabled: z.boolean(),
+    emailConfirmation: z.boolean(),
   })
 );
 
@@ -126,6 +127,28 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Usuario actual", ...json(z.object({ user: UserDto })) },
+    401: errors[401],
+  },
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/api/account",
+  tags: ["Auth"],
+  summary:
+    "Eliminar la cuenta y todos sus datos (usuario, estado, foto del héroe y fotos de progreso) a petición de su titular; cierra la sesión",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Cuenta y datos eliminados; emailConfirmation dice si la confirmación por correo se envió, no hay proveedor configurado, la cuenta no tenía correo o el envío falló",
+      ...json(
+        z.object({
+          ok: z.boolean(),
+          emailConfirmation: z.enum(["sent", "not_configured", "no_email", "failed"]),
+        })
+      ),
+    },
     401: errors[401],
   },
 });
@@ -309,7 +332,7 @@ export function openApiDocument(): Record<string, unknown> {
     openapi: "3.0.3",
     info: {
       title: "HST Quest API",
-      version: "1.6.1",
+      version: "1.7.0",
       description:
         "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",
     },

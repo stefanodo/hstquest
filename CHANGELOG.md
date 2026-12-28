@@ -9,6 +9,67 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.6.1, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release de la cuenta en manos del usuario y el blindaje de producción:
+eliminar cuenta y datos desde Ajustes, página 404 propia, documentación
+de la API protegida, cabeceras de seguridad, límite de peticiones y copia
+de seguridad diaria automática. Suite web en **327 tests**.
+
+### Añadido
+
+- **Cabeceras de seguridad y límite de peticiones**: cada respuesta
+  de la API lleva `nosniff`, `X-Frame-Options: DENY`, referrer
+  recortado, permisos del navegador cerrados y CSP cerrada (Swagger
+  con la suya para su CDN); el sitio estático lleva las suyas en
+  `vercel.json`, con CSP que solo abre Google para el login. Límite
+  por IP en memoria: 300 peticiones/minuto en la API y 20/minuto en
+  el login, con `429` y `Retry-After` al superarlo.
+- **Copia de seguridad diaria automática**: cron de Vercel cada día
+  a las 03:00 UTC a `/api/cron/backup`, protegido con el Bearer de
+  `CRON_SECRET` (sin secreto configurado no copia nada). Duplica
+  todo `hst-quest/` del store Blob privado bajo
+  `hst-quest-backups/<fecha>/` y poda las copias de más de 14 días.
+  Suite web en **327 tests**.
+
+- **Documentación de la API protegida en producción**: `/api/docs`
+  y `/api/openapi.json` exigen sesión iniciada en producción y
+  quedan abiertos en el Preview de develop y en local,
+  automáticamente por entorno (`VERCEL_ENV` de cada despliegue;
+  fuera de Vercel, `NODE_ENV`), sin tocar nada a mano al publicar.
+  Suite web en **323 tests**.
+
+- **Página 404 propia en español e inglés**: la ruta desconocida
+  deja de caer en la landing y muestra «Esta serie no existe» /
+  "This set doesn't exist", con el cero del 404 hecho con los tres
+  anillos de actividad (15 · 10 · 5) entre los dos cuatros y el
+  mismo hueco a cada lado del círculo. Salida a la landing del
+  idioma activo y enlace al método HST; selector ES/EN en la
+  esquina superior derecha, como en la landing. Nunca al login.
+  Suite web en **321 tests**.
+
+- **Eliminar mi cuenta y mis datos** en Ajustes, web e iOS: con
+  un botón en la sección de reinicios y un diálogo de confirmación
+  (escribir BORRAR CUENTA / DELETE ACCOUNT, igual en web e iOS),
+  `DELETE /api/account` borra en el servidor el
+  usuario, el estado de la quest, la foto del héroe y las fotos de
+  progreso de quien lo solicite y cierra su sesión, sin vuelta atrás.
+  Confirmación por correo al titular preparada (`server/email.ts`):
+  se activa con un proveedor transaccional (`RESEND_API_KEY` +
+  `EMAIL_FROM` en Vercel), aún sin contratar; hasta entonces no se
+  envía nada y el borrado nunca depende del correo.
+  Suite web en **317 tests**.
+
+### Corregido
+
+- **Diálogo de borrado centrado en altura**: dejaba de ser hoja
+  inferior pegada abajo, donde el teclado del móvil lo tapaba al
+  escribir BORRAR CUENTA; ahora va centrado verticalmente con
+  altura máxima según el viewport dinámico y el viewport
+  redimensiona con el teclado (`interactive-widget=resizes-content`).
+
 ## [1.6.1] - 2026-12-28
 
 ### Corregido

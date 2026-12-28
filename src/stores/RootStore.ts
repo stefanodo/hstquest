@@ -75,6 +75,20 @@ export class RootStore {
     return this.hardResetQuest();
   }
 
+  /**
+   * Supresión de la cuenta: servidor primero; si borra, la quest y
+   * las fotos en memoria se limpian en el mismo gesto y se vuelve
+   * a la landing como al salir.
+   */
+  async deleteAccount(): Promise<void> {
+    await this.auth.deleteAccount();
+    this.quest.clear();
+    this.progress.clear();
+    this.ui.setTab("mapa");
+    this.ui.closeSheet();
+    this.ui.hideCelebrate();
+  }
+
   /** Cierre de sesión completo: servidor, quest en memoria y pestaña. */
   async logout(): Promise<void> {
     await this.auth.logout();

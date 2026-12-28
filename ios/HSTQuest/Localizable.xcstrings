@@ -721,6 +721,22 @@
         }
       }
     },
+    "Al terminar te enviaremos una confirmación por correo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When it's done we'll send you a confirmation email."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al terminar te enviaremos una confirmación por correo."
+          }
+        }
+      }
+    },
     "Al volver: +2,5 kg tren superior, +5 kg tren inferior sobre tus máximos.": {
       "localizations": {
         "en": {
@@ -1085,6 +1101,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloque de negativas"
+          }
+        }
+      }
+    },
+    "Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes your account and everything linked to it from the server: your user, your cycle and progress, your hero photo and your progress photos. It closes your session and there's no way back. If you log in with Google again you'll start from zero, like a new account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva."
           }
         }
       }
@@ -2017,6 +2049,54 @@
         }
       }
     },
+    "Eliminando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando…"
+          }
+        }
+      }
+    },
+    "BORRAR CUENTA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DELETE ACCOUNT"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BORRAR CUENTA"
+          }
+        }
+      }
+    },
+    "Eliminar mi cuenta y mis datos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete my account and my data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar mi cuenta y mis datos"
+          }
+        }
+      }
+    },
     "Empezar el ciclo %lld": {
       "localizations": {
         "en": {
@@ -2241,6 +2321,22 @@
         }
       }
     },
+    "Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account will be deleted, along with all your data in our database. This cannot be undone. To proceed, type DELETE ACCOUNT."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA."
+          }
+        }
+      }
+    },
     "Escribe tu peso en kilos, por ejemplo 78,5.": {
       "localizations": {
         "en": {
@@ -2253,6 +2349,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escribe tu peso en kilos, por ejemplo 78,5."
+          }
+        }
+      }
+    },
+    "Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I agree: I want to delete my account and all my data, and I understand there's no way back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy de acuerdo: quiero eliminar mi cuenta y todos mis datos, y entiendo que no hay vuelta atrás."
           }
         }
       }
@@ -4445,6 +4557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sustituir foto de progreso"
+          }
+        }
+      }
+    },
+    "Sí, eliminar todo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, delete everything"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, eliminar todo"
           }
         }
       }
