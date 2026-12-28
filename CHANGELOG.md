@@ -9,6 +9,14 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.7.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del correo propio: soporte oficial en `support@hstquest.com`
+enlazado donde hace falta y justificante de baja por correo con medalla
+de participación, enviado de verdad con Resend. Suite web en **333 tests**.
+
 ### Añadido
 
 - **Correo de soporte oficial**: `support@hstquest.com` (Zoho Mail
