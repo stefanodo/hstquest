@@ -43,9 +43,9 @@ final class AuthService {
         var errorDescription: String? {
             switch self {
             case .notConfigured(let message): return message
-            case .cancelled: return "Inicio de sesión cancelado."
-            case .noPresenter: return "No se pudo abrir la hoja de Google. Inténtalo otra vez."
-            case .noToken: return "Google no devolvió un token válido. Inténtalo otra vez."
+            case .cancelled: return String(localized: "Inicio de sesión cancelado.", bundle: .hstLocalized, locale: .app)
+            case .noPresenter: return String(localized: "No se pudo abrir la hoja de Google. Inténtalo otra vez.", bundle: .hstLocalized, locale: .app)
+            case .noToken: return String(localized: "Google no devolvió un token válido. Inténtalo otra vez.", bundle: .hstLocalized, locale: .app)
             }
         }
     }
@@ -74,17 +74,13 @@ final class AuthService {
             .compactMap { $0 }
         guard let clientId = candidates.first(where: { Self.isRealClientId($0) }) else {
             throw AuthError.notConfigured(
-                "Falta el cliente OAuth iOS de Google: créalo en Google Cloud "
-                    + "con el bundle ID com.stefanodo.hstquest y pega su Client ID "
-                    + "en Info.plist (GIDClientID y esquema URL invertido) o en la "
-                    + "variable GOOGLE_IOS_CLIENT_ID de Vercel."
+                String(localized: "Falta el cliente OAuth iOS de Google: créalo en Google Cloud con el bundle ID com.stefanodo.hstquest y pega su Client ID en Info.plist (GIDClientID y esquema URL invertido) o en la variable GOOGLE_IOS_CLIENT_ID de Vercel.", bundle: .hstLocalized, locale: .app)
             )
         }
         guard let serverClientId = config?.googleClientId,
               Self.isRealClientId(serverClientId) else {
             throw AuthError.notConfigured(
-                "El servidor no devolvió el Client ID web de Google. "
-                    + "Revisa la conexión e inténtalo otra vez."
+                String(localized: "El servidor no devolvió el Client ID web de Google. Revisa la conexión e inténtalo otra vez.", bundle: .hstLocalized, locale: .app)
             )
         }
         guard let presenter = Self.presentingViewController() else {
@@ -122,7 +118,7 @@ final class AuthService {
 
     func signInWithApple() async throws -> String {
         throw AuthError.notConfigured(
-            "Sign in with Apple se activa con la cuenta de pago de Apple Developer."
+            String(localized: "Sign in with Apple se activa con la cuenta de pago de Apple Developer.", bundle: .hstLocalized, locale: .app)
         )
     }
 

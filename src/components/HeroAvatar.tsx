@@ -13,6 +13,8 @@ import type { User } from "../lib/types";
 import { api } from "../services/api";
 import { useStores } from "../stores/context";
 import { IconCamera } from "./Icons";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { useToast } from "./Toasts";
 
 /*
@@ -49,6 +51,7 @@ export const AvatarImage = observer(function AvatarImage({
   name: string;
   size?: number;
 }) {
+  const { t } = useTranslation("app");
   const { auth, ui } = useStores();
   const src = resolveAvatarSrc(auth.user);
   const plus = isPlusMember(ui.freemiumMode);
@@ -58,7 +61,7 @@ export const AvatarImage = observer(function AvatarImage({
         <img
           className="avatar-img"
           src={src}
-          alt={`Foto de ${name}`}
+          alt={t("heroAvatar.photoAlt", { name })}
           width={size}
           height={size}
           referrerPolicy="no-referrer"
@@ -68,7 +71,7 @@ export const AvatarImage = observer(function AvatarImage({
         <div
           className="avatar-fallback"
           role="img"
-          aria-label={`Sin foto: iniciales de ${name}`}
+          aria-label={t("heroAvatar.noPhotoAria", { name })}
           style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
         >
           {initialsOf(name)}
@@ -102,7 +105,7 @@ async function renderCroppedBlob(crop: CropState, zoom: number, offset: { x: num
   canvas.width = AVATAR_OUTPUT_SIZE;
   canvas.height = AVATAR_OUTPUT_SIZE;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Tu navegador no pudo preparar la foto");
+  if (!ctx) throw new Error(i18n.t("photoErrors.prepare", { ns: "app" }));
   ctx.drawImage(crop.img, rect.x, rect.y, rect.size, rect.size, 0, 0, AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE);
   const toBlob = (type: string, quality: number) =>
     new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
@@ -110,7 +113,7 @@ async function renderCroppedBlob(crop: CropState, zoom: number, offset: { x: num
   if (webp && webp.type === "image/webp") return webp;
   const jpeg = await toBlob("image/jpeg", 0.88);
   if (jpeg) return jpeg;
-  throw new Error("Tu navegador no pudo comprimir la foto");
+  throw new Error(i18n.t("photoErrors.compress", { ns: "app" }));
 }
 
 /**
@@ -118,6 +121,8 @@ async function renderCroppedBlob(crop: CropState, zoom: number, offset: { x: num
  * recorte cuadrado en diálogo Radix y opción de quitar la foto propia.
  */
 export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string }) {
+  const { t } = useTranslation("app");
+  const { t: tc } = useTranslation("common");
   const { auth } = useStores();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -143,11 +148,11 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
   const onPick = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast("err", "Elige una imagen: JPEG, PNG o WebP.");
+      toast("err", t("photoErrors.chooseImage"));
       return;
     }
     if (file.size > AVATAR_MAX_ORIGINAL_BYTES) {
-      toast("err", "La foto original supera los 12 MB. Elige una más ligera.");
+      toast("err", t("heroAvatar.tooLarge"));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -159,7 +164,7 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      toast("err", "No se pudo leer esa imagen. Prueba con otra.");
+      toast("err", t("photoErrors.readImage"));
     };
     img.src = url;
   };
@@ -197,9 +202,9 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
       const { avatar } = await api.uploadAvatar(blob);
       auth.setAvatarUrl(avatar.url);
       closeCrop();
-      toast("ok", "Foto del héroe actualizada.");
+      toast("ok", t("heroAvatar.updated"));
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "No se pudo subir la foto");
+      toast("err", e instanceof Error ? e.message : t("photoErrors.upload"));
     } finally {
       setBusy(false);
     }
@@ -211,12 +216,9 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
     try {
       await api.deleteAvatar();
       auth.setAvatarUrl(null);
-      toast(
-        "ok",
-        hasGoogle ? "Foto propia quitada: vuelves a tu foto de Google." : "Foto del héroe quitada."
-      );
+      toast("ok", hasGoogle ? t("heroAvatar.removedToGoogle") : t("heroAvatar.removed"));
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "No se pudo quitar la foto");
+      toast("err", e instanceof Error ? e.message : t("heroAvatar.removeError"));
     } finally {
       setBusy(false);
     }
@@ -231,7 +233,7 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
         <button
           type="button"
           className="hero-avatar-btn"
-          aria-label={hasOwn || hasGoogle ? "Cambiar la foto del héroe" : "Añadir una foto del héroe"}
+          aria-label={hasOwn || hasGoogle ? t("heroAvatar.changePhotoAria") : t("heroAvatar.addPhotoAria")}
           disabled={busy}
           onClick={() => fileRef.current?.click()}
         >
@@ -245,22 +247,22 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
           disabled={busy}
           onClick={() => fileRef.current?.click()}
         >
-          {busy ? "Subiendo…" : hasOwn ? "Cambiar foto" : "Añadir foto"}
+          {busy ? t("heroAvatar.uploading") : hasOwn ? t("heroAvatar.changePhoto") : t("heroAvatar.addPhoto")}
         </button>
         {hasOwn && (
           <button type="button" className="chip" disabled={busy} onClick={onRemove}>
-            Quitar foto
+            {t("heroAvatar.removePhoto")}
           </button>
         )}
       </div>
       <p className="tiny hero-avatar-note">
         {hasOwn
           ? hasGoogle
-            ? "Foto propia. Si la quitas, vuelves a tu foto de Google."
-            : "Foto propia, guardada optimizada y solo visible para ti."
+            ? t("heroAvatar.noteOwnWithGoogle")
+            : t("heroAvatar.noteOwn")
           : hasGoogle
-            ? "Foto de tu cuenta de Google. Sube una propia cuando quieras."
-            : "Sin foto todavía: sube una y se guarda optimizada, solo para ti."}
+            ? t("heroAvatar.noteGoogle")
+            : t("heroAvatar.noteNone")}
       </p>
       {/*
         accept="image/*" SIN atributo capture: así la hoja nativa de
@@ -271,7 +273,7 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
         ref={fileRef}
         type="file"
         accept="image/*"
-        aria-label="Elegir foto del héroe"
+        aria-label={t("heroAvatar.choosePhotoAria")}
         hidden
         onChange={(e) => {
           void onPick(e.target.files?.[0]);
@@ -284,15 +286,15 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
           <Dialog.Content className="glass sheet radix-sheet" aria-describedby={undefined}>
             <div className="grab" />
             <Dialog.Title asChild>
-              <h2>Encuadra tu foto</h2>
+              <h2>{t("heroAvatar.cropTitle")}</h2>
             </Dialog.Title>
-            <p className="small">Arrastra para mover y acerca con el zoom. Se guarda en cuadrado, optimizada.</p>
+            <p className="small">{t("heroAvatar.cropHelp")}</p>
             {crop && rect && (
               <div
                 ref={frameRef}
                 className="crop-frame"
                 role="img"
-                aria-label="Vista previa del recorte cuadrado"
+                aria-label={t("heroAvatar.cropPreviewAria")}
                 onPointerDown={onDrag}
                 onPointerMove={onDrag}
                 onPointerUp={onDrag}
@@ -311,7 +313,7 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
               </div>
             )}
             <div className="crop-zoom">
-              <span className="small" id="crop-zoom-label">Zoom</span>
+              <span className="small" id="crop-zoom-label">{t("heroAvatar.zoom")}</span>
               <Slider.Root
                 className="radix-slider"
                 aria-labelledby="crop-zoom-label"
@@ -324,17 +326,17 @@ export const HeroAvatar = observer(function HeroAvatar({ name }: { name: string 
                 <Slider.Track className="radix-slider-track">
                   <Slider.Range className="radix-slider-range" />
                 </Slider.Track>
-                <Slider.Thumb className="radix-slider-thumb" aria-label="Zoom del recorte" />
+                <Slider.Thumb className="radix-slider-thumb" aria-label={t("heroAvatar.zoomAria")} />
               </Slider.Root>
             </div>
             <div className="row" style={{ marginTop: 16 }}>
               <Dialog.Close asChild>
                 <button type="button" className="btn ghost" disabled={busy}>
-                  Cancelar
+                  {tc("actions.cancel")}
                 </button>
               </Dialog.Close>
               <button type="button" className="btn" disabled={busy} onClick={() => void onConfirm()}>
-                {busy ? "Subiendo…" : "Usar esta foto"}
+                {busy ? t("heroAvatar.uploading") : t("heroAvatar.usePhoto")}
               </button>
             </div>
           </Dialog.Content>

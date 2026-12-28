@@ -5,23 +5,36 @@ import { uid } from "../components/ExerciseEditor";
 import { IconMision } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { normalizeExercises, type ExerciseDraft } from "../lib/hst";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 
-const EXAMPLE: ExerciseDraft[] = [
-  { name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90 },
-  { name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
-  { name: "Remo con barra", group: "upper", sets: 2, rm15: 35, rm10: 45, rm5: 55 },
-  { name: "Press militar", group: "upper", sets: 2, rm15: 25, rm10: 32.5, rm5: 40 },
-  { name: "Peso muerto", group: "lower", sets: 1, rm15: 70, rm10: 90, rm5: 110 },
-  { name: "Curl de bíceps", group: "upper", sets: 1, rm15: 15, rm10: 20, rm5: 25 },
+/*
+ * Ejemplo y primer ejercicio: los nombres se crean en el idioma
+ * activo y desde ahí son datos del usuario, no se retraducen.
+ */
+const exampleExercises = (names: {
+  squat: string;
+  benchPress: string;
+  barbellRow: string;
+  overheadPress: string;
+  deadlift: string;
+  bicepsCurl: string;
+}): ExerciseDraft[] => [
+  { name: names.squat, group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90 },
+  { name: names.benchPress, group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
+  { name: names.barbellRow, group: "upper", sets: 2, rm15: 35, rm10: 45, rm5: 55 },
+  { name: names.overheadPress, group: "upper", sets: 2, rm15: 25, rm10: 32.5, rm5: 40 },
+  { name: names.deadlift, group: "lower", sets: 1, rm15: 70, rm10: 90, rm5: 110 },
+  { name: names.bicepsCurl, group: "upper", sets: 1, rm15: 15, rm10: 20, rm5: 25 },
 ];
 
-const blankDraft = (name: string): Draft => ({
+const blankDraft = (name: string, firstExercise: string): Draft => ({
   name,
   variant: "full",
   negatives: false,
   decond: 12,
-  exercises: [{ id: uid(), name: "Sentadilla", group: "lower", sets: 2, rm15: "", rm10: "", rm5: "" }],
+  exercises: [{ id: uid(), name: firstExercise, group: "lower", sets: 2, rm15: "", rm10: "", rm5: "" }],
 });
 
 /**
@@ -29,17 +42,18 @@ const blankDraft = (name: string): Draft => ({
  * la cuenta aún no tiene quest. Al crearla, el layout pasa a las rutas.
  */
 export const SetupPage = observer(function SetupPage() {
+  const { t } = useTranslation("app");
   const { auth, quest } = useStores();
   const toast = useToast();
   const user = auth.user!;
   const [draft, setDraft] = useState<Draft | null>(null);
-  const d = draft ?? blankDraft(user.name);
+  const d = draft ?? blankDraft(user.name, t("exerciseEditor.presets.squat"));
 
   return (
     <div className="fade-in">
-      <p className="eyebrow">02 · Tu héroe y tu ciclo</p>
-      <h1>Prepara la aventura.</h1>
-      <p>Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.</p>
+      <p className="eyebrow">{t("setup.eyebrow")}</p>
+      <h1>{t("setup.title")}</h1>
+      <p>{t("setup.intro")}</p>
       <DraftForm draft={d} setDraft={setDraft} />
       <div className="stack" style={{ marginTop: 18 }}>
         <button
@@ -47,10 +61,10 @@ export const SetupPage = observer(function SetupPage() {
           className="btn"
           onClick={() => {
             const ex = normalizeExercises(d.exercises, uid);
-            if (!ex.length) return toast("err", "Añade al menos un ejercicio con sus máximos 15RM, 10RM y 5RM en kg.");
+            if (!ex.length) return toast("err", t("setup.addExerciseError"));
             quest.apply(
               {
-                profile: { name: d.name.trim() || "Héroe", variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1 },
+                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1 },
                 exercises: ex,
                 progress: { current: 0, completed: {}, checks: {} },
                 xp: 0,
@@ -62,25 +76,36 @@ export const SetupPage = observer(function SetupPage() {
                 medals: {},
                 stats: { tonnageKg: 0 },
               },
-              "Aventura creada. Primera misión: sesión 1 al 70%."
+              t("setup.adventureCreated")
             );
             setDraft(null);
           }}
         >
-          <IconMision /> Empezar la aventura
+          <IconMision /> {t("setup.startAdventure")}
         </button>
         <button
           type="button"
           className="btn ghost"
           onClick={() => {
-            setDraft({ ...d, name: d.name || "Héroe", exercises: EXAMPLE.map((e) => ({ id: uid(), ...e })) });
-            toast("info", "Ejemplo cargado. Ajusta los kilos a tus máximos y empieza.");
+            setDraft({
+              ...d,
+              name: d.name || t("setup.defaultHeroName"),
+              exercises: exampleExercises({
+                squat: t("exerciseEditor.presets.squat"),
+                benchPress: t("exerciseEditor.presets.benchPress"),
+                barbellRow: t("exerciseEditor.presets.barbellRow"),
+                overheadPress: t("exerciseEditor.presets.overheadPress"),
+                deadlift: t("exerciseEditor.presets.deadlift"),
+                bicepsCurl: t("exerciseEditor.presets.bicepsCurl"),
+              }).map((e) => ({ id: uid(), ...e })),
+            });
+            toast("info", t("setup.exampleLoaded"));
           }}
         >
-          Probar primero con el ejemplo
+          {t("setup.tryExample")}
         </button>
         <p className="tiny" style={{ textAlign: "center" }}>
-          Tu progreso se guarda en el servidor, en tu cuenta{user.provider === "demo" ? " demo" : " de Google"}.
+          {user.provider === "demo" ? t("setup.progressSavedDemo") : t("setup.progressSavedGoogle")}
         </p>
       </div>
     </div>

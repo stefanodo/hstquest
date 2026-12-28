@@ -28,18 +28,50 @@ enum HSTLogic {
         var id: Int { idx }
     }
 
-    static func blocks(profile: Profile?) -> [Block] {
+    /// Etiquetas localizadas según el locale recibido; por defecto
+    /// español, el idioma de desarrollo, para que la lógica pura y
+    /// sus tests no dependan del idioma del dispositivo. La app
+    /// pasa siempre `.app` (el idioma elegido en Ajustes).
+    static func blocks(
+        profile: Profile?, locale: Locale = Locale(identifier: "es_ES")
+    ) -> [Block] {
         let reps = profile?.variant == "short" ? [10, 5] : [15, 10, 5]
-        var out = reps.map { Block(reps: $0, label: "\($0) repeticiones", boss: "Jefe \($0)RM", negatives: false) }
+        var out = reps.map {
+            Block(
+                reps: $0,
+                label: String(
+                    localized: "\($0) repeticiones",
+                    bundle: .hstLocalized(for: locale), locale: locale
+                ),
+                boss: String(
+                    localized: "Jefe \($0)RM",
+                    bundle: .hstLocalized(for: locale), locale: locale
+                ),
+                negatives: false
+            )
+        }
         if profile?.negatives == true {
-            out.append(Block(reps: 5, label: "Negativas excéntricas", boss: "Jefe Negativas", negatives: true))
+            out.append(Block(
+                reps: 5,
+                label: String(
+                    localized: "Negativas excéntricas",
+                    bundle: .hstLocalized(for: locale), locale: locale
+                ),
+                boss: String(
+                    localized: "Jefe Negativas",
+                    bundle: .hstLocalized(for: locale), locale: locale
+                ),
+                negatives: true
+            ))
         }
         return out
     }
 
-    static func sessions(profile: Profile?) -> [Session] {
+    static func sessions(
+        profile: Profile?, locale: Locale = Locale(identifier: "es_ES")
+    ) -> [Session] {
         var out: [Session] = []
-        for (blockIndex, block) in blocks(profile: profile).enumerated() {
+        for (blockIndex, block) in blocks(profile: profile, locale: locale).enumerated() {
             for step in 0..<sessionsPerBlock {
                 out.append(Session(
                     idx: out.count, block: blockIndex, reps: block.reps,
@@ -77,11 +109,17 @@ enum HSTLogic {
         return (level, xp - acc, need)
     }
 
-    /// Formato español con coma decimal: 62.5 -> "62,5" (espejo de fmt).
-    static func fmt(_ n: Double) -> String {
+    /// Formato con el separador decimal del locale: en español
+    /// 62.5 -> "62,5" (espejo de fmt), en inglés "62.5". Por
+    /// defecto español, como el resto de la lógica pura.
+    static func fmt(
+        _ n: Double, locale: Locale = Locale(identifier: "es_ES")
+    ) -> String {
         let rounded = (n * 10).rounded() / 10
         if rounded == rounded.rounded() { return String(Int(rounded)) }
-        return String(format: "%.1f", rounded).replacingOccurrences(of: ".", with: ",")
+        let separator = locale.identifier.hasPrefix("en") ? "." : ","
+        return String(format: "%.1f", rounded)
+            .replacingOccurrences(of: ".", with: separator)
     }
 
     static func parseDate(_ iso: String) -> Date? {
@@ -223,7 +261,8 @@ enum HSTLogic {
     static func medals(
         profile: Profile, completed: [String: CompletedSession], streak: Int,
         xp: Int = 0, photoCount: Int = 0, tonnageKg: Double = 0,
-        earned: [String: MedalRecord] = [:]
+        earned: [String: MedalRecord] = [:],
+        locale: Locale = Locale(identifier: "es_ES")
     ) -> [Medal] {
         let all = sessions(profile: profile)
         let done = completed.count
@@ -242,21 +281,30 @@ enum HSTLogic {
             all.filter { $0.block == block }.allSatisfy { completed[String($0.idx)] != nil }
         } ?? false
         let defs: [(id: String, name: String, desc: String, condition: Bool)] = [
-            ("primera-mision", "Primera misión", "Completa tu primera sesión", done >= 1),
-            ("cazajefes", "Cazajefes", "Derrota a tu primer jefe RM", bosses >= 1),
-            ("escalera-perfecta", "Escalera perfecta", "Completa un bloque entero de 6 sesiones", fullBlock),
-            ("en-racha", "En racha", "Entrena 3 semanas seguidas", streak >= 3),
-            ("ciclo-completo", "Ciclo completo", "Termina todas las sesiones del ciclo",
-             !all.isEmpty && done >= all.count),
-            ("renacido", "Renacido", "Empieza un segundo ciclo tras regenerar", profile.cycle >= 2),
-            ("semana-perfecta", "Semana perfecta", "3 sesiones en una semana",
-             perWeek.values.contains { $0 >= 3 }),
-            ("negativas-superadas", "Negativas superadas", "Cierra el bloque excéntrico", negativesDone),
-            ("tonelaje", "Tonelaje", "10.000 kg movidos", tonnageKg >= tonnageMedalKg),
-            ("archivo-vivo", "Archivo vivo", "6 fotos de progreso", photoCount >= photoMedalCount),
-            ("nivel-10", "Nivel 10", "Alcanza el nivel 10", level(xp: xp).level >= 10),
-            ("veterano", "Veterano", "3 ciclos completados",
-             profile.cycle >= 4 || (profile.cycle == 3 && !all.isEmpty && done >= all.count)),
+            ("primera-mision", String(localized: "Primera misión", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Completa tu primera sesión", bundle: .hstLocalized(for: locale), locale: locale), done >= 1),
+            ("cazajefes", String(localized: "Cazajefes", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Derrota a tu primer jefe RM", bundle: .hstLocalized(for: locale), locale: locale), bosses >= 1),
+            ("escalera-perfecta", String(localized: "Escalera perfecta", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Completa un bloque entero de 6 sesiones", bundle: .hstLocalized(for: locale), locale: locale), fullBlock),
+            ("en-racha", String(localized: "En racha", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Entrena 3 semanas seguidas", bundle: .hstLocalized(for: locale), locale: locale), streak >= 3),
+            ("ciclo-completo", String(localized: "Ciclo completo", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Termina todas las sesiones del ciclo", bundle: .hstLocalized(for: locale), locale: locale), !all.isEmpty && done >= all.count),
+            ("renacido", String(localized: "Renacido", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Empieza un segundo ciclo tras regenerar", bundle: .hstLocalized(for: locale), locale: locale), profile.cycle >= 2),
+            ("semana-perfecta", String(localized: "Semana perfecta", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "3 sesiones en una semana", bundle: .hstLocalized(for: locale), locale: locale), perWeek.values.contains { $0 >= 3 }),
+            ("negativas-superadas", String(localized: "Negativas superadas", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Cierra el bloque excéntrico", bundle: .hstLocalized(for: locale), locale: locale), negativesDone),
+            ("tonelaje", String(localized: "Tonelaje", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "10.000 kg movidos", bundle: .hstLocalized(for: locale), locale: locale), tonnageKg >= tonnageMedalKg),
+            ("archivo-vivo", String(localized: "Archivo vivo", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "6 fotos de progreso", bundle: .hstLocalized(for: locale), locale: locale), photoCount >= photoMedalCount),
+            ("nivel-10", String(localized: "Nivel 10", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "Alcanza el nivel 10", bundle: .hstLocalized(for: locale), locale: locale), level(xp: xp).level >= 10),
+            ("veterano", String(localized: "Veterano", bundle: .hstLocalized(for: locale), locale: locale),
+             String(localized: "3 ciclos completados", bundle: .hstLocalized(for: locale), locale: locale), profile.cycle >= 4 || (profile.cycle == 3 && !all.isEmpty && done >= all.count)),
         ]
         return defs.map { def in
             Medal(

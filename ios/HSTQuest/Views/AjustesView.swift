@@ -6,6 +6,10 @@ import SwiftUI
 /// editables debajo, con Guardar cambios.
 struct AjustesView: View {
     @Environment(AppState.self) private var app
+    /// Selector manual de idioma: "auto" sigue al iPhone, "es"/"en"
+    /// fuerzan el suyo. ContentView lo aplica en la raíz al instante,
+    /// sin reiniciar; aquí solo se guarda la elección.
+    @AppStorage("hst.language") private var language = "auto"
 
     struct ExerciseDraft: Identifiable {
         var id: String
@@ -31,6 +35,9 @@ struct AjustesView: View {
     }
 
     @State private var resetConfirmation: ResetConfirmation?
+    @State private var confirmingDeleteAccount = false
+    @State private var deleteWord = ""
+    @State private var deletingAccount = false
 
     var body: some View {
         NavigationStack {
@@ -38,10 +45,11 @@ struct AjustesView: View {
                 AmbientBackground()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        Eyebrow(text: "Ajustes")
+                        Eyebrow(text: String(localized: "Ajustes", bundle: .hstLocalized, locale: .app))
                         Text("Tu ciclo")
                             .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
                         accountCard
+                        languageCard
                         if app.quest != nil {
                             cycleForm
                             exercisesSection
@@ -50,7 +58,7 @@ struct AjustesView: View {
                         PlusSettingsCard()
                         resetCard
                         healthCard
-                        Text("HST Quest v1.2.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
+                        Text("HST Quest v\(appVersion) · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
                             .font(.caption).foregroundStyle(Color.hstPrimary(0.55))
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
@@ -61,7 +69,88 @@ struct AjustesView: View {
             }
             .navigationTitle("Ajustes")
             .task { loadDraft() }
+            // Diálogo de borrado en la raíz de la vista: lo abre
+            // la sección de reinicios (abajo, sin fila agresiva en
+            // la tarjeta de cuenta) y presenta aunque el
+            // LazyVStack aún no haya creado esa tarjeta al final.
+            .alert(
+                "Eliminar mi cuenta y mis datos",
+                isPresented: $confirmingDeleteAccount
+            ) {
+                TextField("BORRAR CUENTA", text: $deleteWord)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                Button(role: .destructive) {
+                    deletingAccount = true
+                    Task {
+                        await app.deleteAccount()
+                        deletingAccount = false
+                        deleteWord = ""
+                    }
+                } label: {
+                    Text(deletingAccount ? "Eliminando…" : "Sí, eliminar todo")
+                }
+                .disabled(
+                    deletingAccount
+                        || deleteWord.trimmingCharacters(in: .whitespaces)
+                            != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
+                )
+                Button("Cancelar", role: .cancel) { deleteWord = "" }
+            } message: {
+                Text("Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.")
+            }
         }
+    }
+
+    /// Versión de marketing del bundle (MARKETING_VERSION del
+    /// proyecto, la misma que package.json en la web): el pie la
+    /// lee de ahí y nunca lleva un número escrito a mano.
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
+    /// Idioma de la app: Automático sigue al iPhone; Español y
+    /// English fuerzan el suyo al instante, sin reiniciar. Los
+    /// nombres de idioma van en su propio idioma, como en iOS.
+    private var languageCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                fieldLabel(String(
+                    localized: "Idioma", bundle: .hstLocalized, locale: .app
+                ))
+                languageRow(
+                    value: "auto",
+                    title: String(
+                        localized: "Automático",
+                        bundle: .hstLocalized, locale: .app
+                    )
+                )
+                languageRow(value: "es", title: "Español")
+                languageRow(value: "en", title: "English")
+                Text("Automático sigue el idioma de tu iPhone.")
+                    .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
+            }
+        }
+    }
+
+    private func languageRow(value: String, title: String) -> some View {
+        Button {
+            language = value
+        } label: {
+            HStack {
+                Text(title)
+                    .font(.headline).foregroundStyle(Color.hstPrimary)
+                Spacer()
+                if language == value {
+                    Image(systemName: "checkmark")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.orange)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(language == value ? .isSelected : [])
     }
 
     private func loadDraft() {
@@ -77,18 +166,20 @@ struct AjustesView: View {
         drafts = quest.exercises.map {
             ExerciseDraft(
                 id: $0.id, name: $0.name, group: $0.group, sets: $0.sets,
-                rm15: HSTLogic.fmt($0.rm15), rm10: HSTLogic.fmt($0.rm10),
-                rm5: HSTLogic.fmt($0.rm5)
+                rm15: HSTLogic.fmt($0.rm15, locale: .app),
+                rm10: HSTLogic.fmt($0.rm10, locale: .app),
+                rm5: HSTLogic.fmt($0.rm5, locale: .app)
             )
         }
     }
 
     private var accountCard: some View {
         GlassCard {
+            VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 AvatarView(user: app.user, url: app.avatarURL, size: 56, showsPlusBadge: HSTLogic.isPlusMember(mode: app.freemiumMode))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(app.user?.name ?? "Sin sesión")
+                    Text(app.user?.name ?? String(localized: "Sin sesión", bundle: .hstLocalized, locale: .app))
                         .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                     Text(accountDetail)
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
@@ -102,27 +193,30 @@ struct AjustesView: View {
                 }
                 .buttonStyle(.glass)
             }
+            }
         }
     }
 
     private var accountDetail: String {
-        guard let user = app.user else { return "Sin sesión" }
-        if user.provider == "google" { return user.email ?? "Cuenta de Google" }
-        return "Cuenta demo (sin Google)"
+        guard let user = app.user else { return String(localized: "Sin sesión", bundle: .hstLocalized, locale: .app) }
+        if user.provider == "google" {
+            return user.email ?? String(localized: "Cuenta de Google", bundle: .hstLocalized, locale: .app)
+        }
+        return String(localized: "Cuenta demo (sin Google)", bundle: .hstLocalized, locale: .app)
     }
 
     private var cycleForm: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel("Nombre del héroe")
+                    fieldLabel(String(localized: "Nombre del héroe", bundle: .hstLocalized, locale: .app))
                     TextField("Tu nombre de héroe", text: $heroName)
                         .font(.headline).foregroundStyle(Color.hstPrimary)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .glassEffect(.regular, in: .rect(cornerRadius: 18))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel("Variante del ciclo")
+                    fieldLabel(String(localized: "Variante del ciclo", bundle: .hstLocalized, locale: .app))
                     Picker("Variante del ciclo", selection: $variant) {
                         Text("Completo 15/10/5").tag("full")
                         Text("Corto 10/5").tag("short")
@@ -131,9 +225,9 @@ struct AjustesView: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        fieldLabel("Bloque de negativas")
+                        fieldLabel(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
                         Spacer()
-                        TagPill(text: negatives ? "Activado" : "Desactivado")
+                        TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
                         Toggle("", isOn: $negatives)
                             .labelsHidden()
                             .tint(.orange)
@@ -142,7 +236,7 @@ struct AjustesView: View {
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel("Desacondicionamiento (días de regeneración)")
+                    fieldLabel(String(localized: "Desacondicionamiento (días de regeneración)", bundle: .hstLocalized, locale: .app))
                     HStack(spacing: 14) {
                         Slider(value: $decond, in: 9...14, step: 1)
                             .tint(.orange)
@@ -153,7 +247,7 @@ struct AjustesView: View {
                         .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel("Apariencia")
+                    fieldLabel(String(localized: "Apariencia", bundle: .hstLocalized, locale: .app))
                     Picker("Apariencia", selection: $theme) {
                         Text("Auto").tag("auto")
                         Text("Claro").tag("light")
@@ -173,10 +267,12 @@ struct AjustesView: View {
     }
 
     private var negativesHelp: String {
-        let weeks = variant == "full" ? "semanas 7–8" : "semanas 5–6"
+        let weeks = variant == "full"
+            ? String(localized: "semanas 7–8", bundle: .hstLocalized, locale: .app)
+            : String(localized: "semanas 5–6", bundle: .hstLocalized, locale: .app)
         return negatives
-            ? "Al final del ciclo añades las \(weeks) de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración."
-            : "Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración. Actívalo para añadir las \(weeks) de excéntricas."
+            ? String(localized: "Al final del ciclo añades las \(weeks) de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración. Actívalo para añadir las \(weeks) de excéntricas.", bundle: .hstLocalized, locale: .app)
     }
 
     private func fieldLabel(_ text: String) -> some View {
@@ -185,7 +281,7 @@ struct AjustesView: View {
 
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHead(title: "Ejercicios", tag: "\(drafts.count)")
+            SectionHead(title: String(localized: "Ejercicios", bundle: .hstLocalized, locale: .app), tag: "\(drafts.count)")
             VStack(spacing: 10) {
                 ForEach($drafts) { $draft in
                     GlassCard {
@@ -227,9 +323,20 @@ struct AjustesView: View {
                     }
                 }
             }
-            let presets = ["Sentadilla", "Press banca", "Peso muerto", "Remo con barra",
-                           "Press militar", "Dominadas", "Curl de bíceps",
-                           "Prensa de piernas", "Fondos en paralelas", "Gemelos de pie"]
+            // Presets en el idioma elegido: al tocar uno, su nombre
+            // queda guardado como dato del usuario en ese idioma.
+            let presets = [
+                String(localized: "Sentadilla", bundle: .hstLocalized, locale: .app),
+                String(localized: "Press banca", bundle: .hstLocalized, locale: .app),
+                String(localized: "Peso muerto", bundle: .hstLocalized, locale: .app),
+                String(localized: "Remo con barra", bundle: .hstLocalized, locale: .app),
+                String(localized: "Press militar", bundle: .hstLocalized, locale: .app),
+                String(localized: "Dominadas", bundle: .hstLocalized, locale: .app),
+                String(localized: "Curl de bíceps", bundle: .hstLocalized, locale: .app),
+                String(localized: "Prensa de piernas", bundle: .hstLocalized, locale: .app),
+                String(localized: "Fondos en paralelas", bundle: .hstLocalized, locale: .app),
+                String(localized: "Gemelos de pie", bundle: .hstLocalized, locale: .app),
+            ]
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(presets.filter { preset in !drafts.contains { $0.name == preset } }, id: \.self) { preset in
@@ -291,7 +398,7 @@ struct AjustesView: View {
                 )
             }
             guard !exercises.isEmpty else {
-                app.errorMessage = "Deja al menos un ejercicio con sus máximos 15RM, 10RM y 5RM."
+                app.errorMessage = String(localized: "Deja al menos un ejercicio con sus máximos 15RM, 10RM y 5RM.", bundle: .hstLocalized, locale: .app)
                 return
             }
             Task {
@@ -320,6 +427,7 @@ struct AjustesView: View {
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                 softResetSection
                 hardResetSection
+                deleteAccountSection
             }
         }
         // Un solo diálogo para ambos reinicios: encadenar dos
@@ -347,8 +455,8 @@ struct AjustesView: View {
 
     private var resetConfirmationTitle: String {
         resetConfirmation == .hard
-            ? "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración, sesiones, XP, medallas, peso e historial y fotos de progreso. Volverás a la configuración inicial. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás."
-            : "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos, la apariencia y tu foto de perfil. Se borran sesiones, XP, nivel, medallas, racha, peso e historial y fotos de progreso. No hay vuelta atrás."
+            ? String(localized: "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración, sesiones, XP, medallas, peso e historial y fotos de progreso. Volverás a la configuración inicial. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos, la apariencia y tu foto de perfil. Se borran sesiones, XP, nivel, medallas, racha, peso e historial y fotos de progreso. No hay vuelta atrás.", bundle: .hstLocalized, locale: .app)
     }
 
     private var softResetSection: some View {
@@ -389,6 +497,35 @@ struct AjustesView: View {
         }
     }
 
+    /// Supresión de la cuenta y todos sus datos en el servidor,
+    /// igual que en la web: botón en la sección de reinicios y
+    /// diálogo con input: el usuario tiene que introducir
+    /// BORRAR CUENTA en mayúsculas y se valida tal cual, sin
+    /// normalizar, sin vuelta atrás.
+    private var deleteAccountSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Eliminar mi cuenta y mis datos")
+                .font(.subheadline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+            Text("Borra del servidor tu cuenta y todo lo asociado: tu usuario, tu ciclo y progreso, tu foto del héroe y tus fotos de progreso. Cierra tu sesión y no hay vuelta atrás. Si vuelves a entrar con Google empezarás de cero, como una cuenta nueva.")
+                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+            if app.config?.emailConfirmation == true {
+                Text("Al terminar te enviaremos una confirmación por correo.")
+                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
+            }
+            Button(role: .destructive) {
+                deleteWord = ""
+                confirmingDeleteAccount = true
+            } label: {
+                Text("Eliminar mi cuenta y mis datos")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .disabled(app.isResetting)
+        }
+    }
+
     /// Apple Health: estado, conectar y desconectar. El permiso del
     /// sistema se pide solo al tocar Conectar; si se deniega, la app
     /// sigue con el registro manual. Nada de salud sale del iPhone.
@@ -407,10 +544,10 @@ struct AjustesView: View {
                             .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                     }
                     Spacer()
-                    TagPill(text: app.health.isConnected ? "Conectado" : "Sin conectar")
+                    TagPill(text: app.health.isConnected ? String(localized: "Conectado", bundle: .hstLocalized, locale: .app) : String(localized: "Sin conectar", bundle: .hstLocalized, locale: .app))
                 }
                 if app.health.isConnected, let kg = app.health.latestWeightKg {
-                    Text("Último peso en Salud: \(HSTLogic.fmt(kg)) kg. Al completar una sesión se guarda el entrenamiento en Salud.")
+                    Text("Último peso en Salud: \(HSTLogic.fmt(kg, locale: .app)) kg. Al completar una sesión se guarda el entrenamiento en Salud.")
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 if let success = app.health.lastSuccessMessage {
@@ -450,6 +587,15 @@ struct AjustesView: View {
                     }
                 }
             }
+
+            // Soporte oficial: correo del dominio, sin contacto personal.
+            Link(destination: URL(string: "mailto:support@hstquest.com")!) {
+                Label("Soporte: support@hstquest.com", systemImage: "envelope")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 4)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
         }
     }
 }

@@ -16,6 +16,7 @@ import {
   type Session,
 } from "../lib/hst";
 import type { QuestState } from "../lib/types";
+import i18n from "../i18n";
 import { api, ApiClientError } from "../services/api";
 
 /*
@@ -202,7 +203,7 @@ export class QuestStore {
         this.deps.onSessionExpired?.();
       } else {
         this.deps.onSaveError?.(
-          e instanceof ApiClientError ? e.message : "No se pudo guardar en el servidor"
+          e instanceof ApiClientError ? e.message : i18n.t("stores.saveError", { ns: "app" })
         );
       }
     } finally {
@@ -355,7 +356,9 @@ export class QuestStore {
         regenStart: null,
         progress: { current: 0, completed: {}, checks: {} },
       },
-      `Ciclo ${state.profile.cycle + 1} en marcha${exercises ? " con la propuesta del entrenador" : ": máximos +2,5/+5 kg"}.`
+      exercises
+        ? i18n.t("stores.nextCycleCoach", { ns: "app", cycle: state.profile.cycle + 1 })
+        : i18n.t("stores.nextCycle", { ns: "app", cycle: state.profile.cycle + 1 })
     );
   }
 

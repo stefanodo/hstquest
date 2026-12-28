@@ -56,7 +56,7 @@ test("peso: precarga desde Salud y escritura sin duplicados", () => {
   assert.match(health, /shouldWriteWeight/);
   const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
   assert.match(heroe, /Último peso en Apple Health/);
-  assert.match(heroe, /weightText = HSTLogic\.fmt\(kg\)/);
+  assert.match(heroe, /weightText = HSTLogic\.fmt\(kg, locale: \.app\)/);
   const app = read("ios/HSTQuest/AppState.swift");
   assert.match(app, /health\.saveWeight\(kg: kg\)/);
 });
@@ -89,7 +89,7 @@ test("éxito de Health visible y verificado, sin duplicar al reintentar", () => 
   // valor viejo.
   assert.match(health, /withCheckedContinuation/);
   assert.match(health, /enum WriteResult/);
-  assert.match(health, /lastSuccessMessage = "Apple Health conectado/);
+  assert.match(health, /lastSuccessMessage = String\(localized: "Apple Health conectado/);
   assert.match(health, /Peso guardado en Apple Health/);
   assert.match(health, /Entrenamiento guardado en Apple Health/);
   assert.match(health, /sin duplicar/);

@@ -32,7 +32,7 @@ function renderLogin(store: RootStore) {
   return render(
     <StoresProvider store={store}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/login"]}>
+        <MemoryRouter initialEntries={[{ pathname: "/login", state: { entrar: true } }]}>
           <Login />
         </MemoryRouter>
       </ToastProvider>
@@ -208,6 +208,37 @@ describe("Sesión demo heredada con Google ya activo", () => {
 
     expect(await screen.findByText("Cuenta demo (sin Google)")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Salir y entrar con Google" })).toBeNull();
+    store.ui.dispose();
+  });
+});
+
+describe("Ajustes: espaciado de tarjetas", () => {
+  test("la tarjeta de Idioma no toca la de arriba (ejercicios)", async () => {
+    // Captura de Stefano (28 dic 2026): la tarjeta de Idioma pegada
+    // a la de arriba, sin separación. DraftForm termina en los chips
+    // de ejercicios sin margen inferior y .card no lleva margen
+    // superior: la tarjeta de Idioma lo pone explícito (16 px, el
+    // ritmo entre tarjetas).
+    const store = new RootStore();
+    store.auth.config = { googleClientId: null, demoEnabled: true };
+    store.auth.loading = false;
+    store.auth.setUser({ id: "demo:stefano", name: "Stefano", provider: "demo" });
+    store.quest.state = questState;
+
+    render(
+      <StoresProvider store={store}>
+        <ToastProvider>
+          <MemoryRouter initialEntries={["/ajustes"]}>
+            <AjustesPage />
+          </MemoryRouter>
+        </ToastProvider>
+      </StoresProvider>
+    );
+
+    const heading = await screen.findByRole("heading", { name: "Idioma" });
+    const card = heading.closest("section");
+    expect(card).not.toBeNull();
+    expect((card as HTMLElement).style.marginTop).toBe("16px");
     store.ui.dispose();
   });
 });

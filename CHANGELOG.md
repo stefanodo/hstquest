@@ -12,44 +12,335 @@ correcciones, respectivamente.
 ### Añadido
 
 - **HST Quest Plus, paywall freemium simulado** (rama
-  `feature/freemium-paywall`, sin fusionar a `develop` ni a `main`):
-  el método HST completo gratis para siempre y Plus para la historia
-  —archivo multiciclo con comparativa, planificador de sesiones,
-  Foto Lab lado a lado y estadísticas históricas—, con el corte al
-  terminar el primer ciclo y precio propuesto de 5,99 €/mes o
-  39,99 €/año con 14 días de prueba. Sin cobro real: simulación local
-  en Ajustes, apagada por defecto (apagada, web e iOS se comportan
-  como hoy), paywall «Tu historia» en Héroe y botón «Simular Plus»
-  que desbloquea sin pagar, misma lógica pura en web
-  (`src/lib/freemium.ts`) e iOS (`HSTLogic`). Con Plus activo, la foto
-  de perfil lleva el distintivo dorado «PLUS» en Ajustes, Mapa y
-  Héroe, en web e iOS; el usuario gratuito no lleva distintivo.
-  Plus desbloquea además extras tras la simulación, en web e
-  iOS: temas cosméticos exclusivos (Amanecer, Océano, Violeta,
-  Dorado) y marcos de medalla (clásico, dorado, neón) elegidos en
-  Ajustes —solo estética, sin Plus vuelven los de siempre—, informe
-  de ciclo en PDF con los datos reales generado en el cliente para
-  compartir desde Héroe, y recordatorios inteligentes configurables
-  en Ajustes (próxima sesión y fin de la regeneración como
-  notificaciones locales del sistema en iOS, sin servidor, y como
-  evento en Google Calendar con recordatorio en web), widget de
-  iPhone (extensión WidgetKit con snapshot en App Group, sin red:
-  próxima sesión y anillos de actividad en la pantalla de inicio,
-  solo con Plus activo) y modo entrenador (al cerrar el ciclo
-  propone los kilos del siguiente según cómo se cerró el anterior
-  —perfecto: subida clásica +2,5/+5 kg; sólido, al menos el 85 %
-  de sesiones: media subida; flojo: repetir máximos—, visible y
-  editable en regeneración y aplicado solo con confirmación; el
-  arranque clásico gratuito no cambia). Suite web en
-  **290 tests**.
+  `feature/freemium-paywall`, sin fusionar a `develop` ni a `main`,
+  actualizada con `develop` v1.8.2): el método HST completo gratis
+  para siempre y Plus para la historia —archivo multiciclo con
+  comparativa, planificador de sesiones, Foto Lab lado a lado y
+  estadísticas históricas—, con el corte al terminar el primer ciclo
+  y precio propuesto de 5,99 €/mes o 39,99 €/año con 14 días de
+  prueba. Sin cobro real: simulación local en Ajustes, apagada por
+  defecto (apagada, web e iOS se comportan como la v1.8.2), paywall
+  «Tu historia» en Héroe y botón «Simular Plus» que desbloquea sin
+  pagar, misma lógica pura en web (`src/lib/freemium.ts`) e iOS
+  (`HSTLogic`). Con Plus activo, la foto de perfil lleva el
+  distintivo dorado «PLUS» en Ajustes, Mapa y Héroe, en web e iOS;
+  el usuario gratuito no lleva distintivo. Plus desbloquea además
+  extras tras la simulación, en web e iOS: temas cosméticos
+  exclusivos (Amanecer, Océano, Violeta, Dorado) y marcos de medalla
+  (clásico, dorado, neón) elegidos en Ajustes —solo estética, sin
+  Plus vuelven los de siempre—, informe de ciclo en PDF con los
+  datos reales generado en el cliente para compartir desde Héroe, y
+  recordatorios inteligentes configurables en Ajustes (próxima
+  sesión y fin de la regeneración como notificaciones locales del
+  sistema en iOS, sin servidor, y como evento en Google Calendar con
+  recordatorio en web), widget de iPhone (extensión WidgetKit con
+  snapshot en App Group, sin red: próxima sesión y anillos de
+  actividad en la pantalla de inicio, solo con Plus activo) y modo
+  entrenador (al cerrar el ciclo propone los kilos del siguiente
+  según cómo se cerró el anterior —perfecto: subida clásica
+  +2,5/+5 kg; sólido, al menos el 85 % de sesiones: media subida;
+  flojo: repetir máximos—, visible y editable en regeneración y
+  aplicado solo con confirmación; el arranque clásico gratuito no
+  cambia, y su mensaje va traducido ES/EN como el resto de la
+  v1.8.2). Decisión de Stefano: exportar datos es de Plus, anotado
+  sin implementar todavía. Suite web en **345 tests**.
+
+## [1.8.2] - 2026-12-28
+
+Hotfix sobre la v1.8.1, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **333 tests**.
+
+### Corregido
+
+- **Login de Google en el móvil**: el sitio estático llevaba la
+  cabecera COOP `same-origin`, que corta `window.opener` del popup
+  de Google en navegadores sin FedCM (Safari en iPhone): el usuario
+  elegía cuenta y el popup se quedaba varado en
+  `accounts.google.com/gsi/transform`, sin que la credencial
+  volviera a la página. Ahora es `same-origin-allow-popups`, que
+  mantiene el aislamiento y deja pasar el popup de login, con test
+  de regresión sobre `vercel.json`.
+
+## [1.8.1] - 2026-12-28
+
+Hotfix sobre la v1.8.0, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **333 tests**.
+
+### Corregido
+
+- **Borrado de cuenta en iOS solo abajo**: la fila «Eliminar mi cuenta
+  y mis datos» no va en la tarjeta de cuenta, arriba de Ajustes, donde
+  resultaba muy agresiva; queda solo en la sección de reinicios, al
+  final, igual que en la web. Un test de regresión vigila que no
+  vuelva a la tarjeta de cuenta.
+
+## [1.8.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.7.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del correo propio: soporte oficial en `support@hstquest.com`
+enlazado donde hace falta y justificante de baja por correo con medalla
+de participación, enviado de verdad con Resend. Suite web en **333 tests**.
+
+### Añadido
+
+- **Correo de soporte oficial**: `support@hstquest.com` (Zoho Mail
+  sobre el dominio propio) enlazado donde hace falta, en español e
+  inglés y sin página de contacto personal: pie de la landing,
+  páginas del método HST, página 404, Ajustes en web e iOS, datos
+  estructurados de la landing, contacto de OpenAPI y firma del
+  correo de confirmación de borrado. Suite web en **333 tests**.
+
+- **Justificante de baja por correo**: la confirmación de borrado es
+  ahora un justificante en español e inglés que deja constancia de
+  que, a petición del usuario, su cuenta y sus datos ya no constan
+  en la base de datos (con la purga de copias de seguridad en 14
+  días), le invita a regresar cuando desee, con la puerta abierta,
+  y lleva dentro una medalla de participación como recuerdo.
+
+### Corregido
+
+- **Cabeceras del justificante de baja**: el correo lleva ahora
+  `reply_to` explícito a `support@hstquest.com`, para que responder
+  vaya al buzón de soporte y no salga un «Responder a» raro en el
+  cliente de correo; va solo al usuario, sin cc ni bcc.
+
+- **Medalla del justificante incrustada en el correo**: la imagen
+  de la medalla de participación salía rota en Mail porque el
+  correo la pedía por URL al Preview de develop, que está tras el
+  SSO de Vercel. Ahora el PNG se genera en el servidor y viaja
+  dentro del propio correo como adjunto inline (CID de Resend),
+  sin depender de ninguna URL ni de que producción sirva
+  `/api/medal`; esa ruta pública se conserva. Si la generación
+  fallara, el correo sale igual con la URL pública de respaldo.
+  El remitente se presenta como **HST Quest Support**
+  <support@hstquest.com> y la cabecera del correo lleva el logo
+  de la app, también incrustado.
+
+- **Justificante de baja diagnosticable**: si el proveedor de correo
+  no está configurado en el despliegue que atiende el borrado (las
+  variables creadas en Vercel no llegan a despliegues anteriores:
+  hay que redeployar) o Resend rechaza el envío (p. ej. dominio sin
+  verificar), el motivo queda ahora en los logs del servidor, sin
+  datos del usuario ni la clave; antes el fallo era silencioso.
+
+- **Color del enlace de soporte según el modo**: el hipervínculo
+  `support@hstquest.com` de Ajustes, la landing y la 404 ya no usa
+  el azul/morado por defecto del navegador, que se perdía sobre el
+  fondo claro y sobre el oscuro; ahora es ámbar en oscuro y naranja
+  oscuro en claro, también tras visitarlo, y sin el subrayado
+  clásico: pastilla de cristal con borde y fondo de ese color.
+  El enlace «El método HST» de la cabecera va sin el punto amarillo;
+  los demás enlaces lo conservan. El punto solo se genera en enlaces
+  sin la clase `no-dot` (sin `::before` que ocultar después) y la
+  pastilla va en fila, sin heredar la columna del menú flotante que
+  apilaba el punto sobre el texto.
+
+## [1.7.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.6.1, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release de la cuenta en manos del usuario y el blindaje de producción:
+eliminar cuenta y datos desde Ajustes, página 404 propia, documentación
+de la API protegida, cabeceras de seguridad, límite de peticiones y copia
+de seguridad diaria automática. Suite web en **327 tests**.
+
+### Añadido
+
+- **Cabeceras de seguridad y límite de peticiones**: cada respuesta
+  de la API lleva `nosniff`, `X-Frame-Options: DENY`, referrer
+  recortado, permisos del navegador cerrados y CSP cerrada (Swagger
+  con la suya para su CDN); el sitio estático lleva las suyas en
+  `vercel.json`, con CSP que solo abre Google para el login. Límite
+  por IP en memoria: 300 peticiones/minuto en la API y 20/minuto en
+  el login, con `429` y `Retry-After` al superarlo.
+- **Copia de seguridad diaria automática**: cron de Vercel cada día
+  a las 03:00 UTC a `/api/cron/backup`, protegido con el Bearer de
+  `CRON_SECRET` (sin secreto configurado no copia nada). Duplica
+  todo `hst-quest/` del store Blob privado bajo
+  `hst-quest-backups/<fecha>/` y poda las copias de más de 14 días.
+  Suite web en **327 tests**.
+
+- **Documentación de la API protegida en producción**: `/api/docs`
+  y `/api/openapi.json` exigen sesión iniciada en producción y
+  quedan abiertos en el Preview de develop y en local,
+  automáticamente por entorno (`VERCEL_ENV` de cada despliegue;
+  fuera de Vercel, `NODE_ENV`), sin tocar nada a mano al publicar.
+  Suite web en **323 tests**.
+
+- **Página 404 propia en español e inglés**: la ruta desconocida
+  deja de caer en la landing y muestra «Esta serie no existe» /
+  "This set doesn't exist", con el cero del 404 hecho con los tres
+  anillos de actividad (15 · 10 · 5) entre los dos cuatros y el
+  mismo hueco a cada lado del círculo. Salida a la landing del
+  idioma activo y enlace al método HST; selector ES/EN en la
+  esquina superior derecha, como en la landing. Nunca al login.
+  Suite web en **321 tests**.
+
+- **Eliminar mi cuenta y mis datos** en Ajustes, web e iOS: con
+  un botón en la sección de reinicios y un diálogo de confirmación
+  (escribir BORRAR CUENTA / DELETE ACCOUNT, igual en web e iOS),
+  `DELETE /api/account` borra en el servidor el
+  usuario, el estado de la quest, la foto del héroe y las fotos de
+  progreso de quien lo solicite y cierra su sesión, sin vuelta atrás.
+  Confirmación por correo al titular preparada (`server/email.ts`):
+  se activa con un proveedor transaccional (`RESEND_API_KEY` +
+  `EMAIL_FROM` en Vercel), aún sin contratar; hasta entonces no se
+  envía nada y el borrado nunca depende del correo.
+  Suite web en **317 tests**.
+
+### Corregido
+
+- **Diálogo de borrado centrado en altura**: dejaba de ser hoja
+  inferior pegada abajo, donde el teclado del móvil lo tapaba al
+  escribir BORRAR CUENTA; ahora va centrado verticalmente con
+  altura máxima según el viewport dinámico y el viewport
+  redimensiona con el teclado (`interactive-widget=resizes-content`).
+
+## [1.6.1] - 2026-12-28
+
+### Corregido
+
+- **Compilación iOS en `MapaView`**: Xcode fallaba con «Type '()'
+  cannot conform to 'View'» en `chartView`, al configurar el
+  `DateFormatter` de las iniciales de día con una asignación suelta
+  dentro del `@ViewBuilder` (se interpreta como vista de tipo `()`).
+  Las iniciales se calculan ahora en la función auxiliar
+  `weekdayLetters()`, fuera del builder, con test de regresión.
+- **Espaciado en Ajustes web**: la tarjeta de Idioma tocaba la de
+  arriba (los chips de ejercicios), sin separación; lleva ahora el
+  margen superior de 16 px del ritmo entre tarjetas, con test
+  renderizado. Suite web en **308 tests**.
+
+## [1.6.0] - 2026-12-28
+
+### Añadido
+
+- **Landing en inglés en `/en` con su tarjeta social**: la raíz
+  sigue en español y `https://hstquest.com/en` sirve la landing en
+  inglés con metadatos, canonical y tarjeta Open Graph propios
+  («HST without the notebook», imagen en `/api/og?lang=en`), para
+  que al compartir cada URL salga la tarjeta en su idioma.
+  `hreflang` cruzado es/en/x-default entre ambas, sitemap
+  actualizado con `/en` y sus alternates, y la página del método en
+  inglés comparte ya la tarjeta inglesa.
+- **El selector de idioma lleva a la URL de cada idioma**: en la
+  landing, ES va a `/` y EN a `/en`; la detección lee primero el
+  idioma de la URL y quien llega a la raíz con el inglés detectado
+  o guardado aterriza en `/en`. Suite web en **306 tests**.
+
+## [1.5.0] - 2026-12-28
+
+### Añadido
+
+- **Verificación de Google Search Console**: la etiqueta meta
+  `google-site-verification` de `hstquest.com` ya va activa en
+  `index.html`, sustituyendo el hueco comentado; el hueco de Bing
+  (`msvalidate.01`) sigue preparado. La verificación de la
+  propiedad solo funcionará cuando el release que la lleva esté en
+  producción; entonces toca pulsar «Verificar» en Search Console y
+  enviar `https://hstquest.com/sitemap.xml`.
+- **Español e inglés en landing, web app e iOS**: autodetección del
+  idioma del navegador/sistema con español por defecto y selector
+  manual ES/EN que fuerza el idioma y persiste. Web con i18next
+  (claves semánticas tipadas, namespaces common/landing/app,
+  estructura lista para italiano) y página del método también en
+  inglés (`/en/hst-method`, con hreflang y sitemap bilingüe); iOS con
+  String Catalogs nativos y selector Automático/Español/English en
+  Ajustes. Suite web en **303 tests**.
+- **Versiones web e iOS siempre sincronizadas**: Ajustes iOS muestra la
+  versión del bundle (ya no escrita a mano) y un test vigila que
+  `MARKETING_VERSION` coincide con `package.json` en todas las
+  configuraciones; la regla queda escrita en CONTRIBUTING.
+
+## [1.4.1] - 2026-12-28
+
+### Corregido
+
+- **Texto de la tarjeta social en producción**: el servidor de
+  Vercel no tiene fuentes y el texto del SVG salía en cajitas.
+  La tarjeta lleva ahora el texto convertido a trazados
+  vectoriales, idéntica en cualquier servidor.
+
+## [1.4.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.3.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release del dominio propio: `hstquest.com` como casa canónica, SEO
+completo y tarjeta social grande al compartir el enlace, sin rastro de
+`vercel.app`. Suite web en **297 tests**, cobertura medida
+**93,83 % de líneas y 95,60 % de funciones**.
+
+### Añadido
+
+- **Tarjeta social al compartir `hstquest.com`**: imagen Open Graph
+  grande (1200×630, PNG generado en el servidor desde SVG con
+  sharp en `/api/og`) con el pitch «HST sin la libreta», los
+  anillos de actividad y «GRATIS · hstquest.com», en la landing y
+  en la página del método, con `twitter:summary_large_image`.
+  Canonical, `og:url` e imagen en el dominio propio: al compartir
+  el enlace ya no aparece `vercel.app` por ninguna parte.
+  Suite web en **297 tests**.
+
+- **SEO en `hstquest.com`**: `robots.txt` (lo público abierto, la app
+  y la API cerradas a los robots) y `sitemap.xml` apuntando al dominio
+  propio, canonical y metadatos sociales ya en el dominio nuevo, y
+  página pública estática del método HST en `/metodo-hst` —qué es,
+  bloques 15/10/5, negativas, regeneración y preguntas frecuentes—,
+  enlazada desde la landing para captar búsquedas sin pasar por la
+  SPA. Huecos comentados en `index.html` para pegar la verificación
+  de Google Search Console (`google-site-verification`) y Bing
+  Webmaster Tools (`msvalidate.01`) y enviar el sitemap en ambos.
+  Suite web en **294 tests**.
+
+### Cambiado
+
+- **Dominio propio `hstquest.com`**: canonical, `og:url` y datos
+  estructurados de la landing apuntan al dominio nuevo, y el README
+  bilingüe enlaza la demo y la API en `https://hstquest.com`, con
+  `https://hst-quest.vercel.app` como alias de producción de Vercel.
+  El login con Google exige añadir `https://hstquest.com` a los
+  orígenes autorizados de JavaScript en Google Cloud Console.
+
+## [1.3.0] - 2026-12-28
+
+Funcionalidad nueva compatible sobre la v1.2.0, sin cambios incompatibles
+de API ni de formato de datos: por SemVer sube la versión menor. Es el
+release de la landing pública: «HST sin la libreta» como primera vista
+antes de la app, con el flujo de entrada exacto, la CI de GitHub Actions
+con check obligatorio y el README bilingüe. Suite web en **289 tests**,
+cobertura medida **93,81 % de líneas y 95,59 % de funciones**.
+
+### Añadido
+
+- **Landing pública en la raíz**: primera vista antes de la app con el
+  pitch «HST sin la libreta» —hero asimétrico con el móvil, kilos
+  calculados, ciclo gamificado y Apple Health, comparativa libreta
+  contra app y precios con Gratis destacado y Plus (5,99 €/mes o
+  39,99 €/año) después, sin empujar—, botón «Entrar a entrenar», SEO y
+  metadatos sociales. Con sesión, la raíz va directa a la misión sin
+  pasar por la landing. Suite web en **289 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (290 tests) y los builds web y servidor en cada pull request
+  completa (289 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.
 - **README bilingüe**: `README.md` en inglés como principal y
   `README.es.md` en español, enlazados entre sí al principio de cada
   uno, con la misma versión, número de tests y cobertura en ambos.
+
+### Corregido
+
+- **Flujo de entrada exacto**: la primera página es la landing, el
+  login va después de pulsar «Entrar a entrenar», con sesión la
+  persona se mantiene en la app y al salir vuelve a la landing.
+  Llegar a `/login` sin pulsar el botón (historial o pestaña
+  restaurada) y las rutas desconocidas caen en la landing, nunca en
+  el login; cerrar sesión ya no aterriza en el login por el guard
+  de rutas protegidas. Cinco tests nuevos del flujo completo con la
+  App entera.
 
 ## [1.2.0] - 2026-12-28
 
@@ -608,7 +899,8 @@ datos obligará a subir la versión mayor.
   esta web pública y una futura versión nativa para App Store con
   HealthKit (la web no puede leer Apple Health; el peso se registra a mano).
 
-[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/stefanodo/hstquest/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.3.0
 [1.2.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.2.0
 [1.1.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.1.0
 [1.0.0]: https://github.com/stefanodo/hstquest/releases/tag/v1.0.0

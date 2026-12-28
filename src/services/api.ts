@@ -65,6 +65,16 @@ export const api = {
   loginGoogle: (credential: string): Promise<{ user: User }> => post("/api/auth/google", { credential }),
   loginDemo: (name: string): Promise<{ user: User }> => post("/api/auth/demo", { name }),
   logout: () => request<JsonResponse<"/api/auth/logout", "post">>("/api/auth/logout", { method: "POST" }),
+  /** Supresión de la cuenta y todos sus datos en el servidor. */
+  deleteAccount: () => {
+    const lang =
+      typeof document !== "undefined" && document.documentElement.lang.startsWith("en")
+        ? "en"
+        : "es";
+    return request<JsonResponse<"/api/account", "delete">>(`/api/account?lang=${lang}`, {
+      method: "DELETE",
+    });
+  },
   getState: () => request<JsonResponse<"/api/state", "get">>("/api/state"),
   saveState: (state: QuestState) =>
     request<JsonResponse<"/api/state", "put">>("/api/state", {

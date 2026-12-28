@@ -63,13 +63,15 @@ struct ProgressPhotoCaptureView: View {
     }
 
     private var saveButtonTitle: String {
-        if uploading { return "Guardando…" }
-        return errorMessage == nil ? "Guardar foto" : "Reintentar"
+        if uploading { return String(localized: "Guardando…", bundle: .hstLocalized, locale: .app) }
+        return errorMessage == nil
+            ? String(localized: "Guardar foto", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Reintentar", bundle: .hstLocalized, locale: .app)
     }
 
     @ViewBuilder
     private func previewSection(image: UIImage) -> some View {
-        Eyebrow(text: "Preview · Sesión \(session.step + 1)")
+        Eyebrow(text: String(localized: "Preview · Sesión \(session.step + 1)", bundle: .hstLocalized, locale: .app))
         previewImage(image)
         Text("Así quedará tu foto de progreso de esta sesión. Guárdala o elige otra.")
             .font(.subheadline)
@@ -127,14 +129,14 @@ struct ProgressPhotoCaptureView: View {
 
     private var pickerTitle: String {
         existingPhoto == nil
-            ? "Tomar foto de progreso"
-            : "Sustituir foto de progreso"
+            ? String(localized: "Tomar foto de progreso", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Sustituir foto de progreso", bundle: .hstLocalized, locale: .app)
     }
 
     private var pickerDetail: String {
         existingPhoto == nil
-            ? "Foto de progreso de cuerpo completo de esta sesión. Puedes omitirla."
-            : "Ya tienes foto de progreso de esta sesión. Puedes sustituirla."
+            ? String(localized: "Foto de progreso de cuerpo completo de esta sesión. Puedes omitirla.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Ya tienes foto de progreso de esta sesión. Puedes sustituirla.", bundle: .hstLocalized, locale: .app)
     }
 
     @ViewBuilder
@@ -201,7 +203,7 @@ struct ProgressPhotoCaptureView: View {
             preview = image
             saved = false
         } else {
-            errorMessage = "No se pudo leer esa imagen. Prueba con otra."
+            errorMessage = String(localized: "No se pudo leer esa imagen. Prueba con otra.", bundle: .hstLocalized, locale: .app)
         }
         pickerItem = nil
     }
@@ -221,7 +223,7 @@ struct ProgressPhotoCaptureView: View {
             // El error se queda en esta ventana, con la preview
             // intacta para reintentar: nada se cierra ni se pierde.
             errorMessage = app.errorMessage
-                ?? "No se pudo subir la foto. Revisa tu conexión e inténtalo otra vez."
+                ?? String(localized: "No se pudo subir la foto. Revisa tu conexión e inténtalo otra vez.", bundle: .hstLocalized, locale: .app)
             app.errorMessage = nil
         }
     }
