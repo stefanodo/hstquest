@@ -153,7 +153,9 @@ sessions:
   can resurrect deleted progress: before resetting, the coalesced save is
   cancelled and any already travelling is awaited.
 - **Account deletion**: Settings on web and iOS carries **Delete my account
-  and my data**: from a button in the resets section, with a confirmation dialog
+  and my data**: only from a button in the resets section at the bottom of
+  Settings, never in the account card at the top, where it read as too
+  aggressive, with a confirmation dialog
   (type DELETE ACCOUNT, on web and iOS alike) the server deletes the user, quest state,
   hero photo and progress photos (`DELETE /api/account`) and closes the
   session, with no way back. A confirmation email to the account holder

@@ -316,11 +316,16 @@ describe("Botón de eliminar cuenta en Ajustes", () => {
     );
     expect(accountCard).not.toContain("Eliminar mi cuenta y mis datos");
     expect(accountCard).not.toContain("confirmingDeleteAccount = true");
+    expect(accountCard).not.toContain("trash");
+    /* Un único punto de entrada al diálogo en toda la vista: el
+       botón de la sección de reinicios. */
+    expect(ajustes.match(/confirmingDeleteAccount = true/g)).toHaveLength(1);
     const resetCard = ajustes.slice(
       ajustes.indexOf("private var resetCard"),
       ajustes.indexOf("private var healthCard")
     );
     expect(resetCard).toContain("deleteAccountSection");
+    expect(resetCard.match(/deleteAccountSection/g)).toHaveLength(1);
     const body = ajustes.slice(
       ajustes.indexOf("var body: some View"),
       ajustes.indexOf("private var appVersion")
