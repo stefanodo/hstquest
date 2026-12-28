@@ -2321,18 +2321,18 @@
         }
       }
     },
-    "Escribe BORRAR CUENTA para confirmar. Se borra tu cuenta y todos tus datos, sin vuelta atrás.": {
+    "Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Type DELETE ACCOUNT to confirm. Your account and all your data are deleted, with no way back."
+            "value": "Your account will be deleted, along with all your data in our database. This cannot be undone. To proceed, type DELETE ACCOUNT."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe BORRAR CUENTA para confirmar. Se borra tu cuenta y todos tus datos, sin vuelta atrás."
+            "value": "Tu cuenta se eliminará, junto con todos tus datos de nuestra base de datos. Esta acción no se puede deshacer. Para proceder, escribe BORRAR CUENTA."
           }
         }
       }
