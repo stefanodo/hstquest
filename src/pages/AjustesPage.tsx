@@ -7,6 +7,7 @@ import { uid } from "../components/ExerciseEditor";
 import { IconCheck } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { normalizeExercises } from "../lib/hst";
+import { PlusSettingsCard } from "../components/PlusPaywall";
 import { APP_VERSION } from "../lib/version";
 import { useStores } from "../stores/context";
 
@@ -142,6 +143,7 @@ export const AjustesPage = observer(function AjustesPage() {
           >
             <IconCheck size={20} /> Guardar cambios
           </button>
+          <PlusSettingsCard />
           <section className="glass card" style={{ margin: 0 }}>
             <h3>Reiniciar la aventura</h3>
             <div className="stack">

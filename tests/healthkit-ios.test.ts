@@ -38,10 +38,13 @@ test("permiso solo al conectar desde Ajustes, app funcional si deniega", () => {
   assert.match(ajustes, /Desconectar Apple Health/);
   assert.match(ajustes, /app\.health\.connect\(\)/);
   assert.match(ajustes, /app\.health\.disconnect\(\)/);
-  // Al abrir la app no se pide permiso: bootstrap solo lee si ya
-  // estaba conectado.
+  // Al abrir la app no se pide permiso de Salud: bootstrap solo lee
+  // si ya estaba conectado. El único requestAuthorization de
+  // AppState es el de notificaciones locales Plus, al activar un
+  // recordatorio en Ajustes.
   const app = read("ios/HSTQuest/AppState.swift");
-  assert.doesNotMatch(app, /requestAuthorization/);
+  assert.doesNotMatch(app, /requestAuthorization\(\s*toShare/);
+  assert.match(app, /center\.requestAuthorization\(options: \[\.alert, \.sound\]\)/);
   assert.match(app, /refreshLatestWeight\(\)/);
 });
 

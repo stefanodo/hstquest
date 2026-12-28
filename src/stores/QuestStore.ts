@@ -338,19 +338,24 @@ export class QuestStore {
     return { xp, isBoss: current.isBoss, isLast };
   }
 
-  startNextCycle(): void {
+  /**
+   * Arranca el ciclo siguiente. Sin argumentos, la subida clásica
+   * gratuita (+2,5/+5 kg). El modo entrenador Plus pasa sus
+   * ejercicios ya propuestos y editados por el usuario.
+   */
+  startNextCycle(exercises?: QuestState["exercises"]): void {
     const state = this.state;
     if (!state) return;
     this.apply(
       {
         ...toJS(state),
-        exercises: nextCycleExercises(toJS(state.exercises)),
+        exercises: exercises ?? nextCycleExercises(toJS(state.exercises)),
         profile: { ...toJS(state.profile), cycle: state.profile.cycle + 1 },
         phase: "training",
         regenStart: null,
         progress: { current: 0, completed: {}, checks: {} },
       },
-      `Ciclo ${state.profile.cycle + 1} en marcha: máximos +2,5/+5 kg.`
+      `Ciclo ${state.profile.cycle + 1} en marcha${exercises ? " con la propuesta del entrenador" : ": máximos +2,5/+5 kg"}.`
     );
   }
 

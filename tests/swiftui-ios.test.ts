@@ -31,7 +31,8 @@ test("proyecto Xcode SwiftUI con bundle ID y Liquid Glass del sistema", () => {
   // App iPhone en vertical: familia iPhone (1) y solo retrato. Con
   // iPad en la familia, Xcode avisa «all interface orientations must
   // be supported» por la multitarea de iPad.
-  assert.equal(pbx.match(/TARGETED_DEVICE_FAMILY = 1;/g)?.length, 2);
+  // App y widget, Debug y Release: familia iPhone en los cuatro.
+  assert.equal(pbx.match(/TARGETED_DEVICE_FAMILY = 1;/g)?.length, 4);
   assert.doesNotMatch(pbx, /TARGETED_DEVICE_FAMILY = "1,2";/);
   const plist = read("ios/HSTQuest/Info.plist");
   assert.match(plist, /UISupportedInterfaceOrientations/);
@@ -224,7 +225,8 @@ test("compilación limpia: sin opcional anidado ni avisos de orientaciones/Info.
   assert.match(plist, /UIInterfaceOrientationPortrait/);
   assert.doesNotMatch(plist, /UIInterfaceOrientationLandscape/);
   const pbx = read("ios/HSTQuest.xcodeproj/project.pbxproj");
-  assert.equal(pbx.match(/TARGETED_DEVICE_FAMILY = 1;/g)?.length, 2);
+  // App y widget, Debug y Release: familia iPhone en los cuatro.
+  assert.equal(pbx.match(/TARGETED_DEVICE_FAMILY = 1;/g)?.length, 4);
   // Info.plist fuera de Copy Bundle Resources: el grupo sincronizado lo
   // incluía como recurso pese a ser el INFOPLIST_FILE del target.
   assert.match(pbx, /PBXFileSystemSynchronizedBuildFileExceptionSet/);
@@ -755,7 +757,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /278 tests/);
+  assert.match(readme, /290 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

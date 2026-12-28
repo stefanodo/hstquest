@@ -124,6 +124,7 @@ private func medalShape(_ kind: MedalShapeKind) -> AnyShape {
 
 /// Una medalla: metal, esmalte y brillo; o solo el contorno gris.
 struct MedalBadgeView: View {
+    @Environment(AppState.self) private var app
     var medal: HSTLogic.Medal
     var size: CGFloat = 88
     /// Desplaza el brillo al girar la medalla en grande.
@@ -174,6 +175,15 @@ struct MedalBadgeView: View {
             }
             .frame(width: size, height: size)
             .shadow(color: .black.opacity(0.35), radius: size * 0.09, y: size * 0.06)
+            // Marco cosmético Plus: halo dorado o neón solo con Plus
+            // activo; el clásico no añade nada.
+            .shadow(
+                color: app.effectiveMedalFrame == "dorado"
+                    ? .yellow.opacity(0.85)
+                    : app.effectiveMedalFrame == "neon"
+                        ? .teal.opacity(0.9) : .clear,
+                radius: size * 0.12
+            )
             .accessibilityLabel(medal.name)
         }
     }

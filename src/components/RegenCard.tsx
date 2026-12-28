@@ -2,6 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useNavigate } from "react-router";
 import { regenStatus } from "../lib/hst";
 import { useStores } from "../stores/context";
+import { CoachMode } from "./CoachMode";
 
 /*
  * Tarjeta de la fase de regeneración (desacondicionamiento): cuenta
@@ -34,6 +35,7 @@ export const RegenCard = observer(function RegenCard() {
       <button type="button" className="btn" disabled={regen.left > 0} onClick={startNewCycle}>
         {regen.left > 0 ? "Aún regenerando…" : `Empezar el ciclo ${state.profile.cycle + 1}`}
       </button>
+      <CoachMode />
       {regen.left > 0 && (
         <button
           type="button"

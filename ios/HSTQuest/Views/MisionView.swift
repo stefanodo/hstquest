@@ -354,6 +354,7 @@ struct RegenMissionView: View {
         .tint(.orange)
         .controlSize(.large)
         .disabled(!isDone)
+        CoachModeView(quest: quest)
         if !isDone {
             earlyCycleButton
         }

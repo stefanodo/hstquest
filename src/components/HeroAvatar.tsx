@@ -8,6 +8,7 @@ import {
   cropRect,
   initialsOf,
 } from "../lib/avatar-crop";
+import { isPlusMember } from "../lib/freemium";
 import type { User } from "../lib/types";
 import { api } from "../services/api";
 import { useStores } from "../stores/context";
@@ -35,7 +36,12 @@ export function resolveAvatarSrc(user: Pick<User, "avatarUrl" | "picture"> | nul
   return user.avatarUrl ?? user.picture ?? null;
 }
 
-/** Avatar de solo lectura (cabeceras, cuenta): foto o iniciales. */
+/**
+ * Avatar de solo lectura (cabeceras, cuenta): foto o iniciales.
+ * Si el usuario es Plus (simulación activa en modo Plus), la foto
+ * lleva el distintivo dorado «PLUS» sobre su borde inferior, en
+ * Ajustes, Mapa y Héroe. El usuario gratuito no lleva distintivo.
+ */
 export const AvatarImage = observer(function AvatarImage({
   name,
   size = 44,
@@ -43,30 +49,42 @@ export const AvatarImage = observer(function AvatarImage({
   name: string;
   size?: number;
 }) {
-  const { auth } = useStores();
+  const { auth, ui } = useStores();
   const src = resolveAvatarSrc(auth.user);
-  if (src) {
-    return (
-      <img
-        className="avatar-img"
-        src={src}
-        alt={`Foto de ${name}`}
-        width={size}
-        height={size}
-        referrerPolicy="no-referrer"
-        style={{ width: size, height: size }}
-      />
-    );
-  }
+  const plus = isPlusMember(ui.freemiumMode);
   return (
-    <div
-      className="avatar-fallback"
-      role="img"
-      aria-label={`Sin foto: iniciales de ${name}`}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
-    >
-      {initialsOf(name)}
-    </div>
+    <span className="avatar-wrap" style={{ width: size, height: size }}>
+      {src ? (
+        <img
+          className="avatar-img"
+          src={src}
+          alt={`Foto de ${name}`}
+          width={size}
+          height={size}
+          referrerPolicy="no-referrer"
+          style={{ width: size, height: size }}
+        />
+      ) : (
+        <div
+          className="avatar-fallback"
+          role="img"
+          aria-label={`Sin foto: iniciales de ${name}`}
+          style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
+        >
+          {initialsOf(name)}
+        </div>
+      )}
+      {plus && (
+        <span
+          className="plus-badge"
+          role="img"
+          aria-label="HST Quest Plus activo"
+          style={{ fontSize: size >= 80 ? 11 : 9 }}
+        >
+          PLUS
+        </span>
+      )}
+    </span>
   );
 });
 

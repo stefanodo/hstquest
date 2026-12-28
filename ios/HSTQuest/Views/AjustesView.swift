@@ -47,6 +47,7 @@ struct AjustesView: View {
                             exercisesSection
                             saveButton
                         }
+                        PlusSettingsCard()
                         resetCard
                         healthCard
                         Text("HST Quest v1.2.0 · Tu progreso vive en el servidor, asociado a tu cuenta. App SwiftUI nativa con Liquid Glass del sistema.")
@@ -85,7 +86,7 @@ struct AjustesView: View {
     private var accountCard: some View {
         GlassCard {
             HStack(spacing: 14) {
-                AvatarView(user: app.user, url: app.avatarURL, size: 56)
+                AvatarView(user: app.user, url: app.avatarURL, size: 56, showsPlusBadge: HSTLogic.isPlusMember(mode: app.freemiumMode))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.user?.name ?? "Sin sesión")
                         .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)

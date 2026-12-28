@@ -47,7 +47,7 @@ struct MapaView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
-            AvatarView(user: app.user, url: app.avatarURL, size: 60)
+            AvatarView(user: app.user, url: app.avatarURL, size: 60, showsPlusBadge: HSTLogic.isPlusMember(mode: app.freemiumMode))
             VStack(alignment: .leading, spacing: 3) {
                 Eyebrow(text: "Ciclo \(app.quest?.profile.cycle ?? 1) · HST Quest")
                 Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
@@ -213,6 +213,7 @@ struct MapaView: View {
                 .tint(.orange)
                 .controlSize(.large)
                 .disabled(status?.done != true)
+                CoachModeView(quest: quest)
                 if status?.done != true {
                     Button {
                         confirmEarlyCycle = true

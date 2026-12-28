@@ -311,4 +311,184 @@ enum HSTLogic {
         let pct = min(1, max(0, 1 - end.timeIntervalSince(now) / (Double(total) * 86_400)))
         return (total, left, pct, left == 0)
     }
+
+    // MARK: - HST Quest Plus (simulación freemium, espejo web)
+
+    /// Precio propuesto de Plus y prueba: sin cobro real todavía.
+    static let plusMonthlyEur = 5.99
+    static let plusYearlyEur = 39.99
+    static let plusTrialDays = 14
+
+    /// Hay historia que guardar cuando el primer ciclo terminó:
+    /// regeneración tras completarlo o ciclo 2 ya empezado.
+    static func hasPlusHistory(cycle: Int, completed: Int, totalSessions: Int, phase: String) -> Bool {
+        if cycle >= 2 { return true }
+        return totalSessions > 0 && completed >= totalSessions && phase == "regen"
+    }
+
+    /// Distintivo Plus junto a la foto de perfil: solo quien es
+    /// Plus lo lleva (en simulación, el modo "plus"); el usuario
+    /// gratuito y la simulación apagada no llevan distintivo.
+    static func isPlusMember(mode: String) -> Bool {
+        mode == "plus"
+    }
+
+    /// Qué se ve de Plus según el modo local de simulación:
+    /// "off" nada (como hoy), "plus" desbloqueado, "free" el corte
+    /// solo si ya hay historia; sin historia, adelanto desbloqueado.
+    static func plusAccess(mode: String, history: Bool) -> String {
+        if mode == "off" { return "hidden" }
+        if mode == "plus" { return "unlocked" }
+        return history ? "locked" : "unlocked"
+    }
+
+    // MARK: - Extras Plus: temas, marcos, recordatorios e informe
+
+    /// Temas cosméticos Plus; «amanecer» es el aspecto de siempre.
+    static let plusThemes: [(id: String, name: String)] = [
+        ("amanecer", "Amanecer"), ("oceano", "Océano"),
+        ("violeta", "Violeta"), ("dorado", "Dorado"),
+    ]
+    /// Marcos de medalla Plus; «clasico» es el de siempre.
+    static let plusMedalFrames: [(id: String, name: String)] = [
+        ("clasico", "Clásico"), ("dorado", "Dorado"), ("neon", "Neón"),
+    ]
+
+    /// Tema que se pinta de verdad: sin Plus, el de siempre.
+    static func effectivePlusTheme(mode: String, theme: String) -> String {
+        isPlusMember(mode: mode) && plusThemes.contains { $0.id == theme }
+            ? theme : "amanecer"
+    }
+
+    /// Marco que se pinta de verdad: sin Plus, el clásico.
+    static func effectiveMedalFrame(mode: String, frame: String) -> String {
+        isPlusMember(mode: mode) && plusMedalFrames.contains { $0.id == frame }
+            ? frame : "clasico"
+    }
+
+    // MARK: - Modo entrenador Plus (espejo web)
+
+    /// Propuesta de kilos del ciclo siguiente según cómo se cerró
+    /// el anterior: perfecto (todas las sesiones y jefes RM) subida
+    /// clásica +2,5/+5; sólido (≥85 % de sesiones) media subida;
+    /// flojo, repetir máximos. Se enseña editable y solo se aplica
+    /// si el usuario la confirma; el arranque gratuito no cambia.
+    struct CoachLine: Equatable, Identifiable {
+        var exercise: Exercise
+        var proposed: Exercise
+        var delta: Double
+        var id: String { exercise.id }
+    }
+
+    struct CoachProposal: Equatable {
+        var verdict: String // "perfecto" | "solido" | "flojo"
+        var completed: Int
+        var totalSessions: Int
+        var bossesCompleted: Int
+        var totalBosses: Int
+        var reason: String
+        var lines: [CoachLine]
+    }
+
+    static func coachProposal(
+        exercises: [Exercise], completed: Int, totalSessions: Int,
+        bossesCompleted: Int, totalBosses: Int
+    ) -> CoachProposal {
+        let ratio = totalSessions > 0 ? Double(completed) / Double(totalSessions) : 0
+        let verdict: String
+        if totalSessions > 0, completed >= totalSessions,
+           bossesCompleted >= totalBosses {
+            verdict = "perfecto"
+        } else if ratio >= 0.85 {
+            verdict = "solido"
+        } else {
+            verdict = "flojo"
+        }
+        let factor: Double = verdict == "perfecto" ? 1 : verdict == "solido" ? 0.5 : 0
+        func roundKg(_ n: Double) -> Double { (n * 2).rounded() / 2 }
+        let lines = exercises.map { exercise -> CoachLine in
+            let delta = roundKg((exercise.group == "upper" ? 2.5 : 5) * factor)
+            var proposed = exercise
+            if proposed.rm15 > 0 { proposed.rm15 = roundKg(proposed.rm15 + delta) }
+            if proposed.rm10 > 0 { proposed.rm10 = roundKg(proposed.rm10 + delta) }
+            if proposed.rm5 > 0 { proposed.rm5 = roundKg(proposed.rm5 + delta) }
+            return CoachLine(exercise: exercise, proposed: proposed, delta: delta)
+        }
+        let reason: String
+        switch verdict {
+        case "perfecto":
+            reason = "Ciclo perfecto: \(completed) de \(totalSessions) sesiones y "
+                + "\(bossesCompleted) de \(totalBosses) jefes RM. Subida clásica del método."
+        case "solido":
+            reason = "Ciclo sólido: \(completed) de \(totalSessions) sesiones. "
+                + "Media subida para consolidar sin forzar."
+        default:
+            reason = "Ciclo flojo: \(completed) de \(totalSessions) sesiones. "
+                + "Se repiten los máximos: primero cerrar la base, luego subir."
+        }
+        return CoachProposal(
+            verdict: verdict, completed: completed,
+            totalSessions: totalSessions, bossesCompleted: bossesCompleted,
+            totalBosses: totalBosses, reason: reason, lines: lines)
+    }
+
+    /// Valida un máximo editado: finito y mayor que 0, o 0 solo si
+    /// el ejercicio es de peso corporal (máximo actual a 0).
+    static func coachValue(_ raw: String, current: Double) -> Double? {
+        guard let value = Double(raw.replacingOccurrences(of: ",", with: ".")),
+              value.isFinite, value >= 0 else { return nil }
+        if current > 0, value <= 0 { return nil }
+        return value
+    }
+
+    /// Normaliza una hora "HH:MM" guardada; si no vale, 18:00.
+    static func normalizeReminderTime(_ raw: String?) -> String {
+        guard let raw else { return "18:00" }
+        let parts = raw.split(separator: ":")
+        guard parts.count == 2, let hh = Int(parts[0]), let mm = Int(parts[1]),
+              (0...23).contains(hh), (0...59).contains(mm) else { return "18:00" }
+        return String(format: "%02d:%02d", hh, mm)
+    }
+
+    /// Líneas del informe de ciclo en PDF, con los datos reales.
+    /// Misma fuente que la web (`cycleReportLines`).
+    static func cycleReportLines(
+        quest: QuestState, completed: Int, totalSessions: Int,
+        level: Int, streakWeeks: Int, medals: [Medal],
+        photoCount: Int, generatedAt: Date = Date()
+    ) -> [String] {
+        let day = DateFormatter()
+        day.locale = Locale(identifier: "es_ES")
+        day.dateFormat = "d 'de' MMMM 'de' yyyy"
+        var lines = [
+            "HST QUEST — Informe de ciclo",
+            "\(quest.profile.name) · Ciclo \(quest.profile.cycle) · \(day.string(from: generatedAt))",
+            "",
+            "Variante: \(quest.profile.variant == "short" ? "Corto 10/5" : "Completo 15/10/5")"
+                + (quest.profile.negatives ? " + negativas excéntricas" : ""),
+            "Sesiones completadas: \(completed) de \(totalSessions)",
+            "Fase actual: \(quest.phase == "regen" ? "regeneración" : "entrenamiento")",
+            "Nivel \(level) · \(quest.xp) XP · racha de \(streakWeeks) semanas",
+            "Tonelaje acumulado: \(fmt(quest.stats.tonnageKg)) kg",
+            "Fotos de progreso en el archivo: \(photoCount)",
+            "",
+            "Ejercicios y máximos (15RM / 10RM / 5RM):",
+        ]
+        lines += quest.exercises.map { e in
+            "- \(e.name) (\(e.group == "lower" ? "tren inferior" : "tren superior"), \(e.sets) series): "
+                + "\(fmt(e.rm15)) / \(fmt(e.rm10)) / \(fmt(e.rm5)) kg"
+        }
+        lines += ["", "Medallas: \(medals.filter { $0.got }.count) de \(medals.count)"]
+        lines += medals.filter { $0.got }.map { m in
+            let when = m.earnedAt.flatMap { parseDate($0) }
+                .map { day.string(from: $0) } ?? "fecha no registrada"
+            return "- \(m.name) (\(when))"
+        }
+        if let first = quest.weightLogs.first, let last = quest.weightLogs.last {
+            lines += ["", "Peso corporal: de \(fmt(first.kg)) kg a \(fmt(last.kg)) kg "
+                + "(\(quest.weightLogs.count) registros)"]
+        }
+        lines += ["", "Generado con HST Quest Plus. El método HST es gratis para siempre."]
+        return lines
+    }
 }

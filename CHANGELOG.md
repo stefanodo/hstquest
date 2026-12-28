@@ -11,8 +11,39 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **HST Quest Plus, paywall freemium simulado** (rama
+  `feature/freemium-paywall`, sin fusionar a `develop` ni a `main`):
+  el método HST completo gratis para siempre y Plus para la historia
+  —archivo multiciclo con comparativa, planificador de sesiones,
+  Foto Lab lado a lado y estadísticas históricas—, con el corte al
+  terminar el primer ciclo y precio propuesto de 5,99 €/mes o
+  39,99 €/año con 14 días de prueba. Sin cobro real: simulación local
+  en Ajustes, apagada por defecto (apagada, web e iOS se comportan
+  como hoy), paywall «Tu historia» en Héroe y botón «Simular Plus»
+  que desbloquea sin pagar, misma lógica pura en web
+  (`src/lib/freemium.ts`) e iOS (`HSTLogic`). Con Plus activo, la foto
+  de perfil lleva el distintivo dorado «PLUS» en Ajustes, Mapa y
+  Héroe, en web e iOS; el usuario gratuito no lleva distintivo.
+  Plus desbloquea además extras tras la simulación, en web e
+  iOS: temas cosméticos exclusivos (Amanecer, Océano, Violeta,
+  Dorado) y marcos de medalla (clásico, dorado, neón) elegidos en
+  Ajustes —solo estética, sin Plus vuelven los de siempre—, informe
+  de ciclo en PDF con los datos reales generado en el cliente para
+  compartir desde Héroe, y recordatorios inteligentes configurables
+  en Ajustes (próxima sesión y fin de la regeneración como
+  notificaciones locales del sistema en iOS, sin servidor, y como
+  evento en Google Calendar con recordatorio en web), widget de
+  iPhone (extensión WidgetKit con snapshot en App Group, sin red:
+  próxima sesión y anillos de actividad en la pantalla de inicio,
+  solo con Plus activo) y modo entrenador (al cerrar el ciclo
+  propone los kilos del siguiente según cómo se cerró el anterior
+  —perfecto: subida clásica +2,5/+5 kg; sólido, al menos el 85 %
+  de sesiones: media subida; flojo: repetir máximos—, visible y
+  editable en regeneración y aplicado solo con confirmación; el
+  arranque clásico gratuito no cambia). Suite web en
+  **290 tests**.
 - **CI de GitHub Actions**: `.github/workflows/ci.yml` corre la suite
-  completa (278 tests) y los builds web y servidor en cada pull request
+  completa (290 tests) y los builds web y servidor en cada pull request
   hacia `main` y `develop` y en cada push a `develop`, con caché de npm y
   permisos mínimos de solo lectura. El check se llama **Tests and builds**,
   listo para marcarse obligatorio en el ruleset que protege `main`.

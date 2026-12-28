@@ -1,5 +1,7 @@
 import Foundation
 import Observation
+import UserNotifications
+import WidgetKit
 
 /// Estado de la app: sesión, aventura y fotos, contra la API de Vercel.
 /// Espejo de las stores MobX de la web (AuthStore + QuestStore +
@@ -45,10 +47,154 @@ final class AppState {
 
     private static let themeDefaultsKey = "hst-quest:theme"
 
+    /// Simulación freemium local (HST Quest Plus), apagada por
+    /// defecto: "off" la app de siempre, "free" el corte visible,
+    /// "plus" Plus simulado sin cobro. Vive solo en este iPhone.
+    var freemiumMode: String {
+        didSet {
+            UserDefaults.standard.set(freemiumMode, forKey: Self.freemiumDefaultsKey)
+            refreshWidgetSnapshot()
+        }
+    }
+
+    private static let freemiumDefaultsKey = "hst-quest:freemium-simulation"
+
+    /// Extras Plus locales: tema cosmético, marco de medalla y
+    /// recordatorios inteligentes. Solo se aplican con Plus activo;
+    /// sin Plus la app es la de siempre. Viven solo en este iPhone.
+    var plusTheme: String {
+        didSet { UserDefaults.standard.set(plusTheme, forKey: Self.plusThemeDefaultsKey) }
+    }
+    var medalFrame: String {
+        didSet { UserDefaults.standard.set(medalFrame, forKey: Self.medalFrameDefaultsKey) }
+    }
+    var reminderSession: Bool {
+        didSet {
+            UserDefaults.standard.set(reminderSession, forKey: Self.reminderSessionDefaultsKey)
+            reschedulePlusReminders()
+        }
+    }
+    var reminderTime: String {
+        didSet {
+            UserDefaults.standard.set(reminderTime, forKey: Self.reminderTimeDefaultsKey)
+            reschedulePlusReminders()
+        }
+    }
+    var reminderRegen: Bool {
+        didSet {
+            UserDefaults.standard.set(reminderRegen, forKey: Self.reminderRegenDefaultsKey)
+            reschedulePlusReminders()
+        }
+    }
+
+    private static let plusThemeDefaultsKey = "hst-quest:plus-theme"
+    private static let medalFrameDefaultsKey = "hst-quest:plus-medal-frame"
+    private static let reminderSessionDefaultsKey = "hst-quest:plus-reminder-session"
+    private static let reminderTimeDefaultsKey = "hst-quest:plus-reminder-time"
+    private static let reminderRegenDefaultsKey = "hst-quest:plus-reminder-regen"
+
     init() {
         let stored = UserDefaults.standard.string(forKey: Self.themeDefaultsKey)
         themeOverride = ["auto", "light", "dark"].contains(stored ?? "")
             ? stored : nil
+        let storedMode = UserDefaults.standard.string(forKey: Self.freemiumDefaultsKey)
+        freemiumMode = ["off", "free", "plus"].contains(storedMode ?? "")
+            ? (storedMode ?? "off") : "off"
+        let defaults = UserDefaults.standard
+        plusTheme = HSTLogic.plusThemes.contains {
+            $0.id == defaults.string(forKey: Self.plusThemeDefaultsKey)
+        } ? defaults.string(forKey: Self.plusThemeDefaultsKey)! : "amanecer"
+        medalFrame = HSTLogic.plusMedalFrames.contains {
+            $0.id == defaults.string(forKey: Self.medalFrameDefaultsKey)
+        } ? defaults.string(forKey: Self.medalFrameDefaultsKey)! : "clasico"
+        reminderSession = defaults.bool(forKey: Self.reminderSessionDefaultsKey)
+        reminderTime = HSTLogic.normalizeReminderTime(
+            defaults.string(forKey: Self.reminderTimeDefaultsKey))
+        reminderRegen = defaults.bool(forKey: Self.reminderRegenDefaultsKey)
+    }
+
+    /// Tema y marco que se pintan de verdad (sin Plus, los de siempre).
+    var effectivePlusTheme: String {
+        HSTLogic.effectivePlusTheme(mode: freemiumMode, theme: plusTheme)
+    }
+    var effectiveMedalFrame: String {
+        HSTLogic.effectiveMedalFrame(mode: freemiumMode, frame: medalFrame)
+    }
+
+    /// Recordatorios inteligentes Plus como notificaciones locales
+    /// del sistema, sin servidor: próxima sesión lunes, miércoles y
+    /// viernes a tu hora y fin de la
+    /// regeneración el día que termina. Sin Plus o con el aviso
+    /// apagado, se retiran. El permiso se pide solo al activar un
+    /// aviso en Ajustes, nunca al abrir la app.
+    func reschedulePlusReminders(requestPermission: Bool = false) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [
+            "hst-quest-plus-session-2", "hst-quest-plus-session-4",
+            "hst-quest-plus-session-6", "hst-quest-plus-regen",
+        ])
+        guard HSTLogic.isPlusMember(mode: freemiumMode),
+              reminderSession || reminderRegen else { return }
+        if requestPermission {
+            center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
+                if granted {
+                    Task { @MainActor in self?.schedulePlusReminders() }
+                }
+            }
+        } else {
+            center.getNotificationSettings { [weak self] settings in
+                if settings.authorizationStatus == .authorized {
+                    Task { @MainActor in self?.schedulePlusReminders() }
+                }
+            }
+        }
+    }
+
+    private func schedulePlusReminders() {
+        guard HSTLogic.isPlusMember(mode: freemiumMode) else { return }
+        let center = UNUserNotificationCenter.current()
+        let parts = HSTLogic.normalizeReminderTime(reminderTime)
+            .split(separator: ":").compactMap { Int($0) }
+        var time = DateComponents()
+        time.hour = parts.first ?? 18
+        time.minute = parts.count > 1 ? parts[1] : 0
+        if reminderSession, quest?.phase == "training" {
+            // Próxima sesión: lunes, miércoles y viernes a tu hora,
+            // las tres sesiones semanales del método.
+            for weekday in [2, 4, 6] {
+                var when = time
+                when.weekday = weekday
+                let content = UNMutableNotificationContent()
+                content.title = "Tu sesión de hoy te espera"
+                content.body = "Tienes una sesión HST pendiente. Entra en Misión y a por ella."
+                content.sound = .default
+                center.add(UNNotificationRequest(
+                    identifier: "hst-quest-plus-session-\(weekday)",
+                    content: content,
+                    trigger: UNCalendarNotificationTrigger(
+                        dateMatching: when, repeats: true)))
+            }
+        }
+        if reminderRegen, let quest, quest.phase == "regen",
+           let start = quest.regenStart.flatMap({ HSTLogic.parseDate($0) }) {
+            let total = HSTLogic.regenStatus(
+                regenStart: quest.regenStart,
+                decond: quest.profile.decond)?.total ?? quest.profile.decond
+            let end = start.addingTimeInterval(Double(total) * 86_400)
+            var when = Calendar.current.dateComponents(
+                [.year, .month, .day], from: end)
+            when.hour = time.hour
+            when.minute = time.minute
+            guard let fire = Calendar.current.date(from: when), fire > Date() else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Regeneración terminada"
+            content.body = "Hoy termina tu regeneración: el ciclo siguiente te espera en HST Quest."
+            content.sound = .default
+            center.add(UNNotificationRequest(
+                identifier: "hst-quest-plus-regen", content: content,
+                trigger: UNCalendarNotificationTrigger(
+                    dateMatching: when, repeats: false)))
+        }
     }
 
     var effectiveTheme: String { themeOverride ?? quest?.theme ?? "auto" }
@@ -154,6 +300,8 @@ final class AppState {
             applyLocalThemeToQuest()
             photos = (await photosTask) ?? []
             backfillMedals()
+            refreshWidgetSnapshot()
+            reschedulePlusReminders()
             // Sin pedir permiso: solo lee si ya estaba conectado.
             await health.refreshLatestWeight()
         } catch {
@@ -172,6 +320,7 @@ final class AppState {
         applyLocalThemeToQuest()
         photos = (await photosTask) ?? []
         backfillMedals()
+        refreshWidgetSnapshot()
     }
 
     /// Acceso con Google nativo: hoja del SDK oficial, ID token al
@@ -267,6 +416,66 @@ final class AppState {
 
     private func markLocalChange() {
         localRevision += 1
+        refreshWidgetSnapshot()
+    }
+
+    /// Widget de iPhone Plus: snapshot en el App Group compartido
+    /// con la extensión, sin red ni sesión. Próxima sesión y
+    /// anillos de actividad; sin Plus activo el snapshot lo dice y
+    /// el widget enseña solo el reclamo Plus.
+    func refreshWidgetSnapshot() {
+        struct Snapshot: Codable {
+            var plus: Bool
+            var heroName: String
+            var cycle: Int
+            var phase: String
+            var nextLabel: String
+            var nextDetail: String
+            var regenLeft: Int
+            var completed: Int
+            var totalSessions: Int
+            var level: Int
+            var cycleFraction: Double
+            var weekFraction: Double
+            var levelFraction: Double
+        }
+        let plus = HSTLogic.isPlusMember(mode: freemiumMode)
+        let snapshot: Snapshot
+        if let quest {
+            let activity = HSTLogic.activityProgress(quest: quest)
+            let next = currentSession
+            let regen = HSTLogic.regenStatus(
+                regenStart: quest.regenStart, decond: quest.profile.decond)
+            snapshot = Snapshot(
+                plus: plus,
+                heroName: quest.profile.name,
+                cycle: quest.profile.cycle,
+                phase: quest.phase,
+                nextLabel: next.map {
+                    $0.isBoss ? $0.boss : $0.label
+                } ?? "Ciclo completado",
+                nextDetail: next.map {
+                    "Sesión \($0.idx + 1) de \(sessions.count) · \($0.pct) % del RM"
+                } ?? "",
+                regenLeft: regen?.left ?? 0,
+                completed: activity.completed,
+                totalSessions: activity.totalSessions,
+                level: activity.level,
+                cycleFraction: activity.cycleFraction,
+                weekFraction: activity.weekFraction,
+                levelFraction: activity.levelFraction)
+        } else {
+            snapshot = Snapshot(
+                plus: plus, heroName: "Héroe", cycle: 1, phase: "training",
+                nextLabel: "Abre HST Quest", nextDetail: "", regenLeft: 0,
+                completed: 0, totalSessions: 0, level: 1,
+                cycleFraction: 0, weekFraction: 0, levelFraction: 0)
+        }
+        if let data = try? JSONEncoder().encode(snapshot) {
+            UserDefaults(suiteName: "group.com.stefanodo.hstquest")?
+                .set(data, forKey: "hst-quest:widget-snapshot")
+        }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func scheduleSave(silentOnFailure: Bool = false) {
@@ -346,17 +555,19 @@ final class AppState {
     }
 
     /// Ciclo siguiente tras regenerar: +2,5 kg tren superior, +5 kg
-    /// tren inferior, conservando héroe, XP, peso e historial.
-    func startNextCycle() async {
+    /// tren inferior, conservando héroe, XP, peso e historial. El
+    /// modo entrenador Plus pasa sus ejercicios ya propuestos y
+    /// editados por el usuario; sin ellos, la subida clásica.
+    func startNextCycle(exercises proposed: [Exercise]? = nil) async {
         guard !isResetting, var quest else { return }
-        quest.exercises = quest.exercises.map { exercise in
+        quest.exercises = proposed ?? (quest.exercises.map { exercise in
             var next = exercise
             let bump = exercise.group == "upper" ? 2.5 : 5.0
             if next.rm15 > 0 { next.rm15 += bump }
             if next.rm10 > 0 { next.rm10 += bump }
             if next.rm5 > 0 { next.rm5 += bump }
             return next
-        }
+        })
         quest.profile.cycle += 1
         quest.phase = "training"
         quest.regenStart = nil

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Medal, MedalId } from "../lib/hst";
+import type { MedalFrame } from "../lib/freemium";
 
 /*
  * Medallas de esmalte y metal, estilo premios de Fitness: cada una
@@ -403,12 +404,21 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
   );
 }
 
-/** Rejilla de medallas estilo Fitness: tres por fila. */
-export function MedalsGrid({ medals }: { medals: Medal[] }) {
+/** Rejilla de medallas estilo Fitness: tres por fila. Con Plus
+ * activo, el marco cosmético elegido (dorado/neón) envuelve las
+ * medallas; sin Plus, el clásico de siempre. */
+export function MedalsGrid({
+  medals,
+  frame = "clasico",
+}: {
+  medals: Medal[];
+  /** Marco cosmético Plus ya resuelto (sin Plus, «clasico»). */
+  frame?: MedalFrame;
+}) {
   const [selected, setSelected] = useState<Medal | null>(null);
   return (
     <>
-      <div className="medals">
+      <div className={`medals medal-frame-${frame}`}>
         {medals.map((m) =>
           m.got ? (
             <button

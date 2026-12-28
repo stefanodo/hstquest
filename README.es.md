@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 278 tests con umbrales de
+Docker, despliegue continuo y una suite de 290 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -126,6 +126,37 @@ sueltas:
   configuración inicial; la cuenta y la foto de perfil se conservan.
   Ningún guardado en vuelo puede resucitar el progreso borrado: antes de
   reiniciar se cancela el coalescido y se espera al que ya viaje.
+- **HST Quest Plus, freemium en simulación** (rama feature, sin
+  producción): el método HST completo es gratis para siempre —ciclo
+  15/10/5, negativas, regeneración, kilos calculados, misiones, XP,
+  niveles, las doce medallas, Apple Health y fotos del ciclo en curso—.
+  Plus guarda la historia que rodea al entrenamiento: archivo multiciclo
+  con comparativa, planificador de sesiones, Foto Lab lado a lado y
+  estadísticas históricas. El corte llega al terminar el primer ciclo:
+  seguir entrenando gratis, historia tras Plus (propuesto 5,99 €/mes o
+  39,99 €/año, 14 días de prueba). Sin cobro real todavía: interruptor
+  de simulación local en Ajustes, apagado por defecto —apagado, la app se
+  comporta como hoy; encendido, se prueba la experiencia gratuita y el
+  paywall «Tu historia» en Héroe, con botón «Simular Plus» que desbloquea
+  sin pagar, en web e iOS—. Con Plus activo, la foto de perfil lleva
+  el distintivo dorado «PLUS» en Ajustes, Mapa y Héroe; el usuario
+  gratuito no lleva distintivo. Plus desbloquea además, en la
+  simulación, temas cosméticos exclusivos (Amanecer, Océano, Violeta,
+  Dorado) y marcos de medalla (clásico, dorado, neón) elegidos en
+  Ajustes —solo estética, sin Plus vuelven los de siempre—, el informe
+  de ciclo en PDF con tus datos reales generado en el cliente para
+  compartir desde Héroe, y los recordatorios inteligentes configurables
+  en Ajustes: próxima sesión y fin de la regeneración como
+  notificaciones locales del sistema en iOS, sin servidor, y como
+  evento en Google Calendar con recordatorio en web; el widget de
+  iPhone (extensión WidgetKit, snapshot en App Group, sin red) con
+  la próxima sesión y los anillos de actividad en la pantalla de
+  inicio; y el modo entrenador, que al cerrar el ciclo propone los
+  kilos del siguiente según cómo se cerró el anterior —ciclo
+  perfecto: subida clásica +2,5/+5 kg; ciclo sólido (al menos el
+  85 % de sesiones): media subida; ciclo flojo: repetir máximos—,
+  visible y editable en regeneración, en web e iOS, y aplicado solo
+  con confirmación. El arranque clásico gratuito no cambia.
 - **Diseño Liquid Glass** propio: superficies translúcidas con blur, brillos
   especulares, fondo ambiental, navegación flotante, cajas alineadas a un
   mismo margen y modos claro y oscuro.
@@ -143,7 +174,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 278 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 290 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ## Arquitectura
@@ -386,7 +417,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (278 tests) |
+| `npm test` | Suite completa de Vitest (290 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -395,7 +426,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 278 tests
+npm test           # 290 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -507,6 +538,13 @@ Flujo tipo GitFlow adaptado a despliegue continuo; detalle completo en
 - Cada push fuera de `main` genera un despliegue **Preview** en Vercel;
   producción solo despliega desde `main`. Todo cambio crea sus tests en el
   mismo commit y entra en el `[Unreleased]` del CHANGELOG.
+- **`feature/freemium-paywall`** es el sandbox del freemium: HST Quest Plus
+  se prueba desde su propia rama y su Preview, sin fusionarse a `develop`
+  hasta decidir el cobro. `develop` queda limpio para lo que va a
+  producción: un bugfix nace de `develop` (o `hotfix/x.y.z` desde `main`
+  si urge), se prueba en el Preview de `develop` y llega a `main` por
+  `release/x.y.z` o su hotfix, sin arrastrar el paywall. La rama freemium
+  se rebasea sobre `develop` para recoger correcciones, nunca al revés.
 
 ## Estructura del proyecto
 
@@ -515,11 +553,12 @@ src/                  Frontend React + TypeScript
   stores/             MobX: RootStore + AuthStore, QuestStore, ProgressPhotosStore, UiStore, ToastStore
   hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
-                      NegativesSwitch, ProgressPhotos, RegenCard, Toasts, Icons
+                      NegativesSwitch, PlusPaywall, CoachMode, ProgressPhotos, RegenCard, Toasts, Icons
   pages/              Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage (lazy por ruta)
   routes/             routes.tsx (mapa de rutas) + QuestLayout (layout securizado, RequireAuth, diálogos)
   services/           api.ts (cliente tipado) + api-types.ts (GENERADO desde OpenAPI)
   lib/hst.ts          Lógica pura del método HST (compartida y testeada al 100 %)
+  lib/freemium.ts     Modelo HST Quest Plus en simulación (puro, rama feature)
   lib/avatar-crop.ts  Matemáticas del recorte cuadrado de la foto (puras y testeadas)
   lib/progress-photos.ts  Orden y etiquetas de las fotos de progreso (puras)
   lib/version.ts      Versión del release inyectada desde package.json
@@ -534,7 +573,7 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express)
-tests/                278 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                290 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)

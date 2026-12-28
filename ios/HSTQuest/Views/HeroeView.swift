@@ -26,6 +26,7 @@ struct HeroeView: View {
                         statsRow
                         medalsSection
                         progressPhotos
+                        PlusHistorySection()
                         weightSection
                             .task {
                                 await app.health.refreshLatestWeight()
@@ -64,7 +65,7 @@ struct HeroeView: View {
         return GlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 18) {
-                    AvatarView(user: app.user, url: app.avatarURL, size: 104)
+                    AvatarView(user: app.user, url: app.avatarURL, size: 104, showsPlusBadge: HSTLogic.isPlusMember(mode: app.freemiumMode))
                     VStack(alignment: .leading, spacing: 6) {
                         Eyebrow(text: "Héroe · Ciclo \(app.quest?.profile.cycle ?? 1)")
                         Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")

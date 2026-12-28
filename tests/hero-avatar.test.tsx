@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { AvatarImage, HeroAvatar, resolveAvatarSrc } from "../src/components/HeroAvatar.js";
@@ -128,6 +128,21 @@ describe("HeroAvatar: estados según la precedencia", () => {
     );
     const after = screen.getByRole("img", { name: "Foto de Stefano" }) as HTMLImageElement;
     expect(after.src).toBe(GOOGLE_PICTURE);
+  });
+
+  test("distintivo PLUS sobre la foto solo en modo Plus, nunca gratuito", () => {
+    const store = renderWithStore(<AvatarImage name="Stefano" size={44} />, user());
+    // Simulación apagada y usuario gratuito: sin distintivo.
+    act(() => store.ui.setFreemiumMode("off"));
+    expect(screen.queryByRole("img", { name: "HST Quest Plus activo" })).toBeNull();
+    act(() => store.ui.setFreemiumMode("free"));
+    expect(screen.queryByRole("img", { name: "HST Quest Plus activo" })).toBeNull();
+    // Plus simulado activo: distintivo dorado sobre la foto.
+    act(() => store.ui.setFreemiumMode("plus"));
+    const badge = screen.getByRole("img", { name: "HST Quest Plus activo" });
+    expect(badge.textContent).toBe("PLUS");
+    expect(badge.className).toContain("plus-badge");
+    act(() => store.ui.setFreemiumMode("off"));
   });
 
   test("AvatarImage de cabecera usa la misma precedencia", () => {
