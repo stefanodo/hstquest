@@ -4,6 +4,8 @@ import { useToast } from "../components/Toasts";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { ApiClientError } from "../services/api";
 import { Navigate, useLocation, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 
 declare global {
@@ -34,6 +36,8 @@ declare global {
  * demo se recuerda en localStorage (useLocalStorage) para no reescribirlo.
  */
 export const Login = observer(function Login() {
+  const { t, i18n } = useTranslation("app");
+  const { t: tc } = useTranslation("common");
   const { auth, quest } = useStores();
   const toast = useToast();
   const navigate = useNavigate();
@@ -47,7 +51,7 @@ export const Login = observer(function Login() {
     try {
       await quest.load();
     } catch (e) {
-      toast("err", e instanceof ApiClientError ? e.message : "No se pudo cargar tu progreso");
+      toast("err", e instanceof ApiClientError ? e.message : t("login.loadProgressError"));
     }
     const from = (location.state as { from?: string } | null)?.from;
     navigate(from && from !== "/login" ? from : "/mapa", { replace: true });
@@ -88,19 +92,16 @@ export const Login = observer(function Login() {
         itp_support: true,
         auto_select: false,
         error_callback: () => {
-          toast(
-            "err",
-            "Google no pudo abrir el selector de cuenta. Permite las ventanas emergentes para este sitio y vuelve a intentarlo."
-          );
+          toast("err", t("login.googlePopupError"));
         },
         callback: async ({ credential }) => {
           setBusy(true);
           try {
             const user = await auth.loginGoogle(credential);
-            toast("ok", `Bienvenido, ${user.name}. Tu aventura te espera.`);
+            toast("ok", t("login.welcome", { name: user.name }));
             await afterLogin();
           } catch (e) {
-            toast("err", e instanceof ApiClientError ? e.message : "No se pudo entrar con Google");
+            toast("err", e instanceof ApiClientError ? e.message : t("login.googleLoginError"));
           } finally {
             setBusy(false);
           }
@@ -112,7 +113,7 @@ export const Login = observer(function Login() {
         size: "large",
         shape: "pill",
         text: "continue_with",
-        locale: "es",
+        locale: i18n.language?.startsWith("en") ? "en" : "es",
         width: 320,
       });
     };
@@ -129,27 +130,27 @@ export const Login = observer(function Login() {
       }
       script.addEventListener("load", render);
       script.addEventListener("error", () =>
-        toast("err", "No se pudo cargar el botón de Google. Revisa tu conexión.")
+        toast("err", t("login.googleButtonLoadError"))
       );
     }
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config?.googleClientId, auth.loading]);
+  }, [config?.googleClientId, auth.loading, i18n.language]);
 
   const demo = async () => {
     if (!name.trim()) {
-      toast("err", "Escribe un nombre para entrar en modo demo.");
+      toast("err", t("login.demoNameRequired"));
       return;
     }
     setBusy(true);
     try {
       const user = await auth.loginDemo(name.trim());
-      toast("ok", `Dentro, ${user.name} (modo demo).`);
+      toast("ok", t("login.demoWelcome", { name: user.name }));
       await afterLogin();
     } catch (e) {
-      toast("err", e instanceof ApiClientError ? e.message : "No se pudo entrar");
+      toast("err", e instanceof ApiClientError ? e.message : t("login.loginError"));
     } finally {
       setBusy(false);
     }
@@ -159,65 +160,70 @@ export const Login = observer(function Login() {
     return (
       <div className="fade-in login-wrap" style={{ textAlign: "center" }}>
         <p className="eyebrow">HST Quest</p>
-        <h1>Cargando tu aventura…</h1>
+        <h1>{tc("loading.adventure")}</h1>
       </div>
     );
   }
   if (auth.user) return <Navigate to="/mapa" replace />;
+  /*
+   * Flujo exacto: la primera página es la landing y el login va
+   * después de pulsar «Entrar a entrenar». Llegar a /login sin esa
+   * intención (historial del navegador, pestaña restaurada, enlace
+   * viejo) devuelve a la landing; solo entra quien pulsó el botón
+   * o quien venía de una ruta protegida con destino guardado.
+   */
+  const intent = location.state as { entrar?: boolean; from?: string } | null;
+  if (!intent?.entrar && !intent?.from) return <Navigate to="/" replace />;
 
   return (
     <div className="fade-in login-wrap">
-      <p className="eyebrow">01 · Método HST de Bryan Haycock</p>
+      <p className="eyebrow">{t("login.eyebrow")}</p>
       <h1>
-        Tu ciclo,
+        {t("login.titleLine1")}
         <br />
-        como aventura.
+        {t("login.titleLine2")}
       </h1>
-      <p>
-        Full-body tres veces por semana. Bloques de dos semanas que suben la escalera del 70% al 100%
-        hasta el jefe RM, y una fase de regeneración que casi nadie respeta. Aquí sí.
-      </p>
+      <p>{t("login.pitch")}</p>
       <section className="glass card">
         <div className="stack">
           <div>
-            <h3 style={{ margin: "0 0 4px" }}>Entra en tu cuenta</h3>
+            <h3 style={{ margin: "0 0 4px" }}>{t("login.accountTitle")}</h3>
             <p className="small" style={{ margin: 0 }}>
-              Tu progreso se guarda en el servidor, asociado a tu cuenta.
+              {t("login.accountSubtitle")}
             </p>
           </div>
           {config.googleClientId ? (
-            <div className="g-btn" ref={googleBtn} aria-label="Continuar con Google" />
+            <div className="g-btn" ref={googleBtn} aria-label={t("login.googleAria")} />
           ) : (
             <p className="small" style={{ margin: 0 }}>
-              El acceso con Google se activará en cuanto se configure el Client ID en el servidor.
+              {t("login.googleNotConfigured")}
             </p>
           )}
           {config.demoEnabled && (
             <>
               <div>
-                <span className="demo-tag">Modo demo</span>
+                <span className="demo-tag">{t("login.demoTag")}</span>
                 <p className="small" style={{ margin: "8px 0 0" }}>
-                  Sin Google todavía: entra con un nombre para probar la app completa. Mismo nombre,
-                  misma cuenta demo y mismo progreso.
+                  {t("login.demoHelp")}
                 </p>
               </div>
               <input
                 type="text"
                 value={name}
-                placeholder="Tu nombre"
-                aria-label="Nombre para el modo demo"
+                placeholder={t("login.namePlaceholder")}
+                aria-label={t("login.demoNameAria")}
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && demo()}
               />
               <button type="button" className="btn" disabled={busy} onClick={demo}>
-                {busy ? "Entrando…" : "Entrar en modo demo"}
+                {busy ? t("login.entering") : t("login.enterDemo")}
               </button>
             </>
           )}
         </div>
       </section>
       <p className="tiny" style={{ textAlign: "center" }}>
-        Página securizada: sin sesión no se accede a la aventura ni a tus datos.
+        {t("login.securedNote")}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { AuthStore } from "./AuthStore";
 import { ProgressPhotosStore } from "./ProgressPhotosStore";
 import { QuestStore } from "./QuestStore";
@@ -29,7 +30,7 @@ export class RootStore {
       this.auth.expireSession();
       this.quest.clear();
       this.progress.clear();
-      this.toast.push("err", "Tu sesión ha caducado. Entra otra vez.");
+      this.toast.push("err", i18n.t("stores.sessionExpired", { ns: "app" }));
     },
   });
 
@@ -72,6 +73,20 @@ export class RootStore {
   /** Compatibilidad: el reinicio histórico era el hard reset. */
   async resetQuest(): Promise<void> {
     return this.hardResetQuest();
+  }
+
+  /**
+   * Supresión de la cuenta: servidor primero; si borra, la quest y
+   * las fotos en memoria se limpian en el mismo gesto y se vuelve
+   * a la landing como al salir.
+   */
+  async deleteAccount(): Promise<void> {
+    await this.auth.deleteAccount();
+    this.quest.clear();
+    this.progress.clear();
+    this.ui.setTab("mapa");
+    this.ui.closeSheet();
+    this.ui.hideCelebrate();
   }
 
   /** Cierre de sesión completo: servidor, quest en memoria y pestaña. */

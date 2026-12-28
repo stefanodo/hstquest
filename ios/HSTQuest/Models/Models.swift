@@ -26,6 +26,10 @@ struct AuthConfig: Codable, Equatable {
     /// Cliente OAuth iOS (identificador público) servido por la API.
     var googleIosClientId: String?
     var demoEnabled: Bool
+    /// Confirmación por correo tras borrar la cuenta: activa solo
+    /// si el servidor tiene proveedor configurado. Opcional para
+    /// no romper contra servidores anteriores.
+    var emailConfirmation: Bool?
 }
 
 struct Profile: Codable, Equatable {

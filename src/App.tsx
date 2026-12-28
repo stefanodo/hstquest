@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { BrowserRouter, useNavigate, useRoutes } from "react-router";
+import i18n from "./i18n";
 import { ToastProvider } from "./components/Toasts";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { routes } from "./routes/routes";
@@ -27,7 +28,7 @@ const Shell = observer(function Shell() {
       } catch (e) {
         toast.push(
           "err",
-          e instanceof ApiClientError ? e.message : "No se pudo contactar con el servidor"
+          e instanceof ApiClientError ? e.message : i18n.t("connection.serverError")
         );
       }
     })();
@@ -40,10 +41,23 @@ const Shell = observer(function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quest.state?.theme]);
 
-  /* Al cerrar sesión (o caducar), de vuelta a /login. */
+  /*
+   * Flujo exacto: al salir (o caducar la sesión) se vuelve a la
+   * landing, no al login. Solo reacciona a la transición de dentro
+   * a fuera; quien llega sin sesión a una ruta protegida lo manda
+   * RequireAuth al login con su destino, y quien llega a la raíz
+   * se queda en la landing.
+   */
+  const wasAuthenticated = useRef(false);
   useEffect(() => {
-    if (!auth.loading && !auth.user && window.location.pathname !== "/login") {
-      navigate("/login", { replace: true });
+    if (auth.user) {
+      wasAuthenticated.current = true;
+      return;
+    }
+    if (!auth.loading && wasAuthenticated.current) {
+      wasAuthenticated.current = false;
+      const path = window.location.pathname;
+      if (path !== "/" && path !== "/login") navigate("/", { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.loading, auth.user]);
@@ -51,9 +65,9 @@ const Shell = observer(function Shell() {
   /* Aviso flotante si se pierde/recupera la conexión. */
   useEffect(() => {
     if (!online && wasOnline.current) {
-      toast.push("err", "Sin conexión: los cambios no se guardarán hasta que vuelva la red.");
+      toast.push("err", i18n.t("connection.offline"));
     } else if (online && !wasOnline.current) {
-      toast.push("ok", "Conexión recuperada.");
+      toast.push("ok", i18n.t("connection.online"));
     }
     wasOnline.current = online;
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -231,7 +231,9 @@ final class AppState {
     let auth = AuthService()
     let health = HealthKitManager()
 
-    var sessions: [HSTLogic.Session] { HSTLogic.sessions(profile: quest?.profile) }
+    var sessions: [HSTLogic.Session] {
+        HSTLogic.sessions(profile: quest?.profile, locale: .app)
+    }
     var currentSession: HSTLogic.Session? {
         guard let quest else { return nil }
         return sessions.first { $0.idx == quest.progress.current }
@@ -251,7 +253,8 @@ final class AppState {
         return HSTLogic.medals(
             profile: quest.profile, completed: quest.progress.completed, streak: streak,
             xp: quest.xp, photoCount: photos.count,
-            tonnageKg: quest.stats.tonnageKg, earned: quest.medals
+            tonnageKg: quest.stats.tonnageKg, earned: quest.medals,
+            locale: .app
         )
     }
 
@@ -337,6 +340,28 @@ final class AppState {
     func signInDemo(name: String) async throws {
         user = try await api.loginDemo(name: name)
         try await loadQuestAndPhotos()
+    }
+
+    /// Supresión de la cuenta a petición de su titular: el servidor
+    /// borra usuario y datos y cierra la sesión; en local se sale
+    /// igual que al cerrar sesión. Si el servidor falla, la sesión
+    /// sigue viva y el error se muestra.
+    func deleteAccount() async {
+        pendingSave?.cancel()
+        pendingSave = nil
+        isSaving = false
+        pendingSetKeys = []
+        pendingSetRevisions = [:]
+        markLocalChange()
+        do {
+            try await api.deleteAccount()
+            auth.signOutGoogle()
+            user = nil
+            quest = nil
+            photos = []
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     func logout() async {
@@ -540,7 +565,10 @@ final class AppState {
         quest = QuestState(
             profile: Profile(
                 name: name.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? "Héroe" : name.trimmingCharacters(in: .whitespaces),
+                    ? String(
+                        localized: "Héroe",
+                        bundle: .hstLocalized, locale: .app
+                    ) : name.trimmingCharacters(in: .whitespaces),
                 variant: variant, negatives: negatives,
                 decond: min(14, max(9, decond)), cycle: 1
             ),
@@ -639,10 +667,16 @@ final class AppState {
                 }
             }
             if failures > 0 {
-                errorMessage = "El progreso se reinició, pero \(failures) foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas."
+                errorMessage = String(
+                    localized: "El progreso se reinició, pero \(failures) foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas.",
+                    bundle: .hstLocalized, locale: .app
+                )
                 return false
             }
-            noticeMessage = "Soft reset hecho: bloque 1 prístino, con tus ejercicios y máximos."
+            noticeMessage = String(
+                localized: "Soft reset hecho: bloque 1 prístino, con tus ejercicios y máximos.",
+                bundle: .hstLocalized, locale: .app
+            )
             return true
         } catch is CancellationError {
             return false
@@ -664,7 +698,10 @@ final class AppState {
             try await api.deleteState()
             quest = nil
             photos = []
-            noticeMessage = "Hard reset hecho. Día 0: a configurar de nuevo."
+            noticeMessage = String(
+                localized: "Hard reset hecho. Día 0: a configurar de nuevo.",
+                bundle: .hstLocalized, locale: .app
+            )
             return true
         } catch is CancellationError {
             return false

@@ -1,7 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import type { Medal, MedalId } from "../lib/hst";
 import type { MedalFrame } from "../lib/freemium";
+
+/*
+ * Nombre y descripción se traducen por id de medalla; el nombre
+ * español que trae el objeto Medal (lógica pura de lib/hst) no se
+ * pinta directamente.
+ */
+function useMedalCopy(medal: Medal): { name: string; desc: string } {
+  const { t } = useTranslation("app");
+  return {
+    name: t(`medals.${medal.id}.name`),
+    desc: t(`medals.${medal.id}.desc`),
+  };
+}
 
 /*
  * Medallas de esmalte y metal, estilo premios de Fitness: cada una
@@ -76,6 +91,8 @@ export function MedalBadge({
   /** Desplaza el brillo al girar la medalla en grande. */
   glossShift?: number;
 }) {
+  const { t } = useTranslation("app");
+  const copy = useMedalCopy(medal);
   const d = DESIGNS[medal.id];
   const uid = medal.id;
   if (!medal.got) {
@@ -85,7 +102,7 @@ export function MedalBadge({
         width={size}
         height={size}
         role="img"
-        aria-label={`${medal.name}, sin conseguir`}
+        aria-label={t("medals.lockedAria", { name: copy.name })}
         className="medal-badge locked"
       >
         <g fill="none" stroke="currentColor" strokeWidth="3">
@@ -106,7 +123,7 @@ export function MedalBadge({
       width={size}
       height={size}
       role="img"
-      aria-label={medal.name}
+      aria-label={copy.name}
       className="medal-badge"
     >
       <defs>
@@ -264,10 +281,10 @@ function MedalPlate({
   );
 }
 
-/** Fecha grabada en el reverso, en español; sin inventar si no hay. */
+/** Fecha grabada en el reverso, en el idioma activo; sin inventar si no hay. */
 export function medalDateLabel(earnedAt: string | null): string {
-  if (!earnedAt) return "Fecha no registrada";
-  return new Date(earnedAt).toLocaleDateString("es-ES", {
+  if (!earnedAt) return i18n.t("medals.dateNotRecorded", { ns: "app" });
+  return new Date(earnedAt).toLocaleDateString(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -280,6 +297,9 @@ export function medalDateLabel(earnedAt: string | null): string {
  * nombre y la fecha grabados.
  */
 export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => void }) {
+  const { t } = useTranslation("app");
+  const { t: tc } = useTranslation("common");
+  const copy = useMedalCopy(medal);
   const [angle, setAngle] = useState(0);
   const [dragging, setDragging] = useState(false);
   const lastX = useRef<number | null>(null);
@@ -310,14 +330,14 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
       className="medal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={medal.name}
+      aria-label={copy.name}
       style={{ "--medal-glow": design.enamel[1] } as React.CSSProperties}
     >
       <div className="medal-halo" aria-hidden="true" />
-      <button type="button" className="medal-close" aria-label="Cerrar" onClick={onClose}>
+      <button type="button" className="medal-close" aria-label={tc("actions.close")} onClick={onClose}>
         ×
       </button>
-      <p className="medal-eyebrow">Medalla conseguida</p>
+      <p className="medal-eyebrow">{t("medals.earnedEyebrow")}</p>
       <div
         className="medal-scene"
         data-testid="medal-scene"
@@ -383,22 +403,22 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
             <MedalPlate medal={medal} variant="back" size={248} />
             <div className="medal-engraved">
               <span className="medal-engraved-brand">HST QUEST</span>
-              <strong>{medal.name}</strong>
+              <strong>{copy.name}</strong>
               <span>{medalDateLabel(medal.earnedAt)}</span>
             </div>
           </div>
         </div>
       </div>
-      <h2>{medal.name}</h2>
-      <p>{medal.desc}</p>
+      <h2>{copy.name}</h2>
+      <p>{copy.desc}</p>
       <button
         type="button"
         className="btn ghost medal-flip"
         onClick={() => setAngle((a) => Math.round(a / 180) * 180 + 180)}
       >
-        {showingBack ? "Ver el anverso" : "Dar la vuelta"}
+        {showingBack ? t("medals.showFront") : t("medals.flip")}
       </button>
-      <p className="tiny">Arrastra la medalla para girarla.</p>
+      <p className="tiny">{t("medals.dragHint")}</p>
     </div>,
     document.body
   );
@@ -415,31 +435,34 @@ export function MedalsGrid({
   /** Marco cosmético Plus ya resuelto (sin Plus, «clasico»). */
   frame?: MedalFrame;
 }) {
+  const { t } = useTranslation("app");
   const [selected, setSelected] = useState<Medal | null>(null);
   return (
     <>
       <div className={`medals medal-frame-${frame}`}>
-        {medals.map((m) =>
-          m.got ? (
+        {medals.map((m) => {
+          const name = t(`medals.${m.id}.name`);
+          const desc = t(`medals.${m.id}.desc`);
+          return m.got ? (
             <button
               key={m.id}
               type="button"
               className="medal got"
               onClick={() => setSelected(m)}
-              aria-label={`${m.name}, conseguida. Toca para girarla`}
+              aria-label={t("medals.earnedAria", { name })}
             >
               <MedalBadge medal={m} />
-              <b>{m.name}</b>
-              <span>{m.desc}</span>
+              <b>{name}</b>
+              <span>{desc}</span>
             </button>
           ) : (
-            <div key={m.id} className="medal" aria-label={`${m.name}, sin conseguir`}>
+            <div key={m.id} className="medal" aria-label={t("medals.lockedAria", { name })}>
               <MedalBadge medal={m} />
-              <b>{m.name}</b>
-              <span>{m.desc}</span>
+              <b>{name}</b>
+              <span>{desc}</span>
             </div>
-          )
-        )}
+          );
+        })}
       </div>
       {selected && <MedalDetail medal={selected} onClose={() => setSelected(null)} />}
     </>

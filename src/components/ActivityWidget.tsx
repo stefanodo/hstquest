@@ -5,6 +5,8 @@ import { useStores } from "../stores/context";
 import type { ChartKind } from "../stores/UiStore";
 import { activityProgressOf, fmt, sessionsOf } from "../lib/hst";
 import type { QuestState } from "../lib/types";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { Seg } from "./ExerciseEditor";
 
 
@@ -28,10 +30,11 @@ function Ring({ r, pct, color, w, animate }: { r: number; pct: number; color: st
 }
 
 export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
+  const { t, i18n } = useTranslation("app");
   if (vals.length < 2) {
     return (
       <p className="small" style={{ padding: "26px 0", textAlign: "center" }}>
-        Registra tu peso en Héroe y aquí verás la curva.
+        {t("activity.weightCurveEmpty")}
       </p>
     );
   }
@@ -52,7 +55,7 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
         ))}
       </svg>
       <p className="tiny num" style={{ textAlign: "right" }}>
-        {fmt(vals[vals.length - 1])} {unit}
+        {fmt(vals[vals.length - 1]).replace(",", i18n.language?.startsWith("en") ? "." : ",")} {unit}
       </p>
     </>
   );
@@ -66,6 +69,7 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
  * series que se están marcando).
  */
 export function ActivityRings({ state, compact = false }: { state: QuestState; compact?: boolean }) {
+  const { t } = useTranslation("app");
   const isMobile = useIsMobile();
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
@@ -75,10 +79,12 @@ export function ActivityRings({ state, compact = false }: { state: QuestState; c
   const activity = activityProgressOf(state);
   const lvl = activity.level;
   const inProgress =
-    activity.doneSets > 0 ? ` · ${activity.doneSets}/${activity.totalSets} series` : "";
+    activity.doneSets > 0
+      ? t("activity.inProgressSets", { done: activity.doneSets, total: activity.totalSets })
+      : "";
   return (
     <div className={`act-top${compact ? " compact" : ""}`}>
-      <svg className="rings" viewBox="0 0 138 138" aria-label="Anillos de progreso">
+      <svg className="rings" viewBox="0 0 138 138" aria-label={t("activity.ringsAria")}>
         <Ring r={58} pct={activity.cycleFraction} color="#ff7a00" w={13} animate={animate} />
         <Ring r={42} pct={activity.weekFraction} color="#ff4d7e" w={13} animate={animate} />
         <Ring r={26} pct={activity.levelFraction} color="#2ee6c8" w={13} animate={animate} />
@@ -87,16 +93,16 @@ export function ActivityRings({ state, compact = false }: { state: QuestState; c
         <div>
           <i className="dot" style={{ background: "#ff7a00" }} />
           <b className="num">{activity.completed}/{activity.totalSessions}</b>
-          <span>sesiones del ciclo{inProgress}</span>
+          <span>{t("activity.sessionsOfCycle", { inProgress })}</span>
         </div>
         <div>
           <i className="dot" style={{ background: "#ff4d7e" }} />
           <b className="num">{activity.thisWeek}/3</b>
-          <span>esta semana{activity.doneSets > 0 ? " · en curso" : ""}</span>
+          <span>{t("activity.thisWeek")}{activity.doneSets > 0 ? t("activity.inProgress") : ""}</span>
         </div>
         <div>
           <i className="dot" style={{ background: "#2ee6c8" }} />
-          <b className="num">Nv {lvl.level}</b>
+          <b className="num">{t("activity.levelShort", { level: lvl.level })}</b>
           <span>{lvl.into}/{lvl.need} XP</span>
         </div>
       </div>
@@ -108,6 +114,7 @@ export function ActivityRings({ state, compact = false }: { state: QuestState; c
  * El gráfico elegido vive en UiStore (persistido en localStorage);
  * en pantallas estrechas (useIsMobile) la leyenda se compacta. */
 export const ActivityWidget = observer(function ActivityWidget({ state }: { state: QuestState }) {
+  const { t } = useTranslation("app");
   const { ui } = useStores();
   const chart = ui.chart;
   const [animate, setAnimate] = useState(false);
@@ -135,7 +142,7 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
         // Hoy suma la fracción de la sesión en curso: la barra se
         // mueve con cada serie, igual que los anillos.
         const n = doneToday + (i === 0 ? activity.currentFraction : 0);
-        cols.push({ v: n, lbl: ["D", "L", "M", "X", "J", "V", "S"][d.getDay()], dim: n === 0 });
+        cols.push({ v: n, lbl: t("activity.weekdayInitials").split("")[d.getDay()], dim: n === 0 });
       }
     } else {
       sess.forEach((s) => {
@@ -165,11 +172,11 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
 
   return (
     <section className="glass card">
-      <p className="eyebrow">Actividad</p>
+      <p className="eyebrow">{t("activity.title")}</p>
       <ActivityRings state={state} />
       <div className="chart-wrap">
         <Seg<ChartKind>
-          options={[["semana", "Semana"], ["ciclo", "Ciclo"], ["peso", "Peso"]]}
+          options={[["semana", t("activity.chartWeek")], ["ciclo", t("activity.chartCycle")], ["peso", t("activity.chartWeight")]]}
           value={chart}
           onChange={(c) => ui.setChart(c)}
         />

@@ -24,7 +24,7 @@ struct MapaView: View {
                             if quest.phase == "regen" {
                                 regenCard(quest: quest)
                             }
-                            ForEach(HSTLogic.blocks(profile: quest.profile).indices, id: \.self) { block in
+                            ForEach(HSTLogic.blocks(profile: quest.profile, locale: .app).indices, id: \.self) { block in
                                 blockSection(block: block, quest: quest)
                             }
                         } else {
@@ -49,8 +49,8 @@ struct MapaView: View {
         HStack(alignment: .center, spacing: 14) {
             AvatarView(user: app.user, url: app.avatarURL, size: 60, showsPlusBadge: HSTLogic.isPlusMember(mode: app.freemiumMode))
             VStack(alignment: .leading, spacing: 3) {
-                Eyebrow(text: "Ciclo \(app.quest?.profile.cycle ?? 1) · HST Quest")
-                Text(app.quest?.profile.name ?? app.user?.name ?? "Héroe")
+                Eyebrow(text: String(localized: "Ciclo \(app.quest?.profile.cycle ?? 1) · HST Quest", bundle: .hstLocalized, locale: .app))
+                Text(app.quest?.profile.name ?? app.user?.name ?? String(localized: "Héroe", bundle: .hstLocalized, locale: .app))
                     .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Text("Racha de \(app.streak) semana\(app.streak == 1 ? "" : "s") · \(app.quest?.xp ?? 0) XP")
@@ -70,7 +70,7 @@ struct MapaView: View {
     private func activityCard(quest: QuestState) -> some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
-                Eyebrow(text: "Actividad")
+                Eyebrow(text: String(localized: "Actividad", bundle: .hstLocalized, locale: .app))
                 ActivityRingsView(quest: quest)
                 Picker("Gráfico", selection: $chart) {
                     Text("Semana").tag("semana")
@@ -96,7 +96,7 @@ struct MapaView: View {
                     labels: quest.weightLogs.suffix(14).map { _ in "" },
                     normalizeFromMin: true
                 )
-                Text("\(HSTLogic.fmt(quest.weightLogs.last?.kg ?? 0)) kg")
+                Text("\(HSTLogic.fmt(quest.weightLogs.last?.kg ?? 0, locale: .app)) kg")
                     .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.7))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -116,13 +116,25 @@ struct MapaView: View {
                     return Calendar.current.isDate(date, inSameDayAs: day)
                 }.count
             }
-            let letters = ["D", "L", "M", "X", "J", "V", "S"]
+            // Iniciales de día en el idioma elegido (domingo primero),
+            // calculadas fuera del ViewBuilder: una asignación suelta
+            // dentro se interpreta como vista «()» y Xcode falla con
+            // «Type '()' cannot conform to 'View'».
+            let letters = weekdayLetters()
             bars(
                 values: weekValues(counts: counts, quest: quest),
                 labels: days.map { letters[Calendar.current.component(.weekday, from: $0) - 1] },
                 normalizeFromMin: false
             )
         }
+    }
+
+    /// Iniciales de día (domingo primero) en el idioma elegido.
+    private func weekdayLetters() -> [String] {
+        let formatter = DateFormatter()
+        formatter.locale = .app
+        return formatter.veryShortWeekdaySymbols
+            ?? ["D", "L", "M", "X", "J", "V", "S"]
     }
 
     /// Barras del ciclo: completada entera y la sesión en curso por
@@ -192,7 +204,7 @@ struct MapaView: View {
         let status = HSTLogic.regenStatus(regenStart: quest.regenStart, decond: quest.profile.decond)
         return GlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                Eyebrow(text: "Regeneración")
+                Eyebrow(text: String(localized: "Regeneración", bundle: .hstLocalized, locale: .app))
                 Text(status?.done == true
                     ? "Descanso completado. El siguiente ciclo te espera, más arriba."
                     : "Quedan \(status?.left ?? quest.profile.decond) días de descanso total.")
@@ -243,7 +255,7 @@ struct MapaView: View {
         let doneInBlock = sessions.filter { quest.progress.completed[String($0.idx)] != nil }.count
         return VStack(alignment: .leading, spacing: 10) {
             SectionHead(
-                title: "Bloque \(block + 1)",
+                title: String(localized: "Bloque \(block + 1)", bundle: .hstLocalized, locale: .app),
                 tag: "\(sessions.first?.label ?? "") · \(doneInBlock)/6"
             )
             GlassEffectContainer(spacing: 10) {
@@ -289,9 +301,9 @@ struct MapaView: View {
                 in: .circle
             )
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.isBoss ? session.boss : "Sesión \(session.step + 1) de 6")
+                Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text("\(session.reps) repeticiones · escalera al \(session.pct)%\(current ? " · hoy" : "")")
+                Text("\(session.reps) repeticiones · escalera al \(session.pct)%\(current ? String(localized: " · hoy", bundle: .hstLocalized, locale: .app) : "")")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()
@@ -305,7 +317,7 @@ struct MapaView: View {
             in: .rect(cornerRadius: 24)
         )
         .accessibilityLabel(
-            "Sesión \(session.step + 1) de 6, \(session.pct)%\(done ? ", completada" : "")\(current ? ", sesión de hoy" : "")"
+            "Sesión \(session.step + 1) de 6, \(session.pct)%\(done ? String(localized: ", completada", bundle: .hstLocalized, locale: .app) : "")\(current ? String(localized: ", sesión de hoy", bundle: .hstLocalized, locale: .app) : "")"
         )
     }
 
@@ -319,15 +331,15 @@ struct MapaView: View {
             AmbientBackground()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
-                    Eyebrow(text: "Bloque \(session.block + 1) · \(session.label)")
+                    Eyebrow(text: String(localized: "Bloque \(session.block + 1) · \(session.label)", bundle: .hstLocalized, locale: .app))
                         .padding(.top, 4)
-                    Text(session.isBoss ? session.boss : "Sesión \(session.step + 1) de 6")
+                    Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: .hstLocalized, locale: .app))
                         .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                         .padding(.top, 6)
                     Text("\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM")
                         .foregroundStyle(Color.hstPrimary(0.78))
                     if let completed {
-                        TagPill(text: "Completada · +\(completed.xp) XP")
+                        TagPill(text: String(localized: "Completada · +\(completed.xp) XP", bundle: .hstLocalized, locale: .app))
                     }
                     if let quest {
                         ForEach(quest.exercises) { exercise in
@@ -340,7 +352,7 @@ struct MapaView: View {
                                             .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
                                     }
                                     Spacer()
-                                    Text("\(HSTLogic.fmt(HSTLogic.kg(for: exercise, session: session))) kg")
+                                    Text("\(HSTLogic.fmt(HSTLogic.kg(for: exercise, session: session), locale: .app)) kg")
                                         .font(.title3.weight(.black)).foregroundStyle(.orange)
                                 }
                             }
@@ -349,7 +361,7 @@ struct MapaView: View {
                     if completed != nil {
                         GlassCard {
                             VStack(alignment: .leading, spacing: 12) {
-                                Eyebrow(text: "Foto de progreso")
+                                Eyebrow(text: String(localized: "Foto de progreso", bundle: .hstLocalized, locale: .app))
                                 ProgressPhotoCaptureView(
                                     session: session,
                                     existingPhoto: existingPhoto

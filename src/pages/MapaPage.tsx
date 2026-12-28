@@ -3,10 +3,13 @@ import { ActivityWidget } from "../components/ActivityWidget";
 import { AvatarImage } from "../components/HeroAvatar";
 import { IconCheck } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 
 /** Página Mapa (/mapa): héroe, widget Actividad y sendero de sesiones. */
 export const MapaPage = observer(function MapaPage() {
+  const { t } = useTranslation("app");
   const { quest, ui } = useStores();
   const state = quest.state!;
   const sess = quest.sessions;
@@ -18,15 +21,18 @@ export const MapaPage = observer(function MapaPage() {
         <div className="hero-head">
           <AvatarImage name={state.profile.name} size={56} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p className="eyebrow">Ciclo {state.profile.cycle} · HST Quest</p>
+            <p className="eyebrow">{t("mapa.cycleEyebrow", { cycle: state.profile.cycle })}</p>
             <h1>{state.profile.name}</h1>
             <p className="small" style={{ margin: 0 }}>
-              Racha de {streak} semana{streak === 1 ? "" : "s"} · {state.xp} XP
+              {t(streak === 1 ? "mapa.streakOne" : "mapa.streakOther", {
+                count: streak,
+                xp: state.xp,
+              })}
             </p>
           </div>
           <div className="glass level-pill">
             <b className="num">{lvl.level}</b>
-            <span>Nivel</span>
+            <span>{t("mapa.level")}</span>
           </div>
         </div>
         <ActivityWidget state={state} />
@@ -34,8 +40,8 @@ export const MapaPage = observer(function MapaPage() {
         {blocks.map((b, bi) => (
           <div key={bi}>
             <div className="block-head">
-              <h2>Bloque {bi + 1}</h2>
-              <span className="tag">{b.label}</span>
+              <h2>{t("blocks.block", { block: bi + 1 })}</h2>
+              <span className="tag">{b.neg ? t("blocks.negativesLabel") : t("blocks.repsLabel", { reps: b.reps })}</span>
             </div>
             <div className="path">
               {sess
@@ -52,8 +58,8 @@ export const MapaPage = observer(function MapaPage() {
                     >
                       <span className="orb">{done ? <IconCheck /> : s.isBoss ? "RM" : s.step + 1}</span>
                       <span className="meta">
-                        <b>{s.isBoss ? s.boss : `Sesión ${s.step + 1} de 6`}</b>
-                        <span>{s.reps} repeticiones · escalera al {s.pct}%</span>
+                        <b>{s.isBoss ? (s.neg ? t("blocks.bossNegatives") : t("blocks.boss", { reps: s.reps })) : t("blocks.sessionOf", { step: s.step + 1 })}</b>
+                        <span>{t("mapa.sessionMeta", { reps: s.reps, pct: s.pct })}</span>
                       </span>
                       <span className="pct num">{s.pct}%</span>
                     </button>

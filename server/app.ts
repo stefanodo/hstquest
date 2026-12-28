@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import express, { type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
 import { AVATAR_MAX_BYTES, processAvatarUpload } from "./avatar.js";
@@ -30,7 +30,14 @@ import {
   PROGRESS_MAX_PHOTOS,
   processProgressPhotoUpload,
 } from "./progress-photo.js";
+import {
+  createDeletionEmailSender,
+  emailConfirmationConfigured,
+  type DeletionEmailSender,
+} from "./email.js";
 import { createRepository, type Repository } from "./repository.js";
+import { runDailyBackup, vercelBackupClient, type BackupClient } from "./backup.js";
+import { createRateLimiter, securityHeaders } from "./security.js";
 
 /*
  * API HST Quest. El mismo `app` se sirve como función serverless en
@@ -46,9 +53,33 @@ const wrap =
     fn(req, res).catch(next);
   };
 
-export function createApp(repo: Repository = createRepository()): express.Express {
+/*
+ * Documentación de la API protegida en producción, abierta en
+ * desarrollo, automáticamente por entorno y sin tocar nada a mano:
+ * Vercel declara VERCEL_ENV en cada despliegue (production en
+ * main, preview en develop y en las ramas), así que en producción
+ * /api/docs y /api/openapi.json exigen sesión iniciada y en el
+ * Preview de develop quedan abiertos. Fuera de Vercel (Docker),
+ * manda NODE_ENV: production protege, el resto abre. Ojo:
+ * NODE_ENV vale "production" también en los Preview de Vercel,
+ * por eso VERCEL_ENV tiene prioridad cuando existe.
+ */
+export function docsRequireAuth(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.VERCEL_ENV) return env.VERCEL_ENV === "production";
+  return env.NODE_ENV === "production";
+}
+
+export function createApp(
+  repo: Repository = createRepository(),
+  emailSender: DeletionEmailSender = createDeletionEmailSender(),
+  backupClient: BackupClient = vercelBackupClient
+): express.Express {
   const app = express();
   app.disable("x-powered-by");
+  /* Tras el proxy de Vercel, req.ip es la IP real del cliente:
+     la usa el límite de peticiones por IP. */
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
   app.use(express.json({ limit: "1mb" }));
 
   /** URL versionada de la foto: al cambiarla, el navegador no sirve la vieja. */
@@ -114,12 +145,21 @@ export function createApp(repo: Repository = createRepository()): express.Expres
     );
 
   const api = express.Router();
+  /* Límite general por IP; el de auth, más bajo, frena la fuerza
+     bruta contra el login. */
+  api.use(createRateLimiter({ windowMs: 60_000, max: 300 }));
+  const authRateLimiter = createRateLimiter({ windowMs: 60_000, max: 20 });
 
-  api.get("/openapi.json", (_req, res) => {
+  /* Puerta de la documentación: sesión en producción, abierta en
+     develop/Preview y en local (ver docsRequireAuth). */
+  const docsGate: express.RequestHandler = (req, res, next) =>
+    docsRequireAuth() ? requireAuth(req, res, next) : next();
+
+  api.get("/openapi.json", docsGate, (_req, res) => {
     res.json(openApiDocument());
   });
 
-  api.get("/docs", (_req, res) => {
+  api.get("/docs", docsGate, (_req, res) => {
     res.type("html").send(swaggerUiHtml);
   });
 
@@ -132,12 +172,14 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       googleClientId: googleClientId(),
       googleIosClientId: googleIosClientId(),
       demoEnabled: demoEnabled(),
+      emailConfirmation: emailConfirmationConfigured(),
     };
     res.json(dto);
   });
 
   api.post(
     "/auth/google",
+    authRateLimiter,
     wrap(async (req, res) => {
       const dto = GoogleLoginDto.parse(req.body);
       const user = await verifyGoogleCredential(dto.credential);
@@ -149,6 +191,7 @@ export function createApp(repo: Repository = createRepository()): express.Expres
 
   api.post(
     "/auth/demo",
+    authRateLimiter,
     wrap(async (req, res) => {
       if (!demoEnabled()) {
         throw new ApiError(403, "DEMO_DISABLED", "El modo demo está desactivado; entra con Google");
@@ -161,6 +204,34 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       setSessionCookie(res, user);
       // La foto también funciona en demo: misma cuenta, misma foto.
       res.json({ user: await withAvatar(user) });
+    })
+  );
+
+  /*
+   * Supresión de la cuenta a petición de su titular: borra usuario,
+   * estado, foto del héroe y fotos de progreso del servidor y
+   * cierra la sesión. Solo la propia sesión puede pedirlo; no hay
+   * parámetro de cuenta que manipular.
+   */
+  api.delete(
+    "/account",
+    requireAuth,
+    wrap(async (req, res) => {
+      // El correo se lee antes de borrar y se usa solo para la
+      // confirmación: no se guarda nada tras la supresión. Si el
+      // envío falla o no hay proveedor, el borrado vale igual.
+      const user = await repo.getUser(req.session!.sub);
+      await repo.deleteAccount(req.session!.sub);
+      clearSessionCookie(res);
+      const emailConfirmation = user?.email
+        ? await emailSender.sendDeletionConfirmation({
+            to: user.email,
+            name: user.name,
+            language: req.query.lang === "en" ? "en" : "es",
+            origin: req.get("origin") ?? undefined,
+          })
+        : "no_email";
+      res.json({ ok: true, emailConfirmation });
     })
   );
 
@@ -364,6 +435,27 @@ export function createApp(repo: Repository = createRepository()): express.Expres
       const deleted = await repo.deleteProgressPhoto(req.session!.sub, id);
       if (!deleted) throw notFound("Esa foto de progreso no existe");
       res.json({ ok: true });
+    })
+  );
+
+  /*
+   * Copia diaria automática: la llama el cron de Vercel
+   * (vercel.json) con el Bearer de CRON_SECRET. Sin secreto
+   * configurado no copia nada (503); con secreto erróneo, 401.
+   */
+  api.get(
+    "/cron/backup",
+    wrap(async (req, res) => {
+      const secret = process.env.CRON_SECRET;
+      if (!secret) {
+        throw new ApiError(503, "BACKUP_NOT_CONFIGURED", "CRON_SECRET sin configurar");
+      }
+      const given = Buffer.from(req.headers.authorization ?? "");
+      const expected = Buffer.from(`Bearer ${secret}`);
+      if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+        throw unauthorized();
+      }
+      res.json({ ok: true, ...(await runDailyBackup(backupClient)) });
     })
   );
 

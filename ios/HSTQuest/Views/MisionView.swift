@@ -47,7 +47,7 @@ struct MisionView: View {
         } else if app.quest != nil {
             GlassCard {
                 VStack(alignment: .leading, spacing: 8) {
-                    Eyebrow(text: "Misión")
+                    Eyebrow(text: String(localized: "Misión", bundle: .hstLocalized, locale: .app))
                     Text("Ciclo completado").font(.title.weight(.black))
                         .foregroundStyle(Color.hstPrimary)
                 }
@@ -96,21 +96,24 @@ struct MissionContentView: View {
     }
 
     private var title: String {
-        session.isBoss ? session.boss : "Sesión \(session.step + 1)"
+        session.isBoss
+            ? session.boss
+            : String(localized: "Sesión \(session.step + 1)", bundle: .hstLocalized, locale: .app)
     }
 
     private var subtitle: String {
-        var text = "\(session.reps) repeticiones por serie · escalera al "
-            + "\(session.pct)% de tu \(session.reps)RM"
+        var text = String(localized: "\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM", bundle: .hstLocalized, locale: .app)
         if session.negatives {
-            text += " · solo fase excéntrica, baja lento"
+            text += String(localized: " · solo fase excéntrica, baja lento", bundle: .hstLocalized, locale: .app)
         }
         return text
     }
 
     private var completeTitle: String {
-        let action: String = session.isBoss ? "Derrotar al jefe" : "Completar misión"
-        return "\(action) · +\(HSTLogic.xp(for: session)) XP"
+        let action: String = session.isBoss
+            ? String(localized: "Derrotar al jefe", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Completar misión", bundle: .hstLocalized, locale: .app)
+        return String(localized: "\(action) · +\(HSTLogic.xp(for: session)) XP", bundle: .hstLocalized, locale: .app)
     }
 
     private var progressFraction: Double {
@@ -118,7 +121,7 @@ struct MissionContentView: View {
     }
 
     var body: some View {
-        Eyebrow(text: "Misión del día · Bloque \(session.block + 1)")
+        Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1)", bundle: .hstLocalized, locale: .app))
         Text(title)
             .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
         Text(subtitle)
@@ -132,7 +135,7 @@ struct MissionContentView: View {
         // mueve al instante, sin esperar a completar la sesión.
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
-                Eyebrow(text: "Actividad")
+                Eyebrow(text: String(localized: "Actividad", bundle: .hstLocalized, locale: .app))
                 ActivityRingsView(quest: quest, compact: true)
             }
         }
@@ -181,18 +184,22 @@ struct ExerciseMissionCard: View {
     var checks: [Bool]
 
     private var groupText: String {
-        let group: String = exercise.group == "upper" ? "Tren superior" : "Tren inferior"
-        let series: String = exercise.sets > 1 ? "series" : "serie"
-        return "\(group) · \(exercise.sets) \(series) × \(session.reps)"
+        let group: String = exercise.group == "upper"
+            ? String(localized: "Tren superior", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Tren inferior", bundle: .hstLocalized, locale: .app)
+        let series: String = exercise.sets > 1
+            ? String(localized: "series", bundle: .hstLocalized, locale: .app)
+            : String(localized: "serie", bundle: .hstLocalized, locale: .app)
+        return String(localized: "\(group) · \(exercise.sets) \(series) × \(session.reps)", bundle: .hstLocalized, locale: .app)
     }
 
     private var rmText: String {
         let rm: Double = HSTLogic.rm(of: exercise, reps: session.reps)
-        return "\(session.reps)RM \(HSTLogic.fmt(rm)) kg"
+        return String(localized: "\(session.reps)RM \(HSTLogic.fmt(rm, locale: .app)) kg", bundle: .hstLocalized, locale: .app)
     }
 
     private var kgText: String {
-        HSTLogic.fmt(HSTLogic.kg(for: exercise, session: session))
+        HSTLogic.fmt(HSTLogic.kg(for: exercise, session: session), locale: .app)
     }
 
     var body: some View {
@@ -261,8 +268,10 @@ struct SetToggleButton: View {
     var action: () -> Void
 
     private var title: String {
-        if pending { return "Guardando…" }
-        return done ? "Hecha" : "Serie \(index + 1)"
+        if pending { return String(localized: "Guardando…", bundle: .hstLocalized, locale: .app) }
+        return done
+            ? String(localized: "Hecha", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Serie \(index + 1)", bundle: .hstLocalized, locale: .app)
     }
 
     private var icon: String {
@@ -270,8 +279,10 @@ struct SetToggleButton: View {
     }
 
     private var accessibilityText: String {
-        if pending { return "Serie \(index + 1), guardando" }
-        return done ? "Serie \(index + 1), hecha" : "Serie \(index + 1), pendiente"
+        if pending { return String(localized: "Serie \(index + 1), guardando", bundle: .hstLocalized, locale: .app) }
+        return done
+            ? String(localized: "Serie \(index + 1), hecha", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Serie \(index + 1), pendiente", bundle: .hstLocalized, locale: .app)
     }
 
     var body: some View {
@@ -317,25 +328,25 @@ struct RegenMissionView: View {
     }
 
     private var title: String {
-        if isDone { return "Descanso completado" }
+        if isDone { return String(localized: "Descanso completado", bundle: .hstLocalized, locale: .app) }
         let left: Int = status?.left ?? quest.profile.decond
-        return "Quedan \(left) días"
+        return String(localized: "Quedan \(left) días", bundle: .hstLocalized, locale: .app)
     }
 
     private var detail: String {
-        "Desacondicionamiento estratégico de \(quest.profile.decond) días. "
-            + "El siguiente ciclo empieza más arriba: +2,5 kg tren superior, "
-            + "+5 kg tren inferior."
+        String(localized: "Desacondicionamiento estratégico de \(quest.profile.decond) días. El siguiente ciclo empieza más arriba: +2,5 kg tren superior, +5 kg tren inferior.", bundle: .hstLocalized, locale: .app)
     }
 
     private var startTitle: String {
-        isDone ? "Empezar el ciclo \(quest.profile.cycle + 1)" : "Aún regenerando…"
+        isDone
+            ? String(localized: "Empezar el ciclo \(quest.profile.cycle + 1)", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Aún regenerando…", bundle: .hstLocalized, locale: .app)
     }
 
     var body: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                Eyebrow(text: "Regeneración")
+                Eyebrow(text: String(localized: "Regeneración", bundle: .hstLocalized, locale: .app))
                 Text(title)
                     .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                 GradientBar(fraction: status?.pct ?? 0)
@@ -393,7 +404,9 @@ struct CelebrationSheetView: View {
     var onClose: () -> Void
 
     private var title: String {
-        celebration.isBoss ? "Jefe derrotado" : "Misión completada"
+        celebration.isBoss
+            ? String(localized: "Jefe derrotado", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Misión completada", bundle: .hstLocalized, locale: .app)
     }
 
     private var icon: String {
@@ -403,14 +416,12 @@ struct CelebrationSheetView: View {
     private var detail: String {
         if celebration.isLast {
             let decond: Int = app.quest?.profile.decond ?? 12
-            return "Ciclo terminado. Empieza la regeneración: "
-                + "\(decond) días de descanso total."
+            return String(localized: "Ciclo terminado. Empieza la regeneración: \(decond) días de descanso total.", bundle: .hstLocalized, locale: .app)
         }
         if celebration.isBoss {
-            return "Has llegado a tu \(celebration.session.reps)RM. "
-                + "El siguiente bloque sube la apuesta."
+            return String(localized: "Has llegado a tu \(celebration.session.reps)RM. El siguiente bloque sube la apuesta.", bundle: .hstLocalized, locale: .app)
         }
-        return "La escalera sube: la próxima sesión carga un escalón más."
+        return String(localized: "La escalera sube: la próxima sesión carga un escalón más.", bundle: .hstLocalized, locale: .app)
     }
 
     private var healthFailed: Bool {
@@ -420,8 +431,8 @@ struct CelebrationSheetView: View {
 
     private var healthSuccessText: String {
         celebration.health == .saved
-            ? "Entrenamiento guardado en Apple Health"
-            : "Entrenamiento ya estaba en Apple Health, sin duplicar"
+            ? String(localized: "Entrenamiento guardado en Apple Health", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Entrenamiento ya estaba en Apple Health, sin duplicar", bundle: .hstLocalized, locale: .app)
     }
 
     private var existingPhoto: ProgressPhoto? {

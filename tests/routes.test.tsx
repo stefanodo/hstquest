@@ -105,10 +105,12 @@ describe("Rutas protegidas", () => {
     store.ui.dispose();
   });
 
-  test("la raíz y las rutas desconocidas caen en /mapa", async () => {
+  test("las rutas desconocidas muestran la página 404, nunca el login", async () => {
     const store = readyStore();
     renderApp(store, "/no-existe");
-    await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/mapa"));
+    expect(await screen.findByText("Esta serie")).toBeTruthy();
+    expect(screen.getByTestId("ruta").textContent).toBe("/no-existe");
+    expect(screen.getByRole("link", { name: "Volver a entrenar" }).getAttribute("href")).toBe("/");
     store.ui.dispose();
   });
 

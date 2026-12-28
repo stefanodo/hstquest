@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { sortProgressPhotos } from "../lib/progress-photos";
 import type { ProgressPhoto } from "../lib/types";
+import i18n from "../i18n";
 import { api } from "../services/api";
 
 /*
@@ -57,7 +58,7 @@ export class ProgressPhotosStore {
       } catch (e) {
         runInAction(() => {
           this.loadError =
-            e instanceof Error ? e.message : "No se pudieron cargar las fotos de progreso";
+            e instanceof Error ? e.message : i18n.t("stores.progressPhotosLoadError", { ns: "app" });
         });
       } finally {
         runInAction(() => {
@@ -106,7 +107,7 @@ export class ProgressPhotosStore {
     }
     if (failures > 0) {
       throw new Error(
-        `El progreso se reinició, pero ${failures} foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas.`
+        i18n.t("stores.progressPhotosDeleteAllError", { ns: "app", count: failures })
       );
     }
   }

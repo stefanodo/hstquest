@@ -2,6 +2,10 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppState.self) private var app
+    /// Selector manual de idioma (Ajustes): "auto" sigue al iPhone,
+    /// "es"/"en" fuerzan el suyo sin reiniciar. Al cambiar, esta
+    /// vista se repinta y el nuevo locale baja a toda la app.
+    @AppStorage("hst.language") private var language = "auto"
 
     var body: some View {
         Group {
@@ -61,5 +65,10 @@ struct ContentView: View {
         } message: {
             Text(app.errorMessage ?? app.noticeMessage ?? "")
         }
+        // Idioma efectivo en la raíz, como modificador más externo
+        // para que también la alerta lo herede: los literales
+        // SwiftUI se resuelven con este locale y las cadenas String
+        // usan el bundle del mismo idioma (ver Localization.swift).
+        .environment(\.locale, AppLocale.locale(forStored: language))
     }
 }

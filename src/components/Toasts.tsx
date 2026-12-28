@@ -1,6 +1,8 @@
 import * as Toast from "@radix-ui/react-toast";
 import { observer } from "mobx-react-lite";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import "../i18n";
 import { useStores } from "../stores/context";
 import type { ToastKind } from "../stores/ToastStore";
 
@@ -18,6 +20,7 @@ export function useToast(): (kind: ToastKind, message: string) => void {
  * ToastStore de MobX; este componente solo observa y pinta.
  */
 export const ToastProvider = observer(function ToastProvider({ children }: { children: ReactNode }) {
+  const { t: tc } = useTranslation("common");
   const { toast } = useStores();
   return (
     <Toast.Provider swipeDirection="down">
@@ -33,7 +36,7 @@ export const ToastProvider = observer(function ToastProvider({ children }: { chi
         >
           <span className="dot" />
           <Toast.Description>{t.message}</Toast.Description>
-          <Toast.Close aria-label="Cerrar aviso">✕</Toast.Close>
+          <Toast.Close aria-label={tc("toasts.closeNotice")}>✕</Toast.Close>
         </Toast.Root>
       ))}
       <Toast.Viewport className="toasts" />
