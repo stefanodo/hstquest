@@ -33,6 +33,8 @@ correcciones, respectivamente.
   fondo claro y sobre el oscuro; ahora es ámbar en oscuro y naranja
   oscuro en claro, también tras visitarlo, y sin el subrayado
   clásico: pastilla de cristal con borde y fondo de ese color.
+  El enlace «El método HST» de la cabecera va sin el punto amarillo;
+  los demás enlaces lo conservan.
 
 ## [1.7.0] - 2026-12-28
 

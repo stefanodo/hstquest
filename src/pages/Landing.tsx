@@ -79,7 +79,7 @@ export function Landing() {
         </span>
         <nav aria-label={t("nav.ariaLabel")}>
           <a href="#como">{t("nav.howItWorks")}</a>
-          <a className="support-link" href={methodHref}>{t("nav.method")}</a>
+          <a className="support-link no-dot" href={methodHref}>{t("nav.method")}</a>
           <a href="#planes">{t("nav.plans")}</a>
         </nav>
         <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
