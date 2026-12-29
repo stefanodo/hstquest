@@ -6,6 +6,7 @@ import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
+import { trackEvent } from "../lib/analytics";
 
 declare global {
   interface Window {
@@ -97,6 +98,7 @@ export const Login = observer(function Login() {
           setBusy(true);
           try {
             const user = await auth.loginGoogle(credential);
+            trackEvent("login_completed", { provider: "google" });
             toast("ok", t("login.welcome", { name: user.name }));
             await afterLogin();
           } catch (e) {

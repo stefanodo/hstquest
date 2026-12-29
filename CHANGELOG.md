@@ -9,6 +9,18 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Vercel Web Analytics con eventos de click**, sin cookies ni
+  datos personales: visitas más `enter_train_click` («Entrar a
+  entrenar», con zona), `method_click` («El método HST»),
+  `plus_click` (tarjeta Plus), `language_change` (selector ES/EN)
+  y `login_completed` (login con Google). El script va por el
+  mismo origen (`/_vercel/insights/*`), cubierto por la CSP
+  actual sin abrir dominios; solo registra cuando Web Analytics
+  está activado en el panel de Vercel del proyecto. Suite en
+  **339 tests**.
+
 ## [1.8.4] - 2026-12-29
 
 Corrección sobre la v1.8.3, sin cambios incompatibles de API ni de
