@@ -27,12 +27,12 @@ export function storedRestSeconds(): number {
  * Temporizador de descanso: 3 minutos por defecto, ajustable al
  * vuelo durante la sesión (presets 1/2/3/5 min y ±30 s). El
  * preset elegido queda guardado como preferencia para las
- * próximas series y días. Arranca o se reinicia al completar una
- * serie, se puede pausar/cancelar y nunca bloquea reordenar ni
+ * próximas series y días. Arranca o se reinicia entre series del ejercicio
+ * activo, nunca tras la serie que completa el ejercicio, se puede pausar/cancelar y nunca bloquea reordenar ni
  * marcar la siguiente serie. `startSignal` cambia en cada serie
  * completada.
  */
-export function RestTimer({ startSignal }: { startSignal: number }) {
+export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number; stopSignal?: number }) {
   const { t } = useTranslation("app");
   const [duration, setDuration] = useState<number>(() => storedRestSeconds());
   const [left, setLeft] = useState<number | null>(null);
@@ -47,6 +47,15 @@ export function RestTimer({ startSignal }: { startSignal: number }) {
     setLeft(seconds);
     setPaused(false);
   }, [startSignal]);
+
+  // Al completar el ejercicio ya no hay descanso entre series:
+  // el temporizador se detiene y se oculta.
+  useEffect(() => {
+    if (stopSignal === 0) return;
+    deadline.current = null;
+    setLeft(null);
+    setPaused(false);
+  }, [stopSignal]);
 
   useEffect(() => {
     if (left === null || paused) return;

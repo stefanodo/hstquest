@@ -18,6 +18,7 @@ export const MisionPage = observer(function MisionPage() {
   const [overId, setOverId] = useState<string | null>(null);
   const dragRef = useRef<{ id: string; over: string | null } | null>(null);
   const [restSignal, setRestSignal] = useState(0);
+  const [restStopSignal, setRestStopSignal] = useState(0);
   const state = quest.state!;
   const sess = quest.sessions;
   const current = sess[state.progress.current];
@@ -42,9 +43,19 @@ export const MisionPage = observer(function MisionPage() {
     const toggleSet = (exId: string, i: number) => {
       const wasDone = (checks[exId] || [])[i] === true;
       quest.toggleSet(exId, i);
-      // Descanso HST de 3 minutos al completar una serie (no al
-      // desmarcarla); cada serie completada lo reinicia.
-      if (!wasDone) setRestSignal((n) => n + 1);
+      // Descanso HST solo entre series del ejercicio activo:
+      // arranca al completar una serie si quedan series de ese
+      // ejercicio; tras la última ya no se descansa y cualquier
+      // cuenta en curso se detiene.
+      if (!wasDone) {
+        const exercise = state.exercises.find((e) => e.id === exId);
+        const doneCount = (checks[exId] || []).filter(Boolean).length + 1;
+        if (exercise && doneCount >= exercise.sets) {
+          setRestStopSignal((n) => n + 1);
+        } else {
+          setRestSignal((n) => n + 1);
+        }
+      }
     };
     const exercises = orderedExercises(state.exercises);
     /*
@@ -122,47 +133,49 @@ export const MisionPage = observer(function MisionPage() {
           <p className="eyebrow">{t("activity.title")}</p>
           <ActivityRings state={state} compact />
         </section>
-        <RestTimer startSignal={restSignal} />
+        <RestTimer startSignal={restSignal} stopSignal={restStopSignal} />
         {exercises.map((e) => {
           const c = checks[e.id] || [];
           return (
             <section
               key={e.id}
               data-exercise-card={e.id}
-              className={`glass card${dragId === e.id ? " dragging" : ""}${overId === e.id && dragId && dragId !== e.id ? " drop-target" : ""}`}
+              className={`glass card exercise-card${dragId === e.id ? " dragging" : ""}${overId === e.id && dragId && dragId !== e.id ? " drop-target" : ""}`}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-                <div>
-                  <h3>{e.name}</h3>
-                  <p className="small" style={{ margin: 0 }}>
-                    {e.group === "upper" ? t("mision.upperBody") : t("mision.lowerBody")} ·{" "}
-                    {t(e.sets > 1 ? "mision.setsOther" : "mision.setsOne", {
-                      count: e.sets,
-                      reps: current.reps,
-                    })}
-                  </p>
+              <div className="exercise-card-main">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                  <div>
+                    <h3>{e.name}</h3>
+                    <p className="small" style={{ margin: 0 }}>
+                      {e.group === "upper" ? t("mision.upperBody") : t("mision.lowerBody")} ·{" "}
+                      {t(e.sets > 1 ? "mision.setsOther" : "mision.setsOne", {
+                        count: e.sets,
+                        reps: current.reps,
+                      })}
+                    </p>
+                  </div>
+                  <div className="kg num">{fmt(kgFor(e, current)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} <small>kg</small></div>
                 </div>
-                <button
-                  type="button"
-                  className="drag-handle"
-                  aria-label={t("mision.dragAria", { name: e.name })}
-                  onPointerDown={onHandlePointerDown(e.id)}
-                  onPointerMove={onHandlePointerMove}
-                  onPointerUp={onHandlePointerUp}
-                  onPointerCancel={onHandlePointerUp}
-                  onKeyDown={onHandleKeyDown(e.id)}
-                >
-                  <IconGrip />
-                </button>
-                <div className="kg num">{fmt(kgFor(e, current)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} <small>kg</small></div>
+                <div className="sets">
+                  {Array.from({ length: e.sets }, (_, i) => (
+                    <button key={i} type="button" className={`set${c[i] ? " on" : ""}`} onClick={() => toggleSet(e.id, i)}>
+                      {c[i] ? t("mision.done") : t("mision.set", { number: i + 1 })}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="sets">
-                {Array.from({ length: e.sets }, (_, i) => (
-                  <button key={i} type="button" className={`set${c[i] ? " on" : ""}`} onClick={() => toggleSet(e.id, i)}>
-                    {c[i] ? t("mision.done") : t("mision.set", { number: i + 1 })}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                className="drag-handle"
+                aria-label={t("mision.dragAria", { name: e.name })}
+                onPointerDown={onHandlePointerDown(e.id)}
+                onPointerMove={onHandlePointerMove}
+                onPointerUp={onHandlePointerUp}
+                onPointerCancel={onHandlePointerUp}
+                onKeyDown={onHandleKeyDown(e.id)}
+              >
+                <IconGrip />
+              </button>
             </section>
           );
         })}

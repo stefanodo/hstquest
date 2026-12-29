@@ -33,5 +33,5 @@ export const IconCheck = ({ size = 24 }: { size?: number }) => (
 );
 
 export const IconGrip = () => (
-  <svg {...base} fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+  <svg {...base} strokeWidth={3.4}><path d="M5 7h14" /><path d="M5 12h14" /><path d="M5 17h14" /></svg>
 );
