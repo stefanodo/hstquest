@@ -437,7 +437,8 @@ tal cual como **URI de redirección autorizadas** del mismo cliente web:
 y `http://localhost:5173/api/auth/google/redirect`. En el resto de
 navegadores se mantiene el popup, con FedCM en Chrome de escritorio
 (la `Permissions-Policy` delega `identity-credentials-get` a Google y
-la CSP abre `form-action` a `accounts.google.com` para el redirect). En Vercel el redirect necesita su propia entrada
+la CSP abre `form-action` a `accounts.google.com` para el
+redirect). En Vercel el redirect necesita su propia entrada
 serverless, `api/auth/google/redirect.ts`: `api/auth/[action].ts`
 solo cubre un segmento, así que sin ella Vercel responde su propio
 404 tras elegir cuenta y el POST nunca llega a Express. Un test de
