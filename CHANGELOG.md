@@ -9,6 +9,24 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Eliminado
+
+- **Código muerto: acceso demo y huérfanos**: retirado entero el modo
+  demo anterior a Google (endpoint `POST /api/auth/demo`, `DemoLoginDto`,
+  `demoEnabled` en `/api/auth/config`, `ALLOW_DEMO_AUTH`, UI web e iOS,
+  textos i18n y la clave `hst-quest:demo-name`), la página huérfana
+  `src/pages/Quest.tsx` (699 líneas sin ruta ni import), los hooks sin
+  uso `useLocalStorage` y `useDebouncedCallback` y helpers sin uso
+  (`forbidden`, `MEDAL_IMAGE_URL`, tipos `Avatar`/`ApiErrorBody`).
+  Google queda como único acceso; las sesiones demo heredadas
+  (`provider: "demo"`) se conservan para poder salir y entrar con
+  Google. Los tests de API firman la sesión con un arnés propio
+  (`tests/session-cookie.ts`) en vez del login demo, y
+  `tests/dead-code.test.ts` impide que el código retirado vuelva.
+  OpenAPI y tipos regenerados; README bilingüe y conteo al día
+  (334 tests, cobertura 92,71 % líneas / 94,21 % funciones). Sin
+  cambio de versión ni de comportamiento visible con Google activo.
+
 ### Añadido
 
 - **Fichero `LICENSE` en la raíz**: la licencia de escaparate solo

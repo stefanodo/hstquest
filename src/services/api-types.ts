@@ -51,7 +51,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Configuración pública de acceso (Client ID de Google y modo demo) */
+        /** Configuración pública de acceso (Client ID de Google) */
         get: {
             parameters: {
                 query?: never;
@@ -145,86 +145,6 @@ export interface paths {
                 };
                 /** @description Google no configurado en el servidor */
                 501: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/demo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Entrar en modo demo con un nombre (solo si el demo está habilitado) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Sesión demo creada (cookie hst_session) */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description DTO de entrada no válido */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Sin sesión o sesión caducada */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Modo demo desactivado */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Error interno */
-                500: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -741,7 +661,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Subir la foto del héroe (multipart, campo «avatar»). Se valida por magic bytes (JPEG/PNG/WebP, máx. 5 MB), se re-codifica a WebP 512×512 sin EXIF y se guarda en privado por cuenta; funciona igual en demo y con Google */
+        /** Subir la foto del héroe (multipart, campo «avatar»). Se valida por magic bytes (JPEG/PNG/WebP, máx. 5 MB), se re-codifica a WebP 512×512 sin EXIF y se guarda en privado por cuenta */
         post: {
             parameters: {
                 query?: never;
@@ -1139,7 +1059,6 @@ export interface components {
         AuthConfig: {
             googleClientId: string | null;
             googleIosClientId: string | null;
-            demoEnabled: boolean;
             emailConfirmation: boolean;
         };
         Avatar: {
@@ -1154,9 +1073,6 @@ export interface components {
         };
         GoogleLogin: {
             credential: string;
-        };
-        DemoLogin: {
-            name: string;
         };
         QuestState: {
             profile: {

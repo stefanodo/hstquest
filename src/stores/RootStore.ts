@@ -8,7 +8,7 @@ import { UiStore } from "./UiStore";
 /*
  * RootStore — raíz de stores MobX por dominio.
  *
- * - auth:  sesión, configuración de acceso (Google/demo), usuario.
+ * - auth:  sesión, configuración de acceso (Google), usuario.
  * - quest: estado de la aventura, derivados computed y sincronización.
  * - progress: fotos de progreso de cuerpo completo por sesión.
  * - ui:    pestaña, tema, gráfico, hoja de sesión y celebración.

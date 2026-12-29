@@ -24,7 +24,7 @@ import { useToast } from "./Toasts";
  *   2. Foto de perfil de Google (claim `picture` del ID token,
  *      guardada en el perfil al hacer login): es la foto por defecto
  *      al conectar la cuenta de Google.
- *   3. Placeholder con iniciales (demo sin foto, o Google sin foto).
+ *   3. Placeholder con iniciales (cuenta sin foto).
  * Quitar la foto propia restaura la de Google, no el placeholder.
  *
  * Subida: selector de imagen, recorte cuadrado con arrastre y zoom, y

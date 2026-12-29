@@ -6,7 +6,6 @@ struct LoginView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var notice: String?
     @State private var signingIn = false
-    @State private var demoName = ""
 
     var body: some View {
         ZStack {
@@ -55,32 +54,6 @@ struct LoginView: View {
                             .buttonStyle(.glass)
                             .controlSize(.large)
                             .disabled(signingIn)
-                            if app.config?.demoEnabled == true {
-                                Divider().overlay(Color.hstPrimary(0.2))
-                                Text("Modo demo").font(.subheadline.weight(.bold))
-                                    .foregroundStyle(Color.hstPrimary)
-                                TextField("Tu nombre", text: $demoName)
-                                    .font(.headline).foregroundStyle(Color.hstPrimary)
-                                    .padding(.horizontal, 16).padding(.vertical, 12)
-                                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
-                                Button {
-                                    notice = nil
-                                    signingIn = true
-                                    Task {
-                                        defer { signingIn = false }
-                                        do {
-                                            try await app.signInDemo(name: demoName)
-                                        } catch {
-                                            notice = error.localizedDescription
-                                        }
-                                    }
-                                } label: {
-                                    Text("Entrar en modo demo").frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.glass)
-                                .controlSize(.large)
-                                .disabled(signingIn || demoName.trimmingCharacters(in: .whitespaces).isEmpty)
-                            }
                             if let notice {
                                 Text(notice).font(.footnote).foregroundStyle(.orange)
                             }

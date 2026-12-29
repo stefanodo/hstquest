@@ -19,6 +19,7 @@ import type { QuestState } from "../src/lib/types.js";
 import { routes } from "../src/routes/routes.js";
 import { RootStore } from "../src/stores/RootStore.js";
 import { StoresProvider } from "../src/stores/context.js";
+import { sessionCookie, testUser } from "./session-cookie.ts";
 
 /*
  * Supresión de cuenta: no hay página de contacto; el borrado
@@ -59,7 +60,7 @@ function renderPath(store: RootStore, path: string) {
 
 function guestStore(): RootStore {
   const store = new RootStore();
-  store.auth.config = { googleClientId: null, demoEnabled: true };
+  store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
   store.auth.loading = false;
   return store;
 }
@@ -104,13 +105,9 @@ describe("Supresión de cuenta en el servidor", () => {
     const addr = server.address();
     const base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
     try {
-      const login = await fetch(`${base}/api/auth/demo`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "Borrable" }),
-      });
-      const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
-      const { user } = await login.json();
+      const user = testUser("Borrable");
+      await repo.upsertUser(user);
+      const cookie = sessionCookie(user);
       await repo.saveState(user.id, state as never);
       await repo.saveAvatar(user.id, {
         meta: {
@@ -480,13 +477,8 @@ describe("Confirmación por correo tras el borrado", () => {
         avatarUrl: null,
         provider: "google",
       });
-      const login = await fetch(`${base}/api/auth/demo`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "Con Correo" }),
-      });
-      const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
-      const { user } = await login.json();
+      const user = testUser("Con Correo");
+      const cookie = sessionCookie(user);
       await repo.upsertUser({ ...user, email: "con@correo.es" });
       const res = await fetch(`${base}/api/account?lang=en`, {
         method: "DELETE",
