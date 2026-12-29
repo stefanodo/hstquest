@@ -632,3 +632,52 @@ test("activityProgressOf: crear un ejercicio en Boost nunca sube el anillo verde
   assert.equal(markedBefore.levelFraction, 150 / 300);
   assert.ok(markedAfter.levelFraction < markedBefore.levelFraction);
 });
+
+/* ---------- Descansos y fin de semana en el Mapa ---------- */
+
+test("mapPathOf: sesión, descanso, sesión, descanso, sesión, fin de semana por semana", () => {
+  const kinds = HST.mapPathOf(full)
+    .filter((item) => (item.kind === "session" ? item.session.block : item.block) === 0)
+    .map((item) => (item.kind === "session" ? `S${item.session.step + 1}` : item.kind));
+  assert.deepEqual(kinds, [
+    "S1", "rest", "S2", "rest", "S3", "weekend",
+    "S4", "rest", "S5", "rest", "S6", "weekend",
+  ]);
+});
+
+test("mapPathOf: variante corta y negativas repiten el patrón sin sesiones extra", () => {
+  for (const [profile, sessions] of [[short, 12], [fullNeg, 24], [shortNeg, 18]] as const) {
+    const path = HST.mapPathOf(profile);
+    assert.equal(path.filter((i) => i.kind === "session").length, sessions);
+    assert.equal(HST.sessionsOf(profile).length, sessions);
+    // 4 descansos por bloque; fin de semana tras la sesión 3 y
+    // tras el jefe solo si viene otro bloque.
+    const blocks = sessions / 6;
+    assert.equal(path.filter((i) => i.kind === "rest").length, blocks * 4);
+    assert.equal(path.filter((i) => i.kind === "weekend").length, blocks * 2 - 1);
+    assert.equal(path[path.length - 1].kind, "session");
+    const last = path[path.length - 1];
+    assert.ok(last.kind === "session" && last.session.isBoss);
+  }
+});
+
+test("mapPathOf: los descansos no dan XP ni cuentan en anillos o progreso", () => {
+  const path = HST.mapPathOf(full);
+  const xp = path.reduce(
+    (acc, item) => acc + (item.kind === "session" ? HST.xpForSession(item.session) : 0),
+    0
+  );
+  assert.equal(xp, HST.sessionsOf(full).reduce((acc, s) => acc + HST.xpForSession(s), 0));
+  const activity = HST.activityProgressOf(
+    {
+      profile: { ...full, name: "Héroe" },
+      exercises: [bench],
+      xp: 0,
+      phase: "training",
+      progress: { current: 0, completed: {}, checks: {} },
+    },
+    new Date(2026, 11, 30, 12)
+  );
+  assert.equal(activity.totalSessions, 18);
+  assert.equal(activity.cycleFraction, 0);
+});

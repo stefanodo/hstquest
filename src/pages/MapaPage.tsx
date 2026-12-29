@@ -1,10 +1,11 @@
 import { observer } from "mobx-react-lite";
 import { ActivityWidget } from "../components/ActivityWidget";
 import { AvatarImage } from "../components/HeroAvatar";
-import { IconCheck } from "../components/Icons";
+import { IconCheck, IconMoon, IconWeekend } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { useTranslation } from "react-i18next";
 import "../i18n";
+import { mapPathOf } from "../lib/hst";
 import { useStores } from "../stores/context";
 
 /** Página Mapa (/mapa): héroe, widget Actividad y sendero de sesiones. */
@@ -12,7 +13,6 @@ export const MapaPage = observer(function MapaPage() {
   const { t } = useTranslation("app");
   const { quest, ui } = useStores();
   const state = quest.state!;
-  const sess = quest.sessions;
   const blocks = quest.blocks;
   const lvl = quest.level;
   const streak = quest.streak;
@@ -44,9 +44,27 @@ export const MapaPage = observer(function MapaPage() {
               <span className="tag">{b.neg ? t("blocks.negativesLabel") : t("blocks.repsLabel", { reps: b.reps })}</span>
             </div>
             <div className="path">
-              {sess
-                .filter((s) => s.block === bi)
-                .map((s) => {
+              {mapPathOf(state.profile)
+                .filter((item) => (item.kind === "session" ? item.session.block : item.block) === bi)
+                .map((item) => {
+                  if (item.kind !== "session") {
+                    const weekend = item.kind === "weekend";
+                    return (
+                      <div
+                        key={`${item.kind}-${item.block}-${item.afterStep}`}
+                        className={`glass node rest-node${weekend ? " weekend" : ""}`}
+                        aria-label={t(weekend ? "mapa.weekendMeta" : "mapa.restDayMeta")}
+                      >
+                        <span className="orb">{weekend ? <IconWeekend /> : <IconMoon />}</span>
+                        <span className="meta">
+                          <b>{t(weekend ? "mapa.weekend" : "mapa.restDay")}</b>
+                          <span>{t(weekend ? "mapa.weekendMeta" : "mapa.restDayMeta")}</span>
+                        </span>
+                        <span className="pct">{t("mapa.dayOff")}</span>
+                      </div>
+                    );
+                  }
+                  const s = item.session;
                   const done = !!state.progress.completed[s.idx];
                   const now = state.phase === "training" && s.idx === state.progress.current;
                   return (

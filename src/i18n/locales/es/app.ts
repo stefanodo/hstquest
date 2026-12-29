@@ -47,6 +47,11 @@ export const app = {
     streakOne: "Racha de {{count}} semana · {{xp}} XP",
     streakOther: "Racha de {{count}} semanas · {{xp}} XP",
     level: "Nivel",
+    restDay: "Descanso",
+    restDayMeta: "Día libre · recuperación",
+    weekend: "Fin de semana",
+    weekendMeta: "Dos días libres · recuperación",
+    dayOff: "Libre",
     sessionMeta: "{{reps}} repeticiones · escalera al {{pct}}%",
   },
   mision: {

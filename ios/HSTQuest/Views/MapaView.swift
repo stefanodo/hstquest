@@ -259,18 +259,54 @@ struct MapaView: View {
             )
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
-                    ForEach(sessions) { session in
-                        Button {
-                            sessionDetent = .large
-                            selectedSession = session
-                        } label: {
-                            sessionRow(session: session, quest: quest)
+                    ForEach(HSTLogic.mapPath(profile: quest.profile, locale: .app).filter { $0.block == block }) { item in
+                        switch item {
+                        case .session(let session):
+                            Button {
+                                sessionDetent = .large
+                                selectedSession = session
+                            } label: {
+                                sessionRow(session: session, quest: quest)
+                            }
+                            .buttonStyle(.plain)
+                        case .rest(_, _, let weekend):
+                            restRow(weekend: weekend)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
         }
+    }
+
+    /// Día libre del método en el sendero: descanso o fin de
+    /// semana, solo visual. No es sesión, no da XP y no se toca.
+    private func restRow(weekend: Bool) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: weekend ? "sun.max" : "moon.zzz")
+                .font(.headline.weight(.bold))
+                .foregroundStyle(weekend ? Color.orange : Color.teal)
+                .frame(width: 44, height: 44)
+                .glassEffect(.regular, in: .circle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(weekend
+                    ? String(localized: "Fin de semana", bundle: .hstLocalized, locale: .app)
+                    : String(localized: "Descanso", bundle: .hstLocalized, locale: .app))
+                    .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+                Text(weekend
+                    ? String(localized: "Dos días libres · recuperación", bundle: .hstLocalized, locale: .app)
+                    : String(localized: "Día libre · recuperación", bundle: .hstLocalized, locale: .app))
+                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
+            }
+            Spacer()
+            Text(String(localized: "Libre", bundle: .hstLocalized, locale: .app))
+                .font(.caption.weight(.heavy)).tracking(1)
+                .foregroundStyle(Color.hstPrimary(0.55))
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .accessibilityLabel(weekend
+            ? String(localized: "Fin de semana. Dos días libres de recuperación.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Descanso. Día libre de recuperación.", bundle: .hstLocalized, locale: .app))
     }
 
     private func sessionRow(session: HSTLogic.Session, quest: QuestState) -> some View {

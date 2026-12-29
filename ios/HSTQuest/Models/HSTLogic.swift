@@ -93,6 +93,47 @@ enum HSTLogic {
         return out
     }
 
+    /// Recorrido del Mapa con días libres intercalados:
+    /// Sesión–Descanso–Sesión–Descanso–Sesión–Fin de semana.
+    /// Solo guía visual: no son sesiones ni dan XP. Tras el jefe
+    /// RM solo hay fin de semana si viene otro bloque.
+    enum MapPathItem: Identifiable, Equatable {
+        case session(Session)
+        case rest(block: Int, afterStep: Int, weekend: Bool)
+
+        var id: String {
+            switch self {
+            case .session(let session): return "session-\(session.idx)"
+            case .rest(let block, let afterStep, let weekend):
+                return "\(weekend ? "weekend" : "rest")-\(block)-\(afterStep)"
+            }
+        }
+
+        var block: Int {
+            switch self {
+            case .session(let session): return session.block
+            case .rest(let block, _, _): return block
+            }
+        }
+    }
+
+    static func mapPath(
+        profile: Profile?, locale: Locale = Locale(identifier: "es_ES")
+    ) -> [MapPathItem] {
+        let allSessions = sessions(profile: profile, locale: locale)
+        let totalBlocks = blocks(profile: profile, locale: locale).count
+        var out: [MapPathItem] = []
+        for session in allSessions {
+            out.append(.session(session))
+            if session.step == 2 || (session.step == 5 && session.block < totalBlocks - 1) {
+                out.append(.rest(block: session.block, afterStep: session.step, weekend: true))
+            } else if session.step != 5 {
+                out.append(.rest(block: session.block, afterStep: session.step, weekend: false))
+            }
+        }
+        return out
+    }
+
     /// Boost: solo 15RM editable; 10RM = ×1,25 y 5RM = ×1,5 (HST).
     static func inferredBoostRms(rm15: Double) -> (rm10: Double, rm5: Double) {
         ((rm15 * 1.25 * 2).rounded() / 2, (rm15 * 1.5 * 2).rounded() / 2)

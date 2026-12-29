@@ -210,6 +210,36 @@ export function sessionsOf(
   return out;
 }
 
+/**
+ * Recorrido del Mapa con los días libres del método intercalados:
+ * Sesión–Descanso–Sesión–Descanso–Sesión–Fin de semana, dos
+ * semanas reales por bloque. Descanso y fin de semana son solo
+ * guía visual de recuperación: no son sesiones, no dan XP, no se
+ * marcan y no cuentan en progreso, anillos, racha ni medallas.
+ * Tras el jefe RM solo hay fin de semana si viene otro bloque;
+ * al cerrar el ciclo manda la regeneración, no un fin de semana.
+ */
+export type MapPathItem =
+  | { kind: "session"; session: Session }
+  | { kind: "rest" | "weekend"; block: number; afterStep: number; days: 1 | 2 };
+
+export function mapPathOf(
+  profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined
+): MapPathItem[] {
+  const sessions = sessionsOf(profile);
+  const totalBlocks = blocksOf(profile).length;
+  const out: MapPathItem[] = [];
+  for (const session of sessions) {
+    out.push({ kind: "session", session });
+    if (session.step === 2 || (session.step === 5 && session.block < totalBlocks - 1)) {
+      out.push({ kind: "weekend", block: session.block, afterStep: session.step, days: 2 });
+    } else if (session.step !== 5) {
+      out.push({ kind: "rest", block: session.block, afterStep: session.step, days: 1 });
+    }
+  }
+  return out;
+}
+
 /** Máximo (RM) del ejercicio para el bloque de repeticiones dado. */
 export function rmOf(exercise: Exercise, reps: number): number {
   return reps === 15 ? exercise.rm15 : reps === 10 ? exercise.rm10 : exercise.rm5;

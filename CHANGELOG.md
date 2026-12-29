@@ -42,6 +42,16 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Descansos y fin de semana en el Mapa**: el recorrido entre
+  sesiones muestra la semana real — sesión, descanso, sesión,
+  descanso, sesión, fin de semana — para que cada bloque se lea
+  como dos semanas. Son nodos visuales de recuperación (día
+  libre / dos días libres), sin ser sesiones: no dan XP, no se
+  marcan, no cuentan en progreso, anillos, racha ni medallas y
+  no bloquean entrenar. Tras el jefe RM solo hay fin de semana
+  si viene otro bloque; al cerrar el ciclo manda la
+  regeneración. Web e iOS, ES/EN. Suite en **368 tests**.
+
 - **QR para compartir rutina**: además del enlace, QR bonito
   en tarjeta naranja en Misión y Ajustes, generado en el
   cliente (web) y con CoreImage nativo (iOS).
