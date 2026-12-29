@@ -1,6 +1,6 @@
 {
   "name": "hst-quest",
-  "version": "1.8.4",
+  "version": "1.8.5",
   "private": true,
   "description": "HST Quest — app gamificada del método HST. Frontend React + Vite, backend Express con DTOs (Zod), login con Google.",
   "type": "module",
@@ -27,6 +27,7 @@
     "@radix-ui/react-slider": "^1.7.2",
     "@radix-ui/react-switch": "^1.4.7",
     "@radix-ui/react-toast": "^1.3.7",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^3.0.1",
     "express": "^4.21.2",
     "i18next": "^27.2.17",
