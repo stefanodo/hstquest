@@ -188,11 +188,6 @@ final class AppState {
         try await loadQuestAndPhotos()
     }
 
-    func signInDemo(name: String) async throws {
-        user = try await api.loginDemo(name: name)
-        try await loadQuestAndPhotos()
-    }
-
     /// Supresión de la cuenta a petición de su titular: el servidor
     /// borra usuario y datos y cierra la sesión; en local se sale
     /// igual que al cerrar sesión. Si el servidor falla, la sesión

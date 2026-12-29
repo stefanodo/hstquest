@@ -153,7 +153,7 @@ describe("AuthStore", () => {
   test("bootstrap con sesión: config, usuario y computed", async () => {
     mockFetch((url) =>
       url.endsWith("/api/auth/config")
-        ? { status: 200, body: { googleClientId: null, demoEnabled: true } }
+        ? { status: 200, body: { googleClientId: null, googleIosClientId: null, emailConfirmation: false } }
         : { status: 200, body: { user } }
     );
     const auth = new AuthStore();
@@ -162,14 +162,13 @@ describe("AuthStore", () => {
     expect(auth.loading).toBe(false);
     expect(auth.isAuthenticated).toBe(true);
     expect(auth.googleEnabled).toBe(false);
-    expect(auth.demoEnabled).toBe(true);
     expect(auth.user?.name).toBe("Stefano");
   });
 
   test("bootstrap sin sesión (401) deja user a null sin lanzar", async () => {
     mockFetch((url) =>
       url.endsWith("/api/auth/config")
-        ? { status: 200, body: { googleClientId: "client-id", demoEnabled: false } }
+        ? { status: 200, body: { googleClientId: "client-id", googleIosClientId: null, emailConfirmation: false } }
         : { status: 401, body: { error: { code: "UNAUTHORIZED", message: "Sin sesión" } } }
     );
     const auth = new AuthStore();
@@ -179,13 +178,9 @@ describe("AuthStore", () => {
     expect(auth.googleEnabled).toBe(true);
   });
 
-  test("loginDemo, loginGoogle, logout y expireSession", async () => {
+  test("loginGoogle, logout y expireSession", async () => {
     mockFetch(() => ({ status: 200, body: { user, ok: true } }));
     const auth = new AuthStore();
-    await auth.loginDemo("Stefano");
-    expect(auth.user?.id).toBe(user.id);
-    await auth.logout();
-    expect(auth.user).toBeNull();
     await auth.loginGoogle("credencial");
     expect(auth.isAuthenticated).toBe(true);
     auth.expireSession();

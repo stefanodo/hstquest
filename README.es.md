@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.8.2** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.3** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 333 tests con umbrales de
+Docker, despliegue continuo y una suite de 334 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -189,7 +189,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 333 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 334 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -262,7 +262,7 @@ los componentes que leen observables se envuelven en `observer`.
 
 | Store | Qué guarda | Derivados / reacciones |
 | --- | --- | --- |
-| `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled`, `demoEnabled` |
+| `AuthStore` | Configuración de acceso, usuario, carga inicial | `isAuthenticated`, `googleEnabled` |
 | `QuestStore` | Estado de la aventura y sincronización con el servidor (debounce 350 ms) | `computed`: sesiones, bloques, nivel, racha, medallas, misión actual, % del ciclo |
 | `UiStore` | Tema, gráfico del widget, hoja de sesión, celebración | `autorun`: persiste preferencias en `localStorage`, aplica el tema, sincroniza entre pestañas |
 | `ProgressPhotosStore` | Fotos de progreso por sesión, carga perezosa compartida | `sorted` cronológico, `photoFor(ciclo, sesión)` |
@@ -275,10 +275,9 @@ store. Si es efímero y de un solo componente —el borrador del formulario, el
 peso tecleado, el `busy` del login, la animación de los anillos— se queda en
 `useState`, que es donde menos ceremonia cuesta.
 
-Hooks propios (`src/hooks/`), todos usados de verdad: `useLocalStorage<T>`
-tipado, tolerante a valores corruptos y sincronizado entre pestañas;
+Hooks propios (`src/hooks/`), todos usados de verdad:
 `useMediaQuery`/`useIsMobile`; `useOnlineStatus` con aviso al perder o
-recuperar la conexión; `useDebouncedCallback` con cancelación.
+recuperar la conexión.
 
 ### Rutas y lazy loading
 
@@ -364,9 +363,8 @@ sin romper la API ni Swagger.
 | GET | `/api/health` | — | Estado del servicio |
 | GET | `/api/docs` | Cookie en producción | Swagger UI (abierta en Preview/local) |
 | GET | `/api/openapi.json` | Cookie en producción | Especificación OpenAPI (abierta en Preview/local) |
-| GET | `/api/auth/config` | — | Client ID de Google y si el demo está activo |
+| GET | `/api/auth/config` | — | Client ID de Google (web e iOS) |
 | POST | `/api/auth/google` | — | Entrar con Google (`{ credential }`) |
-| POST | `/api/auth/demo` | — | Entrar en modo demo (`{ name }`, solo si está activo) |
 | POST | `/api/auth/logout` | — | Cerrar sesión |
 | GET | `/api/auth/me` | Cookie | Usuario de la sesión |
 | GET | `/api/state` | Cookie | Estado de la quest de la cuenta |
@@ -395,10 +393,9 @@ https://hstquest.com/api/docs
 El login real con Google está activo en producción. El flujo: Google Identity
 Services entrega un ID token, el backend lo verifica contra las claves
 públicas de Google (firma, emisor, audiencia y caducidad) y emite la sesión.
-El modo demo, claramente etiquetado, solo existe mientras no haya Client ID
-configurado; al activarlo, el demo se desactiva por defecto (se puede
-mantener con `ALLOW_DEMO_AUTH=true`) y Ajustes ofrece salir de una sesión
-demo heredada para entrar con Google.
+Google es el único acceso: el modo demo anterior a Google se retiró
+como código muerto; una sesión demo heredada aún puede salir desde
+Ajustes y volver a entrar con Google.
 
 **Precedencia de la foto del héroe:** foto propia subida por el usuario >
 foto de perfil de Google (por defecto al conectar la cuenta, desde el claim
@@ -425,6 +422,22 @@ cambian en cada push y no se autorizan; para probar el login en Preview
 se usa el alias de rama. El Client ID se define como `GOOGLE_CLIENT_ID`
 en el entorno del servidor, nunca en el código.
 
+El botón va en **modo popup en todos los navegadores, iOS incluido**
+(Safari y Chrome en iOS también), como en la v1.8.2 con COOP
+`same-origin-allow-popups`. En `develop` se probó un modo redirect
+para iOS y se revirtió entero: sin detección de navegador, sin
+`login_uri`, sin endpoint `/api/auth/google/redirect` y sin necesidad
+de URI de redirección autorizadas en Google Cloud (las registradas
+para aquel experimento quedan simplemente sin uso). La CSP mantiene
+`form-action 'self'`; la única cabecera que se conserva de aquel
+experimento es la delegación de `identity-credentials-get` a
+`accounts.google.com` en la `Permissions-Policy`, porque el iframe de
+Google la necesita para el selector FedCM del botón en modo popup en
+Chrome. En iOS el popup seguirá tan intermitente como antes del
+experimento: es el comportamiento aceptado. Un test de regresión
+exige una entrada serverless en `api/` por cada ruta de
+`server/app.ts`.
+
 ## Desarrollo local
 
 Requisitos: Node ≥ 20.
@@ -435,8 +448,8 @@ npm run dev:api   # backend en http://localhost:3001 (tsx, recarga en caliente)
 npm run dev       # frontend Vite con proxy /api -> :3001
 ```
 
-Sin variables de entorno funciona en **modo demo** (entrar con un nombre),
-con persistencia en memoria.
+Sin variables de entorno funciona con persistencia en memoria;
+para entrar hace falta `GOOGLE_CLIENT_ID` (ver `.env.example`).
 
 Con Docker, el mismo backend y el frontend compilado en una imagen única,
 con persistencia en volumen:
@@ -457,7 +470,6 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `GOOGLE_IOS_CLIENT_ID` | OAuth Client ID iOS (bundle ID `com.stefanodo.hstquest`); lo sirve `/api/auth/config` a la app SwiftUI | Opcional: la app ya lo lleva en `Info.plist` |
 | `AUTH_SECRET` | Firma las sesiones JWT; sin él son efímeras | En producción |
 | `BLOB_READ_WRITE_TOKEN` | Persistencia en Vercel Blob; lo inyecta Vercel al conectar el store | En Vercel |
-| `ALLOW_DEMO_AUTH` | Mantiene el modo demo junto a Google (`true`) | No |
 | `DATA_FILE` | Ruta del archivo JSON en Docker (`/data/hst-quest.json`) | En Docker |
 | `VITE_GOOGLE_CLIENT_ID` | Solo build local; en Vercel la app pide el Client ID a `/api/auth/config` | No |
 
@@ -471,7 +483,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (333 tests) |
+| `npm test` | Suite completa de Vitest (334 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -480,7 +492,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 333 tests
+npm test           # 334 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -493,10 +505,10 @@ completa y los builds web y servidor en cada pull request hacia `main` y
 `develop` y en cada push a `develop`.
 
 Cobertura medida con Vitest (v8) sobre lógica, stores, hooks y backend:
-**93,05 % de líneas y 94,24 % de funciones** en el conjunto medido
+**92,71 % de líneas y 94,21 % de funciones** en el conjunto medido
 (medido en la v1.8.2); la lógica pura del método (`src/lib/hst.ts`) y la
 de fotos de progreso (`src/lib/progress-photos.ts`) están al **100 % de
-líneas y funciones**, las stores MobX al 99,32 % / 97,22 % y los hooks
+líneas y funciones**, las stores MobX al 99,31 % / 97,14 % y los hooks
 al 100 % / 100 %.
 `vitest.config.ts` fija umbrales del 80 % en líneas y funciones.
 
@@ -569,7 +581,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.8.2`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.3`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -613,10 +625,13 @@ correo de soporte oficial support@hstquest.com y el justificante de baja
 por correo con su medalla de participación, enviado de verdad con Resend.
 La **v1.8.1** (28 de diciembre de 2026) deja la entrada de borrado de
 cuenta en iOS solo en la sección de reinicios, nunca en la tarjeta de
-cuenta. La **v1.8.2** (28 de diciembre de 2026, actual en producción)
-corrige el login de Google en el móvil: el COOP del sitio estático es
-`same-origin-allow-popups` para que el popup de Google pueda devolver la
-credencial en navegadores sin FedCM. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+cuenta. La **v1.8.2** (28 de diciembre de 2026) corrige el login de Google en
+el móvil: el COOP del sitio estático es `same-origin-allow-popups` para
+que el popup de Google pueda devolver la credencial en navegadores sin
+FedCM. La **v1.8.3** (29 de diciembre de 2026, actual en producción)
+retira el código muerto del antiguo acceso demo y otros huérfanos, y
+añade el fichero `LICENSE` de escaparate en la raíz; Google queda como
+único acceso. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
@@ -645,7 +660,7 @@ Flujo tipo GitFlow adaptado a despliegue continuo; detalle completo en
 ```
 src/                  Frontend React + TypeScript
   stores/             MobX: RootStore + AuthStore, QuestStore, ProgressPhotosStore, UiStore, ToastStore
-  hooks/              useLocalStorage, useMediaQuery, useOnlineStatus, useDebouncedCallback
+  hooks/              useMediaQuery, useOnlineStatus
   components/         ActivityWidget, DraftForm, ExerciseEditor, HeroAvatar, NavigationMenu,
                       NegativesSwitch, ProgressPhotos, RegenCard, Toasts, Icons
   pages/              Landing, Login, SetupPage, MapaPage, MisionPage, HeroePage, AjustesPage,
@@ -675,7 +690,7 @@ server/               Backend Express + TypeScript
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
-tests/                333 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                334 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)

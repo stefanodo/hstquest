@@ -222,7 +222,6 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 /* Login */
 .login-wrap{min-height:calc(100dvh - var(--safe-t) - 60px);display:flex;flex-direction:column;justify-content:center}
 .g-btn{display:flex;justify-content:center;margin:6px 0 2px;min-height:44px}
-.demo-tag{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,176,32,.6);color:var(--amber);font-size:11px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
 .account-row{display:flex;align-items:center;gap:12px}
 .account-row img{width:44px;height:44px;border-radius:50%;border:1px solid var(--stroke)}
 .avatar-fallback{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--grad);color:#231300}

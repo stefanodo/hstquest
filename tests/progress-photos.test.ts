@@ -9,6 +9,7 @@ import type { Server } from "node:http";
 import sharp from "sharp";
 import { afterAll as after, beforeAll as before, describe, expect, test, vi } from "vitest";
 import { createApp } from "../server/app.ts";
+import { sessionCookieFor } from "./session-cookie.ts";
 import { sniffImageFormat } from "../server/avatar.ts";
 import {
   ProgressPhotoUploadDto,
@@ -168,15 +169,6 @@ describe("endpoints /api/progress-photos", () => {
   });
   after(() => server.close());
 
-  async function demoCookie(name: string): Promise<string> {
-    const res = await fetch(`${base}/api/auth/demo`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    expect(res.status).toBe(200);
-    return (res.headers.get("set-cookie") || "").split(";")[0];
-  }
 
   async function upload(
     cookie: string,
@@ -211,7 +203,7 @@ describe("endpoints /api/progress-photos", () => {
   });
 
   test("subir, listar en orden, servir solo al dueño y sustituir el hueco", async () => {
-    const cookie = await demoCookie("Progreso Demo");
+    const cookie = sessionCookieFor("Progreso Demo");
     expect(
       (await (await fetch(`${base}/api/progress-photos`, { headers: { cookie } })).json()).photos
     ).toEqual([]);
@@ -251,7 +243,7 @@ describe("endpoints /api/progress-photos", () => {
     ).toBe(304);
 
     // Otra cuenta no ve ni lista las fotos ajenas.
-    const other = await demoCookie("Otra Cuenta Progreso");
+    const other = sessionCookieFor("Otra Cuenta Progreso");
     expect(
       (await (await fetch(`${base}/api/progress-photos`, { headers: { cookie: other } })).json())
         .photos
@@ -273,7 +265,7 @@ describe("endpoints /api/progress-photos", () => {
   });
 
   test("errores uniformes: sin foto, tipo falso, hueco incoherente e id inválido", async () => {
-    const cookie = await demoCookie("Progreso Errores");
+    const cookie = sessionCookieFor("Progreso Errores");
     const noFile = new FormData();
     noFile.append("cycle", "1");
     noFile.append("block", "0");
@@ -308,7 +300,7 @@ describe("endpoints /api/progress-photos", () => {
   });
 
   test("borrar una foto y reiniciar la quest borra todas", async () => {
-    const cookie = await demoCookie("Progreso Borrado");
+    const cookie = sessionCookieFor("Progreso Borrado");
     await upload(cookie, await testImage("png"));
     await upload(cookie, await testImage("png"), { cycle: 1, block: 0, session: 1 });
     const del = await fetch(`${base}/api/progress-photos/c1-s0`, {
@@ -326,7 +318,7 @@ describe("endpoints /api/progress-photos", () => {
   });
 
   test("tope por cuenta: hueco nuevo rechazado, sustituir sigue permitido", async () => {
-    const cookie = await demoCookie("Progreso Tope");
+    const cookie = sessionCookieFor("Progreso Tope");
     const me = await (await fetch(`${base}/api/auth/me`, { headers: { cookie } })).json();
     for (let i = 0; i < PROGRESS_MAX_PHOTOS; i++) {
       const cycle = Math.floor(i / 24) + 1;

@@ -34,13 +34,6 @@ export const app = {
     googleAria: "Continuar con Google",
     googleNotConfigured:
       "El acceso con Google se activará en cuanto se configure el Client ID en el servidor.",
-    demoTag: "Modo demo",
-    demoHelp:
-      "Sin Google todavía: entra con un nombre para probar la app completa. Mismo nombre, misma cuenta demo y mismo progreso.",
-    namePlaceholder: "Tu nombre",
-    demoNameAria: "Nombre para el modo demo",
-    entering: "Entrando…",
-    enterDemo: "Entrar en modo demo",
     securedNote: "Página securizada: sin sesión no se accede a la aventura ni a tus datos.",
     loadProgressError: "No se pudo cargar tu progreso",
     googlePopupError:
@@ -48,9 +41,6 @@ export const app = {
     welcome: "Bienvenido, {{name}}. Tu aventura te espera.",
     googleLoginError: "No se pudo entrar con Google",
     googleButtonLoadError: "No se pudo cargar el botón de Google. Revisa tu conexión.",
-    demoNameRequired: "Escribe un nombre para entrar en modo demo.",
-    demoWelcome: "Dentro, {{name}} (modo demo).",
-    loginError: "No se pudo entrar",
   },
   mapa: {
     cycleEyebrow: "Ciclo {{cycle}} · HST Quest",

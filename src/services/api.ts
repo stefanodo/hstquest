@@ -63,7 +63,6 @@ export const api = {
   authConfig: (): Promise<AuthConfig> => request("/api/auth/config"),
   me: () => request<JsonResponse<"/api/auth/me", "get">>("/api/auth/me"),
   loginGoogle: (credential: string): Promise<{ user: User }> => post("/api/auth/google", { credential }),
-  loginDemo: (name: string): Promise<{ user: User }> => post("/api/auth/demo", { name }),
   logout: () => request<JsonResponse<"/api/auth/logout", "post">>("/api/auth/logout", { method: "POST" }),
   /** Supresión de la cuenta y todos sus datos en el servidor. */
   deleteAccount: () => {

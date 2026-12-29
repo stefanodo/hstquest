@@ -64,7 +64,7 @@ describe("Botón de Google en /login", () => {
   test("se pinta aunque la configuración llegue antes de terminar la carga de sesión", async () => {
     const store = new RootStore();
     // Orden real de AuthStore.bootstrap(): config primero, loading después.
-    store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+    store.auth.config = { googleClientId: CLIENT_ID, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = true;
     renderLogin(store);
     expect(document.getElementById("google-gsi-client")).toBeNull();
@@ -104,7 +104,7 @@ describe("Botón de Google en /login", () => {
     const g = googleMock();
     (window as { google?: unknown }).google = g.api;
     const store = new RootStore();
-    store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+    store.auth.config = { googleClientId: CLIENT_ID, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = false;
     renderLogin(store);
     await waitFor(() => expect(g.renderButton).toHaveBeenCalledTimes(1));
@@ -116,7 +116,7 @@ describe("Botón de Google en /login", () => {
     const g = googleMock();
     (window as { google?: unknown }).google = g.api;
     const store = new RootStore();
-    store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+    store.auth.config = { googleClientId: CLIENT_ID, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = false;
     renderLogin(store);
     await waitFor(() => expect(g.initialize).toHaveBeenCalledTimes(1));
@@ -130,6 +130,52 @@ describe("Botón de Google en /login", () => {
     ).toBeTruthy();
     store.ui.dispose();
   });
+});
+
+/*
+ * Regresión 29 dic 2026: en develop se probó un modo redirect para
+ * iOS y Stefano ordenó revertirlo entero («antes funcionaba a
+ * ratos»). El botón va en popup en todos los navegadores, también en
+ * iOS/Safari y Chrome iOS: sin detección de navegador, sin login_uri
+ * y con callback, como en la v1.8.2.
+ */
+describe("Botón de Google en iOS: popup, como en el resto", () => {
+  const IOS_UAS: [string, string][] = [
+    [
+      "Safari en iPhone",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+    ],
+    [
+      "Chrome en iPhone",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.0.0 Mobile/15E148 Safari/604.1",
+    ],
+  ];
+
+  for (const [name, ua] of IOS_UAS) {
+    test(`en ${name} inicializa popup con callback y sin login_uri`, async () => {
+      const original = Object.getOwnPropertyDescriptor(window.navigator, "userAgent");
+      Object.defineProperty(window.navigator, "userAgent", {
+        value: ua,
+        configurable: true,
+      });
+      try {
+        const g = googleMock();
+        (window as { google?: unknown }).google = g.api;
+        const store = new RootStore();
+        store.auth.config = { googleClientId: CLIENT_ID, googleIosClientId: null, emailConfirmation: false };
+        store.auth.loading = false;
+        renderLogin(store);
+        await waitFor(() => expect(g.initialize).toHaveBeenCalledTimes(1));
+        const cfg = g.initialize.mock.calls[0][0] as Record<string, unknown>;
+        expect(cfg.ux_mode).toBe("popup");
+        expect(cfg.login_uri).toBeUndefined();
+        expect(typeof cfg.callback).toBe("function");
+        store.ui.dispose();
+      } finally {
+        if (original) Object.defineProperty(window.navigator, "userAgent", original);
+      }
+    });
+  }
 });
 
 const questState: QuestState = {
@@ -159,7 +205,7 @@ describe("Sesión demo heredada con Google ya activo", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const store = new RootStore();
-    store.auth.config = { googleClientId: CLIENT_ID, demoEnabled: false };
+    store.auth.config = { googleClientId: CLIENT_ID, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = false;
     store.auth.setUser({ id: "demo:stefano", name: "Stefano", provider: "demo" });
     store.quest.state = questState;
@@ -191,7 +237,7 @@ describe("Sesión demo heredada con Google ya activo", () => {
 
   test("sin Google configurado no aparece el aviso", async () => {
     const store = new RootStore();
-    store.auth.config = { googleClientId: null, demoEnabled: true };
+    store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = false;
     store.auth.setUser({ id: "demo:stefano", name: "Stefano", provider: "demo" });
     store.quest.state = questState;
@@ -220,7 +266,7 @@ describe("Ajustes: espaciado de tarjetas", () => {
     // superior: la tarjeta de Idioma lo pone explícito (16 px, el
     // ritmo entre tarjetas).
     const store = new RootStore();
-    store.auth.config = { googleClientId: null, demoEnabled: true };
+    store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = false;
     store.auth.setUser({ id: "demo:stefano", name: "Stefano", provider: "demo" });
     store.quest.state = questState;
