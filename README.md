@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.8.4** · [Live demo](https://hstquest.com) ·
+**Current version: v1.8.6** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -567,7 +567,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.8.4`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.8.6`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -614,7 +614,10 @@ orphans, and adds the root `LICENSE` showcase notice; Google is the only
 sign-in. **v1.8.4** (29 December 2026, current in production) makes
 Google show the real logo and the «HST Quest» site name in results:
 raster favicon PNGs instead of the embedded SVG and `WebSite` structured
-data on the home page. Full history in
+data on the home page. **v1.8.5** (29 December 2026) briefly added
+Vercel Web Analytics, never enabled in the Vercel panel, and
+**v1.8.6** (29 December 2026, current in production) removes it
+entirely: no analytics package, events or tracking. Full history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 

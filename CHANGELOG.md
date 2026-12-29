@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.6] - 2026-12-29
+
 ### Retirado
 
 - **Vercel Web Analytics fuera**: el paquete `@vercel/analytics`, el
@@ -17,6 +19,20 @@ correcciones, respectivamente.
   se activó en el panel de Vercel, así que no registró ni cobró
   nada. Test de regresión `tests/no-analytics.test.ts`. Suite en
   **336 tests**.
+
+## [1.8.5] - 2026-12-29
+
+### Añadido
+
+- **Vercel Web Analytics con eventos de click**, sin cookies ni
+  datos personales: visitas más `enter_train_click` («Entrar a
+  entrenar», con zona), `method_click` («El método HST»),
+  `plus_click` (tarjeta Plus), `language_change` (selector ES/EN)
+  y `login_completed` (login con Google). El script va por el
+  mismo origen (`/_vercel/insights/*`), cubierto por la CSP
+  actual sin abrir dominios; solo registra cuando Web Analytics
+  está activado en el panel de Vercel del proyecto. Suite en
+  **339 tests**.
 
 ## [1.8.4] - 2026-12-29
 
