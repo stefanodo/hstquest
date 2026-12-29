@@ -756,6 +756,13 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   assert.match(state, /func resetExercise\(session: Int, exerciseId: String, sets: Int\)/);
   assert.match(mision, /private func isLocked\(_ index: Int\) -> Bool/);
   assert.match(mision, /\.disabled\(locked\)/);
+  // Deshacer secuencial inverso (3→2→1) en botón y AppState:
+  // una Hecha con posterior marcada queda bloqueada, y deshacer
+  // la última detiene el descanso sin cambiar el cronómetro.
+  assert.match(mision, /onSetUndone:/);
+  assert.match(state, /HSTLogic\.canToggleSet\(checks: checks, sets: sets, setIndex: setIndex\)/);
+  const swiftLogic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(swiftLogic, /static func canToggleSet\(checks: \[Bool\], sets: Int, setIndex: Int\) -> Bool/);
   assert.match(mision, /if pending \{ return String\(localized: "Guardando…"/);
   assert.match(mision, /ProgressView\(\)\s*\.controlSize\(\.small\)/);
   assert.match(mision, /\.symbolEffect\(\.bounce, value: done\)/);
@@ -766,7 +773,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /361 tests/);
+  assert.match(readme, /363 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

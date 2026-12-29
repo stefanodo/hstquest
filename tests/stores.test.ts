@@ -300,16 +300,53 @@ describe("QuestStore", () => {
     vi.useFakeTimers();
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
-    quest.state = questState();
-    // Regresión: marcar primero la serie 3 creaba un array disperso
-    // [hueco, hueco, true] que JSON convierte en [null, null, true] y el
-    // DTO del backend rechazaba con «expected boolean, received null».
-    quest.toggleSet("sq", 2);
-    expect(quest.state.progress.checks[0].sq).toEqual([false, false, true]);
-    expect(JSON.parse(JSON.stringify(quest.state.progress.checks))).toEqual({
-      0: { sq: [false, false, true] },
+    quest.state = questState({
+      exercises: [
+        { id: "sq", name: "Sentadilla", group: "lower", sets: 3, rm15: 60, rm10: 75, rm5: 90 },
+        { id: "bp", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
+      ],
     });
+    // Secuencial: marcar primero la serie 3 ya no crea el array
+    // disperso [hueco, hueco, true] que JSON convertía en nulls;
+    // la store lo bloquea y no queda ningún hueco.
     quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0]?.sq ?? []).toEqual([]);
+    expect(JSON.parse(JSON.stringify(quest.state.progress.checks))).toEqual({});
+    quest.clear();
+  });
+
+  test("deshacer secuencial inverso: con 3 Hecha solo se deshace la 3, luego la 2, luego la 1", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState({
+      exercises: [
+        { id: "sq", name: "Sentadilla", group: "lower", sets: 3, rm15: 60, rm10: 75, rm5: 90 },
+        { id: "bp", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
+      ],
+    });
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, true]);
+    // Intentar deshacer la 1 o la 2 con posteriores marcadas: bloqueado.
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, true]);
+    // Journey 3→2→1.
+    quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, false]);
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, false]);
+    quest.toggleSet("sq", 1);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, false, false]);
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq).toEqual([false, false, false]);
+    // Deshacer todas de golpe sigue siendo «Reiniciar ejercicio».
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    quest.toggleSet("sq", 2);
+    quest.resetExercise("sq");
     expect(quest.state.progress.checks[0].sq).toEqual([false, false, false]);
     quest.clear();
   });

@@ -220,6 +220,31 @@ export function kgFor(exercise: Exercise, session: Session): number {
   return roundKg((rmOf(exercise, session.reps) * session.pct) / 100);
 }
 
+/**
+ * Secuencial en ambos sentidos (regla de Stefano): marcar solo la
+ * primera serie pendiente y deshacer solo la última marcada. Con
+ * 3 Hecha se deshace la 3, luego la 2, luego la 1; una Hecha con
+ * otra posterior marcada queda bloqueada para deshacer. Deshacer
+ * todas de golpe es solo con «Reiniciar ejercicio». Así ningún
+ * toggle crea huecos en los checks.
+ */
+export function canToggleSet(
+  checks: readonly (boolean | null | undefined)[] | null | undefined,
+  sets: number,
+  setIndex: number
+): boolean {
+  if (setIndex < 0 || setIndex >= sets) return false;
+  const done = (i: number) => checks?.[i] === true;
+  if (done(setIndex)) {
+    // Deshacer: solo si ninguna serie posterior está marcada.
+    for (let i = setIndex + 1; i < sets; i++) if (done(i)) return false;
+    return true;
+  }
+  // Marcar: solo la primera pendiente.
+  for (let i = 0; i < setIndex; i++) if (!done(i)) return false;
+  return true;
+}
+
 /** XP de una sesión: el jefe RM vale más que una sesión normal. */
 export function xpForSession(session: Session | null | undefined): number {
   return session && session.isBoss ? XP_BOSS : XP_SESSION;

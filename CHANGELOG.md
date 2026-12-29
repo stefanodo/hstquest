@@ -20,7 +20,18 @@ correcciones, respectivamente.
   entrada a Mapa/Misión. Ahora los anillos de Actividad nacen en
   su fracción real, sin animación de entrada desde cero, y solo
   animan los cambios ya en pantalla (cada «Hecha»). Web e iOS.
-  Suite en **361 tests**.
+
+- **Deshacer secuencial inverso en Misión**: con 3 Hecha solo
+  se puede deshacer la 3, luego la 2, luego la 1; las Hecha
+  anteriores quedan bloqueadas para deshacer mientras haya una
+  posterior marcada (siguen viéndose Hecha). Deshacer todas de
+  golpe sigue siendo solo con «Reiniciar ejercicio». Refuerzo
+  en botón, store web y AppState iOS para que ningún toggle
+  cree huecos; deshacer la última detiene el descanso y el
+  cronómetro mantiene su comportamiento (Hecha 1 → descanso
+  entre anterior y activo, cancelar/terminar habilita solo la
+  siguiente, cancelar→reiniciar→Hecha 1 lo vuelve a mostrar).
+  Web e iOS. Suite en **363 tests**.
 
 - **Cronómetro tras cancelar y reiniciar**: cancelar el
   descanso corriendo, reiniciar el ejercicio y marcar la Serie 1
