@@ -744,7 +744,12 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   assert.match(state, /isSaving = pendingSave != nil/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /pending: app\.isSetPending\(/);
-  assert.match(mision, /struct SetToggleButton: View \{\s*var done: Bool\s*var pending: Bool/);
+  assert.match(mision, /struct SetToggleButton: View \{\s*var done: Bool\s*var locked: Bool = false\s*var pending: Bool/);
+  // Hecha secuencial con descanso: restantes bloqueadas hasta
+  // terminar o cancelar la cuenta; luego solo la siguiente.
+  assert.match(mision, /restBlocking: restExerciseId == exercise\.id/);
+  assert.match(mision, /private func isLocked\(_ index: Int\) -> Bool/);
+  assert.match(mision, /\.disabled\(locked\)/);
   assert.match(mision, /if pending \{ return String\(localized: "Guardando…"/);
   assert.match(mision, /ProgressView\(\)\s*\.controlSize\(\.small\)/);
   assert.match(mision, /\.symbolEffect\(\.bounce, value: done\)/);

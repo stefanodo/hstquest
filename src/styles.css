@@ -123,6 +123,7 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .kg small{font-size:15px;color:var(--muted);font-weight:750}
 .sets{display:flex;gap:8px;margin-top:14px}
 .set{flex:1;appearance:none;font:inherit;font-weight:850;font-size:14px;padding:13px 4px;border-radius:16px;border:1px solid var(--stroke);background:rgba(127,135,165,.14);color:var(--muted);cursor:pointer;transition:all .2s}
+.set.locked{opacity:.38;cursor:not-allowed}
 .set.on{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 8px 20px rgba(255,122,0,.35)}
 .progress{height:10px;border-radius:999px;background:rgba(127,135,165,.25);overflow:hidden}
 .progress i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width 1s cubic-bezier(.22,1,.36,1)}
@@ -427,7 +428,8 @@ a.support-link:active{transform:scale(.97)}
 .exercise-card{display:flex;gap:16px}
 .exercise-card-main{flex:1;min-width:0}
 .exercise-card-main .kg{white-space:nowrap;flex:0 0 auto}
-.drag-handle{appearance:none;border:0;border-left:1px solid var(--stroke);background:transparent;color:color-mix(in srgb,var(--faint) 55%,transparent);width:48px;margin:-20px -20px -20px 0;border-radius:0 var(--radius) var(--radius) 0;cursor:grab;display:grid;place-items:center;flex:0 0 auto;touch-action:none}
+.drag-zone{border-left:1px solid var(--stroke);width:48px;margin:-20px -20px -20px 0;border-radius:0 var(--radius) var(--radius) 0;display:grid;place-items:center;flex:0 0 auto;touch-action:pan-y}
+.drag-handle{appearance:none;border:0;background:transparent;color:color-mix(in srgb,var(--faint) 55%,transparent);width:36px;height:36px;padding:0;cursor:grab;display:grid;place-items:center;touch-action:none}
 .drag-handle:active{cursor:grabbing}
 .drag-handle svg{width:24px;height:24px}
 .card.dragging{opacity:.55}

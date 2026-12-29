@@ -639,7 +639,7 @@ panel, y la **v1.8.6** (29 de diciembre de 2026)
 lo retira por completo: sin paquete de analítica, eventos ni tracking.
 La **v1.9.0** (29 de diciembre de 2026) añade reordenar ejercicios desde el asa derecha de tres rayas
 con drag and drop dentro de la sesión —saltar una máquina ocupada
-sin perder series marcadas; el orden que dejas persiste como nuevo
+sin perder series marcadas; solo agarran las tres rayas cuando el usuario decide reordenar, el scroll normal sobre el resto de la sección no lo activa; el orden que dejas persiste como nuevo
 orden base y se puede volver a cambiar en el momento o al día
 siguiente (id estable más campo `order` entero reindexado en el
 mismo documento de estado por cuenta)— y compartir la rutina

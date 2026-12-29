@@ -32,7 +32,7 @@ export function storedRestSeconds(): number {
  * marcar la siguiente serie. `startSignal` cambia en cada serie
  * completada.
  */
-export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number; stopSignal?: number }) {
+export function RestTimer({ startSignal, stopSignal = 0, onRunningChange }: { startSignal: number; stopSignal?: number; onRunningChange?: (running: boolean) => void }) {
   const { t } = useTranslation("app");
   const [duration, setDuration] = useState<number>(() => storedRestSeconds());
   const [left, setLeft] = useState<number | null>(null);
@@ -46,6 +46,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
     deadline.current = Date.now() + seconds * 1000;
     setLeft(seconds);
     setPaused(false);
+    onRunningChange?.(true);
   }, [startSignal]);
 
   // Al completar el ejercicio ya no hay descanso entre series:
@@ -55,6 +56,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
     deadline.current = null;
     setLeft(null);
     setPaused(false);
+    onRunningChange?.(false);
   }, [stopSignal]);
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
       setLeft(remaining);
       if (remaining <= 0) {
         window.clearInterval(timer);
+        onRunningChange?.(false);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       }
     }, 250);
@@ -95,6 +98,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
     setLeft(seconds);
     setPaused(false);
     deadline.current = Date.now() + seconds * 1000;
+    onRunningChange?.(true);
   };
 
   /** ±30 s sobre la cuenta en curso, sin tocar la preferencia. */
@@ -102,6 +106,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
     const next = Math.min(900, Math.max(0, left + delta));
     setLeft(next);
     if (!paused) deadline.current = Date.now() + next * 1000;
+    onRunningChange?.(next > 0);
   };
 
   return (
@@ -124,6 +129,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
               deadline.current = null;
               setLeft(null);
               setPaused(false);
+              onRunningChange?.(false);
             }}
           >
             {t("mision.restCancel")}

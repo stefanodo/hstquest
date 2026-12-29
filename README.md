@@ -620,13 +620,18 @@ Vercel Web Analytics, never enabled in the Vercel panel, and
 entirely: no analytics package, events or tracking. **v1.9.0**
 (29 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
 the session — jump a busy machine without losing marked sets; the
-order you leave persists as the new base order and can be changed
+only the three lines themselves grab when the user decides to reorder, so normal scrolling over the rest of the right-hand section never starts it; the order you leave persists as the new base order and can be changed
 again mid-workout or the next day (stable exercise id plus a
 reindexed integer `order` field in the same per-account state
 document) — and user-to-user routine sharing: a revocable
 `/rutina/<code>` link carrying exercises, groups, order and sets
 without weights, so the other account loads the structure and
-enters its own kilos. Full history in
+enters its own kilos. It also adds the adjustable 3-minute rest
+timer between sets, shown animated just above the active
+exercise: while it counts (paused included) the remaining Done
+buttons of that exercise stay locked, and finishing or
+cancelling it enables only the next set, sequentially. Full
+history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 

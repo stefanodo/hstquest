@@ -15,7 +15,9 @@ correcciones, respectivamente.
 
 - **Reordenar ejercicios en la sesión con drag and drop**: asa de
   arrastre en la sección derecha de cada tarjeta de Misión
-  (separador fino y tres rayas claras, web e iOS) para
+  (separador fino y tres rayas claras, web e iOS; solo las
+  tres rayas agarran, el resto de la sección deja pasar el
+  scroll normal sin activar el reordenado) para
   saltar una máquina ocupada y seguir con otro ejercicio sin
   perder series marcadas ni kilos. El orden no es fijo: se puede
   cambiar en el momento del entrenamiento o al día siguiente, y
@@ -45,9 +47,12 @@ correcciones, respectivamente.
   desaparece; tras la serie que completa el ejercicio
   no arranca y cualquier cuenta en curso se detiene, con presets
   1/2/3/5 min y ±30 s durante la sesión; el preset elegido queda
-  guardado como preferencia. Pausable y cancelable, sin bloquear
-  reordenar ni marcar la siguiente; vibra al terminar en la web
-  y tiene paridad en iOS.
+  guardado como preferencia. Pausable y cancelable; mientras
+  cuenta (también en pausa) los botones Hecha restantes de ese
+  ejercicio quedan bloqueados y al terminar o cancelar se
+  habilita solo la siguiente serie, secuencialmente (Serie 2 y
+  luego Serie 3); no bloquea reordenar. Vibra al terminar en la
+  web y tiene paridad en iOS.
 
 ## [1.8.6] - 2026-12-29
 
