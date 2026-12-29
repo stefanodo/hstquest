@@ -693,7 +693,8 @@ server/               Backend Express + TypeScript
   app.ts              Endpoints (mismo app en Vercel y en Docker)
   index.ts            Entrada Docker/local (API + frontend compilado)
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express): auth, state,
-                      account, avatar, progress-photos, og, medal, docs, health, cron/backup
+                      account, avatar, progress-photos, og, medal, docs, health,
+                      cron/backup, auth/google/redirect
 public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
 tests/                341 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
