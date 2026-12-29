@@ -9,6 +9,12 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-29
+
+Corrección sobre la v1.8.3, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **335 tests**.
+
 ### Corregido
 
 - **Favicon visible en Google**: el único icono declarado era un SVG
