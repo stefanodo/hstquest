@@ -2193,22 +2193,6 @@
         }
       }
     },
-    "Entrar en modo demo": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter demo mode"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrar en modo demo"
-          }
-        }
-      }
-    },
     "Entrena 3 semanas seguidas": {
       "localizations": {
         "en": {
@@ -3181,22 +3165,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Misión del día · Bloque %lld"
-          }
-        }
-      }
-    },
-    "Modo demo": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo mode"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo demo"
           }
         }
       }
@@ -4781,22 +4749,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu ciclo,\ncomo aventura."
-          }
-        }
-      }
-    },
-    "Tu nombre": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your name"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu nombre"
           }
         }
       }

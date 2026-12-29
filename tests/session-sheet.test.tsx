@@ -55,7 +55,7 @@ function TestApp() {
 
 function renderMapa() {
   const store = new RootStore();
-  store.auth.config = { googleClientId: null, demoEnabled: true };
+  store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
   store.auth.loading = false;
   store.auth.setUser({ id: "demo:stefano", name: "Stefano", provider: "demo" });
   store.quest.state = state;

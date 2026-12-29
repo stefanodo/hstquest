@@ -32,13 +32,6 @@ export const app: Widen<typeof import("../es/app").app> = {
     googleAria: "Continue with Google",
     googleNotConfigured:
       "Google sign-in will be enabled as soon as the Client ID is configured on the server.",
-    demoTag: "Demo mode",
-    demoHelp:
-      "No Google yet: enter a name to try the full app. Same name, same demo account and same progress.",
-    namePlaceholder: "Your name",
-    demoNameAria: "Name for demo mode",
-    entering: "Logging in…",
-    enterDemo: "Enter in demo mode",
     securedNote: "Secured page: without a session there's no access to the adventure or your data.",
     loadProgressError: "Could not load your progress",
     googlePopupError:
@@ -46,9 +39,6 @@ export const app: Widen<typeof import("../es/app").app> = {
     welcome: "Welcome, {{name}}. Your adventure awaits.",
     googleLoginError: "Could not log in with Google",
     googleButtonLoadError: "Could not load the Google button. Check your connection.",
-    demoNameRequired: "Enter a name to enter in demo mode.",
-    demoWelcome: "You're in, {{name}} (demo mode).",
-    loginError: "Could not log in",
   },
   mapa: {
     cycleEyebrow: "Cycle {{cycle}} · HST Quest",

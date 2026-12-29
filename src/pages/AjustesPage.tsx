@@ -109,7 +109,7 @@ export const AjustesPage = observer(function AjustesPage() {
             </div>
             <button type="button" className="chip" onClick={onLogout}>{t("ajustes.logout")}</button>
           </div>
-          {user.provider === "demo" && auth.config?.googleClientId && !auth.config.demoEnabled && (
+          {user.provider === "demo" && auth.config?.googleClientId && (
             <div className="stack" style={{ marginTop: 14 }}>
               <p className="small" style={{ margin: 0 }}>
                 {t("ajustes.demoLegacyHelp")}

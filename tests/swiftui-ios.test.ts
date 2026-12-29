@@ -366,11 +366,11 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   assert.match(mapa, /chartAnimated/);
 });
 
-test("login iOS con modo demo cuando la API lo activa, como la web", () => {
+test("login iOS sin modo demo: el acceso demo se retiró (código muerto)", () => {
   const login = read("ios/HSTQuest/Views/LoginView.swift");
-  assert.match(login, /demoEnabled == true/);
-  assert.match(login, /Entrar en modo demo/);
-  assert.match(read("ios/HSTQuest/Services/APIClient.swift"), /api\/auth\/demo/);
+  assert.doesNotMatch(login, /demoEnabled|Entrar en modo demo/);
+  assert.doesNotMatch(read("ios/HSTQuest/Services/APIClient.swift"), /api\/auth\/demo/);
+  assert.doesNotMatch(read("ios/HSTQuest/Models/Models.swift"), /demoEnabled/);
 });
 
 test("componentes del sistema: Swift Charts, ProgressView y controles nativos", () => {
@@ -755,7 +755,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /333 tests/);
+  assert.match(readme, /334 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

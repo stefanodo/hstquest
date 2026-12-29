@@ -9,6 +9,30 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-29
+
+Limpieza sobre la v1.8.2, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **334 tests** (cobertura 92,71 % líneas / 94,21 % funciones).
+
+### Eliminado
+
+- **Código muerto: acceso demo y huérfanos**: retirado entero el modo
+  demo anterior a Google (endpoint `POST /api/auth/demo`, `DemoLoginDto`,
+  `demoEnabled` en `/api/auth/config`, `ALLOW_DEMO_AUTH`, UI web e iOS,
+  textos i18n y la clave `hst-quest:demo-name`), la página huérfana
+  `src/pages/Quest.tsx` (699 líneas sin ruta ni import), los hooks sin
+  uso `useLocalStorage` y `useDebouncedCallback` y helpers sin uso
+  (`forbidden`, `MEDAL_IMAGE_URL`, tipos `Avatar`/`ApiErrorBody`).
+  Google queda como único acceso; las sesiones demo heredadas
+  (`provider: "demo"`) se conservan para poder salir y entrar con
+  Google. Los tests de API firman la sesión con un arnés propio
+  (`tests/session-cookie.ts`) en vez del login demo, y
+  `tests/dead-code.test.ts` impide que el código retirado vuelva.
+  OpenAPI y tipos regenerados; README bilingüe y conteo al día
+  (334 tests, cobertura 92,71 % líneas / 94,21 % funciones). Sin
+  cambio de comportamiento visible con Google activo.
+
 ### Añadido
 
 - **Fichero `LICENSE` en la raíz**: la licencia de escaparate solo
@@ -23,6 +47,31 @@ correcciones, respectivamente.
   MIT ni similar.
 
 ### Corregido
+
+- **Revertido el login de Google por redirect en iOS; popup para
+  todos**: a orden de Stefano («revierte toda la locura en `develop`
+  con el redirect URI, antes funcionaba a ratos») se deshace entero
+  el experimento de los PR #64–#66, que nunca llegó a producción. El
+  botón de Google vuelve a modo popup en todos los navegadores,
+  incluido iOS/Safari y Chrome iOS, como en la v1.8.2: fuera la
+  detección de navegador (`src/lib/google-login-mode.ts`), el
+  endpoint POST/GET `/api/auth/google/redirect` con su CSRF de doble
+  envío, su entrada serverless `api/auth/google/redirect.ts`, el
+  aviso de vuelta con `?error=google` y la apertura de `form-action`
+  a `accounts.google.com` en la CSP; OpenAPI y tipos regenerados sin
+  esa ruta. Se conservan el COOP `same-origin-allow-popups` de la
+  v1.8.2 y la delegación `identity-credentials-get` a Google en la
+  `Permissions-Policy`, porque no era solo del redirect: el iframe de
+  Google la necesita para el selector FedCM del botón en modo popup
+  en Chrome. También se conserva, adaptado, el test genérico que
+  exige una entrada serverless en `api/` por cada ruta de
+  `server/app.ts`. Las URI de redirección registradas en Google Cloud
+  para el experimento quedan sin uso, inofensivas; no hace falta
+  tocar Google Cloud. En iOS el popup seguirá intermitente como
+  antes: es el comportamiento aceptado. Suite en **338 tests**
+  (cobertura medida de nuevo: **93,05 % de líneas y 94,24 % de
+  funciones**, como en la v1.8.2), con regresión de popup en iPhone
+  (Safari y Chrome iOS) y de ausencia de la ruta de redirect.
 
 - **Changelog y README bilingüe al día con la v1.8.2**: el historial de
   versiones del README (inglés y español) se había quedado en la v1.4.0

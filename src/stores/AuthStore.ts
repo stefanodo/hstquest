@@ -47,10 +47,6 @@ export class AuthStore {
     return !!this.config?.googleClientId;
   }
 
-  get demoEnabled(): boolean {
-    return !!this.config?.demoEnabled;
-  }
-
   /** Arranque: configuración + sesión actual si la cookie sigue viva. */
   async bootstrap(): Promise<void> {
     try {
@@ -86,16 +82,6 @@ export class AuthStore {
   /** Foto del héroe subida/quitada: actualiza la URL versionada. */
   setAvatarUrl(avatarUrl: string | null): void {
     if (this.user) this.user = { ...this.user, avatarUrl };
-  }
-
-  async loginDemo(name: string): Promise<User> {
-    const { user } = await api.loginDemo(name);
-    runInAction(() => {
-      this.user = user;
-      this.justLeft = false;
-      this.rememberSession(true);
-    });
-    return user;
   }
 
   async loginGoogle(credential: string): Promise<User> {

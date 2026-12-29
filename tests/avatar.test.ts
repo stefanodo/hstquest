@@ -2,9 +2,9 @@
  * Tests de la foto del héroe (regla del proyecto: todo cambio crea sus
  * tests): magic bytes, límites, re-codificación sin EXIF, endpoints
  * securizados, precedencia foto propia > foto de Google > iniciales y
- * persistencia Blob. El flujo se prueba igual en demo que con Google
- * (el claim `picture` de Google se simula en el repositorio, porque el
- * Client ID aún no está creado).
+ * persistencia Blob. La sesión se firma con el arnés de tests
+ * (session-cookie.ts) y el claim `picture` de Google se simula en
+ * el repositorio.
  */
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
@@ -19,6 +19,7 @@ import { createApp } from "../server/app.ts";
 import type { AvatarDto, UserDto } from "../server/dtos.ts";
 import { openApiDocument } from "../server/openapi.ts";
 import { BlobRepository, MemoryRepository, type BlobClient } from "../server/repository.ts";
+import { sessionCookieFor } from "./session-cookie.ts";
 
 /** Imagen de prueba generada con sharp (sin archivos en el repo). */
 async function testImage(
@@ -92,7 +93,7 @@ describe("processAvatarUpload: validación y optimización en servidor", () => {
   });
 });
 
-describe("endpoints /api/avatar securizados (demo y Google)", () => {
+describe("endpoints /api/avatar securizados", () => {
   let server: Server;
   let base: string;
   let repo: MemoryRepository;
@@ -106,15 +107,6 @@ describe("endpoints /api/avatar securizados (demo y Google)", () => {
   });
   after(() => server.close());
 
-  async function demoCookie(name: string): Promise<string> {
-    const res = await fetch(`${base}/api/auth/demo`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    assert.equal(res.status, 200);
-    return (res.headers.get("set-cookie") || "").split(";")[0];
-  }
 
   function upload(cookie: string, data: Buffer, type = "image/png", filename = "foto.png") {
     const form = new FormData();
@@ -136,8 +128,8 @@ describe("endpoints /api/avatar securizados (demo y Google)", () => {
     }
   });
 
-  test("demo: subir, servir solo al dueño, ETag y borrar", async () => {
-    const cookie = await demoCookie("Heroe Demo Foto");
+  test("subir, servir solo al dueño, ETag y borrar", async () => {
+    const cookie = sessionCookieFor("Heroe Foto");
     // Sin foto: 404 y avatarUrl null (placeholder con iniciales en cliente)
     expect((await fetch(`${base}/api/avatar`, { headers: { cookie } })).status).toBe(404);
     let me = await (await fetch(`${base}/api/auth/me`, { headers: { cookie } })).json();
@@ -169,7 +161,7 @@ describe("endpoints /api/avatar securizados (demo y Google)", () => {
     expect(cached.status).toBe(304);
 
     // Otra cuenta no ve la foto: se sirve solo a su dueño.
-    const other = await demoCookie("Otra Cuenta Foto");
+    const other = sessionCookieFor("Otra Cuenta Foto");
     expect((await fetch(`${base}/api/avatar`, { headers: { cookie: other } })).status).toBe(404);
 
     const del = await fetch(`${base}/api/avatar`, { method: "DELETE", headers: { cookie } });
@@ -180,7 +172,7 @@ describe("endpoints /api/avatar securizados (demo y Google)", () => {
   });
 
   test("Google: picture por defecto, la propia manda y al quitarla vuelve la de Google", async () => {
-    const cookie = await demoCookie("Heroe Google Simulado");
+    const cookie = sessionCookieFor("Heroe Google Simulado");
     const me0 = await (await fetch(`${base}/api/auth/me`, { headers: { cookie } })).json();
     // Simula el login con Google: el claim picture queda en el perfil.
     const googlePicture = "https://lh3.googleusercontent.com/a/foto-de-google";
@@ -203,7 +195,7 @@ describe("endpoints /api/avatar securizados (demo y Google)", () => {
   });
 
   test("tipo falso, sin campo y archivo gigante: errores uniformes", async () => {
-    const cookie = await demoCookie("Heroe Errores Foto");
+    const cookie = sessionCookieFor("Heroe Errores Foto");
     // Texto disfrazado de JPEG por nombre y Content-Type: 415 por magic bytes
     const fake = await upload(cookie, Buffer.from("no soy una foto"), "image/jpeg", "foto.jpg");
     expect(fake.status).toBe(415);

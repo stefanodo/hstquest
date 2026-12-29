@@ -13,7 +13,6 @@ export class ApiError extends Error {
 }
 
 export const unauthorized = () => new ApiError(401, "UNAUTHORIZED", "Inicia sesión para continuar");
-export const forbidden = (msg = "No tienes permiso para esto") => new ApiError(403, "FORBIDDEN", msg);
 export const notFound = (msg = "Recurso no encontrado") => new ApiError(404, "NOT_FOUND", msg);
 
 /** Formato uniforme de error: { error: { code, message } } */
