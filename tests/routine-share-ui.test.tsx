@@ -197,6 +197,43 @@ describe("descanso entre series de 3 minutos", () => {
     expect(screen.queryByText("Descanso entre series")).toBeNull();
     expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(false);
   });
+
+  test("deshacer secuencial inverso 3→2→1 sin romper el cronómetro", async () => {
+    renderAt("/mision");
+    const benchSets = () =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-exercise-card="bench"] .set')
+      );
+    // Hecha 1 → cronómetro entre anterior y activo; cancelar
+    // habilita solo la Serie 2. Igual con la Serie 2.
+    fireEvent.click(benchSets()[0]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(benchSets()[1]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(benchSets()[2]);
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
+    // Con 3 Hecha solo se puede deshacer la 3: la 1 y la 2
+    // siguen Hecha pero bloqueadas.
+    expect(benchSets().map((b) => b.disabled)).toEqual([true, true, false]);
+    expect(benchSets().map((b) => b.textContent)).toEqual(["Hecha", "Hecha", "Hecha"]);
+    fireEvent.click(benchSets()[2]);
+    expect(benchSets().map((b) => b.disabled)).toEqual([true, false, false]);
+    fireEvent.click(benchSets()[1]);
+    expect(benchSets().map((b) => b.disabled)).toEqual([false, false, true]);
+    // Deshacer la última con el cronómetro corriendo lo detiene
+    // y deja la serie lista para rehacer, sin romper el journey.
+    fireEvent.click(benchSets()[1]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    fireEvent.click(benchSets()[1]);
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
+    expect(benchSets().map((b) => b.disabled)).toEqual([false, false, true]);
+    // Deshacer todas de golpe: solo «Reiniciar ejercicio».
+    fireEvent.click(screen.getByRole("button", { name: /Reiniciar Press banca/ }));
+    expect(benchSets().map((b) => b.disabled)).toEqual([false, true, true]);
+    expect(benchSets().map((b) => b.textContent)).toEqual(["Serie 1", "Serie 2", "Serie 3"]);
+  });
 });
 
 describe("página de rutina compartida", () => {

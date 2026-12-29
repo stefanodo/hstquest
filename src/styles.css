@@ -125,6 +125,7 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .set{flex:1;appearance:none;font:inherit;font-weight:850;font-size:14px;padding:13px 4px;border-radius:16px;border:1px solid var(--stroke);background:rgba(127,135,165,.14);color:var(--muted);cursor:pointer;transition:all .2s}
 .set.locked{opacity:.38;cursor:not-allowed}
 .set.on{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 8px 20px rgba(255,122,0,.35)}
+.set.on.locked{opacity:.82;cursor:not-allowed}
 .progress{height:10px;border-radius:999px;background:rgba(127,135,165,.25);overflow:hidden}
 .progress i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width 1s cubic-bezier(.22,1,.36,1)}
 /* Medallas de esmalte y metal estilo Fitness: tres por fila, sin

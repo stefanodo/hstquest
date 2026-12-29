@@ -248,6 +248,11 @@ final class AppState {
         if checks.count < sets {
             checks += Array(repeating: false, count: sets - checks.count)
         }
+        // Secuencial inverso también aquí, no solo en el botón:
+        // deshacer solo la última marcada (3→2→1), marcar solo la
+        // primera pendiente. Deshacer todas es «Reiniciar
+        // ejercicio».
+        guard HSTLogic.canToggleSet(checks: checks, sets: sets, setIndex: setIndex) else { return }
         checks[setIndex].toggle()
         perExercise[exerciseId] = checks
         quest.progress.checks[key] = perExercise

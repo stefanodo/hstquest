@@ -186,10 +186,16 @@ export const MisionPage = observer(function MisionPage() {
                 <div className="sets">
                   {Array.from({ length: e.sets }, (_, i) => {
                     const firstPending = Array.from({ length: e.sets }, (_, j) => c[j] === true).findIndex((done) => !done);
-                    const locked =
-                      !c[i] &&
-                      (i !== (firstPending === -1 ? e.sets : firstPending) ||
-                        (restBlocking && restExerciseId === e.id));
+                    // Secuencial en ambos sentidos: marcar solo la
+                    // primera pendiente; deshacer solo la última
+                    // marcada (3→2→1). Una Hecha con otra posterior
+                    // marcada sigue viéndose Hecha pero bloqueada;
+                    // deshacer todas es «Reiniciar ejercicio».
+                    const laterDone = c.slice(i + 1, e.sets).some(Boolean);
+                    const locked = c[i]
+                      ? laterDone
+                      : i !== (firstPending === -1 ? e.sets : firstPending) ||
+                        (restBlocking && restExerciseId === e.id);
                     return (
                       <button
                         key={i}

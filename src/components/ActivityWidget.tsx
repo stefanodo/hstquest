@@ -10,12 +10,17 @@ import "../i18n";
 import { Seg } from "./ExerciseEditor";
 
 
-function Ring({ r, pct, color, w, animate }: { r: number; pct: number; color: string; w: number; animate: boolean }) {
+function Ring({ r, pct, color, w }: { r: number; pct: number; color: string; w: number }) {
   const c = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(1, pct));
   return (
     <>
       <circle cx="69" cy="69" r={r} stroke={color} strokeOpacity="0.18" strokeWidth={w} />
+      {/* Sin animación de entrada desde vacío: el anillo nace en su
+          fracción real. Si naciera a 0 y creciera al montarse,
+          guardar un ejercicio en Ajustes y aterrizar en Mapa
+          parecería que crear el ejercicio da XP. La transición CSS
+          sigue animando los cambios ya montado (cada «Hecha»). */}
       <circle
         cx="69"
         cy="69"
@@ -23,7 +28,7 @@ function Ring({ r, pct, color, w, animate }: { r: number; pct: number; color: st
         stroke={color}
         strokeWidth={w}
         strokeDasharray={c}
-        strokeDashoffset={animate ? c * (1 - clamped) : c}
+        strokeDashoffset={c * (1 - clamped)}
       />
     </>
   );
@@ -71,11 +76,6 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
 export function ActivityRings({ state, compact = false }: { state: QuestState; compact?: boolean }) {
   const { t } = useTranslation("app");
   const isMobile = useIsMobile();
-  const [animate, setAnimate] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setAnimate(true), 60);
-    return () => clearTimeout(t);
-  }, []);
   const activity = activityProgressOf(state);
   const lvl = activity.level;
   const inProgress =
@@ -85,9 +85,9 @@ export function ActivityRings({ state, compact = false }: { state: QuestState; c
   return (
     <div className={`act-top${compact ? " compact" : ""}`}>
       <svg className="rings" viewBox="0 0 138 138" aria-label={t("activity.ringsAria")}>
-        <Ring r={58} pct={activity.cycleFraction} color="#ff7a00" w={13} animate={animate} />
-        <Ring r={42} pct={activity.weekFraction} color="#ff4d7e" w={13} animate={animate} />
-        <Ring r={26} pct={activity.levelFraction} color="#2ee6c8" w={13} animate={animate} />
+        <Ring r={58} pct={activity.cycleFraction} color="#ff7a00" w={13} />
+        <Ring r={42} pct={activity.weekFraction} color="#ff4d7e" w={13} />
+        <Ring r={26} pct={activity.levelFraction} color="#2ee6c8" w={13} />
       </svg>
       <div className={`ring-legend${isMobile ? " compact" : ""}`}>
         <div>

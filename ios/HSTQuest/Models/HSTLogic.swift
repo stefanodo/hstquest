@@ -176,6 +176,28 @@ enum HSTLogic {
         }.count
     }
 
+    /// Secuencial en ambos sentidos (regla de Stefano, espejo de
+    /// canToggleSet en la web): marcar solo la primera serie
+    /// pendiente y deshacer solo la última marcada. Con 3 Hecha se
+    /// deshace la 3, luego la 2, luego la 1; deshacer todas de
+    /// golpe es solo con «Reiniciar ejercicio».
+    static func canToggleSet(checks: [Bool], sets: Int, setIndex: Int) -> Bool {
+        guard setIndex >= 0, setIndex < sets else { return false }
+        func done(_ index: Int) -> Bool {
+            index < checks.count && checks[index]
+        }
+        if done(setIndex) {
+            for index in (setIndex + 1)..<sets where done(index) {
+                return false
+            }
+            return true
+        }
+        for index in 0..<setIndex where !done(index) {
+            return false
+        }
+        return true
+    }
+
     /// Progreso de los anillos de Actividad en tiempo real (espejo
     /// de activityProgressOf en la web): cada serie marcada mueve
     /// los anillos al instante, sin esperar a completar la sesión.

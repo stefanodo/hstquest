@@ -361,8 +361,10 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   assert.match(ajustes, /Ejercicio propio/);
   assert.match(ajustes, /Quitar ejercicio/);
   // Gráficos animados estilo Fitness: anillos y barras con spring.
+  // El anillo anima cambios de fracción ya en pantalla, sin
+  // animación de entrada desde vacío al aparecer.
   const glass = read("ios/HSTQuest/Views/Glass.swift");
-  assert.match(glass, /withAnimation\(\.spring/);
+  assert.match(glass, /\.animation\(\.spring\(response: 0\.8, dampingFraction: 0\.85\), value: fraction\)/);
   assert.match(mapa, /chartAnimated/);
 });
 
@@ -756,6 +758,13 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   assert.match(state, /func resetExercise\(session: Int, exerciseId: String, sets: Int\)/);
   assert.match(mision, /private func isLocked\(_ index: Int\) -> Bool/);
   assert.match(mision, /\.disabled\(locked\)/);
+  // Deshacer secuencial inverso (3→2→1) en botón y AppState:
+  // una Hecha con posterior marcada queda bloqueada, y deshacer
+  // la última detiene el descanso sin cambiar el cronómetro.
+  assert.match(mision, /onSetUndone:/);
+  assert.match(state, /HSTLogic\.canToggleSet\(checks: checks, sets: sets, setIndex: setIndex\)/);
+  const swiftLogic = read("ios/HSTQuest/Models/HSTLogic.swift");
+  assert.match(swiftLogic, /static func canToggleSet\(checks: \[Bool\], sets: Int, setIndex: Int\) -> Bool/);
   assert.match(mision, /if pending \{ return String\(localized: "Guardando…"/);
   assert.match(mision, /ProgressView\(\)\s*\.controlSize\(\.small\)/);
   assert.match(mision, /\.symbolEffect\(\.bounce, value: done\)/);
@@ -766,7 +775,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /360 tests/);
+  assert.match(readme, /363 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -889,6 +898,16 @@ test("anillos de Actividad en tiempo real por serie, en iOS y en la web", () => 
   assert.match(swiftTests, /anillosDeActividadPorSerieSinCompletar/);
   const readme = read("README.es.md");
   assert.match(readme, /cada serie marcada\s*mueve los anillos al instante/);
+  // Stefano: al crear un ejercicio en Boost le crecía el círculo
+  // verde de XP. La fracción no subía; el anillo se montaba vacío
+  // y animaba hasta su valor al aterrizar en Mapa tras guardar en
+  // Ajustes. Los anillos nacen en su fracción real, sin animación
+  // de entrada desde 0, en web e iOS; solo animan cambios ya en
+  // pantalla (cada «Hecha»).
+  assert.doesNotMatch(widget, /strokeDashoffset=\{animate/);
+  assert.match(widget, /strokeDashoffset=\{c \* \(1 - clamped\)\}/);
+  assert.doesNotMatch(glass, /animated \? min\(1, max\(0, fraction\)\) : 0/);
+  assert.match(glass, /\.trim\(from: 0, to: min\(1, max\(0, fraction\)\)\)/);
 });
 
 test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {

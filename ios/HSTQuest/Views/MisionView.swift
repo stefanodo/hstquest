@@ -175,6 +175,16 @@ struct MissionContentView: View {
                         restEndsAt = nil
                     }
                 }
+            }, onSetUndone: {
+                // Deshacer la última marcada: descanso fuera, sin
+                // tocar el resto del comportamiento del cronómetro.
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                    if restExerciseId == exercise.id {
+                        restExerciseId = nil
+                        restPausedLeft = nil
+                        restEndsAt = nil
+                    }
+                }
             }) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
@@ -303,6 +313,7 @@ struct ExerciseMissionCard: View {
     var checks: [Bool]
     var restBlocking: Bool = false
     var onReset: () -> Void = {}
+    var onSetUndone: () -> Void = {}
     var onSetCompleted: (Bool) -> Void = { _ in }
     @State private var dragMoved = false
 
@@ -343,7 +354,11 @@ struct ExerciseMissionCard: View {
                                 ),
                                 index: index
                             ) {
-                                if !(index < checks.count && checks[index]) {
+                                if index < checks.count && checks[index] {
+                                    // Deshacer la última marcada detiene
+                                    // el descanso de este ejercicio.
+                                    onSetUndone()
+                                } else {
                                     let doneCount = checks.filter { $0 }.count + 1
                                     onSetCompleted(doneCount >= exercise.sets)
                                 }
@@ -383,10 +398,17 @@ struct ExerciseMissionCard: View {
         }
     }
 
-    /// Secuencial: solo la primera serie pendiente se habilita,
-    /// y ni esa mientras el descanso de este ejercicio cuenta.
+    /// Secuencial en ambos sentidos: marcar solo la primera
+    /// serie pendiente (y ni esa mientras el descanso cuenta);
+    /// deshacer solo la última marcada (3→2→1). Una Hecha con
+    /// otra posterior marcada sigue viéndose Hecha pero
+    /// bloqueada; deshacer todas es «Reiniciar ejercicio».
     private func isLocked(_ index: Int) -> Bool {
-        if index < checks.count && checks[index] { return false }
+        if index < checks.count && checks[index] {
+            return ((index + 1)..<exercise.sets).contains {
+                $0 < checks.count && checks[$0]
+            }
+        }
         var firstPending = exercise.sets
         for candidate in 0..<exercise.sets {
             if !(candidate < checks.count && checks[candidate]) {
@@ -517,7 +539,8 @@ struct SetToggleButton: View {
         .buttonStyle(.glass)
         .tint(done ? Color.orange : nil)
         .disabled(locked)
-        .opacity(locked ? 0.38 : 1)
+        // Una Hecha bloqueada para deshacer sigue viéndose Hecha.
+        .opacity(locked ? (done ? 0.82 : 0.38) : 1)
         .accessibilityLabel(accessibilityText)
     }
 }

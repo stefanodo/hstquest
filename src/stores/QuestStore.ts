@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction, toJS } from "mobx";
 import {
   blocksOf,
+  canToggleSet,
   levelOf,
   medalsFor,
   nextCycleExercises,
@@ -300,8 +301,15 @@ export class QuestStore {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return;
+    const exercise = state.exercises.find((e) => e.id === exerciseId);
+    if (!exercise) return;
     const checks = normalizeChecks(toJS(state.progress.checks));
     const prev = checks[current.idx]?.[exerciseId] || [];
+    // Secuencial inverso también en la store, no solo en el
+    // botón: deshacer solo la última marcada (3→2→1) y marcar
+    // solo la primera pendiente. Ningún toggle crea huecos;
+    // deshacer todas de golpe es «Reiniciar ejercicio».
+    if (!canToggleSet(prev, exercise.sets, setIndex)) return;
     // Array denso siempre: marcar la serie 3 sin las anteriores no debe
     // crear huecos, que JSON convertiría en null y el DTO rechazaría.
     const arr = Array.from({ length: Math.max(prev.length, setIndex + 1) }, (_, i) => prev[i] === true);
