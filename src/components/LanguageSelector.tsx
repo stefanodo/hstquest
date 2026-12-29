@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "../i18n";
-import { trackEvent } from "../lib/analytics";
 
 /*
  * Selector manual de idioma: fuerza español o inglés por encima de
@@ -37,7 +36,6 @@ export function LanguageSelector({
           aria-label={NAMES[lng]}
           className={current === lng ? "on" : undefined}
           onClick={() => {
-            if (lng !== current) trackEvent("language_change", { to: lng });
             void i18n.changeLanguage(lng);
             onSelect?.(lng);
           }}

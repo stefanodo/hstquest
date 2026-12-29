@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
-import { trackEvent } from "../lib/analytics";
 import { useStores } from "../stores/context";
 
 /*
@@ -80,10 +79,10 @@ export function Landing() {
         </span>
         <nav aria-label={t("nav.ariaLabel")}>
           <a href="#como">{t("nav.howItWorks")}</a>
-          <a className="support-link no-dot" href={methodHref} onClick={() => trackEvent("method_click", { zone: "nav" })}>{t("nav.method")}</a>
+          <a className="support-link no-dot" href={methodHref}>{t("nav.method")}</a>
           <a href="#planes">{t("nav.plans")}</a>
         </nav>
-        <Link className="landing-nav-cta" to="/login" state={{ entrar: true }} onClick={() => trackEvent("enter_train_click", { zone: "nav" })}>
+        <Link className="landing-nav-cta" to="/login" state={{ entrar: true }}>
           {t("nav.enter")}
         </Link>
         {/* Selector en la esquina superior derecha, último de la cabecera. */}
@@ -109,7 +108,7 @@ export function Landing() {
             {t("hero.freeRest")}
           </p>
           <div className="landing-actions">
-            <Link className="btn landing-cta" to="/login" state={{ entrar: true }} onClick={() => trackEvent("enter_train_click", { zone: "hero" })}>
+            <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
               {t("ctaTrain")}
             </Link>
             <a className="btn ghost landing-cta-ghost" href="#como">
@@ -178,11 +177,11 @@ export function Landing() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <Link className="btn landing-cta" to="/login" state={{ entrar: true }} onClick={() => trackEvent("enter_train_click", { zone: "free" })}>
+            <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
               {t("ctaTrain")}
             </Link>
           </article>
-          <article className="glass landing-plan" onClick={() => trackEvent("plus_click", { zone: "plans" })}>
+          <article className="glass landing-plan">
             <span className="landing-plan-tag plus">{t("plans.plus.tag")}</span>
             <h3>{t("plans.plus.name")}</h3>
             <p className="landing-price num">
@@ -202,16 +201,16 @@ export function Landing() {
 
       <section className="landing-final">
         <h2>{t("final.title")}</h2>
-        <Link className="btn landing-cta" to="/login" state={{ entrar: true }} onClick={() => trackEvent("enter_train_click", { zone: "final" })}>
+        <Link className="btn landing-cta" to="/login" state={{ entrar: true }}>
           {t("ctaTrain")}
         </Link>
       </section>
 
       <footer className="landing-footer">
         <span>{t("footer.brand")}</span>
-        <a className="support-link" href={methodHref} onClick={() => trackEvent("method_click", { zone: "footer" })}>{t("footer.method")}</a>
+        <a className="support-link" href={methodHref}>{t("footer.method")}</a>
         <a className="support-link" href={SUPPORT_MAILTO}>{t("footer.support")}: {SUPPORT_EMAIL}</a>
-        <Link className="support-link" to="/login" state={{ entrar: true }} onClick={() => trackEvent("enter_train_click", { zone: "footer" })}>{t("footer.enterApp")}</Link>
+        <Link className="support-link" to="/login" state={{ entrar: true }}>{t("footer.enterApp")}</Link>
       </footer>
     </main>
   );
