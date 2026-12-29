@@ -259,6 +259,34 @@ final class AppState {
         scheduleSave()
     }
 
+    /// Reordena los ejercicios de la sesión (máquina ocupada:
+    /// saltas a otro sin perder series, que van por id). El orden
+    /// que dejas persiste como nuevo orden base para el día
+    /// siguiente y se puede volver a cambiar en el momento.
+    func moveExercise(id: String, delta: Int) {
+        guard !isResetting, var quest else { return }
+        var exercises = orderedExercises(quest.exercises)
+        guard let from = exercises.firstIndex(where: { $0.id == id }) else { return }
+        let to = from + delta
+        guard exercises.indices.contains(to) else { return }
+        exercises.swapAt(from, to)
+        quest.exercises = withExerciseOrder(exercises)
+        self.quest = quest
+        markLocalChange()
+        scheduleSave()
+    }
+
+    /// Enlace público para compartir mi rutina con otra cuenta.
+    func routineShareURL() async -> URL? {
+        do {
+            let share = try await api.createRoutineShare()
+            return URL(string: "https://hstquest.com/rutina/\(share.code)")
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
     /// Guardado coalescido para toques seguidos (marcar series): un
     /// solo PUT del estado tras 600 ms sin toques, en vez de un PUT
     /// completo por serie. Las acciones importantes (completar,

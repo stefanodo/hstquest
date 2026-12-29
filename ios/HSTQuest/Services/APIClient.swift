@@ -124,6 +124,15 @@ struct APIClient {
         return res.state
     }
 
+    /// Crea el enlace para compartir mi rutina (sin pesos).
+    func createRoutineShare() async throws -> RoutineShare {
+        struct Body: Encodable {}
+        let res: RoutineShareResponse = try await request(
+            "api/routine-shares", method: "POST", body: Body()
+        )
+        return res.share
+    }
+
     func deleteState() async throws {
         let _: OKResponse = try await request("api/state", method: "DELETE")
     }

@@ -421,3 +421,12 @@ a.support-link:visited{color:var(--link)}
 a.support-link:hover{background:color-mix(in srgb,var(--link) 20%,transparent);border-color:color-mix(in srgb,var(--link) 70%,transparent)}
 a.support-link:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.notfound-hero{animation:none}}
+
+/* Reordenar ejercicios en la sesión (v1.9.0): asa de arrastre
+   grande para el dedo, sin scroll mientras se arrastra. */
+.drag-handle{appearance:none;border:1px solid var(--stroke);background:var(--card2);color:var(--muted);width:44px;height:44px;border-radius:14px;cursor:grab;display:grid;place-items:center;flex:0 0 auto;touch-action:none}
+.drag-handle:active{cursor:grabbing}
+.drag-handle svg{width:20px;height:20px}
+.card.dragging{opacity:.55}
+.card.drop-target{outline:2px solid var(--amber);outline-offset:2px}
+.rest-clock{font-size:44px;font-weight:900;line-height:1.05}

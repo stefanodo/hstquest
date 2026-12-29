@@ -3,8 +3,10 @@ import { z } from "zod";
 import {
   AvatarDto,
   GoogleLoginDto,
+  ImportRoutineDto,
   ProgressPhotoDto,
   QuestStateDto,
+  RoutineShareDto,
 } from "./dtos.js";
 
 /*
@@ -50,6 +52,8 @@ registry.register("Avatar", AvatarDto);
 registry.register("GoogleLogin", GoogleLoginDto);
 registry.register("QuestState", QuestStateDto);
 registry.register("ProgressPhoto", ProgressPhotoDto);
+const RoutineShareDtoRegistered = registry.register("RoutineShare", RoutineShareDto);
+registry.register("ImportRoutine", ImportRoutineDto);
 
 registry.registerComponent("securitySchemes", "sessionCookie", {
   type: "apiKey",
@@ -310,13 +314,75 @@ registry.registerPath({
   },
 });
 
+
+registry.registerPath({
+  method: "post",
+  path: "/api/routine-shares",
+  tags: ["Rutina compartida"],
+  summary:
+    "Crear un enlace para compartir mi rutina (ejercicios, grupos, orden y series, sin pesos) con otra cuenta; caduca en 30 días y se puede revocar",
+  security: secured,
+  responses: {
+    200: { description: "Enlace creado", ...json(z.object({ share: RoutineShareDtoRegistered })) },
+    401: errors[401],
+    409: { description: "Aún no hay rutina configurada que compartir", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/routine-shares/{code}",
+  tags: ["Rutina compartida"],
+  summary:
+    "Ver la rutina de un enlace compartido (público: solo estructura y nombre de quien comparte, nunca pesos ni progreso)",
+  request: { params: z.object({ code: z.string() }) },
+  responses: {
+    200: { description: "Rutina compartida", ...json(z.object({ share: RoutineShareDtoRegistered })) },
+    404: { description: "Ese enlace no existe", ...json(ErrorDto) },
+    410: { description: "Ese enlace ha caducado", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/routine-shares/{code}/import",
+  tags: ["Rutina compartida"],
+  summary:
+    "Cargar la rutina compartida en mi cuenta con mis propios pesos (conserva XP, medallas y peso corporal; reinicia el progreso del ciclo)",
+  security: secured,
+  request: {
+    params: z.object({ code: z.string() }),
+    body: json(ImportRoutineDto),
+  },
+  responses: {
+    200: { description: "Rutina cargada", ...json(z.object({ state: QuestStateDto })) },
+    ...errors,
+    404: { description: "Ese enlace no existe", ...json(ErrorDto) },
+    410: { description: "Ese enlace ha caducado", ...json(ErrorDto) },
+  },
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/api/routine-shares/{code}",
+  tags: ["Rutina compartida"],
+  summary: "Revocar un enlace de rutina propio",
+  security: secured,
+  request: { params: z.object({ code: z.string() }) },
+  responses: {
+    200: { description: "Enlace revocado", ...json(z.object({ ok: z.boolean() })) },
+    401: errors[401],
+    404: { description: "Ese enlace no existe o no es tuyo", ...json(ErrorDto) },
+  },
+});
+
 export function openApiDocument(): Record<string, unknown> {
   const generator = new OpenApiGeneratorV3(registry.definitions);
   return generator.generateDocument({
     openapi: "3.0.3",
     info: {
       title: "HST Quest API",
-      version: "1.8.6",
+      version: "1.9.0",
       contact: { name: "HST Quest Support", email: "support@hstquest.com" },
       description:
         "Backend de HST Quest: autenticación con Google, estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",

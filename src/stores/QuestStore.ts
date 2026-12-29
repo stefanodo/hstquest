@@ -5,7 +5,10 @@ import {
   medalsFor,
   nextCycleExercises,
   normalizeChecks,
+  orderedExercises,
   recordMedals,
+  reorderExercisesByIds,
+  withExerciseOrder,
   sessionsOf,
   softResetState,
   streakWeeksFrom,
@@ -48,6 +51,9 @@ export interface QuestStoreDeps {
 export function normalizeQuestState(state: QuestState): QuestState {
   return {
     ...state,
+    // Migración del orden (v1.9.0): estados anteriores no traen
+    // `order`; manda su posición en el array y queda reindexado.
+    exercises: withExerciseOrder(orderedExercises(state.exercises)),
     medals: state.medals ?? {},
     stats: state.stats ?? { tonnageKg: 0 },
     progress: { ...state.progress, checks: normalizeChecks(state.progress.checks) },
@@ -353,6 +359,22 @@ export class QuestStore {
       },
       i18n.t("stores.nextCycle", { ns: "app", cycle: state.profile.cycle + 1 })
     );
+  }
+
+  /**
+   * Reordena los ejercicios de la sesión por ids estables. Vale
+   * en plena sesión (máquina ocupada: saltas a otro ejercicio) y
+   * el orden que dejas persiste como nuevo orden base para el
+   * día siguiente; se puede volver a cambiar cuando quieras.
+   * Las series marcadas van por id: no se pierde ninguna.
+   */
+  reorderExercises(ids: string[]): void {
+    const state = this.state;
+    if (!state) return;
+    const exercises = reorderExercisesByIds(toJS(state.exercises), ids);
+    const before = orderedExercises(toJS(state.exercises)).map((e) => e.id).join(",");
+    if (exercises.map((e) => e.id).join(",") === before) return;
+    this.apply({ ...toJS(state), exercises });
   }
 
   addWeight(kg: number, now = new Date()): void {

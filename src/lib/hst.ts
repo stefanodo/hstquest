@@ -23,6 +23,76 @@ export interface Exercise {
   rm15: number;
   rm10: number;
   rm5: number;
+  /**
+   * Posición en la sesión (0, 1, 2…), separada del id estable:
+   * las series marcadas van por id, así reordenar en plena sesión
+   * o al día siguiente nunca rompe el progreso. Opcional solo
+   * para estados anteriores a v1.9.0, que se migran por su
+   * posición en el array al cargar.
+   */
+  order?: number;
+}
+
+/**
+ * Ejercicios en orden de sesión. Ordena por `order` y, en estados
+ * antiguos sin el campo, por la posición que ya traían en el
+ * array (migración sin pérdida). Empates: posición original.
+ */
+export function orderedExercises<T extends { order?: number }>(exercises: T[] | null | undefined): T[] {
+  return (exercises || [])
+    .map((exercise, index) => ({ exercise, index }))
+    .sort((a, b) => (a.exercise.order ?? a.index) - (b.exercise.order ?? b.index) || a.index - b.index)
+    .map(({ exercise }) => exercise);
+}
+
+/**
+ * Reindexa `order` a 0..n-1 siguiendo la secuencia dada. Enteros
+ * reindexados en vez de fraccionarios: la rutina entera vive en
+ * un solo documento JSON por cuenta (Blob/archivo/memoria), así
+ * que reescribirla es una sola escritura atómica del estado y no
+ * hacen falta claves fraccionarias pensadas para filas sueltas.
+ */
+export function withExerciseOrder<T extends { order?: number }>(exercises: T[]): T[] {
+  return exercises.map((exercise, order) => ({ ...exercise, order }));
+}
+
+/**
+ * Reordena por ids estables: la secuencia de ids manda y cualquier
+ * ejercicio no citado conserva su sitio relativo al final. Los ids
+ * no cambian, luego los checks por id quedan intactos.
+ */
+export function reorderExercisesByIds<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  ids: string[]
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const byId = new Map(current.map((e) => [e.id, e]));
+  const seen = new Set<string>();
+  const next: T[] = [];
+  for (const id of ids) {
+    const exercise = byId.get(id);
+    if (exercise && !seen.has(id)) {
+      seen.add(id);
+      next.push(exercise);
+    }
+  }
+  for (const exercise of current) if (!seen.has(exercise.id)) next.push(exercise);
+  return withExerciseOrder(next);
+}
+
+/** Mueve un ejercicio una posición arriba/abajo (teclado y accesibilidad). */
+export function moveExercise<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  id: string,
+  delta: -1 | 1
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const from = current.findIndex((e) => e.id === id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= current.length) return withExerciseOrder(current);
+  const next = [...current];
+  [next[from], next[to]] = [next[to], next[from]];
+  return withExerciseOrder(next);
 }
 
 export interface Block {
@@ -282,7 +352,8 @@ export function normalizeExercises(
 ): Exercise[] {
   return (draftExercises || [])
     .filter((e) => e.name && e.name.trim() && +e.rm15 > 0 && +e.rm10 > 0 && +e.rm5 > 0)
-    .map((e) => ({
+    .map((e, order) => ({
+      order,
       id: e.id || (makeId ? makeId() : ""),
       name: e.name.trim(),
       group: e.group,

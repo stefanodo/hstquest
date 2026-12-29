@@ -9,3 +9,4 @@ export type User = components["schemas"]["User"];
 export type ProgressPhoto = components["schemas"]["ProgressPhoto"];
 export type AuthConfig = components["schemas"]["AuthConfig"];
 export type QuestState = components["schemas"]["QuestState"];
+export type RoutineShare = components["schemas"]["RoutineShare"];

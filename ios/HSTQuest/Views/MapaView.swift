@@ -341,7 +341,7 @@ struct MapaView: View {
                         TagPill(text: String(localized: "Completada · +\(completed.xp) XP", bundle: .hstLocalized, locale: .app))
                     }
                     if let quest {
-                        ForEach(quest.exercises) { exercise in
+                        ForEach(orderedExercises(quest.exercises)) { exercise in
                             GlassCard {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {

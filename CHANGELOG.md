@@ -9,6 +9,39 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+### Añadido
+
+- **Reordenar ejercicios en la sesión con drag and drop**: asa de
+  arrastre en cada tarjeta de Misión (web; flechas en iOS) para
+  saltar una máquina ocupada y seguir con otro ejercicio sin
+  perder series marcadas ni kilos. El orden no es fijo: se puede
+  cambiar en el momento del entrenamiento o al día siguiente, y
+  el orden que dejas persiste como nuevo orden base. Decisión:
+  id estable por ejercicio (las series van por id) más campo
+  `order` entero reindexado 0..n-1 en el mismo documento de
+  estado por cuenta (Blob/archivo/memoria); estados anteriores
+  se migran por su posición en el array. Enteros reindexados en
+  vez de claves fraccionarias porque la rutina vive en un solo
+  documento: reordenar es una sola escritura atómica del estado.
+- **Compartir rutina usuario a usuario**: «Compartir mi rutina»
+  en Misión y Ajustes crea un enlace `/rutina/<código>` (caduca
+  en 30 días, revocable) con ejercicios, grupos, orden y
+  series, **sin pesos**. Quien lo abre ve la estructura, entra
+  con Google, pone sus kilos y la carga en su cuenta sin
+  teclear ejercicio a ejercicio; si ya tenía aventura conserva
+  héroe, XP, medallas y peso corporal y se reinicia el progreso
+  del ciclo. API nueva `POST/GET/DELETE /api/routine-shares` y
+  `POST /api/routine-shares/:code/import`, con OpenAPI
+  regenerado; borrar la cuenta borra también sus enlaces.
+  Suite en **351 tests**.
+- **Descanso entre series de 3 minutos**: al completar una serie
+  arranca un temporizador visible de 3:00 (cada serie completada
+  lo reinicia), pausable y cancelable, sin bloquear reordenar ni
+  marcar la siguiente; vibra al terminar en la web y tiene
+  paridad en iOS.
+
 ## [1.8.6] - 2026-12-29
 
 ### Retirado

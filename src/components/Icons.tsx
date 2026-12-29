@@ -31,3 +31,7 @@ export const IconCamera = () => (
 export const IconCheck = ({ size = 24 }: { size?: number }) => (
   <svg {...base} width={size} height={size} strokeWidth={3}><path d="M4 12.5 9.5 18 20 6" /></svg>
 );
+
+export const IconGrip = () => (
+  <svg {...base} fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+);
