@@ -74,6 +74,8 @@ export const app = {
       "Marca cada serie al terminarla; se guarda en tu cuenta aunque cierres la app.",
     reorderHint:
       "Arrastra desde el asa para reordenar: si una máquina está ocupada, salta a otro ejercicio sin perder tus series. El orden que dejes queda para el próximo día.",
+    resetExercise: "Reiniciar ejercicio",
+    resetExerciseAria: "Reiniciar {{name}} al estado cero",
     dragAria: "Arrastrar {{name}} para reordenar",
     moveUpAria: "Subir {{name}}",
     moveDownAria: "Bajar {{name}}",

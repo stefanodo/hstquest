@@ -279,6 +279,23 @@ describe("QuestStore", () => {
     quest.clear();
   });
 
+  test("resetExercise vuelve ese ejercicio al estado 0 sin tocar otros ni kilos/orden", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState();
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    const otherId = quest.state.exercises.find((e) => e.id !== "sq")!.id;
+    quest.toggleSet(otherId, 0);
+    const before = JSON.parse(JSON.stringify(quest.state.exercises));
+    quest.resetExercise("sq");
+    expect(quest.state.progress.checks[0].sq).toEqual([false, false]);
+    expect(quest.state.progress.checks[0][otherId][0]).toBe(true);
+    expect(JSON.parse(JSON.stringify(quest.state.exercises))).toEqual(before);
+    quest.clear();
+  });
+
   test("toggleSet en la serie 3 sin marcar las anteriores no deja huecos (null al serializar)", () => {
     vi.useFakeTimers();
     mockFetch(() => ({ status: 200, body: { ok: true } }));

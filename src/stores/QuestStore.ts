@@ -315,6 +315,33 @@ export class QuestStore {
     });
   }
 
+  /**
+   * Reset por ejercicio: deselecciona todas las series Hecha de
+   * ese ejercicio en la misión actual y lo vuelve al estado 0,
+   * sin tocar otros ejercicios, kilos ni orden.
+   */
+  resetExercise(exerciseId: string): void {
+    const state = this.state;
+    const current = this.currentSession;
+    if (!state || !current) return;
+    const exercise = state.exercises.find((e) => e.id === exerciseId);
+    if (!exercise) return;
+    const checks = normalizeChecks(toJS(state.progress.checks));
+    this.apply({
+      ...toJS(state),
+      progress: {
+        ...toJS(state.progress),
+        checks: {
+          ...checks,
+          [current.idx]: {
+            ...checks[current.idx],
+            [exerciseId]: Array.from({ length: exercise.sets }, () => false),
+          },
+        },
+      },
+    });
+  }
+
   /** Completa la misión actual; devuelve el XP ganado o null si no hay misión. */
   completeCurrentSession(now = new Date()): { xp: number; isBoss: boolean; isLast: boolean } | null {
     const state = this.state;

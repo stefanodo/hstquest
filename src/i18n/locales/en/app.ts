@@ -72,6 +72,8 @@ export const app: Widen<typeof import("../es/app").app> = {
       "Mark each set as you finish it; it's saved to your account even if you close the app.",
     reorderHint:
       "Drag from the handle to reorder: if a machine is busy, jump to another exercise without losing your sets. The order you leave stays for the next day.",
+    resetExercise: "Reset exercise",
+    resetExerciseAria: "Reset {{name}} to zero",
     dragAria: "Drag {{name}} to reorder",
     moveUpAria: "Move {{name}} up",
     moveDownAria: "Move {{name}} down",

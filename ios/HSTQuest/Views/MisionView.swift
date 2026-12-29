@@ -166,7 +166,17 @@ struct MissionContentView: View {
                 // solo la siguiente serie, secuencialmente.
                 restBlocking: restExerciseId == exercise.id
                     && (restPausedLeft != nil || restLeft > 0)
-            ) { exerciseComplete in
+            , onReset: {
+                // Reset al estado 0: cronómetro fuera y secuencial
+                // desbloqueado desde la Serie 1.
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                    if restExerciseId == exercise.id {
+                        restExerciseId = nil
+                        restPausedLeft = nil
+                        restEndsAt = nil
+                    }
+                }
+            }) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
@@ -309,6 +319,7 @@ struct ExerciseMissionCard: View {
     var session: HSTLogic.Session
     var checks: [Bool]
     var restBlocking: Bool = false
+    var onReset: () -> Void = {}
     var onSetCompleted: (Bool) -> Void = { _ in }
     @State private var dragMoved = false
 
@@ -364,6 +375,24 @@ struct ExerciseMissionCard: View {
                             }
                         }
                     }
+                }
+                if checks.contains(true) {
+                    Button {
+                        app.resetExercise(
+                            session: session.idx,
+                            exerciseId: exercise.id,
+                            sets: exercise.sets
+                        )
+                        onReset()
+                    } label: {
+                        Label(
+                            String(localized: "Reiniciar ejercicio", bundle: .hstLocalized, locale: .app),
+                            systemImage: "arrow.counterclockwise"
+                        )
+                        .font(.footnote.weight(.semibold))
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
                 }
               }
               dragHandle
