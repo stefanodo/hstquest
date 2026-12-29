@@ -9,6 +9,13 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Sincronizado
+
+- **v1.8.6**: versión y docs sincronizados con producción (Vercel
+  Web Analytics retirado allí; nunca estuvo en esta rama ni se
+  activó en el panel). Plus simulado intacto. Suite en **347 tests**
+  con la regresión `tests/no-analytics.test.ts`.
+
 ### Añadido
 
 - **Fichero `LICENSE` en la raíz**: la licencia de escaparate solo
