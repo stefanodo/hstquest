@@ -20,6 +20,13 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **Modo Boost Performance**: selector al crear el mapa y en
+  Ajustes. Desarrollo (habitual) sigue meta→inicio con la
+  escalera 70→100%; Boost +10%/+20% se genera inicio→meta:
+  día 1 en tu peso habitual (100%) y +10/+20% al final del
+  ciclo, repartido entre todas las sesiones, nunca más del
+  20%. Web e iOS. Suite en **357 tests**.
+
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
   deselecciona todas las series Hecha de ese ejercicio y lo
   vuelve al estado 0, sin tocar otros ejercicios, kilos ni

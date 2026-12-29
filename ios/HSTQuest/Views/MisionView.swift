@@ -111,7 +111,7 @@ struct MissionContentView: View {
     }
 
     private var subtitle: String {
-        var text = String(localized: "\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM", bundle: .hstLocalized, locale: .app)
+        var text = String(localized: "\(session.reps) repeticiones por serie · escalera al \(HSTLogic.fmt(session.pct, locale: .app))% de tu \(session.reps)RM", bundle: .hstLocalized, locale: .app)
         if session.negatives {
             text += String(localized: " · solo fase excéntrica, baja lento", bundle: .hstLocalized, locale: .app)
         }

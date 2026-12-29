@@ -387,7 +387,7 @@ final class AppState {
 
     func createQuest(
         name: String, variant: String, negatives: Bool, decond: Int,
-        exercises: [Exercise]
+        boostPercent: Int = 0, exercises: [Exercise]
     ) async {
         guard !isResetting else { return }
         quest = QuestState(
@@ -398,7 +398,8 @@ final class AppState {
                         bundle: .hstLocalized, locale: .app
                     ) : name.trimmingCharacters(in: .whitespaces),
                 variant: variant, negatives: negatives,
-                decond: min(14, max(9, decond)), cycle: 1
+                decond: min(14, max(9, decond)), cycle: 1,
+                boostPercent: boostPercent == 10 || boostPercent == 20 ? boostPercent : 0
             ),
             exercises: exercises,
             progress: Progress(current: 0, completed: [:], checks: [:]),
@@ -620,16 +621,19 @@ final class AppState {
     /// ciclo (variante o negativas), el progreso se reinicia.
     func saveSettings(
         name: String, variant: String, negatives: Bool, decond: Int,
-        theme: String, exercises: [Exercise]
+        boostPercent: Int = 0, theme: String, exercises: [Exercise]
     ) async {
         guard !isResetting, var quest else { return }
+        let cleanBoost = boostPercent == 10 || boostPercent == 20 ? boostPercent : 0
         let structureChanged = variant != quest.profile.variant
             || negatives != quest.profile.negatives
+            || cleanBoost != (quest.profile.boostPercent ?? 0)
         quest.profile.name = name.trimmingCharacters(in: .whitespaces).isEmpty
             ? quest.profile.name : name.trimmingCharacters(in: .whitespaces)
         quest.profile.variant = variant
         quest.profile.negatives = negatives
         quest.profile.decond = min(14, max(9, decond))
+        quest.profile.boostPercent = cleanBoost
         quest.theme = theme
         themeOverride = theme
         persistLocalTheme(theme)

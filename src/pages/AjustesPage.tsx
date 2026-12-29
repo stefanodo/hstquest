@@ -91,6 +91,7 @@ export const AjustesPage = observer(function AjustesPage() {
       variant: state.profile.variant,
       negatives: state.profile.negatives,
       decond: state.profile.decond,
+      boostPercent: state.profile.boostPercent ?? 0,
       exercises: orderedExercises(state.exercises).map((e) => ({ ...e })),
     };
 
@@ -149,7 +150,7 @@ export const AjustesPage = observer(function AjustesPage() {
               const ex = normalizeExercises(ajustesDraft.exercises, uid);
               if (!ex.length) return toast("err", t("ajustes.keepExerciseError"));
               const structureChanged =
-                ajustesDraft.variant !== state.profile.variant || ajustesDraft.negatives !== state.profile.negatives;
+                ajustesDraft.variant !== state.profile.variant || ajustesDraft.negatives !== state.profile.negatives || ajustesDraft.boostPercent !== (state.profile.boostPercent ?? 0);
               onState(
                 {
                   ...state,
@@ -159,6 +160,7 @@ export const AjustesPage = observer(function AjustesPage() {
                     variant: ajustesDraft.variant,
                     negatives: ajustesDraft.negatives,
                     decond: ajustesDraft.decond,
+                    boostPercent: ajustesDraft.boostPercent,
                   },
                   exercises: ex,
                   ...(structureChanged

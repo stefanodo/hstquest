@@ -302,11 +302,11 @@ struct MapaView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text("\(session.reps) repeticiones · escalera al \(session.pct)%\(current ? String(localized: " · hoy", bundle: .hstLocalized, locale: .app) : "")")
+                Text("\(session.reps) repeticiones · escalera al \(HSTLogic.fmt(session.pct, locale: .app))%\(current ? String(localized: " · hoy", bundle: .hstLocalized, locale: .app) : "")")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()
-            Text("\(session.pct)%")
+            Text("\(HSTLogic.fmt(session.pct, locale: .app))%")
                 .font(.headline.weight(.black))
                 .foregroundStyle(current ? .orange : Color.hstPrimary(0.55))
         }
@@ -316,7 +316,7 @@ struct MapaView: View {
             in: .rect(cornerRadius: 24)
         )
         .accessibilityLabel(
-            "Sesión \(session.step + 1) de 6, \(session.pct)%\(done ? String(localized: ", completada", bundle: .hstLocalized, locale: .app) : "")\(current ? String(localized: ", sesión de hoy", bundle: .hstLocalized, locale: .app) : "")"
+            "Sesión \(session.step + 1) de 6, \(HSTLogic.fmt(session.pct, locale: .app))%\(done ? String(localized: ", completada", bundle: .hstLocalized, locale: .app) : "")\(current ? String(localized: ", sesión de hoy", bundle: .hstLocalized, locale: .app) : "")"
         )
     }
 
@@ -335,7 +335,7 @@ struct MapaView: View {
                     Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: .hstLocalized, locale: .app))
                         .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                         .padding(.top, 6)
-                    Text("\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM")
+                    Text("\(session.reps) repeticiones por serie · escalera al \(HSTLogic.fmt(session.pct, locale: .app))% de tu \(session.reps)RM")
                         .foregroundStyle(Color.hstPrimary(0.78))
                     if let completed {
                         TagPill(text: String(localized: "Completada · +\(completed.xp) XP", bundle: .hstLocalized, locale: .app))

@@ -31,6 +31,8 @@ export const ProfileDto = z.object({
   negatives: z.boolean(),
   decond: z.number().int().min(9).max(14),
   cycle: z.number().int().min(1).max(999),
+  // Boost Performance 10/20; 0/ausente = Desarrollo. Tope sano 20%.
+  boostPercent: z.union([z.literal(0), z.literal(10), z.literal(20)]).default(0),
 });
 
 export const QuestStateDto = z.object({

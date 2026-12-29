@@ -1,0 +1,39 @@
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import * as HST from "../src/lib/hst.ts";
+import { QuestStateDto } from "../server/dtos.ts";
+
+const bench = { id: "b", name: "Press banca", group: "upper" as const, sets: 2, rm15: 40, rm10: 50, rm5: 50 };
+
+test("Desarrollo habitual: meta a inicio, escalera 70→100 por bloque", () => {
+  const s = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 0 });
+  assert.deepEqual(s.slice(0, 6).map((x) => x.pct), [70, 76, 82, 88, 94, 100]);
+});
+
+test("Boost +20: inicio a meta, día 1 peso habitual y final +20%", () => {
+  const s = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 20 });
+  assert.equal(s[0].pct, 100);
+  assert.equal(HST.kgFor(bench, s[0]), 40);
+  assert.equal(s[s.length - 1].pct, 120);
+  assert.equal(HST.kgFor(bench, s[s.length - 1]), 60);
+  assert.ok(s.every((x, i) => i === 0 || x.pct > s[i - 1].pct));
+});
+
+test("Boost +10: final del ciclo +10%, nunca más del 20%", () => {
+  const s = HST.sessionsOf({ variant: "short", negatives: false, boostPercent: 10 });
+  assert.equal(s[0].pct, 100);
+  assert.equal(s[s.length - 1].pct, 110);
+  const bad = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 30 as never });
+  assert.equal(bad[0].pct, 70);
+});
+
+test("DTO acepta 0/10/20 y rechaza más del 20%", () => {
+  const base = {
+    profile: { name: "Héroe", variant: "full", negatives: false, decond: 12, cycle: 1, boostPercent: 20 },
+    exercises: [bench], progress: { current: 0, completed: {}, checks: {} },
+    xp: 0, weightLogs: [], phase: "training", regenStart: null, theme: "auto",
+    createdAt: new Date().toISOString(),
+  };
+  assert.equal(QuestStateDto.parse(base).profile.boostPercent, 20);
+  assert.throws(() => QuestStateDto.parse({ ...base, profile: { ...base.profile, boostPercent: 30 } }));
+});

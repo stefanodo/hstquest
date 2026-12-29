@@ -1,7 +1,7 @@
 import * as Slider from "@radix-ui/react-slider";
 import { ExerciseEditor, Seg } from "./ExerciseEditor";
 import { NegativesSwitch } from "./NegativesSwitch";
-import { clampDecond, type ExerciseDraft, type Variant } from "../lib/hst";
+import { clampDecond, type BoostPercent, type ExerciseDraft, type Variant } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import type { QuestState } from "../lib/types";
@@ -17,6 +17,7 @@ export interface Draft {
   variant: Variant;
   negatives: boolean;
   decond: number;
+  boostPercent: BoostPercent;
   exercises: ExerciseDraft[];
 }
 
@@ -53,6 +54,15 @@ export function DraftForm({
               value={draft.variant}
               onChange={(v) => setDraft({ ...draft, variant: v })}
             />
+          </div>
+          <div>
+            <label className="f">{t("draft.mode")}</label>
+            <Seg<BoostPercent>
+              options={[[0, t("draft.modeDevelopment")], [10, "Boost +10%"], [20, "Boost +20%"]]}
+              value={draft.boostPercent}
+              onChange={(v) => setDraft({ ...draft, boostPercent: v })}
+            />
+            <p className="small" style={{ margin: "6px 0 0" }}>{t("draft.modeHelp")}</p>
           </div>
           <NegativesSwitch
             checked={draft.negatives}

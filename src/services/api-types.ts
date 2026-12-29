@@ -326,6 +326,8 @@ export interface paths {
                                     negatives: boolean;
                                     decond: number;
                                     cycle: number;
+                                    /** @default 0 */
+                                    boostPercent: 0 | 10 | 20;
                                 };
                                 exercises: {
                                     id: string;
@@ -415,6 +417,8 @@ export interface paths {
                             negatives: boolean;
                             decond: number;
                             cycle: number;
+                            /** @default 0 */
+                            boostPercent?: 0 | 10 | 20;
                         };
                         exercises: {
                             id: string;
@@ -490,6 +494,8 @@ export interface paths {
                                     negatives: boolean;
                                     decond: number;
                                     cycle: number;
+                                    /** @default 0 */
+                                    boostPercent: 0 | 10 | 20;
                                 };
                                 exercises: {
                                     id: string;
@@ -1241,6 +1247,8 @@ export interface paths {
                                     negatives: boolean;
                                     decond: number;
                                     cycle: number;
+                                    /** @default 0 */
+                                    boostPercent: 0 | 10 | 20;
                                 };
                                 exercises: {
                                     id: string;
@@ -1401,6 +1409,8 @@ export interface components {
                 negatives: boolean;
                 decond: number;
                 cycle: number;
+                /** @default 0 */
+                boostPercent: 0 | 10 | 20;
             };
             exercises: {
                 id: string;

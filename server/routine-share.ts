@@ -123,6 +123,7 @@ export function importRoutineState(
     negatives: share.negatives,
     decond: share.decond,
     cycle: existing?.profile.cycle ?? 1,
+    boostPercent: existing?.profile.boostPercent ?? 0,
   };
   return {
     profile,

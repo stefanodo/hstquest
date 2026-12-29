@@ -23,7 +23,7 @@ enum HSTLogic {
         var boss: String
         var negatives: Bool
         var step: Int
-        var pct: Int
+        var pct: Double
         var isBoss: Bool { step == sessionsPerBlock - 1 }
         var id: Int { idx }
     }
@@ -70,13 +70,23 @@ enum HSTLogic {
     static func sessions(
         profile: Profile?, locale: Locale = Locale(identifier: "es_ES")
     ) -> [Session] {
+        let allBlocks = blocks(profile: profile, locale: locale)
+        let total = allBlocks.count * sessionsPerBlock
+        let boost = (profile?.boostPercent == 10 || profile?.boostPercent == 20)
+            ? Double(profile?.boostPercent ?? 0) : 0
         var out: [Session] = []
-        for (blockIndex, block) in blocks(profile: profile, locale: locale).enumerated() {
+        for (blockIndex, block) in allBlocks.enumerated() {
             for step in 0..<sessionsPerBlock {
+                let idx = out.count
+                // Desarrollo: meta→inicio (70→100). Boost: inicio→meta,
+                // 100% habitual día 1 a +10/+20% al final del ciclo.
+                let pct = boost > 0
+                    ? (100 + boost * Double(idx) / Double(max(1, total - 1)) * 10).rounded() / 10
+                    : Double(ladder[step])
                 out.append(Session(
-                    idx: out.count, block: blockIndex, reps: block.reps,
+                    idx: idx, block: blockIndex, reps: block.reps,
                     label: block.label, boss: block.boss, negatives: block.negatives,
-                    step: step, pct: ladder[step]
+                    step: step, pct: pct
                 ))
             }
         }
@@ -89,7 +99,7 @@ enum HSTLogic {
 
     /// Kilos de la sesión: % del RM redondeado a discos de 0,5 kg.
     static func kg(for exercise: Exercise, session: Session) -> Double {
-        (rm(of: exercise, reps: session.reps) * Double(session.pct) / 100 * 2).rounded() / 2
+        (rm(of: exercise, reps: session.reps) * session.pct / 100 * 2).rounded() / 2
     }
 
     static func xp(for session: Session) -> Int {
