@@ -131,8 +131,16 @@ struct SetupView: View {
                                 .pickerStyle(.segmented)
                                 HStack(spacing: 10) {
                                     rmField("15RM kg", $draft.rm15)
-                                    rmField("10RM kg", $draft.rm10)
-                                    rmField("5RM kg", $draft.rm5)
+                                    if boostPercent == 0 {
+                                        rmField("10RM kg", $draft.rm10)
+                                        rmField("5RM kg", $draft.rm5)
+                                    } else {
+                                        let inferred = HSTLogic.inferredBoostRms(rm15: Double(draft.rm15.replacingOccurrences(of: ",", with: ".")) ?? 0)
+                                        rmField("10RM kg · auto", .constant(inferred.rm10 > 0 ? HSTLogic.fmt(inferred.rm10, locale: .app) : ""))
+                                            .disabled(true)
+                                        rmField("5RM kg · auto", .constant(inferred.rm5 > 0 ? HSTLogic.fmt(inferred.rm5, locale: .app) : ""))
+                                            .disabled(true)
+                                    }
                                 }
                             }
                         }
@@ -204,11 +212,15 @@ struct SetupView: View {
         }
         let exercises = drafts.compactMap { draft -> Exercise? in
             let name = draft.name.trimmingCharacters(in: .whitespaces)
-            guard !name.isEmpty, kg(draft.rm15) > 0, kg(draft.rm10) > 0, kg(draft.rm5) > 0
+            let boost = boostPercent == 10 || boostPercent == 20
+            guard !name.isEmpty, kg(draft.rm15) > 0, boost || (kg(draft.rm10) > 0 && kg(draft.rm5) > 0)
             else { return nil }
+            let inferred = HSTLogic.inferredBoostRms(rm15: kg(draft.rm15))
             return Exercise(
                 id: draft.id, name: name, group: draft.group, sets: draft.sets,
-                rm15: kg(draft.rm15), rm10: kg(draft.rm10), rm5: kg(draft.rm5)
+                rm15: kg(draft.rm15),
+                rm10: boost ? inferred.rm10 : kg(draft.rm10),
+                rm5: boost ? inferred.rm5 : kg(draft.rm5)
             )
         }
         guard !exercises.isEmpty else {

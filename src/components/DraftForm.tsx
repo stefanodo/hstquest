@@ -102,7 +102,7 @@ export function DraftForm({
           )}
         </div>
       </section>
-      <ExerciseEditor exercises={draft.exercises} onChange={(exercises) => setDraft({ ...draft, exercises })} />
+      <ExerciseEditor boost={draft.boostPercent !== 0} exercises={draft.exercises} onChange={(exercises) => setDraft({ ...draft, exercises })} />
     </>
   );
 }

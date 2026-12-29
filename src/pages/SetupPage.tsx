@@ -61,7 +61,7 @@ export const SetupPage = observer(function SetupPage() {
           type="button"
           className="btn"
           onClick={() => {
-            const ex = normalizeExercises(d.exercises, uid);
+            const ex = normalizeExercises(d.exercises, uid, d.boostPercent);
             if (!ex.length) return toast("err", t("setup.addExerciseError"));
             quest.apply(
               {

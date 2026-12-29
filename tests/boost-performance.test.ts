@@ -37,3 +37,17 @@ test("DTO acepta 0/10/20 y rechaza más del 20%", () => {
   assert.equal(QuestStateDto.parse(base).profile.boostPercent, 20);
   assert.throws(() => QuestStateDto.parse({ ...base, profile: { ...base.profile, boostPercent: 30 } }));
 });
+
+test("Boost: solo 15RM, 10/5RM intuidos HST (8→10→12)", () => {
+  assert.deepEqual(HST.inferredBoostRms(8), { rm10: 10, rm5: 12 });
+  const out = HST.normalizeExercises(
+    [{ name: "Hombro", group: "upper", sets: 3, rm15: 8, rm10: "", rm5: "" }],
+    () => "h", 20
+  );
+  assert.deepEqual([out[0].rm15, out[0].rm10, out[0].rm5], [8, 10, 12]);
+  // Desarrollo sigue exigiendo los tres campos.
+  assert.equal(HST.normalizeExercises(
+    [{ name: "Hombro", group: "upper", sets: 3, rm15: 8, rm10: "", rm5: "" }],
+    () => "h", 0
+  ).length, 0);
+});

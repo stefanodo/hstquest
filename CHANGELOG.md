@@ -25,7 +25,10 @@ correcciones, respectivamente.
   escalera 70→100%; Boost +10%/+20% se genera inicio→meta:
   día 1 en tu peso habitual (100%) y +10/+20% al final del
   ciclo, repartido entre todas las sesiones, nunca más del
-  20%. Web e iOS. Suite en **357 tests**.
+  20%. En Boost solo se introduce el 15RM habitual: 10RM y
+  5RM se intuyen según HST (×1,25 y ×1,5) y se muestran
+  calculados, no editables; en Desarrollo los tres campos
+  siguen editables. Web e iOS. Suite en **358 tests**.
 
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
   deselecciona todas las series Hecha de ese ejercicio y lo
