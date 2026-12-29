@@ -19,6 +19,7 @@ export const MisionPage = observer(function MisionPage() {
   const dragRef = useRef<{ id: string; over: string | null } | null>(null);
   const [restSignal, setRestSignal] = useState(0);
   const [restStopSignal, setRestStopSignal] = useState(0);
+  const [restExerciseId, setRestExerciseId] = useState<string | null>(null);
   const state = quest.state!;
   const sess = quest.sessions;
   const current = sess[state.progress.current];
@@ -51,8 +52,10 @@ export const MisionPage = observer(function MisionPage() {
         const exercise = state.exercises.find((e) => e.id === exId);
         const doneCount = (checks[exId] || []).filter(Boolean).length + 1;
         if (exercise && doneCount >= exercise.sets) {
+          setRestExerciseId(null);
           setRestStopSignal((n) => n + 1);
         } else {
+          setRestExerciseId(exId);
           setRestSignal((n) => n + 1);
         }
       }
@@ -133,10 +136,13 @@ export const MisionPage = observer(function MisionPage() {
           <p className="eyebrow">{t("activity.title")}</p>
           <ActivityRings state={state} compact />
         </section>
-        <RestTimer startSignal={restSignal} stopSignal={restStopSignal} />
         {exercises.map((e) => {
           const c = checks[e.id] || [];
           return (
+            <div key={e.id} style={{display:"contents"}}>
+              {restExerciseId === e.id && (
+                <RestTimer key={`rest-${e.id}-${restSignal}`} startSignal={restSignal} stopSignal={restStopSignal} />
+              )}
             <section
               key={e.id}
               data-exercise-card={e.id}
@@ -177,6 +183,7 @@ export const MisionPage = observer(function MisionPage() {
                 <IconGrip />
               </button>
             </section>
+            </div>
           );
         })}
         <p className="tiny" style={{ textAlign: "center" }}>{t("mision.reorderHint")}</p>

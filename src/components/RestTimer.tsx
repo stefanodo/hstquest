@@ -105,7 +105,7 @@ export function RestTimer({ startSignal, stopSignal = 0 }: { startSignal: number
   };
 
   return (
-    <section className="glass card rest-timer" role="timer" aria-label={t("mision.restTitle")}>
+    <section className="glass card rest-timer rest-timer-inline" role="timer" aria-label={t("mision.restTitle")}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <div>
           <p className="eyebrow" style={{ margin: 0 }}>{t("mision.restTitle")}</p>
