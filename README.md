@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 341 tests with coverage thresholds —
+continuous deployment and a suite of 342 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -182,7 +182,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 341 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 342 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -435,7 +435,14 @@ redirect). On Vercel the redirect needs its own serverless entry,
 `api/auth/google/redirect.ts`: `api/auth/[action].ts` only matches a
 single segment, so without it Vercel answers its own 404 after the
 account picker and the POST never reaches Express. A regression test
-requires an `api/` entry for every route in `server/app.ts`.
+requires an `api/` entry for every route in `server/app.ts`. Note
+that redirect login cannot be exercised on a Deployment
+Protection-protected Preview (such as `develop`): Vercel's SSO
+cookie does not travel on Google's cross-site POST (SameSite), so
+Vercel intercepts it, authenticates and returns the browser with a
+GET to the same URL, body already lost. That GET answers 303 to
+`/login?error=google` instead of a dead JSON 404; the real test is
+production (or a Preview with protection off).
 
 ## Local development
 
@@ -483,7 +490,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (341 tests) |
+| `npm test` | Full Vitest suite (342 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -492,7 +499,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 341 tests
+npm test           # 342 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -677,7 +684,7 @@ api/*.ts              Vercel serverless entries (one per route, same Express): a
                       account, avatar, progress-photos, og, medal, docs, health,
                       cron/backup, auth/google/redirect
 public/               Static per-language landing/method pages, robots.txt, sitemap.xml
-tests/                341 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                342 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

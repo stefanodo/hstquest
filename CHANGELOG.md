@@ -11,6 +11,19 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **404 JSON «Endpoint no encontrado» tras el login de Google en
+  `develop`**: con la entrada serverless ya creada, en el Preview de
+  `develop` el usuario caía en el 404 JSON de Express a pantalla
+  completa. Causa: la cookie SSO de Deployment Protection no viaja
+  en el POST cross-site de Google (SameSite), Vercel intercepta ese
+  POST, autentica y devuelve al navegador con un GET a
+  `/api/auth/google/redirect`, ya sin credencial; Express solo tenía
+  POST en esa ruta. Ahora ese GET responde 303 a
+  `/login?error=google` (sin sesión y sin aceptar credencial por
+  GET), con test de regresión. El login por redirect no se puede
+  probar en un Preview protegido: la prueba real es producción, donde
+  no hay SSO que intercepte el POST. Suite en **342 tests**.
+
 - **404 de Vercel tras el login de Google en iOS en `develop`**: con
   las URI de redirección ya registradas, Google aceptaba la cuenta
   pero Vercel respondía su `404 NOT_FOUND`. La ruta
