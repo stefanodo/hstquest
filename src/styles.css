@@ -433,3 +433,9 @@ a.support-link:active{transform:scale(.97)}
 .card.dragging{opacity:.55}
 .card.drop-target{outline:2px solid var(--amber);outline-offset:2px}
 .rest-clock{font-size:44px;font-weight:900;line-height:1.05}
+
+/* Descanso entre el ejercicio anterior y el activo: aparece
+   justo encima del activo, sin scroll al principio de Misión. */
+.rest-timer-inline{animation:rest-timer-in .45s cubic-bezier(.2,.9,.25,1) both;transform-origin:top center}
+@keyframes rest-timer-in{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.rest-timer-inline{animation:none}}

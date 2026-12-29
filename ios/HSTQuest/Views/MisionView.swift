@@ -82,6 +82,7 @@ struct MissionContentView: View {
     @State private var restEndsAt: Date?
     @State private var restPausedLeft: TimeInterval?
     @State private var restNow = Date()
+    @State private var restExerciseId: String?
     /// Descanso elegido (3 min por defecto), ajustable al vuelo y
     /// guardado como preferencia en este iPhone.
     @AppStorage("hst-quest:rest-seconds") private var restDuration: Double = 180
@@ -147,10 +148,13 @@ struct MissionContentView: View {
                 ActivityRingsView(quest: quest, compact: true)
             }
         }
-        if restEndsAt != nil || restPausedLeft != nil {
-            restTimerCard
-        }
         ForEach(orderedExercises(quest.exercises)) { exercise in
+            // Descanso justo encima del ejercicio activo, entre el
+            // anterior y este, visible sin scroll al principio.
+            if restExerciseId == exercise.id, restEndsAt != nil || restPausedLeft != nil {
+                restTimerCard
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
             ExerciseMissionCard(
                 exercise: exercise,
                 session: session,
@@ -159,13 +163,17 @@ struct MissionContentView: View {
             ) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
-                if exerciseComplete {
-                    restPausedLeft = nil
-                    restEndsAt = nil
-                } else {
-                    restPausedLeft = nil
-                    restEndsAt = Date().addingTimeInterval(restDuration)
-                    restNow = Date()
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                    if exerciseComplete {
+                        restExerciseId = nil
+                        restPausedLeft = nil
+                        restEndsAt = nil
+                    } else {
+                        restExerciseId = exercise.id
+                        restPausedLeft = nil
+                        restEndsAt = Date().addingTimeInterval(restDuration)
+                        restNow = Date()
+                    }
                 }
             }
         }
@@ -241,6 +249,7 @@ struct MissionContentView: View {
                         .buttonStyle(.glass)
                     }
                     Button("Cancelar") {
+                        withAnimation { restExerciseId = nil }
                         restEndsAt = nil
                         restPausedLeft = nil
                     }

@@ -39,7 +39,10 @@ correcciones, respectivamente.
   Suite en **351 tests**.
 - **Descanso entre series de 3 minutos, ajustable al vuelo**: entre
   series del ejercicio activo arranca un temporizador visible
-  de 3:00 por defecto; tras la serie que completa el ejercicio
+  de 3:00 por defecto, con animación de aparición justo encima
+  del ejercicio activo, entre el anterior y este, para verlo sin
+  scroll al principio de Misión; al terminar el ejercicio
+  desaparece; tras la serie que completa el ejercicio
   no arranca y cualquier cuenta en curso se detiene, con presets
   1/2/3/5 min y ±30 s durante la sesión; el preset elegido queda
   guardado como preferencia. Pausable y cancelable, sin bloquear

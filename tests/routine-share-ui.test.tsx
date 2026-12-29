@@ -116,6 +116,14 @@ describe("descanso entre series de 3 minutos", () => {
     fireEvent.click(setButtons[0]);
     expect(await screen.findByText("Descanso entre series")).toBeTruthy();
     expect(screen.getByText("3:00")).toBeTruthy();
+    // Aparece justo encima del ejercicio activo (Press banca),
+    // entre el anterior y este, no al principio de Misión.
+    const timer = screen.getByRole("timer");
+    expect(timer.className).toContain("rest-timer-inline");
+    const activeCard = document.querySelector('[data-exercise-card="bench"]');
+    expect(activeCard).toBeTruthy();
+    expect(timer.compareDocumentPosition(activeCard!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(timer.nextElementSibling).toBe(activeCard);
     // Ajuste al vuelo: preset 2 min reinicia y guarda la preferencia.
     fireEvent.click(screen.getByRole("button", { name: "2 min" }));
     expect(screen.getByText("2:00")).toBeTruthy();
@@ -126,9 +134,9 @@ describe("descanso entre series de 3 minutos", () => {
     expect(screen.getByText("2:00")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
     expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
-    // Al completar el ejercicio (Sentadilla, última serie) la
+    // Al completar el ejercicio (Press banca, última serie) la
     // cuenta en curso se detiene: ya no hay descanso entre series.
-    fireEvent.click(screen.getAllByRole("button", { name: /Serie 2/ })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /Serie 2/ })[1]);
     expect(screen.queryByText("Descanso entre series")).toBeNull();
   });
 });
