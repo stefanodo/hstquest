@@ -77,6 +77,14 @@ struct MissionContentView: View {
     var quest: QuestState
     var session: HSTLogic.Session
     var onComplete: (MissionCelebration) -> Void
+    @State private var shareURL: URL?
+    /// Descanso HST de 3 minutos al completar una serie.
+    @State private var restEndsAt: Date?
+    @State private var restPausedLeft: TimeInterval?
+    @State private var restNow = Date()
+    /// Descanso elegido (3 min por defecto), ajustable al vuelo y
+    /// guardado como preferencia en este iPhone.
+    @AppStorage("hst-quest:rest-seconds") private var restDuration: Double = 180
 
     private var checks: [String: [Bool]] {
         quest.progress.checks[String(session.idx)] ?? [:]
@@ -139,13 +147,42 @@ struct MissionContentView: View {
                 ActivityRingsView(quest: quest, compact: true)
             }
         }
-        ForEach(quest.exercises) { exercise in
+        if restEndsAt != nil || restPausedLeft != nil {
+            restTimerCard
+        }
+        ForEach(orderedExercises(quest.exercises)) { exercise in
             ExerciseMissionCard(
                 exercise: exercise,
                 session: session,
                 checks: checks[exercise.id]
                     ?? Array(repeating: false, count: exercise.sets)
-            )
+            ) {
+                // Cada serie completada reinicia el descanso de 3:00.
+                restPausedLeft = nil
+                restEndsAt = Date().addingTimeInterval(restDuration)
+                restNow = Date()
+            }
+        }
+        Text("Si una máquina está ocupada, mueve el ejercicio con las flechas y sigue con otro: no pierdes series y el orden queda para el próximo día.")
+            .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+        if let shareURL {
+            ShareLink(item: shareURL) {
+                Label("Compartir mi rutina", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+        } else {
+            Button {
+                Task { shareURL = await app.routineShareURL() }
+            } label: {
+                Label("Compartir mi rutina", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
         }
         Button {
             Task { await complete() }
@@ -166,6 +203,74 @@ struct MissionContentView: View {
             .multilineTextAlignment(.center)
     }
 
+    private var restLeft: TimeInterval {
+        if let restPausedLeft { return restPausedLeft }
+        guard let restEndsAt else { return 0 }
+        return max(0, restEndsAt.timeIntervalSince(restNow))
+    }
+
+    private var restClock: String {
+        let seconds = Int(restLeft.rounded(.up))
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
+
+    private var restTimerCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Eyebrow(text: String(localized: "Descanso entre series", bundle: .hstLocalized, locale: .app))
+                Text(restLeft <= 0 ? String(localized: "A por la siguiente", bundle: .hstLocalized, locale: .app) : restClock)
+                    .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
+                GradientBar(fraction: min(1, max(0, (restDuration - restLeft) / restDuration)))
+                HStack(spacing: 10) {
+                    if restLeft > 0 {
+                        Button(restPausedLeft == nil ? "Pausar" : "Seguir") {
+                            if let paused = restPausedLeft {
+                                restEndsAt = Date().addingTimeInterval(paused)
+                                restPausedLeft = nil
+                            } else {
+                                restPausedLeft = restLeft
+                                restEndsAt = nil
+                            }
+                        }
+                        .buttonStyle(.glass)
+                    }
+                    Button("Cancelar") {
+                        restEndsAt = nil
+                        restPausedLeft = nil
+                    }
+                    .buttonStyle(.glass)
+                }
+            HStack(spacing: 8) {
+                ForEach([60.0, 120.0, 180.0, 300.0], id: \.self) { seconds in
+                    Button("\(Int(seconds / 60)) min") {
+                        restDuration = seconds
+                        restPausedLeft = nil
+                        restEndsAt = Date().addingTimeInterval(seconds)
+                        restNow = Date()
+                    }
+                    .buttonStyle(.glass)
+                    .tint(restDuration == seconds ? .orange : nil)
+                }
+                Button("−30 s") { adjustRest(-30) }.buttonStyle(.glass)
+                Button("+30 s") { adjustRest(30) }.buttonStyle(.glass)
+            }
+            }
+        }
+        .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { now in
+            if restEndsAt != nil { restNow = now }
+        }
+    }
+
+    private func adjustRest(_ delta: TimeInterval) {
+        let next = min(900, max(0, restLeft + delta))
+        if restPausedLeft != nil {
+            restPausedLeft = next
+        } else {
+            restEndsAt = Date().addingTimeInterval(next)
+            restNow = Date()
+        }
+    }
+
     private func complete() async {
         guard let result = await app.completeCurrentSession() else { return }
         onComplete(MissionCelebration(
@@ -182,6 +287,7 @@ struct ExerciseMissionCard: View {
     var exercise: Exercise
     var session: HSTLogic.Session
     var checks: [Bool]
+    var onSetCompleted: () -> Void = {}
 
     private var groupText: String {
         let group: String = exercise.group == "upper"
@@ -218,6 +324,9 @@ struct ExerciseMissionCard: View {
                                 ),
                                 index: index
                             ) {
+                                if !(index < checks.count && checks[index]) {
+                                    onSetCompleted()
+                                }
                                 Task {
                                     await app.toggleSet(
                                         session: session.idx,
@@ -245,6 +354,21 @@ struct ExerciseMissionCard: View {
                     .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.5))
             }
             Spacer()
+            VStack(spacing: 6) {
+                Button {
+                    app.moveExercise(id: exercise.id, delta: -1)
+                } label: {
+                    Image(systemName: "chevron.up")
+                }
+                .accessibilityLabel(Text("Subir ejercicio"))
+                Button {
+                    app.moveExercise(id: exercise.id, delta: 1)
+                } label: {
+                    Image(systemName: "chevron.down")
+                }
+                .accessibilityLabel(Text("Bajar ejercicio"))
+            }
+            .buttonStyle(.glass)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(kgText)
                     .font(.system(size: 34, weight: .black)).foregroundStyle(.orange)

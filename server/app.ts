@@ -12,7 +12,9 @@ import {
 } from "./auth.js";
 import {
   GoogleLoginDto,
+  ImportRoutineDto,
   ProgressPhotoIdDto,
+  RoutineShareCodeDto,
   ProgressPhotoUploadDto,
   QuestStateDto,
   progressPhotoId,
@@ -34,6 +36,12 @@ import {
   type DeletionEmailSender,
 } from "./email.js";
 import { createRepository, type Repository } from "./repository.js";
+import {
+  buildRoutineShare,
+  importRoutineState,
+  publicRoutineShare,
+  routineShareExpired,
+} from "./routine-share.js";
 import { runDailyBackup, vercelBackupClient, type BackupClient } from "./backup.js";
 import { createRateLimiter, securityHeaders } from "./security.js";
 
@@ -413,6 +421,98 @@ export function createApp(
       const id = ProgressPhotoIdDto.parse(req.params.id);
       const deleted = await repo.deleteProgressPhoto(req.session!.sub, id);
       if (!deleted) throw notFound("Esa foto de progreso no existe");
+      res.json({ ok: true });
+    })
+  );
+
+
+  /* ---------- Rutina compartida usuario a usuario ---------- */
+
+  /*
+   * Crear enlace: se construye desde el estado guardado de quien
+   * comparte (estructura y orden, sin pesos). Sin quest no hay
+   * rutina que compartir.
+   */
+  api.post(
+    "/routine-shares",
+    requireAuth,
+    wrap(async (req, res) => {
+      const state = await repo.getState(req.session!.sub);
+      if (!state) {
+        throw new ApiError(
+          409,
+          "ROUTINE_SHARE_NO_QUEST",
+          "Configura primero tu rutina para poder compartirla"
+        );
+      }
+      const share = buildRoutineShare(req.session!.sub, req.session!.name, state);
+      await repo.saveRoutineShare(share);
+      res.json({ share: publicRoutineShare(share) });
+    })
+  );
+
+  /*
+   * Ver el enlace: público a propósito, para que quien lo recibe
+   * vea la rutina antes de entrar. Solo estructura y nombre de
+   * quien comparte; nunca pesos, email ni progreso.
+   */
+  api.get(
+    "/routine-shares/:code",
+    wrap(async (req, res) => {
+      const code = RoutineShareCodeDto.parse(req.params.code);
+      const share = await repo.getRoutineShare(code);
+      if (!share) throw notFound("Ese enlace de rutina no existe");
+      if (routineShareExpired(share)) {
+        throw new ApiError(410, "ROUTINE_SHARE_EXPIRED", "Ese enlace de rutina ha caducado");
+      }
+      res.json({ share: publicRoutineShare(share) });
+    })
+  );
+
+  /*
+   * Importar: con sesión, carga la estructura en la cuenta con
+   * los pesos de quien recibe. Conserva XP/medallas/peso si ya
+   * tenía quest y reinicia el progreso del ciclo (ver
+   * importRoutineState).
+   */
+  api.post(
+    "/routine-shares/:code/import",
+    requireAuth,
+    wrap(async (req, res) => {
+      const code = RoutineShareCodeDto.parse(req.params.code);
+      const dto = ImportRoutineDto.parse(req.body);
+      const share = await repo.getRoutineShare(code);
+      if (!share) throw notFound("Ese enlace de rutina no existe");
+      if (routineShareExpired(share)) {
+        throw new ApiError(410, "ROUTINE_SHARE_EXPIRED", "Ese enlace de rutina ha caducado");
+      }
+      if (dto.weights.length !== share.exercises.length) {
+        throw new ApiError(
+          400,
+          "ROUTINE_SHARE_WEIGHTS_MISMATCH",
+          "Faltan los pesos de algún ejercicio de la rutina"
+        );
+      }
+      const existing = await repo.getState(req.session!.sub);
+      const next = importRoutineState(
+        existing,
+        publicRoutineShare(share),
+        dto,
+        req.session!.name
+      );
+      const saved = await repo.saveState(req.session!.sub, next);
+      res.json({ state: saved });
+    })
+  );
+
+  /* Revocar un enlace propio: deja de funcionar al instante. */
+  api.delete(
+    "/routine-shares/:code",
+    requireAuth,
+    wrap(async (req, res) => {
+      const code = RoutineShareCodeDto.parse(req.params.code);
+      const deleted = await repo.deleteRoutineShare(code, req.session!.sub);
+      if (!deleted) throw notFound("Ese enlace de rutina no existe");
       res.json({ ok: true });
     })
   );

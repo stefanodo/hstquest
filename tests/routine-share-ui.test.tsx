@@ -1,0 +1,155 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, useRoutes } from "react-router";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { ToastProvider } from "../src/components/Toasts.js";
+import type { QuestState } from "../src/lib/types.js";
+import { routes } from "../src/routes/routes.js";
+import { RootStore } from "../src/stores/RootStore.js";
+import { StoresProvider } from "../src/stores/context.js";
+
+/*
+ * UI v1.9.0: asa de arrastre en la sesión (máquina ocupada),
+ * compartir rutina desde Misión y página pública /rutina/:code.
+ */
+
+const state: QuestState = {
+  profile: { name: "Stefano", variant: "full", negatives: false, decond: 12, cycle: 1 },
+  exercises: [
+    { id: "squat", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90, order: 0 },
+    { id: "bench", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5, order: 1 },
+  ],
+  progress: { current: 0, completed: {}, checks: { "0": { squat: [true, false] } } },
+  xp: 0,
+  weightLogs: [],
+  phase: "training",
+  regenStart: null,
+  theme: "auto",
+  createdAt: "2026-12-29T10:00:00.000Z",
+  medals: {},
+  stats: { tonnageKg: 0 },
+};
+
+function TestApp() {
+  return useRoutes(routes);
+}
+
+function renderAt(path: string, withQuest = true) {
+  const store = new RootStore();
+  store.auth.config = { googleClientId: "test", googleIosClientId: null, emailConfirmation: false };
+  store.auth.loading = false;
+  store.auth.setUser({ id: "google:stefano", name: "Stefano", provider: "google" } as never);
+  if (withQuest) store.quest.state = structuredClone(state);
+  render(
+    <StoresProvider store={store}>
+      <ToastProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <TestApp />
+        </MemoryRouter>
+      </ToastProvider>
+    </StoresProvider>
+  );
+  return store;
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.stubGlobal("scrollTo", vi.fn());
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("reordenar en la sesión", () => {
+  test("asa visible por ejercicio y flechas de teclado reordenan sin perder series", async () => {
+    const store = renderAt("/mision");
+    const handle = await screen.findByRole("button", {
+      name: /Arrastrar Press banca para reordenar/,
+    });
+    expect(screen.getByText(/máquina está ocupada/)).toBeTruthy();
+    fireEvent.keyDown(handle, { key: "ArrowUp" });
+    expect(store.quest.state!.exercises.map((e) => [e.id, e.order])).toEqual([
+      ["bench", 0],
+      ["squat", 1],
+    ]);
+    expect(store.quest.state!.progress.checks["0"].squat).toEqual([true, false]);
+  });
+
+  test("compartir rutina crea el enlace desde Misión", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          share: {
+            code: "codigo-de-prueba",
+            sharedBy: "Stefano",
+            variant: "full",
+            negatives: false,
+            decond: 12,
+            exercises: [],
+            createdAt: "2026-12-29T21:45:00.000Z",
+            expiresAt: "2027-01-28T21:45:00.000Z",
+          },
+        }),
+      }))
+    );
+    renderAt("/mision");
+    const buttons = await screen.findAllByRole("button", { name: "Compartir mi rutina" });
+    fireEvent.click(buttons[0]);
+    expect(await screen.findByDisplayValue(/\/rutina\/codigo-de-prueba$/)).toBeTruthy();
+  });
+});
+
+describe("descanso entre series de 3 minutos", () => {
+  test("al completar una serie arranca 3:00, se pausa y se cancela sin bloquear", async () => {
+    renderAt("/mision");
+    const setButtons = await screen.findAllByRole("button", { name: /Serie 1/ });
+    fireEvent.click(setButtons[0]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    expect(screen.getByText("3:00")).toBeTruthy();
+    // Ajuste al vuelo: preset 2 min reinicia y guarda la preferencia.
+    fireEvent.click(screen.getByRole("button", { name: "2 min" }));
+    expect(screen.getByText("2:00")).toBeTruthy();
+    expect(window.localStorage.getItem("hst-quest:rest-seconds")).toBe("120");
+    fireEvent.click(screen.getByRole("button", { name: "+30 s" }));
+    expect(screen.getByText("2:30")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "−30 s" }));
+    expect(screen.getByText("2:00")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
+    expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
+  });
+});
+
+describe("página de rutina compartida", () => {
+  test("muestra la estructura y pide los pesos de quien recibe", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          share: {
+            code: "codigo-de-prueba",
+            sharedBy: "Stefano",
+            variant: "full",
+            negatives: false,
+            decond: 12,
+            exercises: [
+              { name: "Sentadilla", group: "lower", sets: 2, order: 0 },
+              { name: "Press banca", group: "upper", sets: 2, order: 1 },
+            ],
+            createdAt: "2026-12-29T21:45:00.000Z",
+            expiresAt: "2027-01-28T21:45:00.000Z",
+          },
+        }),
+      }))
+    );
+    renderAt("/rutina/codigo-de-prueba", false);
+    expect(await screen.findByText(/te comparte su rutina/)).toBeTruthy();
+    expect(screen.getByLabelText("Sentadilla 15RM kg")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cargar esta rutina" })).toBeTruthy();
+  });
+});

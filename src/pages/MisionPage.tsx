@@ -1,8 +1,11 @@
 import { observer } from "mobx-react-lite";
+import { useRef, useState } from "react";
 import { ActivityRings } from "../components/ActivityWidget";
-import { IconMision } from "../components/Icons";
+import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
-import { fmt, kgFor, xpForSession } from "../lib/hst";
+import { ShareRoutineCard } from "../components/ShareRoutine";
+import { RestTimer } from "../components/RestTimer";
+import { fmt, kgFor, moveExercise, orderedExercises, xpForSession } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -11,6 +14,10 @@ import { useStores } from "../stores/context";
 export const MisionPage = observer(function MisionPage() {
   const { t, i18n } = useTranslation("app");
   const { quest, ui } = useStores();
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const dragRef = useRef<{ id: string; over: string | null } | null>(null);
+  const [restSignal, setRestSignal] = useState(0);
   const state = quest.state!;
   const sess = quest.sessions;
   const current = sess[state.progress.current];
@@ -32,7 +39,57 @@ export const MisionPage = observer(function MisionPage() {
     const checks = state.progress.checks[current.idx] || {};
     const totalSets = state.exercises.reduce((a, e) => a + e.sets, 0);
     const doneSets = state.exercises.reduce((a, e) => a + (checks[e.id] || []).filter(Boolean).length, 0);
-    const toggleSet = (exId: string, i: number) => quest.toggleSet(exId, i);
+    const toggleSet = (exId: string, i: number) => {
+      const wasDone = (checks[exId] || [])[i] === true;
+      quest.toggleSet(exId, i);
+      // Descanso HST de 3 minutos al completar una serie (no al
+      // desmarcarla); cada serie completada lo reinicia.
+      if (!wasDone) setRestSignal((n) => n + 1);
+    };
+    const exercises = orderedExercises(state.exercises);
+    /*
+     * Reordenar en plena sesión (máquina ocupada): arrastrar desde
+     * el asa con el dedo o el ratón. Al soltar, el nuevo orden se
+     * guarda como orden base (vale para el día siguiente y se
+     * puede volver a cambiar en el momento). Las series marcadas
+     * van por id estable: no se pierde ninguna ni cambian kilos.
+     */
+    const dropOn = (targetId: string | null) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      setDragId(null);
+      setOverId(null);
+      if (!drag || !targetId || targetId === drag.id) return;
+      const ids = exercises.map((e) => e.id).filter((id) => id !== drag.id);
+      ids.splice(ids.indexOf(targetId), 0, drag.id);
+      quest.reorderExercises(ids);
+    };
+    const onHandlePointerDown = (id: string) => (ev: React.PointerEvent<HTMLButtonElement>) => {
+      ev.preventDefault();
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+      dragRef.current = { id, over: id };
+      setDragId(id);
+      setOverId(id);
+    };
+    const onHandlePointerMove = (ev: React.PointerEvent<HTMLButtonElement>) => {
+      if (!dragRef.current) return;
+      const el = document
+        .elementFromPoint(ev.clientX, ev.clientY)
+        ?.closest<HTMLElement>("[data-exercise-card]");
+      const over = el?.dataset.exerciseCard ?? null;
+      if (over && over !== dragRef.current.over) {
+        dragRef.current.over = over;
+        setOverId(over);
+      }
+    };
+    const onHandlePointerUp = () => dropOn(dragRef.current?.over ?? null);
+    const onHandleKeyDown = (id: string) => (ev: React.KeyboardEvent) => {
+      if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+      ev.preventDefault();
+      quest.reorderExercises(
+        moveExercise(exercises, id, ev.key === "ArrowUp" ? -1 : 1).map((e) => e.id)
+      );
+    };
     const complete = () => {
       const result = quest.completeCurrentSession();
       if (!result) return;
@@ -65,10 +122,15 @@ export const MisionPage = observer(function MisionPage() {
           <p className="eyebrow">{t("activity.title")}</p>
           <ActivityRings state={state} compact />
         </section>
-        {state.exercises.map((e) => {
+        <RestTimer startSignal={restSignal} />
+        {exercises.map((e) => {
           const c = checks[e.id] || [];
           return (
-            <section key={e.id} className="glass card">
+            <section
+              key={e.id}
+              data-exercise-card={e.id}
+              className={`glass card${dragId === e.id ? " dragging" : ""}${overId === e.id && dragId && dragId !== e.id ? " drop-target" : ""}`}
+            >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
                 <div>
                   <h3>{e.name}</h3>
@@ -80,6 +142,18 @@ export const MisionPage = observer(function MisionPage() {
                     })}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  className="drag-handle"
+                  aria-label={t("mision.dragAria", { name: e.name })}
+                  onPointerDown={onHandlePointerDown(e.id)}
+                  onPointerMove={onHandlePointerMove}
+                  onPointerUp={onHandlePointerUp}
+                  onPointerCancel={onHandlePointerUp}
+                  onKeyDown={onHandleKeyDown(e.id)}
+                >
+                  <IconGrip />
+                </button>
                 <div className="kg num">{fmt(kgFor(e, current)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} <small>kg</small></div>
               </div>
               <div className="sets">
@@ -92,6 +166,8 @@ export const MisionPage = observer(function MisionPage() {
             </section>
           );
         })}
+        <p className="tiny" style={{ textAlign: "center" }}>{t("mision.reorderHint")}</p>
+        <ShareRoutineCard />
         <button type="button" className="btn" disabled={doneSets < totalSets} onClick={complete}>
           <IconMision /> {current.isBoss ? t("mision.defeatBoss") : t("mision.completeMission")} · +{xpForSession(current)} XP
         </button>

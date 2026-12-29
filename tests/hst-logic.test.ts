@@ -320,7 +320,7 @@ test("normalizeExercises convierte kilos a número y recorta el nombre", () => {
     () => "nuevo"
   );
   assert.deepEqual(out, [
-    { id: "x", name: "Remo", group: "upper", sets: 3, rm15: 35, rm10: 45.5, rm5: 55 }
+    { id: "x", name: "Remo", group: "upper", sets: 3, rm15: 35, rm10: 45.5, rm5: 55, order: 0 }
   ]);
 });
 

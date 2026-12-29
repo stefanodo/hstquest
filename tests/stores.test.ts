@@ -538,7 +538,9 @@ describe("RootStore", () => {
     expect(put?.body?.profile).toEqual({
       name: "Stefano", variant: "full", negatives: true, decond: 12, cycle: 1,
     });
-    expect(put?.body?.exercises).toEqual(questState().exercises);
+    expect(put?.body?.exercises).toEqual(
+      questState().exercises.map((e, order) => ({ ...e, order }))
+    );
     expect(put?.body?.progress).toEqual({ current: 0, completed: {}, checks: {} });
     expect(put?.body?.xp).toBe(0);
     expect(put?.body?.weightLogs).toEqual([]);
