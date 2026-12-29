@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
+  deselecciona todas las series Hecha de ese ejercicio y lo
+  vuelve al estado 0, sin tocar otros ejercicios, kilos ni
+  orden; el cronómetro de descanso desaparece y el secuencial
+  se desbloquea desde la Serie 1. Web e iOS. Suite en
+  **353 tests**.
+
 ## [1.9.0] - 2026-12-29
 
 ### Añadido
@@ -38,7 +47,7 @@ correcciones, respectivamente.
   del ciclo. API nueva `POST/GET/DELETE /api/routine-shares` y
   `POST /api/routine-shares/:code/import`, con OpenAPI
   regenerado; borrar la cuenta borra también sus enlaces.
-  Suite en **351 tests**.
+  Suite en **353 tests**.
 - **Descanso entre series de 3 minutos, ajustable al vuelo**: entre
   series del ejercicio activo arranca un temporizador visible
   de 3:00 por defecto, con animación de aparición justo encima

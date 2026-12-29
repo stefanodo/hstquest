@@ -748,6 +748,12 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   // Hecha secuencial con descanso: restantes bloqueadas hasta
   // terminar o cancelar la cuenta; luego solo la siguiente.
   assert.match(mision, /restBlocking: restExerciseId == exercise\.id/);
+  // Reset por ejercicio al estado 0: botón solo con series
+  // hechas, cronómetro fuera y secuencial desde Serie 1.
+  assert.match(mision, /if checks\.contains\(true\)/);
+  assert.match(mision, /app\.resetExercise\(/);
+  assert.match(mision, /onReset:/);
+  assert.match(state, /func resetExercise\(session: Int, exerciseId: String, sets: Int\)/);
   assert.match(mision, /private func isLocked\(_ index: Int\) -> Bool/);
   assert.match(mision, /\.disabled\(locked\)/);
   assert.match(mision, /if pending \{ return String\(localized: "Guardando…"/);
@@ -760,7 +766,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /351 tests/);
+  assert.match(readme, /353 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

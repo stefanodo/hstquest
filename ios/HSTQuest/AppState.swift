@@ -259,6 +259,20 @@ final class AppState {
         scheduleSave()
     }
 
+    /// Reset por ejercicio: deselecciona todas las series Hecha
+    /// de ese ejercicio y lo vuelve al estado 0, sin tocar otros
+    /// ejercicios, kilos ni orden.
+    func resetExercise(session: Int, exerciseId: String, sets: Int) {
+        guard !isResetting, var quest else { return }
+        let key = String(session)
+        var perExercise = quest.progress.checks[key] ?? [:]
+        perExercise[exerciseId] = Array(repeating: false, count: sets)
+        quest.progress.checks[key] = perExercise
+        self.quest = quest
+        markLocalChange()
+        scheduleSave()
+    }
+
     /// Reordena los ejercicios de la sesión (máquina ocupada:
     /// saltas a otro sin perder series, que van por id). El orden
     /// que dejas persiste como nuevo orden base para el día

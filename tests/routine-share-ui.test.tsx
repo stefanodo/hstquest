@@ -165,6 +165,24 @@ describe("descanso entre series de 3 minutos", () => {
     fireEvent.click(screen.getByRole("button", { name: /Serie 3/ }));
     expect(screen.queryByText("Descanso entre series")).toBeNull();
   });
+
+  test("reset por ejercicio: estado 0, cronómetro fuera y secuencial desde Serie 1", async () => {
+    renderAt("/mision");
+    const setButtons = await screen.findAllByRole("button", { name: /Serie 1/ });
+    fireEvent.click(setButtons[0]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    // Serie 2 bloqueada por el descanso; reset la desbloquea
+    // volviendo el ejercicio al estado cero.
+    fireEvent.click(screen.getByRole("button", { name: /Reiniciar Press banca/ }));
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Reiniciar Press banca/ })).toBeNull();
+    const serie1 = screen.getAllByRole("button", { name: /Serie 1/ });
+    expect((serie1[0] as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(true);
+    // Solo queda la Hecha previa de Sentadilla: reset no toca
+    // otros ejercicios.
+    expect(screen.getAllByText("Hecha")).toHaveLength(1);
+  });
 });
 
 describe("página de rutina compartida", () => {

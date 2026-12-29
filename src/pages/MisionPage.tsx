@@ -71,6 +71,16 @@ export const MisionPage = observer(function MisionPage() {
         }
       }
     };
+    // Reset por ejercicio: estado 0, cronómetro fuera y
+    // secuencial desbloqueado desde la Serie 1.
+    const resetExercise = (exId: string) => {
+      quest.resetExercise(exId);
+      if (restExerciseId === exId) {
+        setRestExerciseId(null);
+        setRestBlocking(false);
+        setRestStopSignal((n) => n + 1);
+      }
+    };
     const exercises = orderedExercises(state.exercises);
     /*
      * Reordenar en plena sesión (máquina ocupada): arrastrar desde
@@ -194,6 +204,16 @@ export const MisionPage = observer(function MisionPage() {
                     );
                   })}
                 </div>
+                {c.some(Boolean) && (
+                  <button
+                    type="button"
+                    className="chip reset-exercise"
+                    aria-label={t("mision.resetExerciseAria", { name: e.name })}
+                    onClick={() => resetExercise(e.id)}
+                  >
+                    {t("mision.resetExercise")}
+                  </button>
+                )}
               </div>
               {/* Solo las tres rayas agarran: el resto de la
                   sección derecha deja pasar el scroll normal. */}
