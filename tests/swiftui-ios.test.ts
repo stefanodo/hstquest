@@ -889,6 +889,16 @@ test("anillos de Actividad en tiempo real por serie, en iOS y en la web", () => 
   assert.match(swiftTests, /anillosDeActividadPorSerieSinCompletar/);
   const readme = read("README.es.md");
   assert.match(readme, /cada serie marcada\s*mueve los anillos al instante/);
+  // Stefano: al crear un ejercicio en Boost le crecía el círculo
+  // verde de XP. La fracción no subía; el anillo se montaba vacío
+  // y animaba hasta su valor al aterrizar en Mapa tras guardar en
+  // Ajustes. Los anillos nacen en su fracción real, sin animación
+  // de entrada desde 0, en web e iOS; solo animan cambios ya en
+  // pantalla (cada «Hecha»).
+  assert.doesNotMatch(widget, /strokeDashoffset=\{animate/);
+  assert.match(widget, /strokeDashoffset=\{c \* \(1 - clamped\)\}/);
+  assert.doesNotMatch(glass, /animated \? min\(1, max\(0, fraction\)\) : 0/);
+  assert.match(glass, /\.trim\(from: 0, to: min\(1, max\(0, fraction\)\)\)/);
 });
 
 test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {

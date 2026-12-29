@@ -602,3 +602,33 @@ test("activityProgressOf: sin doble conteo ni fracción en regeneración", () =>
   assert.equal(capped.doneSets, 4);
   assert.equal(capped.currentFraction, 1);
 });
+
+test("activityProgressOf: crear un ejercicio en Boost nunca sube el anillo verde de XP", () => {
+  // Stefano: en Boost Performance, al crear un ejercicio le crecía
+  // el círculo verde de experiencia. Crear ejercicios no da XP:
+  // sin series marcadas la fracción de nivel queda igual y con
+  // series marcadas se diluye (más series totales), nunca crece.
+  const now = new Date(2026, 11, 30, 12);
+  const curl = { id: "c", name: "Curl de bíceps", group: "upper", sets: 2, rm15: 15, rm10: 18.75, rm5: 22.5 };
+  const base = {
+    profile: { ...full, name: "Héroe", boostPercent: 10 },
+    exercises: [bench, squat],
+    xp: 100,
+    phase: "training",
+    progress: { current: 0, completed: {}, checks: {} },
+  };
+  const before = HST.activityProgressOf(base, now);
+  const after = HST.activityProgressOf({ ...base, exercises: [bench, squat, curl] }, now);
+  assert.equal(after.levelFraction, before.levelFraction);
+  assert.equal(after.levelFraction, 100 / 300);
+  // Con media sesión marcada, añadir el ejercicio diluye la
+  // fracción anticipada: de 2/4 a 2/6 series, el anillo baja.
+  const marked = {
+    ...base,
+    progress: { current: 0, completed: {}, checks: { 0: { b: [true, false], s: [true, false] } } },
+  };
+  const markedBefore = HST.activityProgressOf(marked, now);
+  const markedAfter = HST.activityProgressOf({ ...marked, exercises: [bench, squat, curl] }, now);
+  assert.equal(markedBefore.levelFraction, 150 / 300);
+  assert.ok(markedAfter.levelFraction < markedBefore.levelFraction);
+});
