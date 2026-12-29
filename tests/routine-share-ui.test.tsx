@@ -171,8 +171,10 @@ describe("descanso entre series de 3 minutos", () => {
     const setButtons = await screen.findAllByRole("button", { name: /Serie 1/ });
     fireEvent.click(setButtons[0]);
     expect(await screen.findByText("Descanso entre series")).toBeTruthy();
-    // Serie 2 bloqueada por el descanso; reset la desbloquea
-    // volviendo el ejercicio al estado cero.
+    // Journey de Stefano: cancelar el cronómetro corriendo y
+    // después reiniciar el ejercicio al estado cero.
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Reiniciar Press banca/ }));
     expect(screen.queryByText("Descanso entre series")).toBeNull();
     expect(screen.queryByRole("button", { name: /Reiniciar Press banca/ })).toBeNull();
@@ -182,6 +184,18 @@ describe("descanso entre series de 3 minutos", () => {
     // Solo queda la Hecha previa de Sentadilla: reset no toca
     // otros ejercicios.
     expect(screen.getAllByText("Hecha")).toHaveLength(1);
+    // Tras el reset, marcar la Serie 1 vuelve a mostrar el
+    // cronómetro entre el anterior y el activo, con la Serie 2
+    // bloqueada hasta terminar o cancelar.
+    fireEvent.click(serie1[0]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    const timer = screen.getByRole("timer");
+    const activeCard = document.querySelector('[data-exercise-card="bench"]');
+    expect(timer.nextElementSibling).toBe(activeCard);
+    expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
+    expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Cronómetro tras cancelar y reiniciar**: cancelar el
+  descanso corriendo, reiniciar el ejercicio y marcar la Serie 1
+  vuelve a mostrar el cronómetro entre el ejercicio anterior y
+  el activo, con la Serie 2 bloqueada hasta terminar o
+  cancelar. La señal de parada del reset ya no apaga el
+  descanso nuevo al remontarse.
+
 ### Añadido
 
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»

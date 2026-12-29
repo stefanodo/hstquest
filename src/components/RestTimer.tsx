@@ -38,6 +38,10 @@ export function RestTimer({ startSignal, stopSignal = 0, onRunningChange }: { st
   const [left, setLeft] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const deadline = useRef<number | null>(null);
+  // Señal de parada ya consumida al montar: tras reiniciar un
+  // ejercicio, el stopSignal de ese reset sigue en el padre y no
+  // debe apagar el descanso nuevo al marcar la Serie 1.
+  const seenStopSignal = useRef(stopSignal);
 
   useEffect(() => {
     if (startSignal === 0) return;
@@ -52,7 +56,8 @@ export function RestTimer({ startSignal, stopSignal = 0, onRunningChange }: { st
   // Al completar el ejercicio ya no hay descanso entre series:
   // el temporizador se detiene y se oculta.
   useEffect(() => {
-    if (stopSignal === 0) return;
+    if (stopSignal === seenStopSignal.current) return;
+    seenStopSignal.current = stopSignal;
     deadline.current = null;
     setLeft(null);
     setPaused(false);
