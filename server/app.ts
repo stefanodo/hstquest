@@ -4,7 +4,6 @@ import multer from "multer";
 import { AVATAR_MAX_BYTES, processAvatarUpload } from "./avatar.js";
 import {
   clearSessionCookie,
-  demoEnabled,
   googleClientId,
   googleIosClientId,
   requireAuth,
@@ -12,7 +11,6 @@ import {
   verifyGoogleCredential,
 } from "./auth.js";
 import {
-  DemoLoginDto,
   GoogleLoginDto,
   ProgressPhotoIdDto,
   ProgressPhotoUploadDto,
@@ -171,7 +169,6 @@ export function createApp(
     const dto: AuthConfigDto = {
       googleClientId: googleClientId(),
       googleIosClientId: googleIosClientId(),
-      demoEnabled: demoEnabled(),
       emailConfirmation: emailConfirmationConfigured(),
     };
     res.json(dto);
@@ -185,24 +182,6 @@ export function createApp(
       const user = await verifyGoogleCredential(dto.credential);
       await repo.upsertUser(user);
       setSessionCookie(res, user);
-      res.json({ user: await withAvatar(user) });
-    })
-  );
-
-  api.post(
-    "/auth/demo",
-    authRateLimiter,
-    wrap(async (req, res) => {
-      if (!demoEnabled()) {
-        throw new ApiError(403, "DEMO_DISABLED", "El modo demo está desactivado; entra con Google");
-      }
-      const dto = DemoLoginDto.parse(req.body);
-      // Identidad demo estable por nombre: mismo nombre, misma cuenta demo.
-      const id = "demo:" + createHash("sha256").update(dto.name.toLowerCase()).digest("hex").slice(0, 24);
-      const user: UserDto = { id, name: dto.name, email: null, picture: null, avatarUrl: null, provider: "demo" };
-      await repo.upsertUser(user);
-      setSessionCookie(res, user);
-      // La foto también funciona en demo: misma cuenta, misma foto.
       res.json({ user: await withAvatar(user) });
     })
   );

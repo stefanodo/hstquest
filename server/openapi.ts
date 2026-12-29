@@ -2,7 +2,6 @@ import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-open
 import { z } from "zod";
 import {
   AvatarDto,
-  DemoLoginDto,
   GoogleLoginDto,
   ProgressPhotoDto,
   QuestStateDto,
@@ -43,14 +42,12 @@ const AuthConfigDto = registry.register(
   z.object({
     googleClientId: z.string().nullable(),
     googleIosClientId: z.string().nullable(),
-    demoEnabled: z.boolean(),
     emailConfirmation: z.boolean(),
   })
 );
 
 registry.register("Avatar", AvatarDto);
 registry.register("GoogleLogin", GoogleLoginDto);
-registry.register("DemoLogin", DemoLoginDto);
 registry.register("QuestState", QuestStateDto);
 registry.register("ProgressPhoto", ProgressPhotoDto);
 
@@ -58,7 +55,7 @@ registry.registerComponent("securitySchemes", "sessionCookie", {
   type: "apiKey",
   in: "cookie",
   name: "hst_session",
-  description: "JWT de sesión (HS256) en cookie httpOnly, emitido al entrar con Google o en modo demo.",
+  description: "JWT de sesión (HS256) en cookie httpOnly, emitido al entrar con Google.",
 });
 
 const json = (schema: z.ZodType) => ({ content: { "application/json": { schema } } });
@@ -81,7 +78,7 @@ registry.registerPath({
   method: "get",
   path: "/api/auth/config",
   tags: ["Auth"],
-  summary: "Configuración pública de acceso (Client ID de Google y modo demo)",
+  summary: "Configuración pública de acceso (Client ID de Google)",
   responses: { 200: { description: "Configuración", ...json(AuthConfigDto) } },
 });
 
@@ -95,19 +92,6 @@ registry.registerPath({
     200: { description: "Sesión creada (cookie hst_session)", ...json(z.object({ user: UserDto })) },
     ...errors,
     501: { description: "Google no configurado en el servidor", ...json(ErrorDto) },
-  },
-});
-
-registry.registerPath({
-  method: "post",
-  path: "/api/auth/demo",
-  tags: ["Auth"],
-  summary: "Entrar en modo demo con un nombre (solo si el demo está habilitado)",
-  request: { body: json(DemoLoginDto) },
-  responses: {
-    200: { description: "Sesión demo creada (cookie hst_session)", ...json(z.object({ user: UserDto })) },
-    ...errors,
-    403: { description: "Modo demo desactivado", ...json(ErrorDto) },
   },
 });
 
@@ -195,7 +179,7 @@ registry.registerPath({
   path: "/api/avatar",
   tags: ["Héroe"],
   summary:
-    "Subir la foto del héroe (multipart, campo «avatar»). Se valida por magic bytes (JPEG/PNG/WebP, máx. 5 MB), se re-codifica a WebP 512×512 sin EXIF y se guarda en privado por cuenta; funciona igual en demo y con Google",
+    "Subir la foto del héroe (multipart, campo «avatar»). Se valida por magic bytes (JPEG/PNG/WebP, máx. 5 MB), se re-codifica a WebP 512×512 sin EXIF y se guarda en privado por cuenta",
   security: secured,
   request: {
     body: {
@@ -335,7 +319,7 @@ export function openApiDocument(): Record<string, unknown> {
       version: "1.8.2",
       contact: { name: "HST Quest Support", email: "support@hstquest.com" },
       description:
-        "Backend de HST Quest: autenticación con Google (o modo demo), estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",
+        "Backend de HST Quest: autenticación con Google, estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",
     },
     servers: [{ url: "/", description: "Mismo origen (Vercel o Docker)" }],
   }) as unknown as Record<string, unknown>;

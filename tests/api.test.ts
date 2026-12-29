@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import { createApp, docsRequireAuth } from "../server/app.ts";
 import { MemoryRepository } from "../server/repository.ts";
-import { DemoLoginDto, QuestStateDto } from "../server/dtos.ts";
+import { QuestStateDto } from "../server/dtos.ts";
+import { sessionCookieFor } from "./session-cookie.ts";
 import { openApiDocument } from "../server/openapi.ts";
 
 let server: Server;
@@ -33,18 +34,6 @@ const validState = {
   createdAt: new Date().toISOString(),
 };
 
-async function demoCookie(name = "Tester"): Promise<string> {
-  const res = await fetch(`${base}/api/auth/demo`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
-  });
-  assert.equal(res.status, 200);
-  const cookie = res.headers.get("set-cookie") || "";
-  assert.match(cookie, /hst_session=/);
-  assert.match(cookie, /HttpOnly/);
-  return cookie.split(";")[0];
-}
 
 test("GET /api/health responde ok", async () => {
   const res = await fetch(`${base}/api/health`);
@@ -52,12 +41,13 @@ test("GET /api/health responde ok", async () => {
   assert.equal((await res.json()).ok, true);
 });
 
-test("GET /api/auth/config declara demo sin Google configurado", async () => {
+test("GET /api/auth/config sin Google configurado: sin Client ID y sin demo", async () => {
   const res = await fetch(`${base}/api/auth/config`);
   const body = await res.json();
   assert.equal(res.status, 200);
-  assert.equal(body.demoEnabled, true);
   assert.equal(body.googleClientId, null);
+  // Regresión código muerto: el modo demo se retiró, no vuelve.
+  assert.equal("demoEnabled" in body, false);
 });
 
 test("sin sesión, /api/state devuelve 401 con error uniforme", async () => {
@@ -68,28 +58,26 @@ test("sin sesión, /api/state devuelve 401 con error uniforme", async () => {
   assert.equal(typeof body.error.message, "string");
 });
 
-test("login demo crea sesión y /api/auth/me devuelve el usuario", async () => {
-  const cookie = await demoCookie("Stefano Test");
+test("sesión firmada: /api/auth/me devuelve el usuario", async () => {
+  const cookie = sessionCookieFor("Stefano Test");
   const res = await fetch(`${base}/api/auth/me`, { headers: { cookie } });
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.user.name, "Stefano Test");
-  assert.equal(body.user.provider, "demo");
+  assert.equal(body.user.provider, "google");
 });
 
-test("DTO inválido en login demo devuelve 400 VALIDATION_ERROR", async () => {
+test("el login demo ya no existe: POST /api/auth/demo devuelve 404", async () => {
   const res = await fetch(`${base}/api/auth/demo`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "" }),
+    body: JSON.stringify({ name: "Ana" }),
   });
-  const body = await res.json();
-  assert.equal(res.status, 400);
-  assert.equal(body.error.code, "VALIDATION_ERROR");
+  assert.equal(res.status, 404);
 });
 
 test("guardar y leer el estado de la quest por cuenta", async () => {
-  const cookie = await demoCookie("Guardador");
+  const cookie = sessionCookieFor("Guardador");
   const put = await fetch(`${base}/api/state`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", cookie },
@@ -103,7 +91,7 @@ test("guardar y leer el estado de la quest por cuenta", async () => {
 });
 
 test("estado con DTO inválido (decond fuera de 9–14) devuelve 400 uniforme", async () => {
-  const cookie = await demoCookie("Invalido");
+  const cookie = sessionCookieFor("Invalido");
   const bad = structuredClone(validState);
   bad.profile.decond = 30;
   const res = await fetch(`${base}/api/state`, {
@@ -121,7 +109,7 @@ test("regresión Zod 4: array sobredimensionado se rechaza con 400 sin acumular 
   // GHSA-mrhx-c7xc-m3w5 (zod 3): validar colecciones grandes sin tope
   // acumulaba un issue por elemento y agotaba la memoria. Con Zod 4 y los
   // topes de los DTOs, el rechazo es un único 400 acotado.
-  const cookie = await demoCookie("Sobredimensionado");
+  const cookie = sessionCookieFor("Sobredimensionado");
   const huge = structuredClone(validState) as typeof validState & {
     weightLogs: { date: string; kg: number }[];
   };
@@ -165,7 +153,7 @@ test("checks con nulls de clientes antiguos se normalizan a false, no 400", asyn
   // Regresión: un cliente antiguo enviaba [null, null, true] al marcar la
   // serie 3 sin las anteriores y el DTO respondía «expected boolean,
   // received null». El DTO ahora normaliza null → false al leer.
-  const cookie = await demoCookie("Legacy Checks");
+  const cookie = sessionCookieFor("Legacy Checks");
   const legacy = structuredClone(validState) as typeof validState & {
     progress: { checks: Record<string, Record<string, (boolean | null)[]>> };
   };
@@ -182,19 +170,19 @@ test("checks con nulls de clientes antiguos se normalizan a false, no 400", asyn
 });
 
 test("los datos de una cuenta no se filtran a otra", async () => {
-  const a = await demoCookie("Cuenta A");
+  const a = sessionCookieFor("Cuenta A");
   await fetch(`${base}/api/state`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", cookie: a },
     body: JSON.stringify(validState),
   });
-  const b = await demoCookie("Cuenta B");
+  const b = sessionCookieFor("Cuenta B");
   const res = await fetch(`${base}/api/state`, { headers: { cookie: b } });
   assert.equal((await res.json()).state, null);
 });
 
 test("DELETE /api/state reinicia la quest", async () => {
-  const cookie = await demoCookie("Reiniciador");
+  const cookie = sessionCookieFor("Reiniciador");
   await fetch(`${base}/api/state`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", cookie },
@@ -224,8 +212,6 @@ test("login Google sin configurar devuelve 501, no finge funcionar", async () =>
 });
 
 test("los DTOs Zod validan en solitario", () => {
-  assert.equal(DemoLoginDto.safeParse({ name: "Ana" }).success, true);
-  assert.equal(DemoLoginDto.safeParse({ name: "" }).success, false);
   assert.equal(QuestStateDto.safeParse(validState).success, true);
   assert.equal(QuestStateDto.safeParse({ ...validState, xp: -1 }).success, false);
 });
@@ -237,7 +223,7 @@ test("OpenAPI generado desde los DTOs documenta endpoints, error y auth", () => 
     components: { schemas: Record<string, unknown>; securitySchemes: Record<string, unknown> };
   };
   assert.match(doc.openapi, /^3\./);
-  for (const p of ["/api/health", "/api/auth/google", "/api/auth/demo", "/api/auth/me", "/api/state"]) {
+  for (const p of ["/api/health", "/api/auth/google", "/api/auth/me", "/api/state"]) {
     assert.ok(doc.paths[p], `falta ${p} en OpenAPI`);
   }
   assert.ok(doc.components.schemas.QuestState);
@@ -268,7 +254,7 @@ test("en producción /api/docs y /api/openapi.json exigen sesión; en Preview, a
     process.env.VERCEL_ENV = "production";
     assert.equal((await fetch(`${base}/api/docs`)).status, 401);
     assert.equal((await fetch(`${base}/api/openapi.json`)).status, 401);
-    const cookie = await demoCookie("Docs");
+    const cookie = sessionCookieFor("Docs");
     const docs = await fetch(`${base}/api/docs`, { headers: { Cookie: cookie } });
     assert.equal(docs.status, 200);
     assert.match(await docs.text(), /swagger-ui/i);

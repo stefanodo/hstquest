@@ -7,7 +7,7 @@ import type { UserDto } from "./dtos.js";
  * Sesión propia: JWT HS256 firmado con AUTH_SECRET en cookie httpOnly.
  * Login Google: se verifica el ID token contra las claves públicas de
  * Google (JWKS), comprobando firma, emisor, audiencia y caducidad.
- * Sin GOOGLE_CLIENT_ID no hay login Google real; queda el modo demo.
+ * Sin GOOGLE_CLIENT_ID no hay login: Google es el único acceso.
  */
 
 const COOKIE = "hst_session";
@@ -42,10 +42,6 @@ export function googleAudiences(): string[] {
 
 export function isGoogleAudience(aud: string): boolean {
   return googleAudiences().includes(aud);
-}
-
-export function demoEnabled(): boolean {
-  return !googleClientId() || process.env.ALLOW_DEMO_AUTH === "true";
 }
 
 const b64url = (buf: Buffer | string) =>

@@ -1,7 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "../components/Toasts";
-import { useLocalStorage } from "../hooks/useLocalStorage";
 import { ApiClientError } from "../services/api";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -32,10 +31,9 @@ declare global {
 }
 
 /**
- * Página de login. Con GOOGLE_CLIENT_ID configurado muestra el botón real
- * de Google Identity Services; sin él, un modo demo claramente etiquetado
- * (nunca se presenta como Google). La sesión vive en AuthStore; el nombre
- * demo se recuerda en localStorage (useLocalStorage) para no reescribirlo.
+ * Página de login: botón real de Google Identity Services (único
+ * acceso; el modo demo anterior a Google se retiró). La sesión vive
+ * en AuthStore.
  */
 export const Login = observer(function Login() {
   const { t, i18n } = useTranslation("app");
@@ -45,7 +43,6 @@ export const Login = observer(function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const config = auth.config;
-  const [name, setName] = useLocalStorage<string>("hst-quest:demo-name", "");
   const [busy, setBusy] = useState(false);
   const googleBtn = useRef<HTMLDivElement>(null);
 
@@ -141,23 +138,6 @@ export const Login = observer(function Login() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config?.googleClientId, auth.loading, i18n.language]);
 
-  const demo = async () => {
-    if (!name.trim()) {
-      toast("err", t("login.demoNameRequired"));
-      return;
-    }
-    setBusy(true);
-    try {
-      const user = await auth.loginDemo(name.trim());
-      toast("ok", t("login.demoWelcome", { name: user.name }));
-      await afterLogin();
-    } catch (e) {
-      toast("err", e instanceof ApiClientError ? e.message : t("login.loginError"));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   if (auth.loading || !config) {
     return (
       <div className="fade-in login-wrap" style={{ textAlign: "center" }}>
@@ -200,27 +180,6 @@ export const Login = observer(function Login() {
             <p className="small" style={{ margin: 0 }}>
               {t("login.googleNotConfigured")}
             </p>
-          )}
-          {config.demoEnabled && (
-            <>
-              <div>
-                <span className="demo-tag">{t("login.demoTag")}</span>
-                <p className="small" style={{ margin: "8px 0 0" }}>
-                  {t("login.demoHelp")}
-                </p>
-              </div>
-              <input
-                type="text"
-                value={name}
-                placeholder={t("login.namePlaceholder")}
-                aria-label={t("login.demoNameAria")}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && demo()}
-              />
-              <button type="button" className="btn" disabled={busy} onClick={demo}>
-                {busy ? t("login.entering") : t("login.enterDemo")}
-              </button>
-            </>
           )}
         </div>
       </section>

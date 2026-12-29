@@ -8,8 +8,6 @@
  * medalla lo pone el HTML del correo.
  */
 
-export const MEDAL_IMAGE_URL = "https://hstquest.com/api/medal";
-
 export function participationMedalSvg(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560">
   <defs>

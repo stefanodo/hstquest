@@ -10,11 +10,6 @@ export const GoogleLoginDto = z.object({
 });
 export type GoogleLoginDto = z.infer<typeof GoogleLoginDto>;
 
-export const DemoLoginDto = z.object({
-  name: z.string().trim().min(1, "Escribe un nombre").max(60),
-});
-export type DemoLoginDto = z.infer<typeof DemoLoginDto>;
-
 export const ExerciseDto = z.object({
   id: z.string().min(1).max(64),
   name: z.string().trim().min(1).max(80),
@@ -108,7 +103,6 @@ export interface AuthConfigDto {
   googleClientId: string | null;
   /** Cliente OAuth iOS para la app SwiftUI (identificador público). */
   googleIosClientId: string | null;
-  demoEnabled: boolean;
   /** Confirmación por correo tras borrar la cuenta: activa solo
    *  si hay proveedor configurado (RESEND_API_KEY + EMAIL_FROM). */
   emailConfirmation: boolean;

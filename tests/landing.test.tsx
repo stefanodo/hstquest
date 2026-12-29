@@ -64,7 +64,7 @@ function renderRoot(store: RootStore, path = "/") {
 
 function guestStore(): RootStore {
   const store = new RootStore();
-  store.auth.config = { googleClientId: null, demoEnabled: true };
+  store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
   store.auth.loading = false;
   return store;
 }
@@ -196,7 +196,7 @@ describe("Flujo exacto: landing, login tras el botón, salir a la landing", () =
       "fetch",
       vi.fn(async (url: string) =>
         String(url).includes("/api/auth/config")
-          ? new Response(JSON.stringify({ googleClientId: "x", demoEnabled: false }), {
+          ? new Response(JSON.stringify({ googleClientId: "x", googleIosClientId: null, emailConfirmation: false }), {
               status: 200,
               headers: { "content-type": "application/json" },
             })
@@ -223,7 +223,7 @@ describe("Flujo exacto: landing, login tras el botón, salir a la landing", () =
             status: 200,
             headers: { "content-type": "application/json" },
           });
-        if (u.includes("/api/auth/config")) return json({ googleClientId: null, demoEnabled: true });
+        if (u.includes("/api/auth/config")) return json({ googleClientId: null, googleIosClientId: null, emailConfirmation: false });
         if (u.includes("/api/auth/me")) return json({ user });
         if (u.includes("/api/auth/logout")) return json({ ok: true });
         if (u.includes("/api/state")) return json({ state });

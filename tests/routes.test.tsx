@@ -61,7 +61,7 @@ function renderApp(store: RootStore, initialPath: string) {
 
 function readyStore(withQuest = true): RootStore {
   const store = new RootStore();
-  store.auth.config = { googleClientId: null, demoEnabled: true };
+  store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
   store.auth.loading = false;
   store.auth.setUser(user);
   if (withQuest) store.quest.state = state;
@@ -90,7 +90,7 @@ afterEach(() => {
 describe("Rutas protegidas", () => {
   test("sin sesión, /mision redirige a /login", async () => {
     const store = new RootStore();
-    store.auth.config = { googleClientId: null, demoEnabled: true };
+    store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
     store.auth.loading = false;
     renderApp(store, "/mision");
     await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/login"));
