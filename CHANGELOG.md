@@ -64,6 +64,15 @@ correcciones, respectivamente.
   estructura del proyecto actualizada y enlaces de comparación al último
   tag publicado.
 
+## [1.8.3] - 2026-12-29
+
+Sincronización de versión con producción v1.8.3 en esta rama,
+conservando intacta la simulación Plus de `[Unreleased]`: en
+producción la v1.8.3 retira el código muerto (acceso demo anterior a
+Google, `Quest.tsx` huérfana y hooks sin uso) con Google como único
+acceso. Versión sincronizada web/OpenAPI/iOS y README bilingüe al día;
+suite de esta rama en **345 tests**.
+
 ## [1.8.2] - 2026-12-28
 
 Hotfix sobre la v1.8.1, sin cambios incompatibles de API ni de
