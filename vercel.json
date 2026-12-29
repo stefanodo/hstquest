@@ -70,7 +70,7 @@
       "destination": "/en.html"
     },
     {
-      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|metodo-hst\\.html|en\\.html|en/hst-method\\.html).*)",
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|favicon-192\\.png|apple-touch-icon\\.png|metodo-hst\\.html|en\\.html|en/hst-method\\.html).*)",
       "destination": "/index.html"
     }
   ],

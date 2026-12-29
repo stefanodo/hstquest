@@ -9,6 +9,28 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-29
+
+Corrección sobre la v1.8.3, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **335 tests**.
+
+### Corregido
+
+- **Favicon visible en Google**: el único icono declarado era un SVG
+  en `data:` URI, formato que Google Search no admite para mostrar
+  favicon en resultados (enseñaba el globo genérico). Ahora las
+  cuatro páginas HTML declaran `favicon-192.png` (192×192, múltiplo
+  de 48) y `apple-touch-icon.png` (180×180), generados en cada build
+  con `scripts/generate-favicon.mjs` (mismo arte que
+  `resources/icon.svg`, incrustado porque `.vercelignore` excluye
+  `resources/` del despliegue) y
+  excluidos del catch-all de la SPA en `vercel.json`. Y nombre del
+  sitio en resultados: faltaba el structured data `WebSite` en la
+  home (solo había `SoftwareApplication` y `og:site_name`), así que
+  Google enseñaba «hstquest.com» en vez de «HST Quest»; añadido en
+  `index.html` y `en.html`. Suite en **335 tests**.
+
 ## [1.8.3] - 2026-12-29
 
 Limpieza sobre la v1.8.2, sin cambios incompatibles de API ni de
