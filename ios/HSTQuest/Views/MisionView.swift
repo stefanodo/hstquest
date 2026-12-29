@@ -159,7 +159,13 @@ struct MissionContentView: View {
                 exercise: exercise,
                 session: session,
                 checks: checks[exercise.id]
-                    ?? Array(repeating: false, count: exercise.sets)
+                    ?? Array(repeating: false, count: exercise.sets),
+                // Mientras el descanso cuenta (también en pausa),
+                // los Hecha restantes de este ejercicio quedan
+                // bloqueados; al terminar o cancelar se habilita
+                // solo la siguiente serie, secuencialmente.
+                restBlocking: restExerciseId == exercise.id
+                    && (restPausedLeft != nil || restLeft > 0)
             ) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
@@ -302,6 +308,7 @@ struct ExerciseMissionCard: View {
     var exercise: Exercise
     var session: HSTLogic.Session
     var checks: [Bool]
+    var restBlocking: Bool = false
     var onSetCompleted: (Bool) -> Void = { _ in }
     @State private var dragMoved = false
 
@@ -334,6 +341,7 @@ struct ExerciseMissionCard: View {
                         ForEach(0..<exercise.sets, id: \.self) { index in
                             SetToggleButton(
                                 done: index < checks.count && checks[index],
+                                locked: isLocked(index),
                                 pending: app.isSetPending(
                                     session: session.idx,
                                     exerciseId: exercise.id,
@@ -363,10 +371,26 @@ struct ExerciseMissionCard: View {
         }
     }
 
+    /// Secuencial: solo la primera serie pendiente se habilita,
+    /// y ni esa mientras el descanso de este ejercicio cuenta.
+    private func isLocked(_ index: Int) -> Bool {
+        if index < checks.count && checks[index] { return false }
+        var firstPending = exercise.sets
+        for candidate in 0..<exercise.sets {
+            if !(candidate < checks.count && checks[candidate]) {
+                firstPending = candidate
+                break
+            }
+        }
+        return index != firstPending || restBlocking
+    }
+
     /// Asa aprobada: sección derecha con separador fino y tres
     /// rayas claras; el resto de la caja no cambia. Arrastrar
     /// arriba/abajo reordena sin perder series.
     private var dragHandle: some View {
+        // Solo las tres rayas agarran: el resto de la sección
+        // derecha deja pasar el scroll normal sin reordenar.
         VStack(spacing: 7) {
             ForEach(0..<3, id: \.self) { _ in
                 Capsule()
@@ -374,10 +398,7 @@ struct ExerciseMissionCard: View {
                     .frame(width: 24, height: 5)
             }
         }
-        .frame(width: 48)
-        .frame(maxHeight: .infinity)
-        .padding(.vertical, -20)
-        .overlay(alignment: .leading) { Divider() }
+        .frame(width: 36, height: 36)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 24)
@@ -401,6 +422,10 @@ struct ExerciseMissionCard: View {
         .accessibilityAction(named: Text("Bajar ejercicio")) {
             app.moveExercise(id: exercise.id, delta: 1)
         }
+        .frame(width: 48)
+        .frame(maxHeight: .infinity)
+        .padding(.vertical, -20)
+        .overlay(alignment: .leading) { Divider() }
     }
 
     private var header: some View {
@@ -432,6 +457,7 @@ struct ExerciseMissionCard: View {
 /// animación spring del resto de la app.
 struct SetToggleButton: View {
     var done: Bool
+    var locked: Bool = false
     var pending: Bool
     var index: Int
     var action: () -> Void
@@ -478,6 +504,8 @@ struct SetToggleButton: View {
         }
         .buttonStyle(.glass)
         .tint(done ? Color.orange : nil)
+        .disabled(locked)
+        .opacity(locked ? 0.38 : 1)
         .accessibilityLabel(accessibilityText)
     }
 }

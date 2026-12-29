@@ -17,7 +17,7 @@ const state: QuestState = {
   profile: { name: "Stefano", variant: "full", negatives: false, decond: 12, cycle: 1 },
   exercises: [
     { id: "squat", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90, order: 0 },
-    { id: "bench", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5, order: 1 },
+    { id: "bench", name: "Press banca", group: "upper", sets: 3, rm15: 40, rm10: 50, rm5: 62.5, order: 1 },
   ],
   progress: { current: 0, completed: {}, checks: { "0": { squat: [true, false] } } },
   xp: 0,
@@ -72,8 +72,12 @@ describe("reordenar en la sesión", () => {
     // después de los kilos y sin tocar el resto de la tarjeta.
     const card = handle.closest("[data-exercise-card]")!;
     expect(card.classList.contains("exercise-card")).toBe(true);
-    expect(handle.parentElement).toBe(card);
-    expect(handle.previousElementSibling?.classList.contains("exercise-card-main")).toBe(true);
+    // Solo las tres rayas agarran: el asa vive en la zona derecha
+    // pero su zona táctil es solo el botón de las rayas, para que
+    // el scroll normal sobre el resto no active el reordenado.
+    expect(handle.parentElement?.classList.contains("drag-zone")).toBe(true);
+    expect(handle.parentElement?.parentElement).toBe(card);
+    expect(handle.parentElement?.previousElementSibling?.classList.contains("exercise-card-main")).toBe(true);
     expect(handle.querySelectorAll("path")).toHaveLength(3);
     fireEvent.keyDown(handle, { key: "ArrowUp" });
     expect(store.quest.state!.exercises.map((e) => [e.id, e.order])).toEqual([
@@ -110,8 +114,12 @@ describe("reordenar en la sesión", () => {
 });
 
 describe("descanso entre series de 3 minutos", () => {
-  test("al completar una serie arranca 3:00, se pausa y se cancela sin bloquear", async () => {
+  test("Hecha secuencial: descanso bloquea restantes, cancelar o terminar habilita la siguiente", async () => {
     renderAt("/mision");
+    // Secuencial desde el inicio: Serie 2 y 3 de Press banca
+    // bloqueadas hasta hacer la Serie 1 y descansar.
+    expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /Serie 3/ }) as HTMLButtonElement).disabled).toBe(true);
     const setButtons = await screen.findAllByRole("button", { name: /Serie 1/ });
     fireEvent.click(setButtons[0]);
     expect(await screen.findByText("Descanso entre series")).toBeTruthy();
@@ -134,9 +142,27 @@ describe("descanso entre series de 3 minutos", () => {
     expect(screen.getByText("2:00")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
     expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
-    // Al completar el ejercicio (Press banca, última serie) la
-    // cuenta en curso se detiene: ya no hay descanso entre series.
+    // En pausa sigue bloqueando Serie 2 y 3 de este ejercicio.
+    expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /Serie 3/ }) as HTMLButtonElement).disabled).toBe(true);
+    // Cancelar habilita solo la siguiente (Serie 2), no la 3.
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByText("Descanso entre series")).toBeNull();
+    expect((screen.getAllByRole("button", { name: /Serie 2/ })[1] as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: /Serie 3/ }) as HTMLButtonElement).disabled).toBe(true);
+    // Serie 2 hecha: nuevo descanso y Serie 3 bloqueada hasta
+    // que la cuenta termina (aquí, −30 s hasta 0).
     fireEvent.click(screen.getAllByRole("button", { name: /Serie 2/ })[1]);
+    expect(await screen.findByText("Descanso entre series")).toBeTruthy();
+    expect((screen.getByRole("button", { name: /Serie 3/ }) as HTMLButtonElement).disabled).toBe(true);
+    for (let i = 0; i < 6; i += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "−30 s" }));
+    }
+    expect(screen.getByText("A por la siguiente")).toBeTruthy();
+    expect((screen.getByRole("button", { name: /Serie 3/ }) as HTMLButtonElement).disabled).toBe(false);
+    // Al completar el ejercicio (Press banca, última serie) la
+    // cuenta se detiene: ya no hay descanso entre series.
+    fireEvent.click(screen.getByRole("button", { name: /Serie 3/ }));
     expect(screen.queryByText("Descanso entre series")).toBeNull();
   });
 });

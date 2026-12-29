@@ -20,6 +20,10 @@ export const MisionPage = observer(function MisionPage() {
   const [restSignal, setRestSignal] = useState(0);
   const [restStopSignal, setRestStopSignal] = useState(0);
   const [restExerciseId, setRestExerciseId] = useState<string | null>(null);
+  // Mientras el descanso cuenta, los Hecha restantes de ese
+  // ejercicio quedan bloqueados; al terminar o cancelar se
+  // habilita solo la siguiente serie, secuencialmente.
+  const [restBlocking, setRestBlocking] = useState(false);
   const state = quest.state!;
   const sess = quest.sessions;
   const current = sess[state.progress.current];
@@ -44,6 +48,11 @@ export const MisionPage = observer(function MisionPage() {
     const toggleSet = (exId: string, i: number) => {
       const wasDone = (checks[exId] || [])[i] === true;
       quest.toggleSet(exId, i);
+      if (wasDone && restExerciseId === exId) {
+        setRestExerciseId(null);
+        setRestBlocking(false);
+        setRestStopSignal((n) => n + 1);
+      }
       // Descanso HST solo entre series del ejercicio activo:
       // arranca al completar una serie si quedan series de ese
       // ejercicio; tras la última ya no se descansa y cualquier
@@ -53,9 +62,11 @@ export const MisionPage = observer(function MisionPage() {
         const doneCount = (checks[exId] || []).filter(Boolean).length + 1;
         if (exercise && doneCount >= exercise.sets) {
           setRestExerciseId(null);
+          setRestBlocking(false);
           setRestStopSignal((n) => n + 1);
         } else {
           setRestExerciseId(exId);
+          setRestBlocking(true);
           setRestSignal((n) => n + 1);
         }
       }
@@ -141,7 +152,7 @@ export const MisionPage = observer(function MisionPage() {
           return (
             <div key={e.id} style={{display:"contents"}}>
               {restExerciseId === e.id && (
-                <RestTimer key={`rest-${e.id}-${restSignal}`} startSignal={restSignal} stopSignal={restStopSignal} />
+                <RestTimer key={`rest-${e.id}-${restSignal}`} startSignal={restSignal} stopSignal={restStopSignal} onRunningChange={setRestBlocking} />
               )}
             <section
               key={e.id}
@@ -163,25 +174,43 @@ export const MisionPage = observer(function MisionPage() {
                   <div className="kg num">{fmt(kgFor(e, current)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} <small>kg</small></div>
                 </div>
                 <div className="sets">
-                  {Array.from({ length: e.sets }, (_, i) => (
-                    <button key={i} type="button" className={`set${c[i] ? " on" : ""}`} onClick={() => toggleSet(e.id, i)}>
-                      {c[i] ? t("mision.done") : t("mision.set", { number: i + 1 })}
-                    </button>
-                  ))}
+                  {Array.from({ length: e.sets }, (_, i) => {
+                    const firstPending = Array.from({ length: e.sets }, (_, j) => c[j] === true).findIndex((done) => !done);
+                    const locked =
+                      !c[i] &&
+                      (i !== (firstPending === -1 ? e.sets : firstPending) ||
+                        (restBlocking && restExerciseId === e.id));
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={locked}
+                        aria-disabled={locked}
+                        className={`set${c[i] ? " on" : ""}${locked ? " locked" : ""}`}
+                        onClick={() => toggleSet(e.id, i)}
+                      >
+                        {c[i] ? t("mision.done") : t("mision.set", { number: i + 1 })}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              <button
-                type="button"
-                className="drag-handle"
-                aria-label={t("mision.dragAria", { name: e.name })}
-                onPointerDown={onHandlePointerDown(e.id)}
-                onPointerMove={onHandlePointerMove}
-                onPointerUp={onHandlePointerUp}
-                onPointerCancel={onHandlePointerUp}
-                onKeyDown={onHandleKeyDown(e.id)}
-              >
-                <IconGrip />
-              </button>
+              {/* Solo las tres rayas agarran: el resto de la
+                  sección derecha deja pasar el scroll normal. */}
+              <div className="drag-zone">
+                <button
+                  type="button"
+                  className="drag-handle"
+                  aria-label={t("mision.dragAria", { name: e.name })}
+                  onPointerDown={onHandlePointerDown(e.id)}
+                  onPointerMove={onHandlePointerMove}
+                  onPointerUp={onHandlePointerUp}
+                  onPointerCancel={onHandlePointerUp}
+                  onKeyDown={onHandleKeyDown(e.id)}
+                >
+                  <IconGrip />
+                </button>
+              </div>
             </section>
             </div>
           );
