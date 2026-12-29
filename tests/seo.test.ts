@@ -133,7 +133,7 @@ describe("SEO en hstquest.com", () => {
       );
       expect(html).not.toContain('rel="icon" href="data:');
     }
-    // Los PNG se generan en el build desde resources/icon.svg y el
+    // Los PNG se generan en el build (scripts/generate-favicon.mjs) y el
     // catch-all de la SPA no debe reescribirlos a index.html.
     const pkg = JSON.parse(read("package.json")) as {
       scripts: Record<string, string>;

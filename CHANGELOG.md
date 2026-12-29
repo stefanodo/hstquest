@@ -16,7 +16,9 @@ correcciones, respectivamente.
   favicon en resultados (enseñaba el globo genérico). Ahora las
   cuatro páginas HTML declaran `favicon-192.png` (192×192, múltiplo
   de 48) y `apple-touch-icon.png` (180×180), generados en cada build
-  desde `resources/icon.svg` con `scripts/generate-favicon.mjs` y
+  con `scripts/generate-favicon.mjs` (mismo arte que
+  `resources/icon.svg`, incrustado porque `.vercelignore` excluye
+  `resources/` del despliegue) y
   excluidos del catch-all de la SPA en `vercel.json`. Y nombre del
   sitio en resultados: faltaba el structured data `WebSite` en la
   home (solo había `SoftwareApplication` y `og:site_name`), así que
