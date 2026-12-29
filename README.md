@@ -969,4 +969,4 @@ image URL to break) as a keepsake, under the app logo and sent as
 
 Public professional-showcase repository: the code is shown for portfolio
 purposes. All rights reserved; no licence for use, copying or distribution
-without the author's express authorisation.
+without the author's express authorisation. See [LICENSE](LICENSE).
