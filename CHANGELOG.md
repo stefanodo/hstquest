@@ -9,6 +9,12 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-29
+
+Limpieza sobre la v1.8.2, sin cambios incompatibles de API ni de
+formato de datos: por SemVer sube la versión de parche. Suite web
+en **334 tests** (cobertura 92,71 % líneas / 94,21 % funciones).
+
 ### Eliminado
 
 - **Código muerto: acceso demo y huérfanos**: retirado entero el modo
@@ -25,7 +31,7 @@ correcciones, respectivamente.
   `tests/dead-code.test.ts` impide que el código retirado vuelva.
   OpenAPI y tipos regenerados; README bilingüe y conteo al día
   (334 tests, cobertura 92,71 % líneas / 94,21 % funciones). Sin
-  cambio de versión ni de comportamiento visible con Google activo.
+  cambio de comportamiento visible con Google activo.
 
 ### Añadido
 
