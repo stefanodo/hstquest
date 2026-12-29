@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { api, ApiClientError } from "../services/api";
@@ -15,6 +16,16 @@ export function ShareRoutineCard() {
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [code, setCode] = useState<string | null>(null);
+  const [qr, setQr] = useState<string | null>(null);
+
+  // QR bonito además del enlace: se genera en el cliente, sin
+  // enviar el enlace a ningún servicio externo.
+  useEffect(() => {
+    if (!link) { setQr(null); return; }
+    QRCode.toDataURL(link, { width: 440, margin: 1, color: { dark: "#1a1005", light: "#ffffff" } })
+      .then(setQr)
+      .catch(() => setQr(null));
+  }, [link]);
 
   const create = async () => {
     setBusy(true);
@@ -71,6 +82,19 @@ export function ShareRoutineCard() {
         </button>
       ) : (
         <div className="stack">
+          {qr && (
+            <figure style={{ margin: 0, textAlign: "center" }}>
+              <div style={{
+                display: "inline-block", padding: 14, borderRadius: 24,
+                background: "linear-gradient(145deg,#ffb020,#ff6a00)",
+                boxShadow: "0 18px 40px rgba(255,106,0,.35)",
+              }}>
+                <img src={qr} alt={t("mision.shareQr")} width={220} height={220}
+                  style={{ display: "block", borderRadius: 14, background: "#fff" }} />
+              </div>
+              <figcaption className="small" style={{ marginTop: 8 }}>{t("mision.shareQr")}</figcaption>
+            </figure>
+          )}
           <input type="text" readOnly value={link} aria-label={t("mision.shareRoutine")} />
           <button type="button" className="btn" onClick={() => void copy()}>
             {t("mision.shareCopy")}

@@ -82,6 +82,7 @@ export const app: Widen<typeof import("../es/app").app> = {
       "Send your routine to another account: exercises, groups, order and sets. Your weights don't travel; the other person enters their own.",
     shareCreating: "Creating link…",
     shareReady: "Link ready: share it with anyone. It expires in 30 days.",
+    shareQr: "Scan the QR to load my routine",
     shareCopy: "Copy link",
     shareCopied: "Link copied.",
     shareRevoke: "Revoke link",

@@ -84,6 +84,7 @@ export const app = {
       "Envía tu rutina a otra cuenta: ejercicios, grupos, orden y series. Tus pesos no viajan; la otra persona pone los suyos.",
     shareCreating: "Creando enlace…",
     shareReady: "Enlace listo: compártelo con quien quieras. Caduca en 30 días.",
+    shareQr: "Escanea el QR para cargar mi rutina",
     shareCopy: "Copiar enlace",
     shareCopied: "Enlace copiado.",
     shareRevoke: "Revocar enlace",

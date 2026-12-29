@@ -20,6 +20,10 @@ correcciones, respectivamente.
 
 ### Añadido
 
+- **QR para compartir rutina**: además del enlace, QR bonito
+  en tarjeta naranja en Misión y Ajustes, generado en el
+  cliente (web) y con CoreImage nativo (iOS).
+
 - **Modo Boost Performance**: selector al crear el mapa y en
   Ajustes. Desarrollo (habitual) sigue meta→inicio con la
   escalera 70→100%; Boost +10%/+20% se genera inicio→meta:
@@ -28,7 +32,7 @@ correcciones, respectivamente.
   20%. En Boost solo se introduce el 15RM habitual: 10RM y
   5RM se intuyen según HST (×1,25 y ×1,5) y se muestran
   calculados, no editables; en Desarrollo los tres campos
-  siguen editables. Web e iOS. Suite en **358 tests**.
+  siguen editables. Web e iOS. Suite en **359 tests**.
 
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
   deselecciona todas las series Hecha de ese ejercicio y lo

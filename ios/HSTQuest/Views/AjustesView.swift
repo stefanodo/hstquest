@@ -54,6 +54,7 @@ struct AjustesView: View {
                         if app.quest != nil {
                             cycleForm
                             exercisesSection
+                            ShareRoutineView()
                             saveButton
                         }
                         resetCard
