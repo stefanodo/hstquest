@@ -43,5 +43,13 @@ describe("README bilingüe (inglés principal, español enlazado)", () => {
     expect(headings(read("README.md"))).toBe(headings(read("README.es.md")));
     expect(read("README.md")).toContain("All rights reserved");
     expect(read("README.es.md")).toContain("Todos los derechos reservados");
+    // Sin fichero LICENSE, GitHub muestra la licencia del repo vacía.
+    expect(existsSync(join(root, "LICENSE"))).toBe(true);
+    const licence = read("LICENSE");
+    expect(licence).toContain("Stefano Dell'Olio Prada");
+    expect(licence).toContain("All rights reserved");
+    expect(licence).toContain("No licence is granted");
+    expect(read("README.md")).toContain("[LICENSE](LICENSE)");
+    expect(read("README.es.md")).toContain("[LICENSE](LICENSE)");
   });
 });
