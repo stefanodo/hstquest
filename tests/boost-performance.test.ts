@@ -5,7 +5,7 @@ import { QuestStateDto } from "../server/dtos.ts";
 
 const bench = { id: "b", name: "Press banca", group: "upper" as const, sets: 2, rm15: 40, rm10: 50, rm5: 50 };
 
-test("Desarrollo habitual: meta a inicio, escalera 70→100 por bloque", () => {
+test("Pro habitual: meta a inicio, escalera 70→100 por bloque", () => {
   const s = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 0 });
   assert.deepEqual(s.slice(0, 6).map((x) => x.pct), [70, 76, 82, 88, 94, 100]);
 });
@@ -36,4 +36,27 @@ test("DTO acepta 0/10/20 y rechaza más del 20%", () => {
   };
   assert.equal(QuestStateDto.parse(base).profile.boostPercent, 20);
   assert.throws(() => QuestStateDto.parse({ ...base, profile: { ...base.profile, boostPercent: 30 } }));
+});
+
+test("Boost: solo 15RM, 10/5RM intuidos HST (8→10→12)", () => {
+  assert.deepEqual(HST.inferredBoostRms(8), { rm10: 10, rm5: 12 });
+  const out = HST.normalizeExercises(
+    [{ name: "Hombro", group: "upper", sets: 3, rm15: 8, rm10: "", rm5: "" }],
+    () => "h", 20
+  );
+  assert.deepEqual([out[0].rm15, out[0].rm10, out[0].rm5], [8, 10, 12]);
+  // Desarrollo sigue exigiendo los tres campos.
+  assert.equal(HST.normalizeExercises(
+    [{ name: "Hombro", group: "upper", sets: 3, rm15: 8, rm10: "", rm5: "" }],
+    () => "h", 0
+  ).length, 0);
+});
+
+test("Boost por defecto al crear mapa y Pro expertos personalizable", async () => {
+  const { readFileSync } = await import("node:fs");
+  const setup = readFileSync(new URL("../src/pages/SetupPage.tsx", import.meta.url), "utf8");
+  assert.match(setup, /boostPercent: 10/);
+  const es = readFileSync(new URL("../src/i18n/locales/es/app.ts", import.meta.url), "utf8");
+  assert.match(es, /modeDevelopment: "Pro"/);
+  assert.match(es, /Boost Performance \(por defecto\)/);
 });

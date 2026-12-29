@@ -58,7 +58,7 @@ export function DraftForm({
           <div>
             <label className="f">{t("draft.mode")}</label>
             <Seg<BoostPercent>
-              options={[[0, t("draft.modeDevelopment")], [10, "Boost +10%"], [20, "Boost +20%"]]}
+              options={[[10, "Boost +10%"], [20, "Boost +20%"], [0, t("draft.modeDevelopment")]]}
               value={draft.boostPercent}
               onChange={(v) => setDraft({ ...draft, boostPercent: v })}
             />
@@ -102,7 +102,7 @@ export function DraftForm({
           )}
         </div>
       </section>
-      <ExerciseEditor exercises={draft.exercises} onChange={(exercises) => setDraft({ ...draft, exercises })} />
+      <ExerciseEditor boost={draft.boostPercent !== 0} exercises={draft.exercises} onChange={(exercises) => setDraft({ ...draft, exercises })} />
     </>
   );
 }

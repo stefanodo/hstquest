@@ -77,7 +77,6 @@ struct MissionContentView: View {
     var quest: QuestState
     var session: HSTLogic.Session
     var onComplete: (MissionCelebration) -> Void
-    @State private var shareURL: URL?
     /// Descanso HST de 3 minutos al completar una serie.
     @State private var restEndsAt: Date?
     @State private var restPausedLeft: TimeInterval?
@@ -197,23 +196,7 @@ struct MissionContentView: View {
             .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
-        if let shareURL {
-            ShareLink(item: shareURL) {
-                Label("Compartir mi rutina", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glass)
-            .controlSize(.large)
-        } else {
-            Button {
-                Task { shareURL = await app.routineShareURL() }
-            } label: {
-                Label("Compartir mi rutina", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glass)
-            .controlSize(.large)
-        }
+        ShareRoutineView()
         Button {
             Task { await complete() }
         } label: {

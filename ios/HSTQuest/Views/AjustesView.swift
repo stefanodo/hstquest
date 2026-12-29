@@ -54,6 +54,7 @@ struct AjustesView: View {
                         if app.quest != nil {
                             cycleForm
                             exercisesSection
+                            ShareRoutineView()
                             saveButton
                         }
                         resetCard
@@ -227,12 +228,12 @@ struct AjustesView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     fieldLabel(String(localized: "Modo", bundle: .hstLocalized, locale: .app))
                     Picker("Modo", selection: $boostPercent) {
-                        Text("Desarrollo").tag(0)
                         Text("Boost +10%").tag(10)
                         Text("Boost +20%").tag(20)
+                        Text("Pro").tag(0)
                     }
                     .pickerStyle(.segmented)
-                    Text("Desarrollo: de la meta al inicio. Boost Performance: partes de tu peso habitual y llegas a +10% o +20% al final del ciclo.")
+                    Text("Boost Performance (por defecto): solo tu 15RM habitual, 10/5RM calculados. Pro, para expertos: meta al inicio con 15/10/5RM personalizables.")
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -328,8 +329,16 @@ struct AjustesView: View {
                             }
                             HStack(spacing: 10) {
                                 rmField(label: "15RM", text: $draft.rm15)
-                                rmField(label: "10RM", text: $draft.rm10)
-                                rmField(label: "5RM", text: $draft.rm5)
+                                if boostPercent == 0 {
+                                    rmField(label: "10RM", text: $draft.rm10)
+                                    rmField(label: "5RM", text: $draft.rm5)
+                                } else {
+                                    let inferred = HSTLogic.inferredBoostRms(rm15: Double(draft.rm15.replacingOccurrences(of: ",", with: ".")) ?? 0)
+                                    rmField(label: "10RM · auto", text: .constant(inferred.rm10 > 0 ? HSTLogic.fmt(inferred.rm10, locale: .app) : ""))
+                                        .disabled(true)
+                                    rmField(label: "5RM · auto", text: .constant(inferred.rm5 > 0 ? HSTLogic.fmt(inferred.rm5, locale: .app) : ""))
+                                        .disabled(true)
+                                }
                             }
                         }
                     }
@@ -402,11 +411,15 @@ struct AjustesView: View {
                 func kg(_ text: String) -> Double {
                     Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0
                 }
-                guard !name.isEmpty, kg(draft.rm15) > 0, kg(draft.rm10) > 0, kg(draft.rm5) > 0
+                let boost = boostPercent == 10 || boostPercent == 20
+                guard !name.isEmpty, kg(draft.rm15) > 0, boost || (kg(draft.rm10) > 0 && kg(draft.rm5) > 0)
                 else { return nil }
+                let inferred = HSTLogic.inferredBoostRms(rm15: kg(draft.rm15))
                 return Exercise(
                     id: draft.id, name: name, group: draft.group, sets: draft.sets,
-                    rm15: kg(draft.rm15), rm10: kg(draft.rm10), rm5: kg(draft.rm5)
+                    rm15: kg(draft.rm15),
+                    rm10: boost ? inferred.rm10 : kg(draft.rm10),
+                    rm5: boost ? inferred.rm5 : kg(draft.rm5)
                 )
             }
             guard !exercises.isEmpty else {

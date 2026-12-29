@@ -34,7 +34,7 @@ const blankDraft = (name: string, firstExercise: string): Draft => ({
   variant: "full",
   negatives: false,
   decond: 12,
-  boostPercent: 0,
+  boostPercent: 10,
   exercises: [{ id: uid(), name: firstExercise, group: "lower", sets: 2, rm15: "", rm10: "", rm5: "" }],
 });
 
@@ -61,7 +61,7 @@ export const SetupPage = observer(function SetupPage() {
           type="button"
           className="btn"
           onClick={() => {
-            const ex = normalizeExercises(d.exercises, uid);
+            const ex = normalizeExercises(d.exercises, uid, d.boostPercent);
             if (!ex.length) return toast("err", t("setup.addExerciseError"));
             quest.apply(
               {

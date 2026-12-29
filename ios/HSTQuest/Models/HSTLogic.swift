@@ -93,6 +93,11 @@ enum HSTLogic {
         return out
     }
 
+    /// Boost: solo 15RM editable; 10RM = ×1,25 y 5RM = ×1,5 (HST).
+    static func inferredBoostRms(rm15: Double) -> (rm10: Double, rm5: Double) {
+        ((rm15 * 1.25 * 2).rounded() / 2, (rm15 * 1.5 * 2).rounded() / 2)
+    }
+
     static func rm(of exercise: Exercise, reps: Int) -> Double {
         reps == 15 ? exercise.rm15 : reps == 10 ? exercise.rm10 : exercise.rm5
     }

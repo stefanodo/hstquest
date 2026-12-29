@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import "../i18n";
-import type { ExerciseDraft, Group } from "../lib/hst";
+import { fmt, inferredBoostRms, type ExerciseDraft, type Group } from "../lib/hst";
 import { IconTrash } from "./Icons";
 
 /*
@@ -58,9 +58,12 @@ export function Seg<T extends string | number>({
 export function ExerciseEditor({
   exercises,
   onChange,
+  boost = false,
 }: {
   exercises: ExerciseDraft[];
   onChange: (ex: ExerciseDraft[]) => void;
+  /** Boost Performance: solo 15RM editable; 10/5RM calculados. */
+  boost?: boolean;
 }) {
   const { t } = useTranslation("app");
   const update = (i: number, patch: Partial<ExerciseDraft>) =>
@@ -114,18 +117,28 @@ export function ExerciseEditor({
                     ["rm10", "10RM kg"],
                     ["rm5", "5RM kg"],
                   ] as const
-                ).map(([field, label]) => (
-                  <div key={field}>
-                    <label className="f">{label}</label>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={e[field]}
-                      placeholder="0"
-                      onChange={(ev) => update(i, { [field]: ev.target.value.replace(",", ".") })}
-                    />
-                  </div>
-                ))}
+                ).map(([field, label]) => {
+                  const inferred = boost && field !== "rm15";
+                  const value = inferred
+                    ? +e.rm15 > 0
+                      ? fmt(inferredBoostRms(+e.rm15)[field])
+                      : ""
+                    : e[field];
+                  return (
+                    <div key={field}>
+                      <label className="f">{label}{inferred ? " · auto" : ""}</label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={value}
+                        placeholder="0"
+                        readOnly={inferred}
+                        aria-readonly={inferred || undefined}
+                        onChange={(ev) => update(i, { [field]: ev.target.value.replace(",", ".") })}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>

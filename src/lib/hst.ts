@@ -359,13 +359,24 @@ export interface ExerciseDraft {
   rm5: number | string;
 }
 
-/** Valida y normaliza el borrador de ejercicios de la configuración. */
+/**
+ * Boost Performance: solo se introduce el 15RM habitual; 10RM y 5RM
+ * se intuyen según las proporciones HST de la app (60→75→90,
+ * 40→50→62,5): 10RM = 15RM × 1,25 y 5RM = 15RM × 1,5.
+ */
+export function inferredBoostRms(rm15: number): { rm10: number; rm5: number } {
+  return { rm10: roundKg(rm15 * 1.25), rm5: roundKg(rm15 * 1.5) };
+}
+
+/** Valida y normaliza el borrador; en Boost basta el 15RM. */
 export function normalizeExercises(
   draftExercises: ExerciseDraft[] | null | undefined,
-  makeId?: () => string
+  makeId?: () => string,
+  boostPercent: BoostPercent = 0
 ): Exercise[] {
+  const boost = boostPercent === 10 || boostPercent === 20;
   return (draftExercises || [])
-    .filter((e) => e.name && e.name.trim() && +e.rm15 > 0 && +e.rm10 > 0 && +e.rm5 > 0)
+    .filter((e) => e.name && e.name.trim() && +e.rm15 > 0 && (boost || (+e.rm10 > 0 && +e.rm5 > 0)))
     .map((e, order) => ({
       order,
       id: e.id || (makeId ? makeId() : ""),
@@ -373,8 +384,7 @@ export function normalizeExercises(
       group: e.group,
       sets: +e.sets || 2,
       rm15: +e.rm15,
-      rm10: +e.rm10,
-      rm5: +e.rm5,
+      ...(boost ? inferredBoostRms(+e.rm15) : { rm10: +e.rm10, rm5: +e.rm5 }),
     }));
 }
 

@@ -147,7 +147,7 @@ export const AjustesPage = observer(function AjustesPage() {
             type="button"
             className="btn"
             onClick={() => {
-              const ex = normalizeExercises(ajustesDraft.exercises, uid);
+              const ex = normalizeExercises(ajustesDraft.exercises, uid, ajustesDraft.boostPercent);
               if (!ex.length) return toast("err", t("ajustes.keepExerciseError"));
               const structureChanged =
                 ajustesDraft.variant !== state.profile.variant || ajustesDraft.negatives !== state.profile.negatives || ajustesDraft.boostPercent !== (state.profile.boostPercent ?? 0);
