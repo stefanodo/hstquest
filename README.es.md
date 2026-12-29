@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.8.3** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.4** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 345 tests con umbrales de
+Docker, despliegue continuo y una suite de 346 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -222,7 +222,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 345 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 346 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -504,7 +504,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (345 tests) |
+| `npm test` | Suite completa de Vitest (346 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -513,7 +513,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 345 tests
+npm test           # 346 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -600,7 +600,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.8.3`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.4`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -647,10 +647,13 @@ cuenta en iOS solo en la sección de reinicios, nunca en la tarjeta de
 cuenta. La **v1.8.2** (28 de diciembre de 2026) corrige el login de Google en
 el móvil: el COOP del sitio estático es `same-origin-allow-popups` para
 que el popup de Google pueda devolver la credencial en navegadores sin
-FedCM. La **v1.8.3** (29 de diciembre de 2026, actual en producción)
+FedCM. La **v1.8.3** (29 de diciembre de 2026)
 retira el código muerto (acceso demo anterior a Google y página/hooks
-huérfanos) con Google como único acceso; esta rama se sincroniza en
-versión a la v1.8.3 conservando intacta la simulación Plus. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+huérfanos) con Google como único acceso. La **v1.8.4** (29 de
+diciembre de 2026, actual en producción) hace que Google enseñe el logo
+real y el nombre «HST Quest» en los resultados (favicon PNG raster y
+structured data `WebSite`); esta rama se sincroniza a la v1.8.4, arreglo
+del favicon incluido, conservando intacta la simulación Plus. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
@@ -717,7 +720,7 @@ server/               Backend Express + TypeScript
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
-tests/                345 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                346 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)

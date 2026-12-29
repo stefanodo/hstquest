@@ -64,6 +64,16 @@ correcciones, respectivamente.
   estructura del proyecto actualizada y enlaces de comparación al último
   tag publicado.
 
+## [1.8.4] - 2026-12-29
+
+Sincronización con producción v1.8.4 en esta rama, conservando intacta
+la simulación Plus de `[Unreleased]`: favicon PNG raster
+(`favicon-192.png`/`apple-touch-icon.png` generados en el build) y
+structured data `WebSite` con nombre «HST Quest» para que Google
+enseñe logo y nombre en resultados, con su test de regresión en
+`tests/seo.test.ts`. Versión sincronizada web/OpenAPI/iOS y README
+bilingüe al día; suite de esta rama en **346 tests**.
+
 ## [1.8.3] - 2026-12-29
 
 Sincronización de versión con producción v1.8.3 en esta rama,

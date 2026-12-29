@@ -5,3 +5,5 @@ dist-server/
 !.env.example
 data/
 *.log
+public/favicon-192.png
+public/apple-touch-icon.png
