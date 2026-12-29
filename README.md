@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 342 tests with coverage thresholds —
+continuous deployment and a suite of 338 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -182,7 +182,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 342 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 338 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -418,31 +418,20 @@ change on every push and are not authorised; to test sign-in in Preview,
 use the branch alias. The Client ID is set as `GOOGLE_CLIENT_ID` in the
 server environment, never in code.
 
-On iOS the button uses **redirect mode**, not a popup: ITP strands the
-Google popup at `accounts.google.com/gsi/transform` and the credential
-never returns to the page, even with the correct COOP. Google POSTs to
-`/api/auth/google/redirect` (with a double-submit `g_csrf_token`,
-validated server-side), the session is created and the browser is
-redirected to `/mapa`. For Google to accept it, those URIs must be
-registered verbatim as **authorised redirect URIs** on the same web
-client: `https://hstquest.com/api/auth/google/redirect`,
-`https://hst-quest-git-develop-stefano-dos-projects.vercel.app/api/auth/google/redirect`
-and `http://localhost:5173/api/auth/google/redirect`. Every other
-browser keeps the popup, with FedCM on desktop Chrome (the
-`Permissions-Policy` delegates `identity-credentials-get` to Google
-and the CSP opens `form-action` to `accounts.google.com` for the
-redirect). On Vercel the redirect needs its own serverless entry,
-`api/auth/google/redirect.ts`: `api/auth/[action].ts` only matches a
-single segment, so without it Vercel answers its own 404 after the
-account picker and the POST never reaches Express. A regression test
-requires an `api/` entry for every route in `server/app.ts`. Note
-that redirect login cannot be exercised on a Deployment
-Protection-protected Preview (such as `develop`): Vercel's SSO
-cookie does not travel on Google's cross-site POST (SameSite), so
-Vercel intercepts it, authenticates and returns the browser with a
-GET to the same URL, body already lost. That GET answers 303 to
-`/login?error=google` instead of a dead JSON 404; the real test is
-production (or a Preview with protection off).
+The button runs in **popup mode on every browser, iOS included**
+(Safari and Chrome on iOS too), as in v1.8.2 with COOP
+`same-origin-allow-popups`. A redirect mode for iOS was tried on
+`develop` and reverted in full: no browser detection, no `login_uri`,
+no `/api/auth/google/redirect` endpoint and no authorised redirect
+URIs needed in Google Cloud (any registered for that experiment are
+simply unused). The CSP keeps `form-action 'self'`; the only header
+kept from that experiment is the `Permissions-Policy` delegation of
+`identity-credentials-get` to `accounts.google.com`, because Google's
+iframe needs it for the FedCM account picker of the popup button in
+Chrome. On iOS the popup remains as intermittent as it was before the
+experiment — that is the accepted behaviour. A regression test
+requires a serverless entry in `api/` for every route in
+`server/app.ts`.
 
 ## Local development
 
@@ -490,7 +479,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (342 tests) |
+| `npm test` | Full Vitest suite (338 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -499,7 +488,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 342 tests
+npm test           # 338 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -511,7 +500,7 @@ no push. GitHub Actions CI (`.github/workflows/ci.yml`, check
 every pull request to `main` and `develop` and on every push to `develop`.
 
 Coverage measured with Vitest (v8) over logic, stores, hooks and backend:
-**92.89 % of lines and 94.29 % of functions** across the measured set
+**93.05 % of lines and 94.24 % of functions** across the measured set
 (measured on v1.8.2); the pure method logic (`src/lib/hst.ts`) and the
 progress-photo logic (`src/lib/progress-photos.ts`) are at **100 % of
 lines and functions**, the MobX stores at 99.32 % / 97.22 % and the
@@ -681,10 +670,9 @@ server/               Express + TypeScript backend
   app.ts              Endpoints (same app on Vercel and Docker)
   index.ts            Docker/local entry (API + compiled frontend)
 api/*.ts              Vercel serverless entries (one per route, same Express): auth, state,
-                      account, avatar, progress-photos, og, medal, docs, health,
-                      cron/backup, auth/google/redirect
+                      account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Static per-language landing/method pages, robots.txt, sitemap.xml
-tests/                342 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                338 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

@@ -160,47 +160,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/auth/google/redirect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Vuelta del login de Google en modo redirect (iOS): POST form-encoded de Google con credential y g_csrf_token; valida el CSRF de doble envío, crea la sesión y redirige a /mapa (a /login?error=google si falla) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/x-www-form-urlencoded": {
-                        credential: string;
-                        g_csrf_token: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Redirección a /mapa con sesión creada, o a /login?error=google */
-                303: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/auth/demo": {
         parameters: {
             query?: never;

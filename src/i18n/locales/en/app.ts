@@ -45,8 +45,6 @@ export const app: Widen<typeof import("../es/app").app> = {
       "Google couldn't open the account picker. Allow pop-ups for this site and try again.",
     welcome: "Welcome, {{name}}. Your adventure awaits.",
     googleLoginError: "Could not log in with Google",
-    googleRedirectError:
-      "Google could not complete sign-in. Please try again.",
     googleButtonLoadError: "Could not load the Google button. Check your connection.",
     demoNameRequired: "Enter a name to enter in demo mode.",
     demoWelcome: "You're in, {{name}} (demo mode).",

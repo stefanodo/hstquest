@@ -100,29 +100,6 @@ registry.registerPath({
 
 registry.registerPath({
   method: "post",
-  path: "/api/auth/google/redirect",
-  tags: ["Auth"],
-  summary:
-    "Vuelta del login de Google en modo redirect (iOS): POST form-encoded de Google con credential y g_csrf_token; valida el CSRF de doble envío, crea la sesión y redirige a /mapa (a /login?error=google si falla)",
-  request: {
-    body: {
-      content: {
-        "application/x-www-form-urlencoded": {
-          schema: z.object({
-            credential: z.string(),
-            g_csrf_token: z.string(),
-          }),
-        },
-      },
-    },
-  },
-  responses: {
-    303: { description: "Redirección a /mapa con sesión creada, o a /login?error=google" },
-  },
-});
-
-registry.registerPath({
-  method: "post",
   path: "/api/auth/demo",
   tags: ["Auth"],
   summary: "Entrar en modo demo con un nombre (solo si el demo está habilitado)",
