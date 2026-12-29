@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.8.4** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.6** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -581,7 +581,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.8.4`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.6`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -631,10 +631,13 @@ que el popup de Google pueda devolver la credencial en navegadores sin
 FedCM. La **v1.8.3** (29 de diciembre de 2026)
 retira el código muerto del antiguo acceso demo y otros huérfanos, y
 añade el fichero `LICENSE` de escaparate en la raíz; Google queda como
-único acceso. La **v1.8.4** (29 de diciembre de 2026, actual en
-producción) hace que Google enseñe el logo real y el nombre «HST Quest»
+único acceso. La **v1.8.4** (29 de diciembre de 2026) hace que Google enseñe el logo real y el nombre «HST Quest»
 en los resultados: favicon PNG raster en vez del SVG incrustado y
-structured data `WebSite` en la home. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+structured data `WebSite` en la home. La **v1.8.5** (29 de diciembre
+de 2026) añadió brevemente Vercel Web Analytics, nunca activado en el
+panel, y la **v1.8.6** (29 de diciembre de 2026, actual en producción)
+lo retira por completo: sin paquete de analítica, eventos ni tracking.
+Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
