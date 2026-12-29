@@ -1009,4 +1009,5 @@ como recuerdo, bajo el logo de la app y enviado como
 
 Repositorio público de escaparate profesional: el código se muestra con
 fines de portfolio. Todos los derechos reservados; sin licencia de uso,
-copia o distribución salvo autorización expresa del autor.
+copia o distribución salvo autorización expresa del autor. Véase
+[LICENSE](LICENSE).
