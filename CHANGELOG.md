@@ -9,6 +9,19 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Fichero `LICENSE` en la raíz**: la licencia de escaparate solo
+  constaba en la sección «Licence»/«Licencia» del README bilingüe, sin
+  fichero `LICENSE`, así que GitHub mostraba la licencia del repo
+  vacía. Ahora el aviso completo (todos los derechos reservados, sin
+  licencia de uso, copia o distribución salvo autorización expresa
+  del autor; dependencias de terceros bajo sus propias licencias) vive
+  en `LICENSE`, enlazado desde ambos README, con regresión en el test
+  de paridad bilingüe en el mismo commit. No es una licencia open
+  source: GitHub la mostrará como licencia propia («Other»), no como
+  MIT ni similar.
+
 ### Corregido
 
 - **Revertido el login de Google por redirect en iOS; popup para
