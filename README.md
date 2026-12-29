@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.8.2** · [Live demo](https://hstquest.com) ·
+**Current version: v1.8.3** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -567,7 +567,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.8.2`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.8.3`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -606,10 +606,12 @@ deletion from Settings on web and iOS (type **BORRAR CUENTA** /
 support email support@hstquest.com and the deletion-receipt email with
 its participation medal, sent for real through Resend. **v1.8.1**
 (28 December 2026) keeps the iOS delete-account entry only in the reset
-section, never in the account card. **v1.8.2** (28 December 2026, current
-in production) fixes Google sign-in on mobile: the static site's COOP is
-`same-origin-allow-popups` so the Google popup can return the credential
-on browsers without FedCM. Full history in
+section, never in the account card. **v1.8.2** (28 December 2026) fixes Google sign-in on mobile: the static
+site's COOP is `same-origin-allow-popups` so the Google popup can return
+the credential on browsers without FedCM. **v1.8.3** (29 December 2026,
+current in production) removes the dead code left behind by the old demo
+sign-in and other orphans, and adds the root `LICENSE` showcase notice;
+Google is the only sign-in. Full history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
