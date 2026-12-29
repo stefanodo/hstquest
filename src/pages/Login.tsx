@@ -7,7 +7,6 @@ import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
-import { googleLoginMode } from "../lib/google-login-mode";
 
 declare global {
   interface Window {
@@ -16,9 +15,10 @@ declare global {
         id: {
           initialize: (cfg: {
             client_id: string;
-            callback?: (r: { credential: string }) => void;
-            ux_mode?: "popup" | "redirect";
-            login_uri?: string;
+            callback: (r: { credential: string }) => void;
+            /* Solo popup, también en iOS: el modo redirect se probó
+               en develop (29 dic 2026) y se revirtió entero. */
+            ux_mode?: "popup";
             use_fedcm_for_button?: boolean;
             itp_support?: boolean;
             auto_select?: boolean;
@@ -87,48 +87,27 @@ export const Login = observer(function Login() {
        * navegadores con ITP. Si aun así falla, `error_callback` avisa
        * con un toast en vez de dejar el clic en silencio.
        */
-      /*
-       * iOS va en modo redirect (ver src/lib/google-login-mode.ts):
-       * el popup se queda varado en gsi/transform por ITP y la
-       * credencial nunca vuelve, ni con el COOP correcto. En
-       * redirect no hay callback: Google hace POST a login_uri y
-       * el servidor crea la sesión y redirige a /mapa.
-       */
-      const mode = googleLoginMode(
-        navigator.userAgent,
-        navigator.maxTouchPoints ?? 0,
-        window.location.origin
-      );
       window.google.accounts.id.initialize({
         client_id: clientId,
-        ...mode,
+        ux_mode: "popup",
         use_fedcm_for_button: true,
         itp_support: true,
         auto_select: false,
         error_callback: () => {
           toast("err", t("login.googlePopupError"));
         },
-        /* Sin callback en redirect: si va, Google puede darle
-           prioridad sobre login_uri y volver al flujo roto. */
-        ...(mode.ux_mode === "popup"
-          ? {
-              callback: async ({ credential }: { credential: string }) => {
-                setBusy(true);
-                try {
-                  const user = await auth.loginGoogle(credential);
-                  toast("ok", t("login.welcome", { name: user.name }));
-                  await afterLogin();
-                } catch (e) {
-                  toast(
-                    "err",
-                    e instanceof ApiClientError ? e.message : t("login.googleLoginError")
-                  );
-                } finally {
-                  setBusy(false);
-                }
-              },
-            }
-          : {}),
+        callback: async ({ credential }) => {
+          setBusy(true);
+          try {
+            const user = await auth.loginGoogle(credential);
+            toast("ok", t("login.welcome", { name: user.name }));
+            await afterLogin();
+          } catch (e) {
+            toast("err", e instanceof ApiClientError ? e.message : t("login.googleLoginError"));
+          } finally {
+            setBusy(false);
+          }
+        },
       });
       googleBtn.current.innerHTML = "";
       window.google.accounts.id.renderButton(googleBtn.current, {
@@ -196,11 +175,7 @@ export const Login = observer(function Login() {
    * o quien venía de una ruta protegida con destino guardado.
    */
   const intent = location.state as { entrar?: boolean; from?: string } | null;
-  /* Vuelta del modo redirect de Google con error (?error=google):
-     se queda en /login y lo dice, en vez de rebotar a la landing
-     en silencio como si no hubiera pasado nada. */
-  const googleError = new URLSearchParams(location.search).get("error") === "google";
-  if (!intent?.entrar && !intent?.from && !googleError) return <Navigate to="/" replace />;
+  if (!intent?.entrar && !intent?.from) return <Navigate to="/" replace />;
 
   return (
     <div className="fade-in login-wrap">
@@ -219,11 +194,6 @@ export const Login = observer(function Login() {
               {t("login.accountSubtitle")}
             </p>
           </div>
-          {googleError && (
-            <p className="small" role="alert" style={{ margin: 0 }}>
-              {t("login.googleRedirectError")}
-            </p>
-          )}
           {config.googleClientId ? (
             <div className="g-btn" ref={googleBtn} aria-label={t("login.googleAria")} />
           ) : (

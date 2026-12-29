@@ -11,50 +11,30 @@ correcciones, respectivamente.
 
 ### Corregido
 
-- **404 JSON «Endpoint no encontrado» tras el login de Google en
-  `develop`**: con la entrada serverless ya creada, en el Preview de
-  `develop` el usuario caía en el 404 JSON de Express a pantalla
-  completa. Causa: la cookie SSO de Deployment Protection no viaja
-  en el POST cross-site de Google (SameSite), Vercel intercepta ese
-  POST, autentica y devuelve al navegador con un GET a
-  `/api/auth/google/redirect`, ya sin credencial; Express solo tenía
-  POST en esa ruta. Ahora ese GET responde 303 a
-  `/login?error=google` (sin sesión y sin aceptar credencial por
-  GET), con test de regresión. El login por redirect no se puede
-  probar en un Preview protegido: la prueba real es producción, donde
-  no hay SSO que intercepte el POST. Suite en **342 tests**.
-
-- **404 de Vercel tras el login de Google en iOS en `develop`**: con
-  las URI de redirección ya registradas, Google aceptaba la cuenta
-  pero Vercel respondía su `404 NOT_FOUND`. La ruta
-  `/api/auth/google/redirect` existía en Express, pero faltaba su
-  entrada serverless: `api/auth/[action].ts` solo cubre un segmento
-  (`/api/auth/google`) y no dos, así que el POST nunca llegaba al
-  servidor. Añadida `api/auth/google/redirect.ts`, con test de
-  regresión que exige una entrada en `api/` por cada ruta de
-  `server/app.ts`. Suite en **341 tests**.
-
-- **Login de Google en iOS por redirect, sin popup**: con el COOP ya
-  corregido en la v1.8.2, el login en producción seguía fallando en
-  el móvil. En iOS el popup de Google Identity Services no es fiable
-  por ITP —la credencial no vuelve a la página y el usuario se queda
-  en `accounts.google.com/gsi/transform`— y la documentación de
-  compatibilidad de Google pide modo redirect en navegadores iOS.
-  Ahora el botón detecta iOS (incluido iPad disfrazado de Mac) y va
-  en redirect: Google hace POST a `/api/auth/google/redirect` con
-  `credential` y `g_csrf_token` de doble envío, el servidor valida el
-  CSRF, verifica la credencial como en `/api/auth/google`, crea la
-  sesión y redirige a `/mapa`; si algo falla, vuelve a
-  `/login?error=google` y lo dice en pantalla. El resto de
-  navegadores sigue en popup con FedCM. La CSP abre `form-action` a
-  `accounts.google.com` (sin eso bloquea el redirect) y la
-  `Permissions-Policy` delega `identity-credentials-get` a Google
-  para el selector FedCM de Chrome. OpenAPI regenerado. Antes de
-  publicar hay que registrar en Google Cloud, como URI de
-  redirección autorizadas del cliente web,
-  `https://hstquest.com/api/auth/google/redirect` y la del alias de
-  Preview de `develop`. Suite en **340 tests**, con regresión del
-  modo por navegador, del endpoint y de su CSRF.
+- **Revertido el login de Google por redirect en iOS; popup para
+  todos**: a orden de Stefano («revierte toda la locura en `develop`
+  con el redirect URI, antes funcionaba a ratos») se deshace entero
+  el experimento de los PR #64–#66, que nunca llegó a producción. El
+  botón de Google vuelve a modo popup en todos los navegadores,
+  incluido iOS/Safari y Chrome iOS, como en la v1.8.2: fuera la
+  detección de navegador (`src/lib/google-login-mode.ts`), el
+  endpoint POST/GET `/api/auth/google/redirect` con su CSRF de doble
+  envío, su entrada serverless `api/auth/google/redirect.ts`, el
+  aviso de vuelta con `?error=google` y la apertura de `form-action`
+  a `accounts.google.com` en la CSP; OpenAPI y tipos regenerados sin
+  esa ruta. Se conservan el COOP `same-origin-allow-popups` de la
+  v1.8.2 y la delegación `identity-credentials-get` a Google en la
+  `Permissions-Policy`, porque no era solo del redirect: el iframe de
+  Google la necesita para el selector FedCM del botón en modo popup
+  en Chrome. También se conserva, adaptado, el test genérico que
+  exige una entrada serverless en `api/` por cada ruta de
+  `server/app.ts`. Las URI de redirección registradas en Google Cloud
+  para el experimento quedan sin uso, inofensivas; no hace falta
+  tocar Google Cloud. En iOS el popup seguirá intermitente como
+  antes: es el comportamiento aceptado. Suite en **338 tests**
+  (cobertura medida de nuevo: **93,05 % de líneas y 94,24 % de
+  funciones**, como en la v1.8.2), con regresión de popup en iPhone
+  (Safari y Chrome iOS) y de ausencia de la ruta de redirect.
 
 - **Changelog y README bilingüe al día con la v1.8.2**: el historial de
   versiones del README (inglés y español) se había quedado en la v1.4.0

@@ -47,8 +47,6 @@ export const app = {
       "Google no pudo abrir el selector de cuenta. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.",
     welcome: "Bienvenido, {{name}}. Tu aventura te espera.",
     googleLoginError: "No se pudo entrar con Google",
-    googleRedirectError:
-      "Google no pudo completar el acceso. Vuelve a intentarlo.",
     googleButtonLoadError: "No se pudo cargar el botón de Google. Revisa tu conexión.",
     demoNameRequired: "Escribe un nombre para entrar en modo demo.",
     demoWelcome: "Dentro, {{name}} (modo demo).",
