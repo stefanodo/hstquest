@@ -24,15 +24,17 @@ correcciones, respectivamente.
   en tarjeta naranja en Misión y Ajustes, generado en el
   cliente (web) y con CoreImage nativo (iOS).
 
-- **Modo Boost Performance**: selector al crear el mapa y en
-  Ajustes. Desarrollo (habitual) sigue meta→inicio con la
+- **Modo Boost Performance por defecto** al crear el mapa
+  (Boost +10%, solo 15RM) y selector en Ajustes. El método
+  habitual pasa a llamarse **Pro**, para expertos, con
+  15/10/5RM personalizables, y sigue meta→inicio con la
   escalera 70→100%; Boost +10%/+20% se genera inicio→meta:
   día 1 en tu peso habitual (100%) y +10/+20% al final del
   ciclo, repartido entre todas las sesiones, nunca más del
   20%. En Boost solo se introduce el 15RM habitual: 10RM y
   5RM se intuyen según HST (×1,25 y ×1,5) y se muestran
   calculados, no editables; en Desarrollo los tres campos
-  siguen editables. Web e iOS. Suite en **359 tests**.
+  siguen editables. Web e iOS. Suite en **360 tests**.
 
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
   deselecciona todas las series Hecha de ese ejercicio y lo

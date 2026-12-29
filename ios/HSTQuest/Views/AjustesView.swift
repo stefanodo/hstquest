@@ -228,12 +228,12 @@ struct AjustesView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     fieldLabel(String(localized: "Modo", bundle: .hstLocalized, locale: .app))
                     Picker("Modo", selection: $boostPercent) {
-                        Text("Desarrollo").tag(0)
                         Text("Boost +10%").tag(10)
                         Text("Boost +20%").tag(20)
+                        Text("Pro").tag(0)
                     }
                     .pickerStyle(.segmented)
-                    Text("Desarrollo: de la meta al inicio. Boost Performance: partes de tu peso habitual y llegas a +10% o +20% al final del ciclo.")
+                    Text("Boost Performance (por defecto): solo tu 15RM habitual, 10/5RM calculados. Pro, para expertos: meta al inicio con 15/10/5RM personalizables.")
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 VStack(alignment: .leading, spacing: 8) {

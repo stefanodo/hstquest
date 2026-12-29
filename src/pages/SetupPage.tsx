@@ -34,7 +34,7 @@ const blankDraft = (name: string, firstExercise: string): Draft => ({
   variant: "full",
   negatives: false,
   decond: 12,
-  boostPercent: 0,
+  boostPercent: 10,
   exercises: [{ id: uid(), name: firstExercise, group: "lower", sets: 2, rm15: "", rm10: "", rm5: "" }],
 });
 
