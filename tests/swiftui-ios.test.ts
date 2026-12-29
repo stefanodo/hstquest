@@ -361,8 +361,10 @@ test("paridad funcional completa: setup, fotos de progreso, ciclo siguiente, rei
   assert.match(ajustes, /Ejercicio propio/);
   assert.match(ajustes, /Quitar ejercicio/);
   // Gráficos animados estilo Fitness: anillos y barras con spring.
+  // El anillo anima cambios de fracción ya en pantalla, sin
+  // animación de entrada desde vacío al aparecer.
   const glass = read("ios/HSTQuest/Views/Glass.swift");
-  assert.match(glass, /withAnimation\(\.spring/);
+  assert.match(glass, /\.animation\(\.spring\(response: 0\.8, dampingFraction: 0\.85\), value: fraction\)/);
   assert.match(mapa, /chartAnimated/);
 });
 
