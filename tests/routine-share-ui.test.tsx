@@ -68,6 +68,13 @@ describe("reordenar en la sesión", () => {
       name: /Arrastrar Press banca para reordenar/,
     });
     expect(screen.getByText(/máquina está ocupada/)).toBeTruthy();
+    // Asa aprobada: sección derecha de la caja, tres rayas claras,
+    // después de los kilos y sin tocar el resto de la tarjeta.
+    const card = handle.closest("[data-exercise-card]")!;
+    expect(card.classList.contains("exercise-card")).toBe(true);
+    expect(handle.parentElement).toBe(card);
+    expect(handle.previousElementSibling?.classList.contains("exercise-card-main")).toBe(true);
+    expect(handle.querySelectorAll("path")).toHaveLength(3);
     fireEvent.keyDown(handle, { key: "ArrowUp" });
     expect(store.quest.state!.exercises.map((e) => [e.id, e.order])).toEqual([
       ["bench", 0],
@@ -119,7 +126,9 @@ describe("descanso entre series de 3 minutos", () => {
     expect(screen.getByText("2:00")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
     expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    // Al completar el ejercicio (Sentadilla, última serie) la
+    // cuenta en curso se detiene: ya no hay descanso entre series.
+    fireEvent.click(screen.getAllByRole("button", { name: /Serie 2/ })[0]);
     expect(screen.queryByText("Descanso entre series")).toBeNull();
   });
 });

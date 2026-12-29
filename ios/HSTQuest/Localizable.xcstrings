@@ -5332,19 +5332,19 @@
         }
       }
     },
-    "Si una máquina está ocupada, mueve el ejercicio con las flechas y sigue con otro: no pierdes series y el orden queda para el próximo día.": {
+    "Si una máquina está ocupada, arrastra el ejercicio desde las tres rayas y sigue con otro: no pierdes series y el orden queda para el próximo día.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If a machine is busy, move the exercise with the arrows and carry on with another: you won't lose sets and the order stays for the next day."
+            "value": "If a machine is busy, drag the exercise from the three lines and carry on with another: you won't lose sets and the order stays for the next day."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si una máquina está ocupada, mueve el ejercicio con las flechas y sigue con otro: no pierdes series y el orden queda para el próximo día."
+            "value": "Si una máquina está ocupada, arrastra el ejercicio desde las tres rayas y sigue con otro: no pierdes series y el orden queda para el próximo día."
           }
         }
       }

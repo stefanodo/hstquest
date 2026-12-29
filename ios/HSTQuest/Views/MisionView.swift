@@ -156,14 +156,20 @@ struct MissionContentView: View {
                 session: session,
                 checks: checks[exercise.id]
                     ?? Array(repeating: false, count: exercise.sets)
-            ) {
-                // Cada serie completada reinicia el descanso de 3:00.
-                restPausedLeft = nil
-                restEndsAt = Date().addingTimeInterval(restDuration)
-                restNow = Date()
+            ) { exerciseComplete in
+                // Descanso solo entre series del ejercicio activo:
+                // tras la última serie se detiene y se oculta.
+                if exerciseComplete {
+                    restPausedLeft = nil
+                    restEndsAt = nil
+                } else {
+                    restPausedLeft = nil
+                    restEndsAt = Date().addingTimeInterval(restDuration)
+                    restNow = Date()
+                }
             }
         }
-        Text("Si una máquina está ocupada, mueve el ejercicio con las flechas y sigue con otro: no pierdes series y el orden queda para el próximo día.")
+        Text("Si una máquina está ocupada, arrastra el ejercicio desde las tres rayas y sigue con otro: no pierdes series y el orden queda para el próximo día.")
             .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
@@ -287,7 +293,8 @@ struct ExerciseMissionCard: View {
     var exercise: Exercise
     var session: HSTLogic.Session
     var checks: [Bool]
-    var onSetCompleted: () -> Void = {}
+    var onSetCompleted: (Bool) -> Void = { _ in }
+    @State private var dragMoved = false
 
     private var groupText: String {
         let group: String = exercise.group == "upper"
@@ -310,7 +317,8 @@ struct ExerciseMissionCard: View {
 
     var body: some View {
         GlassCard {
-            VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+              VStack(alignment: .leading, spacing: 14) {
                 header
                 GlassEffectContainer(spacing: 10) {
                     HStack(spacing: 10) {
@@ -325,7 +333,8 @@ struct ExerciseMissionCard: View {
                                 index: index
                             ) {
                                 if !(index < checks.count && checks[index]) {
-                                    onSetCompleted()
+                                    let doneCount = checks.filter { $0 }.count + 1
+                                    onSetCompleted(doneCount >= exercise.sets)
                                 }
                                 Task {
                                     await app.toggleSet(
@@ -339,7 +348,49 @@ struct ExerciseMissionCard: View {
                         }
                     }
                 }
+              }
+              dragHandle
             }
+        }
+    }
+
+    /// Asa aprobada: sección derecha con separador fino y tres
+    /// rayas claras; el resto de la caja no cambia. Arrastrar
+    /// arriba/abajo reordena sin perder series.
+    private var dragHandle: some View {
+        VStack(spacing: 7) {
+            ForEach(0..<3, id: \.self) { _ in
+                Capsule()
+                    .fill(Color.hstPrimary(0.22))
+                    .frame(width: 24, height: 5)
+            }
+        }
+        .frame(width: 48)
+        .frame(maxHeight: .infinity)
+        .padding(.vertical, -20)
+        .overlay(alignment: .leading) { Divider() }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 24)
+                .onChanged { value in
+                    guard !dragMoved else { return }
+                    if value.translation.height < -24 {
+                        dragMoved = true
+                        app.moveExercise(id: exercise.id, delta: -1)
+                    } else if value.translation.height > 24 {
+                        dragMoved = true
+                        app.moveExercise(id: exercise.id, delta: 1)
+                    }
+                }
+                .onEnded { _ in dragMoved = false }
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Arrastrar ejercicio para reordenar"))
+        .accessibilityAction(named: Text("Subir ejercicio")) {
+            app.moveExercise(id: exercise.id, delta: -1)
+        }
+        .accessibilityAction(named: Text("Bajar ejercicio")) {
+            app.moveExercise(id: exercise.id, delta: 1)
         }
     }
 
@@ -354,21 +405,6 @@ struct ExerciseMissionCard: View {
                     .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.5))
             }
             Spacer()
-            VStack(spacing: 6) {
-                Button {
-                    app.moveExercise(id: exercise.id, delta: -1)
-                } label: {
-                    Image(systemName: "chevron.up")
-                }
-                .accessibilityLabel(Text("Subir ejercicio"))
-                Button {
-                    app.moveExercise(id: exercise.id, delta: 1)
-                } label: {
-                    Image(systemName: "chevron.down")
-                }
-                .accessibilityLabel(Text("Bajar ejercicio"))
-            }
-            .buttonStyle(.glass)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(kgText)
                     .font(.system(size: 34, weight: .black)).foregroundStyle(.orange)

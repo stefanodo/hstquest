@@ -14,7 +14,8 @@ correcciones, respectivamente.
 ### Añadido
 
 - **Reordenar ejercicios en la sesión con drag and drop**: asa de
-  arrastre en cada tarjeta de Misión (web; flechas en iOS) para
+  arrastre en la sección derecha de cada tarjeta de Misión
+  (separador fino y tres rayas claras, web e iOS) para
   saltar una máquina ocupada y seguir con otro ejercicio sin
   perder series marcadas ni kilos. El orden no es fijo: se puede
   cambiar en el momento del entrenamiento o al día siguiente, y
@@ -36,9 +37,10 @@ correcciones, respectivamente.
   `POST /api/routine-shares/:code/import`, con OpenAPI
   regenerado; borrar la cuenta borra también sus enlaces.
   Suite en **351 tests**.
-- **Descanso entre series de 3 minutos, ajustable al vuelo**: al
-  completar una serie arranca un temporizador visible de 3:00
-  por defecto (cada serie completada lo reinicia), con presets
+- **Descanso entre series de 3 minutos, ajustable al vuelo**: entre
+  series del ejercicio activo arranca un temporizador visible
+  de 3:00 por defecto; tras la serie que completa el ejercicio
+  no arranca y cualquier cuenta en curso se detiene, con presets
   1/2/3/5 min y ±30 s durante la sesión; el preset elegido queda
   guardado como preferencia. Pausable y cancelable, sin bloquear
   reordenar ni marcar la siguiente; vibra al terminar en la web

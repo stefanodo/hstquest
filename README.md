@@ -618,7 +618,7 @@ data on the home page. **v1.8.5** (29 December 2026) briefly added
 Vercel Web Analytics, never enabled in the Vercel panel, and
 **v1.8.6** (29 December 2026) removes it
 entirely: no analytics package, events or tracking. **v1.9.0**
-(29 December 2026) adds drag-and-drop exercise reordering inside
+(29 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
 the session — jump a busy machine without losing marked sets; the
 order you leave persists as the new base order and can be changed
 again mid-workout or the next day (stable exercise id plus a
