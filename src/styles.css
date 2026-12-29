@@ -426,6 +426,7 @@ a.support-link:active{transform:scale(.97)}
    grande para el dedo, sin scroll mientras se arrastra. */
 .exercise-card{display:flex;gap:16px}
 .exercise-card-main{flex:1;min-width:0}
+.exercise-card-main .kg{white-space:nowrap;flex:0 0 auto}
 .drag-handle{appearance:none;border:0;border-left:1px solid var(--stroke);background:transparent;color:color-mix(in srgb,var(--faint) 55%,transparent);width:48px;margin:-20px -20px -20px 0;border-radius:0 var(--radius) var(--radius) 0;cursor:grab;display:grid;place-items:center;flex:0 0 auto;touch-action:none}
 .drag-handle:active{cursor:grabbing}
 .drag-handle svg{width:24px;height:24px}
