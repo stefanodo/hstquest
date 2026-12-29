@@ -89,6 +89,7 @@ export const app: Widen<typeof import("../es/app").app> = {
     restDone: "Next set",
     restPause: "Pause",
     restResume: "Resume",
+    restAdjust: "Adjust rest",
     restCancel: "Cancel",
     shareTitle: "My HST Quest routine",
     shareText: "Load my routine into your HST Quest account and enter your weights:",

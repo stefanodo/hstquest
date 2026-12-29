@@ -36,11 +36,13 @@ correcciones, respectivamente.
   `POST /api/routine-shares/:code/import`, con OpenAPI
   regenerado; borrar la cuenta borra también sus enlaces.
   Suite en **351 tests**.
-- **Descanso entre series de 3 minutos**: al completar una serie
-  arranca un temporizador visible de 3:00 (cada serie completada
-  lo reinicia), pausable y cancelable, sin bloquear reordenar ni
-  marcar la siguiente; vibra al terminar en la web y tiene
-  paridad en iOS.
+- **Descanso entre series de 3 minutos, ajustable al vuelo**: al
+  completar una serie arranca un temporizador visible de 3:00
+  por defecto (cada serie completada lo reinicia), con presets
+  1/2/3/5 min y ±30 s durante la sesión; el preset elegido queda
+  guardado como preferencia. Pausable y cancelable, sin bloquear
+  reordenar ni marcar la siguiente; vibra al terminar en la web
+  y tiene paridad en iOS.
 
 ## [1.8.6] - 2026-12-29
 

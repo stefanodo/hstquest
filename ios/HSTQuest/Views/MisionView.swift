@@ -82,6 +82,9 @@ struct MissionContentView: View {
     @State private var restEndsAt: Date?
     @State private var restPausedLeft: TimeInterval?
     @State private var restNow = Date()
+    /// Descanso elegido (3 min por defecto), ajustable al vuelo y
+    /// guardado como preferencia en este iPhone.
+    @AppStorage("hst-quest:rest-seconds") private var restDuration: Double = 180
 
     private var checks: [String: [Bool]] {
         quest.progress.checks[String(session.idx)] ?? [:]
@@ -156,7 +159,7 @@ struct MissionContentView: View {
             ) {
                 // Cada serie completada reinicia el descanso de 3:00.
                 restPausedLeft = nil
-                restEndsAt = Date().addingTimeInterval(180)
+                restEndsAt = Date().addingTimeInterval(restDuration)
                 restNow = Date()
             }
         }
@@ -217,7 +220,7 @@ struct MissionContentView: View {
                 Eyebrow(text: String(localized: "Descanso entre series", bundle: .hstLocalized, locale: .app))
                 Text(restLeft <= 0 ? String(localized: "A por la siguiente", bundle: .hstLocalized, locale: .app) : restClock)
                     .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
-                GradientBar(fraction: min(1, max(0, (180 - restLeft) / 180)))
+                GradientBar(fraction: min(1, max(0, (restDuration - restLeft) / restDuration)))
                 HStack(spacing: 10) {
                     if restLeft > 0 {
                         Button(restPausedLeft == nil ? "Pausar" : "Seguir") {
@@ -237,10 +240,34 @@ struct MissionContentView: View {
                     }
                     .buttonStyle(.glass)
                 }
+            HStack(spacing: 8) {
+                ForEach([60.0, 120.0, 180.0, 300.0], id: \.self) { seconds in
+                    Button("\(Int(seconds / 60)) min") {
+                        restDuration = seconds
+                        restPausedLeft = nil
+                        restEndsAt = Date().addingTimeInterval(seconds)
+                        restNow = Date()
+                    }
+                    .buttonStyle(.glass)
+                    .tint(restDuration == seconds ? .orange : nil)
+                }
+                Button("−30 s") { adjustRest(-30) }.buttonStyle(.glass)
+                Button("+30 s") { adjustRest(30) }.buttonStyle(.glass)
+            }
             }
         }
         .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { now in
             if restEndsAt != nil { restNow = now }
+        }
+    }
+
+    private func adjustRest(_ delta: TimeInterval) {
+        let next = min(900, max(0, restLeft + delta))
+        if restPausedLeft != nil {
+            restPausedLeft = next
+        } else {
+            restEndsAt = Date().addingTimeInterval(next)
+            restNow = Date()
         }
     }
 

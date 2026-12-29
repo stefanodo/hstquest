@@ -91,6 +91,7 @@ export const app = {
     restDone: "A por la siguiente",
     restPause: "Pausar",
     restResume: "Seguir",
+    restAdjust: "Ajustar descanso",
     restCancel: "Cancelar",
     shareTitle: "Mi rutina HST Quest",
     shareText: "Carga mi rutina en tu cuenta de HST Quest y pon tus pesos:",

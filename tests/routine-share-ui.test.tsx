@@ -109,6 +109,14 @@ describe("descanso entre series de 3 minutos", () => {
     fireEvent.click(setButtons[0]);
     expect(await screen.findByText("Descanso entre series")).toBeTruthy();
     expect(screen.getByText("3:00")).toBeTruthy();
+    // Ajuste al vuelo: preset 2 min reinicia y guarda la preferencia.
+    fireEvent.click(screen.getByRole("button", { name: "2 min" }));
+    expect(screen.getByText("2:00")).toBeTruthy();
+    expect(window.localStorage.getItem("hst-quest:rest-seconds")).toBe("120");
+    fireEvent.click(screen.getByRole("button", { name: "+30 s" }));
+    expect(screen.getByText("2:30")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "−30 s" }));
+    expect(screen.getByText("2:00")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
     expect(screen.getByRole("button", { name: "Seguir" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
