@@ -9,6 +9,17 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.8.6] - 2026-12-29
+
+### Retirado
+
+- **Vercel Web Analytics fuera**: el paquete `@vercel/analytics`, el
+  wrapper de eventos y los eventos de click se retiran por completo
+  (en Pro se cobra por evento y no se quiere pagar analítica). Nunca
+  se activó en el panel de Vercel, así que no registró ni cobró
+  nada. Test de regresión `tests/no-analytics.test.ts`. Suite en
+  **336 tests**.
+
 ## [1.8.5] - 2026-12-29
 
 ### Añadido
