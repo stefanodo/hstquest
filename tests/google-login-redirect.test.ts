@@ -109,3 +109,22 @@ test("redirect con CSRF válido pero credencial mala vuelve a /login?error=googl
   assert.equal(res.headers.get("location"), "/login?error=google");
   assert.equal(res.headers.get("set-cookie"), null);
 });
+
+test("GET a la ruta de redirect vuelve a /login?error=google, sin 404 JSON ni sesión", async () => {
+  // Regresión (29 dic 2026): en el Preview de develop, el SSO de
+  // Vercel intercepta el POST cross-site de Google (su cookie no
+  // viaja por SameSite) y devuelve al navegador con un GET a la
+  // misma URL, ya sin credencial. Ese GET caía en el 404 JSON
+  // «Endpoint no encontrado» en pantalla completa. Debe volver a
+  // /login?error=google, sin crear sesión ni aceptar credencial
+  // por GET aunque venga en la query.
+  for (const path of [
+    "/api/auth/google/redirect",
+    "/api/auth/google/redirect?credential=x&g_csrf_token=y",
+  ]) {
+    const res = await fetch(`${base}${path}`, { redirect: "manual" });
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get("location"), "/login?error=google");
+    assert.equal(res.headers.get("set-cookie"), null);
+  }
+});

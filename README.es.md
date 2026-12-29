@@ -14,7 +14,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 341 tests con umbrales de
+Docker, despliegue continuo y una suite de 342 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -189,7 +189,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 341 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 342 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -443,7 +443,13 @@ serverless, `api/auth/google/redirect.ts`: `api/auth/[action].ts`
 solo cubre un segmento, así que sin ella Vercel responde su propio
 404 tras elegir cuenta y el POST nunca llega a Express. Un test de
 regresión exige una entrada en `api/` por cada ruta de
-`server/app.ts`.
+`server/app.ts`. Ojo: el login por redirect no se puede probar en un
+Preview protegido con Deployment Protection (como `develop`): la
+cookie SSO de Vercel no viaja en el POST cross-site de Google
+(SameSite), Vercel lo intercepta, autentica y devuelve al navegador
+con un GET a la misma URL, ya sin cuerpo. Ese GET responde 303 a
+`/login?error=google` en vez de un 404 JSON muerto; la prueba real
+es producción (o un Preview sin protección).
 
 ## Desarrollo local
 
@@ -491,7 +497,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (341 tests) |
+| `npm test` | Suite completa de Vitest (342 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -500,7 +506,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 341 tests
+npm test           # 342 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -696,7 +702,7 @@ api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express
                       account, avatar, progress-photos, og, medal, docs, health,
                       cron/backup, auth/google/redirect
 public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
-tests/                341 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                342 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
