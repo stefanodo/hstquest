@@ -113,4 +113,53 @@ describe("SEO en hstquest.com", () => {
     expect(html).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(html).not.toContain("hst-quest.vercel.app");
   });
+
+  test("favicon PNG y nombre del sitio para Google, sin data: URI ni SVG", () => {
+    // Google Search solo muestra favicon si es un fichero rastreable
+    // en formato raster admitido (PNG/ICO...), cuadrado y en URL
+    // estable; el SVG en data: URI que había daba el globo genérico.
+    for (const page of [
+      "index.html",
+      "en.html",
+      "public/metodo-hst.html",
+      "public/en/hst-method.html",
+    ]) {
+      const html = read(page);
+      expect(html).toContain(
+        '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">'
+      );
+      expect(html).toContain(
+        '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
+      );
+      expect(html).not.toContain('rel="icon" href="data:');
+    }
+    // Los PNG se generan en el build desde resources/icon.svg y el
+    // catch-all de la SPA no debe reescribirlos a index.html.
+    const pkg = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.build).toContain("scripts/generate-favicon.mjs");
+    expect(read("scripts/generate-favicon.mjs")).toContain(
+      "public/favicon-192.png"
+    );
+    const vercel = JSON.parse(read("vercel.json")) as {
+      rewrites: { source: string }[];
+    };
+    const catchAll = vercel.rewrites[vercel.rewrites.length - 1];
+    expect(catchAll.source).toContain("favicon-192");
+    expect(catchAll.source).toContain("apple-touch-icon");
+    expect(read("public/robots.txt")).not.toContain("favicon");
+
+    // Nombre del sitio en resultados: Google lo toma del WebSite
+    // structured data de la home (y og:site_name); sin WebSite
+    // enseñaba el dominio hstquest.com en vez de «HST Quest».
+    for (const page of ["index.html", "en.html"]) {
+      const html = read(page);
+      expect(html).toContain('"@type":"WebSite"');
+      expect(html).toContain('"name":"HST Quest"');
+      expect(html).toContain(
+        '<meta property="og:site_name" content="HST Quest">'
+      );
+    }
+  });
 });
