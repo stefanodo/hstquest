@@ -2,7 +2,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.8.2** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.8.3** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -600,7 +600,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.8.2`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.8.3`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -644,10 +644,13 @@ correo de soporte oficial support@hstquest.com y el justificante de baja
 por correo con su medalla de participación, enviado de verdad con Resend.
 La **v1.8.1** (28 de diciembre de 2026) deja la entrada de borrado de
 cuenta en iOS solo en la sección de reinicios, nunca en la tarjeta de
-cuenta. La **v1.8.2** (28 de diciembre de 2026, actual en producción)
-corrige el login de Google en el móvil: el COOP del sitio estático es
-`same-origin-allow-popups` para que el popup de Google pueda devolver la
-credencial en navegadores sin FedCM. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+cuenta. La **v1.8.2** (28 de diciembre de 2026) corrige el login de Google en
+el móvil: el COOP del sitio estático es `same-origin-allow-popups` para
+que el popup de Google pueda devolver la credencial en navegadores sin
+FedCM. La **v1.8.3** (29 de diciembre de 2026, actual en producción)
+retira el código muerto (acceso demo anterior a Google y página/hooks
+huérfanos) con Google como único acceso; esta rama se sincroniza en
+versión a la v1.8.3 conservando intacta la simulación Plus. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
