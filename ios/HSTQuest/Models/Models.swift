@@ -37,6 +37,8 @@ struct Profile: Codable, Equatable {
     var negatives: Bool
     var decond: Int
     var cycle: Int
+    /// Boost Performance 10/20; 0/ausente = Desarrollo.
+    var boostPercent: Int? = nil
 }
 
 struct Exercise: Codable, Identifiable, Equatable {

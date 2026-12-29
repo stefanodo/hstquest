@@ -26,6 +26,7 @@ struct AjustesView: View {
     @State private var variant = "full"
     @State private var negatives = false
     @State private var decond = 12.0
+    @State private var boostPercent = 0
     @State private var theme = "auto"
     @State private var drafts: [ExerciseDraft] = []
     @State private var saving = false
@@ -159,6 +160,7 @@ struct AjustesView: View {
         variant = quest.profile.variant
         negatives = quest.profile.negatives
         decond = Double(quest.profile.decond)
+        boostPercent = quest.profile.boostPercent ?? 0
         // La apariencia efectiva: la preferencia local de este
         // iPhone manda sobre la copia de la cuenta.
         theme = app.effectiveTheme
@@ -221,6 +223,17 @@ struct AjustesView: View {
                         Text("Corto 10/5").tag("short")
                     }
                     .pickerStyle(.segmented)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    fieldLabel(String(localized: "Modo", bundle: .hstLocalized, locale: .app))
+                    Picker("Modo", selection: $boostPercent) {
+                        Text("Desarrollo").tag(0)
+                        Text("Boost +10%").tag(10)
+                        Text("Boost +20%").tag(20)
+                    }
+                    .pickerStyle(.segmented)
+                    Text("Desarrollo: de la meta al inicio. Boost Performance: partes de tu peso habitual y llegas a +10% o +20% al final del ciclo.")
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -404,7 +417,7 @@ struct AjustesView: View {
                 saving = true
                 await app.saveSettings(
                     name: heroName, variant: variant, negatives: negatives,
-                    decond: Int(decond), theme: theme, exercises: exercises
+                    decond: Int(decond), boostPercent: boostPercent, theme: theme, exercises: exercises
                 )
                 saving = false
             }

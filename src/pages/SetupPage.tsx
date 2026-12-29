@@ -34,6 +34,7 @@ const blankDraft = (name: string, firstExercise: string): Draft => ({
   variant: "full",
   negatives: false,
   decond: 12,
+  boostPercent: 0,
   exercises: [{ id: uid(), name: firstExercise, group: "lower", sets: 2, rm15: "", rm10: "", rm5: "" }],
 });
 
@@ -64,7 +65,7 @@ export const SetupPage = observer(function SetupPage() {
             if (!ex.length) return toast("err", t("setup.addExerciseError"));
             quest.apply(
               {
-                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1 },
+                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1, boostPercent: d.boostPercent },
                 exercises: ex,
                 progress: { current: 0, completed: {}, checks: {} },
                 xp: 0,

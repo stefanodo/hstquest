@@ -5,6 +5,8 @@
  */
 
 export type Variant = "full" | "short";
+/** Boost Performance: 0 = Desarrollo (meta→inicio); 10/20 = inicio→meta. */
+export type BoostPercent = 0 | 10 | 20;
 export type Group = "upper" | "lower";
 
 export interface Profile {
@@ -13,6 +15,8 @@ export interface Profile {
   negatives: boolean;
   decond: number;
   cycle: number;
+  /** Opcional en estados anteriores: sin campo, modo Desarrollo. */
+  boostPercent?: BoostPercent;
 }
 
 export interface Exercise {
@@ -176,19 +180,29 @@ export function blocksOf(profile: Pick<Profile, "variant" | "negatives"> | null 
 }
 
 /** Todas las sesiones del ciclo en orden; la sexta de cada bloque es el jefe RM. */
-export function sessionsOf(profile: Pick<Profile, "variant" | "negatives"> | null | undefined): Session[] {
+export function sessionsOf(
+  profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined
+): Session[] {
+  const blocks = blocksOf(profile);
+  const total = blocks.length * SESSIONS_PER_BLOCK;
+  const boost = profile?.boostPercent === 10 || profile?.boostPercent === 20 ? profile.boostPercent : 0;
   const out: Session[] = [];
-  blocksOf(profile).forEach((block, blockIndex) => {
+  blocks.forEach((block, blockIndex) => {
     for (let step = 0; step < SESSIONS_PER_BLOCK; step++) {
+      const idx = out.length;
       out.push({
-        idx: out.length,
+        idx,
         block: blockIndex,
         reps: block.reps,
         label: block.label,
         boss: block.boss,
         neg: block.neg,
         step,
-        pct: LADDER[step],
+        // Desarrollo (habitual): meta→inicio, escalera 70→100% del RM
+        // final de cada bloque. Boost Performance: inicio→meta, del
+        // peso habitual (100%) el día 1 al +10/+20% al final del ciclo,
+        // repartido linealmente entre todas las sesiones. Nunca >20%.
+        pct: boost ? Math.round((100 + (boost * idx) / Math.max(1, total - 1)) * 10) / 10 : LADDER[step],
         isBoss: step === SESSIONS_PER_BLOCK - 1,
       });
     }

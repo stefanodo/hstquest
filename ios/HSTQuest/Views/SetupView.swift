@@ -20,6 +20,7 @@ struct SetupView: View {
     @State private var variant = "full"
     @State private var negatives = false
     @State private var decond = 12.0
+    @State private var boostPercent = 0
     @State private var drafts: [Draft] = [
         Draft(
             name: String(localized: "Sentadilla", bundle: .hstLocalized, locale: .app), group: "lower",
@@ -67,6 +68,17 @@ struct SetupView: View {
                                     Text("Corto 10/5").tag("short")
                                 }
                                 .pickerStyle(.segmented)
+                            }
+                            VStack(alignment: .leading, spacing: 8) {
+                                label(String(localized: "Modo", bundle: .hstLocalized, locale: .app))
+                                Picker("Modo", selection: $boostPercent) {
+                                    Text("Desarrollo").tag(0)
+                                    Text("Boost +10%").tag(10)
+                                    Text("Boost +20%").tag(20)
+                                }
+                                .pickerStyle(.segmented)
+                                Text("Desarrollo: de la meta al inicio. Boost Performance: partes de tu peso habitual y llegas a +10% o +20% al final del ciclo.")
+                                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
@@ -207,7 +219,7 @@ struct SetupView: View {
             saving = true
             await app.createQuest(
                 name: heroName, variant: variant, negatives: negatives,
-                decond: Int(decond), exercises: exercises
+                decond: Int(decond), boostPercent: boostPercent, exercises: exercises
             )
             saving = false
         }
