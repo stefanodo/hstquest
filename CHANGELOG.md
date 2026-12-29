@@ -11,6 +11,16 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **404 de Vercel tras el login de Google en iOS en `develop`**: con
+  las URI de redirección ya registradas, Google aceptaba la cuenta
+  pero Vercel respondía su `404 NOT_FOUND`. La ruta
+  `/api/auth/google/redirect` existía en Express, pero faltaba su
+  entrada serverless: `api/auth/[action].ts` solo cubre un segmento
+  (`/api/auth/google`) y no dos, así que el POST nunca llegaba al
+  servidor. Añadida `api/auth/google/redirect.ts`, con test de
+  regresión que exige una entrada en `api/` por cada ruta de
+  `server/app.ts`. Suite en **341 tests**.
+
 - **Login de Google en iOS por redirect, sin popup**: con el COOP ya
   corregido en la v1.8.2, el login en producción seguía fallando en
   el móvil. En iOS el popup de Google Identity Services no es fiable
