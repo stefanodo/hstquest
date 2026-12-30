@@ -242,11 +242,11 @@ describe("SEO en hstquest.com", () => {
   test("landing prerenderizada: contenido indexable en el HTML inicial", () => {
     const es = read("index.html");
     const en = read("en.html");
-    expect(es).toContain("<h1>HST sin la libreta</h1>");
+    expect(es).toContain("<h1>HST sin<br>la <em>libreta</em>.</h1>");
     expect(es).toContain("Musculación e hipertrofia");
     expect(es).toContain("Boost +10 %");
     expect(es).toContain('href="/metodo-hst"');
-    expect(en).toContain("<h1>HST without the notebook</h1>");
+    expect(en).toContain("<h1>HST without<br>the <em>notebook</em>.</h1>");
     expect(en).toContain("Boost +10%");
     expect(en).toContain('href="/en/hst-method"');
     // CSS critico inline: nada de pagina fantasma sin estilos
@@ -254,6 +254,11 @@ describe("SEO en hstquest.com", () => {
     for (const html of [es, en]) {
       expect(html).toContain("CSS critico del prerender");
       expect(html).toContain("prefers-color-scheme:light");
+      // Acotado a .prerender: nunca debe pintar los botones de
+      // la landing montada (texto ambar sobre degradado ambar).
+      expect(html).toContain(".prerender .btn{");
+      expect(html).toContain("color:#231300");
+      expect(html).not.toContain(".landing a{color:var(--amber-text)");
     }
     // La landing principal sigue limpia de temas editoriales.
     for (const html of [es, en]) {
