@@ -45,6 +45,11 @@ export const app: Widen<typeof import("../es/app").app> = {
     streakOne: "{{count}}-week streak · {{xp}} XP",
     streakOther: "{{count}}-week streak · {{xp}} XP",
     level: "Level",
+    restDay: "Rest day",
+    restDayMeta: "Day off · recovery",
+    weekend: "Weekend",
+    weekendMeta: "Two days off · recovery",
+    dayOff: "Off",
     sessionMeta: "{{reps}} reps · ladder at {{pct}}%",
   },
   mision: {

@@ -33,6 +33,11 @@ export const ProfileDto = z.object({
   cycle: z.number().int().min(1).max(999),
   // Boost Performance 10/20; 0/ausente = Desarrollo. Tope sano 20%.
   boostPercent: z.union([z.literal(0), z.literal(10), z.literal(20)]).default(0),
+  // Fecha local de inicio del ciclo (YYYY-MM-DD): ancla el
+  // calendario lun/mié/vie del Mapa. Opcional en estados
+  // anteriores; sin ella el cliente la deriva sin reescribir
+  // historia.
+  cycleStartDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 export const QuestStateDto = z.object({
@@ -196,6 +201,9 @@ export const RoutineShareCodeDto = z.string().regex(/^[A-Za-z0-9_-]{12,32}$/);
  */
 export const ImportRoutineDto = z.object({
   heroName: z.string().trim().min(1).max(60).optional(),
+  // Fecha local del receptor al cargar la rutina: su ciclo
+  // empieza ese día en su zona horaria, no en la del servidor.
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   weights: z
     .array(
       z.object({

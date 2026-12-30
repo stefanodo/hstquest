@@ -775,7 +775,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /363 tests/);
+  assert.match(readme, /371 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -917,7 +917,7 @@ test("soft reset y hard reset en Ajustes, en iOS y en la web", () => {
   // se conserva y qué se pierde, sin letra pequeña.
   const logic = read("src/lib/hst.ts");
   assert.match(logic, /export function softResetState</);
-  assert.match(logic, /profile: \{ \.\.\.state\.profile, cycle: 1 \}/);
+  assert.match(logic, /profile: \{ \.\.\.state\.profile, cycle: 1, cycleStartDate: localDateKey\(now\) \}/);
   assert.match(logic, /progress: \{ current: 0, completed: \{\}, checks: \{\} \}/);
   const swiftLogic = read("ios/HSTQuest/Models/HSTLogic.swift");
   assert.match(swiftLogic, /static func softReset\(quest: QuestState/);

@@ -117,6 +117,11 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .node .meta{flex:1;min-width:0} .node .meta b{display:block;font-size:16px}
 .node .meta span{font-size:13px;color:var(--muted)}
 .node .pct{font-weight:900;color:var(--amber);font-size:15px}
+.node.rest-node{cursor:default;padding:11px 16px;border-style:dashed;opacity:.92}
+.node.rest-node .orb{width:44px;height:44px;color:#2ee6c8;background:rgba(46,230,200,.12);border-color:rgba(46,230,200,.35)}
+.node.rest-node.weekend .orb{border-radius:16px;color:var(--amber);background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.4)}
+.node.rest-node .meta b{font-size:15px}
+.node.rest-node .pct{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,.45)}50%{box-shadow:0 0 0 10px rgba(255,176,32,0)}}
 /* Misión */
 .kg{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1}

@@ -17,6 +17,13 @@ export interface Profile {
   cycle: number;
   /** Opcional en estados anteriores: sin campo, modo Desarrollo. */
   boostPercent?: BoostPercent;
+  /**
+   * Fecha local (YYYY-MM-DD) en que empezó el ciclo actual: ancla
+   * el calendario del Mapa (lun/mié/vie entreno). Opcional en
+   * estados anteriores; sin ella se deriva sin reescribir historia
+   * (ver cycleStartDateOf).
+   */
+  cycleStartDate?: string;
 }
 
 export interface Exercise {
@@ -210,6 +217,111 @@ export function sessionsOf(
   return out;
 }
 
+/**
+ * Calendario real del Mapa: entreno fijo lunes, miércoles y
+ * viernes; martes y jueves descanso; sábado y domingo fin de
+ * semana. La primera sesión cae el primer lun/mié/vie desde la
+ * fecha de inicio del ciclo: si se empieza en descanso o fin de
+ * semana, ese día libre se ve primero en el recorrido y la
+ * sesión 1 llega el siguiente día de entreno, sin esperar una
+ * semana ni romper el patrón. El bloque se estira los días
+ * calendario que haga falta y el fin de semana siempre es
+ * sábado/domingo. Descansos y fines de semana son guía visual:
+ * no son sesiones, no dan XP, no se marcan, no cuentan en
+ * progreso/anillos/racha/medallas y no bloquean entrenar fuera
+ * de fecha. Fechas como YYYY-MM-DD locales, sin desplazamiento
+ * por UTC (se construyen a mediodía local).
+ */
+export type MapPathItem =
+  | { kind: "session"; session: Session; date: string }
+  | { kind: "rest" | "weekend"; block: number; afterStep: number; days: 1 | 2; date: string; endDate: string };
+
+const TRAINING_WEEKDAYS = new Set([1, 3, 5]); // lun, mié, vie (getDay)
+
+/** Fecha local YYYY-MM-DD de un Date, en la zona del usuario. */
+export function localDateKey(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** YYYY-MM-DD válido a Date local a mediodía (sin salto por DST/UTC). */
+export function parseLocalDateKey(key: string | null | undefined): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  return localDateKey(date) === key ? date : null;
+}
+
+function addDays(date: Date, days: number): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+export function mapPathOf(
+  profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined,
+  startDateKey: string = localDateKey(new Date())
+): MapPathItem[] {
+  const sessions = sessionsOf(profile);
+  let day = parseLocalDateKey(startDateKey) ?? parseLocalDateKey(localDateKey(new Date()))!;
+  const out: MapPathItem[] = [];
+  let idx = 0;
+  let lastBlock = 0;
+  let lastStep = -1;
+  while (idx < sessions.length) {
+    const weekday = day.getDay();
+    if (weekday === 6) {
+      out.push({ kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2, date: localDateKey(day), endDate: localDateKey(addDays(day, 1)) });
+      day = addDays(day, 2);
+    } else if (weekday === 0) {
+      out.push({ kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2, date: localDateKey(day), endDate: localDateKey(day) });
+      day = addDays(day, 1);
+    } else if (!TRAINING_WEEKDAYS.has(weekday)) {
+      out.push({ kind: "rest", block: lastBlock, afterStep: lastStep, days: 1, date: localDateKey(day), endDate: localDateKey(day) });
+      day = addDays(day, 1);
+    } else {
+      const session = sessions[idx++];
+      out.push({ kind: "session", session, date: localDateKey(day) });
+      lastBlock = session.block;
+      lastStep = session.step;
+      day = addDays(day, 1);
+    }
+  }
+  return out;
+}
+
+/**
+ * Fecha de inicio del ciclo para el calendario del Mapa.
+ * Persistida en el perfil en ciclos nuevos; en cuentas
+ * existentes sin el campo se deriva sin reescribir historia:
+ * desde la primera sesión completada (retrocediendo sus días de
+ * entreno) o, si no hay ninguna, desde la creación del estado.
+ */
+export function cycleStartDateOf(state: {
+  profile: Profile;
+  progress: { completed: CompletedMap };
+  createdAt: string;
+}): string {
+  if (parseLocalDateKey(state.profile.cycleStartDate)) return state.profile.cycleStartDate!;
+  const completed = Object.entries(state.progress.completed || {})
+    .map(([idx, entry]) => ({ idx: Number(idx), date: new Date(entry.date) }))
+    .filter((entry) => Number.isFinite(entry.idx) && !Number.isNaN(entry.date.getTime()))
+    .sort((a, b) => a.idx - b.idx);
+  if (completed.length) {
+    let day = parseLocalDateKey(localDateKey(completed[0].date))!;
+    // La sesión completada manda: se retrocede hasta la sesión 1
+    // contando solo días de entreno lun/mié/vie.
+    let remaining = completed[0].idx;
+    while (remaining > 0) {
+      day = addDays(day, -1);
+      if (TRAINING_WEEKDAYS.has(day.getDay())) remaining--;
+    }
+    return localDateKey(day);
+  }
+  const created = new Date(state.createdAt);
+  return localDateKey(Number.isNaN(created.getTime()) ? new Date() : created);
+}
+
 /** Máximo (RM) del ejercicio para el bloque de repeticiones dado. */
 export function rmOf(exercise: Exercise, reps: number): number {
   return reps === 15 ? exercise.rm15 : reps === 10 ? exercise.rm10 : exercise.rm5;
@@ -359,7 +471,7 @@ export function softResetState<T extends SoftResettableState>(
 ): T {
   return {
     ...state,
-    profile: { ...state.profile, cycle: 1 },
+    profile: { ...state.profile, cycle: 1, cycleStartDate: localDateKey(now) },
     exercises: state.exercises.map((exercise) => ({ ...exercise })),
     progress: { current: 0, completed: {}, checks: {} },
     xp: 0,

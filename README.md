@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 363 tests with coverage thresholds —
+continuous deployment and a suite of 371 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -51,6 +51,13 @@ sessions:
   to 100 % that culminates in the block maximum (15RM, 10RM and 5RM) in
   the sixth session.
 - Optional **negatives** block (weeks 7–8) and a short 10/5 variant.
+- The Map shows the real calendar in the path, with dates: training is
+  fixed on Monday, Wednesday and Friday, Tuesday and Thursday are rest
+  days and Saturday/Sunday is the weekend. Starting mid-week stretches
+  the block over the calendar days it needs (start Wednesday: session,
+  rest, session, weekend, session…). Rest days and weekends are visual
+  recovery guidance only: they are not sessions, give no XP and lock
+  nothing — training off-date is always allowed.
 - **Strategic deconditioning**: 9–14 days of complete rest so the muscle
   regains sensitivity to lighter loads.
 - On restart, maximums go up **+2.5 kg for upper body and +5 kg for lower
@@ -182,7 +189,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 363 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 371 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -475,7 +482,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (363 tests) |
+| `npm test` | Full Vitest suite (371 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -484,7 +491,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 363 tests
+npm test           # 371 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -693,7 +700,7 @@ server/               Express + TypeScript backend
 api/*.ts              Vercel serverless entries (one per route, same Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Static per-language landing/method pages, robots.txt, sitemap.xml
-tests/                363 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                371 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon) + generate-favicon.mjs (favicon PNG)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

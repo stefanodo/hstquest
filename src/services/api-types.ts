@@ -328,6 +328,7 @@ export interface paths {
                                     cycle: number;
                                     /** @default 0 */
                                     boostPercent: 0 | 10 | 20;
+                                    cycleStartDate?: string;
                                 };
                                 exercises: {
                                     id: string;
@@ -419,6 +420,7 @@ export interface paths {
                             cycle: number;
                             /** @default 0 */
                             boostPercent?: 0 | 10 | 20;
+                            cycleStartDate?: string;
                         };
                         exercises: {
                             id: string;
@@ -496,6 +498,7 @@ export interface paths {
                                     cycle: number;
                                     /** @default 0 */
                                     boostPercent: 0 | 10 | 20;
+                                    cycleStartDate?: string;
                                 };
                                 exercises: {
                                     id: string;
@@ -1223,6 +1226,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         heroName?: string;
+                        startDate?: string;
                         weights: {
                             rm15: number;
                             rm10: number;
@@ -1249,6 +1253,7 @@ export interface paths {
                                     cycle: number;
                                     /** @default 0 */
                                     boostPercent: 0 | 10 | 20;
+                                    cycleStartDate?: string;
                                 };
                                 exercises: {
                                     id: string;
@@ -1411,6 +1416,7 @@ export interface components {
                 cycle: number;
                 /** @default 0 */
                 boostPercent: 0 | 10 | 20;
+                cycleStartDate?: string;
             };
             exercises: {
                 id: string;
@@ -1505,6 +1511,7 @@ export interface components {
         };
         ImportRoutine: {
             heroName?: string;
+            startDate?: string;
             weights: {
                 rm15: number;
                 rm10: number;

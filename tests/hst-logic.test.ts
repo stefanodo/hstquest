@@ -291,7 +291,7 @@ test("softResetState vuelve prístino al bloque 1 conservando configuración y m
   };
   const next = HST.softResetState(state, new Date("2026-12-27T20:38:00.000Z"));
   // Conserva héroe, configuración, ejercicios/máximos y apariencia.
-  assert.deepEqual(next.profile, { ...state.profile, cycle: 1 });
+  assert.deepEqual(next.profile, { ...state.profile, cycle: 1, cycleStartDate: HST.localDateKey(new Date("2026-12-27T20:38:00.000Z")) });
   assert.deepEqual(next.exercises, state.exercises);
   assert.notEqual(next.exercises[0], bench);
   assert.equal(next.theme, "dark");
@@ -631,4 +631,122 @@ test("activityProgressOf: crear un ejercicio en Boost nunca sube el anillo verde
   const markedAfter = HST.activityProgressOf({ ...marked, exercises: [bench, squat, curl] }, now);
   assert.equal(markedBefore.levelFraction, 150 / 300);
   assert.ok(markedAfter.levelFraction < markedBefore.levelFraction);
+});
+
+/* ---------- Descansos y fin de semana en el Mapa ---------- */
+
+test("mapPathOf: sesión, descanso, sesión, descanso, sesión, fin de semana por semana", () => {
+  const kinds = HST.mapPathOf(full, "2026-12-28")
+    .filter((item) => (item.kind === "session" ? item.session.block : item.block) === 0)
+    .map((item) => (item.kind === "session" ? `S${item.session.step + 1}` : item.kind));
+  assert.deepEqual(kinds, [
+    "S1", "rest", "S2", "rest", "S3", "weekend",
+    "S4", "rest", "S5", "rest", "S6", "weekend",
+  ]);
+});
+
+test("mapPathOf: variante corta y negativas repiten el patrón sin sesiones extra", () => {
+  for (const [profile, sessions] of [[short, 12], [fullNeg, 24], [shortNeg, 18]] as const) {
+    const path = HST.mapPathOf(profile, "2026-12-28");
+    assert.equal(path.filter((i) => i.kind === "session").length, sessions);
+    assert.equal(HST.sessionsOf(profile).length, sessions);
+    // 4 descansos por bloque; fin de semana tras la sesión 3 y
+    // tras el jefe solo si viene otro bloque.
+    const blocks = sessions / 6;
+    assert.equal(path.filter((i) => i.kind === "rest").length, blocks * 4);
+    assert.equal(path.filter((i) => i.kind === "weekend").length, blocks * 2 - 1);
+    assert.equal(path[path.length - 1].kind, "session");
+    const last = path[path.length - 1];
+    assert.ok(last.kind === "session" && last.session.isBoss);
+  }
+});
+
+test("mapPathOf: los descansos no dan XP ni cuentan en anillos o progreso", () => {
+  const path = HST.mapPathOf(full, "2026-12-28");
+  const xp = path.reduce(
+    (acc, item) => acc + (item.kind === "session" ? HST.xpForSession(item.session) : 0),
+    0
+  );
+  assert.equal(xp, HST.sessionsOf(full).reduce((acc, s) => acc + HST.xpForSession(s), 0));
+  const activity = HST.activityProgressOf(
+    {
+      profile: { ...full, name: "Héroe" },
+      exercises: [bench],
+      xp: 0,
+      phase: "training",
+      progress: { current: 0, completed: {}, checks: {} },
+    },
+    new Date(2026, 11, 30, 12)
+  );
+  assert.equal(activity.totalSessions, 18);
+  assert.equal(activity.cycleFraction, 0);
+});
+
+test("mapPathOf: inicio miércoles y viernes, ejemplos de Stefano", () => {
+  const label = (start: string) =>
+    HST.mapPathOf(full, start)
+      .filter((item) => (item.kind === "session" ? item.session.block : item.block) === 0)
+      .map((item) => `${item.kind === "session" ? `S${item.session.step + 1}` : item.kind}@${item.date}`);
+  // Miércoles 30 dic 2026 como día 1.
+  assert.deepEqual(label("2026-12-30"), [
+    "S1@2026-12-30", "rest@2026-12-31", "S2@2027-01-01", "weekend@2027-01-02",
+    "S3@2027-01-04", "rest@2027-01-05", "S4@2027-01-06", "rest@2027-01-07",
+    "S5@2027-01-08", "weekend@2027-01-09", "S6@2027-01-11", "rest@2027-01-12",
+  ]);
+  // Viernes 1 ene 2027 como día 1.
+  assert.deepEqual(label("2027-01-01"), [
+    "S1@2027-01-01", "weekend@2027-01-02", "S2@2027-01-04", "rest@2027-01-05",
+    "S3@2027-01-06", "rest@2027-01-07", "S4@2027-01-08", "weekend@2027-01-09",
+    "S5@2027-01-11", "rest@2027-01-12", "S6@2027-01-13", "rest@2027-01-14",
+  ]);
+});
+
+test("mapPathOf: cualquier día de inicio cae en lun/mié/vie y el fin de semana es sáb/dom", () => {
+  // Lunes 28 dic 2026 a domingo 3 ene 2027.
+  const starts = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
+  const firstSession = ["2026-12-28", "2026-12-30", "2026-12-30", "2027-01-01", "2027-01-01", "2027-01-04", "2027-01-04"];
+  starts.forEach((start, i) => {
+    const path = HST.mapPathOf(full, start);
+    const sessions = path.filter((item) => item.kind === "session");
+    assert.equal(sessions.length, 18);
+    assert.equal(sessions[0].kind === "session" && sessions[0].date, firstSession[i]);
+    for (const item of path) {
+      const day = HST.parseLocalDateKey(item.date)!;
+      if (item.kind === "session") assert.ok([1, 3, 5].includes(day.getDay()), item.date);
+      if (item.kind === "rest") assert.ok([2, 4].includes(day.getDay()), item.date);
+      if (item.kind === "weekend") assert.ok([0, 6].includes(day.getDay()), item.date);
+    }
+    // Sin huecos ni solapes de calendario hasta la última sesión.
+    const dates = path.map((item) => item.date);
+    assert.deepEqual(dates, [...dates].sort());
+    assert.equal(new Set(dates).size, dates.length);
+  });
+  // Empezar en día libre lo muestra primero, sin esperar una semana.
+  assert.equal(HST.mapPathOf(full, "2026-12-29")[0].kind, "rest");
+  assert.equal(HST.mapPathOf(full, "2027-01-02")[0].kind, "weekend");
+  assert.equal(HST.mapPathOf(full, "2027-01-03")[0].kind, "weekend");
+});
+
+test("cycleStartDateOf: persistida manda y la existente se deriva sin reescribir", () => {
+  const base = {
+    profile: { ...full, name: "Héroe", cycleStartDate: "2026-12-30" },
+    progress: { completed: {} },
+    createdAt: "2026-12-01T10:00:00.000Z",
+  };
+  assert.equal(HST.cycleStartDateOf(base), "2026-12-30");
+  // Sin campo y sin sesiones: fecha de creación.
+  assert.equal(
+    HST.cycleStartDateOf({ ...base, profile: { ...full, name: "Héroe" } }),
+    HST.localDateKey(new Date(base.createdAt))
+  );
+  // Con la sesión 3 completada un lunes, el inicio derivado es
+  // el miércoles anterior (S1 mié, S2 vie, S3 lun).
+  assert.equal(
+    HST.cycleStartDateOf({
+      profile: { ...full, name: "Héroe" },
+      progress: { completed: { 2: { date: new Date(2027, 0, 4, 18).toISOString(), xp: 100 } } },
+      createdAt: base.createdAt,
+    }),
+    "2026-12-30"
+  );
 });
