@@ -9,7 +9,7 @@ import { NavigationMenu } from "../components/NavigationMenu";
 const ProgressPhotoButton = lazy(() =>
   import("../components/ProgressPhotos").then((m) => ({ default: m.ProgressPhotoButton }))
 );
-import { fmt, kgFor } from "../lib/hst";
+import { fmt, kgFor, orderedExercises } from "../lib/hst";
 import { SetupPage } from "../pages/SetupPage";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -94,7 +94,7 @@ export const QuestLayout = observer(function QuestLayout() {
                       })
                     : ""}
                 </p>
-                {state.exercises.map((e) => (
+                {orderedExercises(state.exercises).map((e) => (
                   <div key={e.id} className="wlog">
                     <span>
                       {e.name} <span className="small">· {e.sets}×{shownSheetSession.reps}</span>

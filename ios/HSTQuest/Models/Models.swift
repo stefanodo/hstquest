@@ -37,6 +37,12 @@ struct Profile: Codable, Equatable {
     var negatives: Bool
     var decond: Int
     var cycle: Int
+    /// Boost Performance 10/20; 0/ausente = Desarrollo.
+    var boostPercent: Int? = nil
+    /// Fecha local (YYYY-MM-DD) de inicio del ciclo: ancla el
+    /// calendario lun/mié/vie del Mapa. Ausente en estados
+    /// anteriores; se deriva sin reescribir historia.
+    var cycleStartDate: String? = nil
 }
 
 struct Exercise: Codable, Identifiable, Equatable {
@@ -47,7 +53,54 @@ struct Exercise: Codable, Identifiable, Equatable {
     var rm15: Double
     var rm10: Double
     var rm5: Double
+    /// Posición en la sesión, separada del id estable (las series
+    /// marcadas van por id): reordenar en plena sesión o al día
+    /// siguiente no rompe el progreso. Opcional en estados
+    /// anteriores a v1.9.0, que se migran por posición en el array.
+    var order: Int? = nil
 }
+
+/// Ejercicios en orden de sesión, con migración de estados sin
+/// `order` por su posición original. Espejo de orderedExercises.
+func orderedExercises(_ exercises: [Exercise]) -> [Exercise] {
+    exercises.enumerated()
+        .sorted { a, b in
+            let orderA = a.element.order ?? a.offset
+            let orderB = b.element.order ?? b.offset
+            return orderA == orderB ? a.offset < b.offset : orderA < orderB
+        }
+        .map(\.element)
+}
+
+/// Reindexa `order` a 0...n-1 siguiendo la secuencia dada.
+func withExerciseOrder(_ exercises: [Exercise]) -> [Exercise] {
+    exercises.enumerated().map { index, exercise in
+        var next = exercise
+        next.order = index
+        return next
+    }
+}
+
+/// Rutina compartida recibida por enlace: estructura sin pesos.
+struct SharedExercise: Codable, Equatable {
+    var name: String
+    var group: String
+    var sets: Int
+    var order: Int
+}
+
+struct RoutineShare: Codable, Equatable {
+    var code: String
+    var sharedBy: String
+    var variant: String
+    var negatives: Bool
+    var decond: Int
+    var exercises: [SharedExercise]
+    var createdAt: String
+    var expiresAt: String
+}
+
+struct RoutineShareResponse: Codable { var share: RoutineShare }
 
 struct CompletedSession: Codable, Equatable {
     var date: String

@@ -27,9 +27,12 @@ const MapaPage = lazy(() => import("../pages/MapaPage"));
 const MisionPage = lazy(() => import("../pages/MisionPage"));
 const HeroePage = lazy(() => import("../pages/HeroePage"));
 const AjustesPage = lazy(() => import("../pages/AjustesPage"));
+const RoutineSharePage = lazy(() => import("../pages/RoutineSharePage"));
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <Login /> },
+  // Enlace de rutina compartida: público para verla; cargar exige sesión.
+  { path: "/rutina/:code", element: <RoutineSharePage /> },
   {
     element: <RequireAuth />,
     children: [

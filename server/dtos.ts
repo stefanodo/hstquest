@@ -18,6 +18,11 @@ export const ExerciseDto = z.object({
   rm15: z.number().min(0).max(1000),
   rm10: z.number().min(0).max(1000),
   rm5: z.number().min(0).max(1000),
+  // Posición en la sesión, separada del id estable (las series
+  // marcadas van por id). Opcional para estados anteriores a
+  // v1.9.0: sin el campo manda la posición en el array y el
+  // cliente lo rellena al cargar. Entero reindexado 0..n-1.
+  order: z.number().int().min(0).max(1000).optional(),
 });
 
 export const ProfileDto = z.object({
@@ -26,6 +31,13 @@ export const ProfileDto = z.object({
   negatives: z.boolean(),
   decond: z.number().int().min(9).max(14),
   cycle: z.number().int().min(1).max(999),
+  // Boost Performance 10/20; 0/ausente = Desarrollo. Tope sano 20%.
+  boostPercent: z.union([z.literal(0), z.literal(10), z.literal(20)]).default(0),
+  // Fecha local de inicio del ciclo (YYYY-MM-DD): ancla el
+  // calendario lun/mié/vie del Mapa. Opcional en estados
+  // anteriores; sin ella el cliente la deriva sin reescribir
+  // historia.
+  cycleStartDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 export const QuestStateDto = z.object({
@@ -152,3 +164,55 @@ export const ProgressPhotoIdDto = z.string().regex(/^c\d{1,3}-s\d{1,2}$/);
 export function progressPhotoId(cycle: number, session: number): string {
   return `c${cycle}-s${session}`;
 }
+
+/**
+ * Rutina compartida usuario a usuario (v1.9.0): estructura sin
+ * pesos. Quien la recibe pone sus kilos según su capacidad; los
+ * máximos de quien comparte nunca viajan en el enlace.
+ */
+export const SharedExerciseDto = z.object({
+  name: z.string().trim().min(1).max(80),
+  group: z.enum(["upper", "lower"]),
+  sets: z.number().int().min(1).max(3),
+  order: z.number().int().min(0).max(1000),
+});
+export type SharedExerciseDto = z.infer<typeof SharedExerciseDto>;
+
+/** Lo que ve quien abre el enlace: sin email ni id de la cuenta. */
+export const RoutineShareDto = z.object({
+  code: z.string().regex(/^[A-Za-z0-9_-]{12,32}$/),
+  sharedBy: z.string().min(1).max(60),
+  variant: z.enum(["full", "short"]),
+  negatives: z.boolean(),
+  decond: z.number().int().min(9).max(14),
+  exercises: z.array(SharedExerciseDto).min(1).max(30),
+  createdAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime(),
+});
+export type RoutineShareDto = z.infer<typeof RoutineShareDto>;
+
+/** Código de enlace válido, tal como lo genera el servidor. */
+export const RoutineShareCodeDto = z.string().regex(/^[A-Za-z0-9_-]{12,32}$/);
+
+/**
+ * Importación: los pesos de quien recibe, alineados por posición
+ * con los ejercicios compartidos. Nombre de héroe solo si aún no
+ * tiene quest (si ya tiene, conserva el suyo).
+ */
+export const ImportRoutineDto = z.object({
+  heroName: z.string().trim().min(1).max(60).optional(),
+  // Fecha local del receptor al cargar la rutina: su ciclo
+  // empieza ese día en su zona horaria, no en la del servidor.
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  weights: z
+    .array(
+      z.object({
+        rm15: z.number().min(0).max(1000),
+        rm10: z.number().min(0).max(1000),
+        rm5: z.number().min(0).max(1000),
+      })
+    )
+    .min(1)
+    .max(30),
+});
+export type ImportRoutineDto = z.infer<typeof ImportRoutineDto>;

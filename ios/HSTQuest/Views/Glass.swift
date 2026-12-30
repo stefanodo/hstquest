@@ -189,19 +189,21 @@ struct ActivityRing: View {
     var color: Color
     var diameter: CGFloat
     var lineWidth: CGFloat = 13
-    @State private var animated = false
     var body: some View {
         ZStack {
             Circle().stroke(color.opacity(0.18), lineWidth: lineWidth)
+            // Sin animación de entrada desde vacío: el anillo nace
+            // en su fracción real. Si naciera a 0 y creciera al
+            // aparecer, guardar un ejercicio en Ajustes y volver a
+            // Mapa parecería que crear el ejercicio da XP. Solo se
+            // animan los cambios de fracción ya en pantalla (cada
+            // «Hecha» en Misión).
             Circle()
-                .trim(from: 0, to: animated ? min(1, max(0, fraction)) : 0)
+                .trim(from: 0, to: min(1, max(0, fraction)))
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: diameter, height: diameter)
-        .onAppear {
-            withAnimation(.spring(response: 1.1, dampingFraction: 0.85)) { animated = true }
-        }
         .animation(.spring(response: 0.8, dampingFraction: 0.85), value: fraction)
     }
 }

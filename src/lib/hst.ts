@@ -5,6 +5,8 @@
  */
 
 export type Variant = "full" | "short";
+/** Boost Performance: 0 = Desarrollo (meta→inicio); 10/20 = inicio→meta. */
+export type BoostPercent = 0 | 10 | 20;
 export type Group = "upper" | "lower";
 
 export interface Profile {
@@ -13,6 +15,15 @@ export interface Profile {
   negatives: boolean;
   decond: number;
   cycle: number;
+  /** Opcional en estados anteriores: sin campo, modo Desarrollo. */
+  boostPercent?: BoostPercent;
+  /**
+   * Fecha local (YYYY-MM-DD) en que empezó el ciclo actual: ancla
+   * el calendario del Mapa (lun/mié/vie entreno). Opcional en
+   * estados anteriores; sin ella se deriva sin reescribir historia
+   * (ver cycleStartDateOf).
+   */
+  cycleStartDate?: string;
 }
 
 export interface Exercise {
@@ -23,6 +34,76 @@ export interface Exercise {
   rm15: number;
   rm10: number;
   rm5: number;
+  /**
+   * Posición en la sesión (0, 1, 2…), separada del id estable:
+   * las series marcadas van por id, así reordenar en plena sesión
+   * o al día siguiente nunca rompe el progreso. Opcional solo
+   * para estados anteriores a v1.9.0, que se migran por su
+   * posición en el array al cargar.
+   */
+  order?: number;
+}
+
+/**
+ * Ejercicios en orden de sesión. Ordena por `order` y, en estados
+ * antiguos sin el campo, por la posición que ya traían en el
+ * array (migración sin pérdida). Empates: posición original.
+ */
+export function orderedExercises<T extends { order?: number }>(exercises: T[] | null | undefined): T[] {
+  return (exercises || [])
+    .map((exercise, index) => ({ exercise, index }))
+    .sort((a, b) => (a.exercise.order ?? a.index) - (b.exercise.order ?? b.index) || a.index - b.index)
+    .map(({ exercise }) => exercise);
+}
+
+/**
+ * Reindexa `order` a 0..n-1 siguiendo la secuencia dada. Enteros
+ * reindexados en vez de fraccionarios: la rutina entera vive en
+ * un solo documento JSON por cuenta (Blob/archivo/memoria), así
+ * que reescribirla es una sola escritura atómica del estado y no
+ * hacen falta claves fraccionarias pensadas para filas sueltas.
+ */
+export function withExerciseOrder<T extends { order?: number }>(exercises: T[]): T[] {
+  return exercises.map((exercise, order) => ({ ...exercise, order }));
+}
+
+/**
+ * Reordena por ids estables: la secuencia de ids manda y cualquier
+ * ejercicio no citado conserva su sitio relativo al final. Los ids
+ * no cambian, luego los checks por id quedan intactos.
+ */
+export function reorderExercisesByIds<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  ids: string[]
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const byId = new Map(current.map((e) => [e.id, e]));
+  const seen = new Set<string>();
+  const next: T[] = [];
+  for (const id of ids) {
+    const exercise = byId.get(id);
+    if (exercise && !seen.has(id)) {
+      seen.add(id);
+      next.push(exercise);
+    }
+  }
+  for (const exercise of current) if (!seen.has(exercise.id)) next.push(exercise);
+  return withExerciseOrder(next);
+}
+
+/** Mueve un ejercicio una posición arriba/abajo (teclado y accesibilidad). */
+export function moveExercise<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  id: string,
+  delta: -1 | 1
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const from = current.findIndex((e) => e.id === id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= current.length) return withExerciseOrder(current);
+  const next = [...current];
+  [next[from], next[to]] = [next[to], next[from]];
+  return withExerciseOrder(next);
 }
 
 export interface Block {
@@ -105,25 +186,285 @@ export function blocksOf(profile: Pick<Profile, "variant" | "negatives"> | null 
   return out;
 }
 
+/** Porcentaje de la sesión 1 para el mensaje de inicio: Boost
+ * Performance (+10/+20) empieza en el peso habitual (100%); el
+ * método Pro/desarrollo empieza la escalera en el 70%. */
+export function firstSessionPercent(boostPercent: BoostPercent | number | null | undefined): number {
+  return boostPercent === 10 || boostPercent === 20 ? 100 : 70;
+}
+
+/** Etiqueta del modo activo para Mapa/Misión (igual en ES y EN). */
+export function modeLabel(boostPercent: BoostPercent | number | null | undefined): string {
+  return boostPercent === 10 ? "Boost 10%" : boostPercent === 20 ? "Boost 20%" : "Pro";
+}
+
 /** Todas las sesiones del ciclo en orden; la sexta de cada bloque es el jefe RM. */
-export function sessionsOf(profile: Pick<Profile, "variant" | "negatives"> | null | undefined): Session[] {
+export function sessionsOf(
+  profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined
+): Session[] {
+  const blocks = blocksOf(profile);
+  const total = blocks.length * SESSIONS_PER_BLOCK;
+  const boost = profile?.boostPercent === 10 || profile?.boostPercent === 20 ? profile.boostPercent : 0;
   const out: Session[] = [];
-  blocksOf(profile).forEach((block, blockIndex) => {
+  blocks.forEach((block, blockIndex) => {
     for (let step = 0; step < SESSIONS_PER_BLOCK; step++) {
+      const idx = out.length;
       out.push({
-        idx: out.length,
+        idx,
         block: blockIndex,
         reps: block.reps,
         label: block.label,
         boss: block.boss,
         neg: block.neg,
         step,
-        pct: LADDER[step],
+        // Desarrollo (habitual): meta→inicio, escalera 70→100% del RM
+        // final de cada bloque. Boost Performance: inicio→meta, del
+        // peso habitual (100%) el día 1 al +10/+20% al final del ciclo,
+        // repartido linealmente entre todas las sesiones. Nunca >20%.
+        pct: boost ? Math.round((100 + (boost * idx) / Math.max(1, total - 1)) * 10) / 10 : LADDER[step],
         isBoss: step === SESSIONS_PER_BLOCK - 1,
       });
     }
   });
   return out;
+}
+
+/**
+ * Calendario real del Mapa y bloqueo de la siguiente sesión.
+ * Entreno fijo lunes, miércoles y viernes; martes y jueves
+ * descanso; sábado y domingo fin de semana. La primera sesión
+ * cae el primer lun/mié/vie desde la fecha de inicio del ciclo:
+ * si se empieza en descanso o fin de semana, queda deshabilitada
+ * hasta ese día planeado.
+ *
+ * La siguiente sesión está deshabilitada hasta su día planeado
+ * (fecha local). Si ese día pasa sin realizarla, queda
+ * disponible/atrasada: no se pierde ni se salta. Al terminarla,
+ * el futuro se recalcula desde la última sesión completada y su
+ * fecha real de finalización: la siguiente se planea en el
+ * primer lunes/miércoles/viernes que deje al menos un día
+ * calendario de descanso entre sesiones. Ejemplos: lunes →
+ * miércoles; miércoles → viernes; viernes → lunes; la de lunes
+ * terminada martes → viernes (miércoles no dejaría descanso);
+ * jueves → lunes; sábado → lunes; domingo → miércoles.
+ *
+ * Las sesiones completadas conservan su fecha real histórica y
+ * nunca se reescriben; descansos y fines de semana se mueven con
+ * el nuevo plan. Descansos no son sesiones, no dan XP y no se
+ * marcan. Fechas como YYYY-MM-DD locales, sin desplazamiento por
+ * UTC (se construyen a mediodía local).
+ */
+export type MapPathItem =
+  | { kind: "session"; session: Session; date: string }
+  | { kind: "rest" | "weekend"; block: number; afterStep: number; days: 1 | 2; date: string; endDate: string };
+
+const TRAINING_WEEKDAYS = new Set([1, 3, 5]); // lun, mié, vie (getDay)
+
+/** Fecha local YYYY-MM-DD de un Date, en la zona del usuario. */
+export function localDateKey(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** YYYY-MM-DD válido a Date local a mediodía (sin salto por DST/UTC). */
+export function parseLocalDateKey(key: string | null | undefined): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  return localDateKey(date) === key ? date : null;
+}
+
+function addDays(date: Date, days: number): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+/** Primer lun/mié/vie en o después de la fecha dada. */
+export function firstPlannedSessionDate(startDateKey: string): string {
+  let day = parseLocalDateKey(startDateKey) ?? parseLocalDateKey(localDateKey(new Date()))!;
+  while (!TRAINING_WEEKDAYS.has(day.getDay())) day = addDays(day, 1);
+  return localDateKey(day);
+}
+
+/**
+ * Siguiente día planeado tras completar una sesión en la fecha
+ * real dada: primer lun/mié/vie dejando al menos un día
+ * calendario de descanso (nunca al día siguiente ni el mismo día).
+ */
+export function nextPlannedSessionDate(completedDateKey: string): string {
+  const completed = parseLocalDateKey(completedDateKey) ?? parseLocalDateKey(localDateKey(new Date()))!;
+  return firstPlannedSessionDate(localDateKey(addDays(completed, 2)));
+}
+
+/** Fecha local real de una sesión completada, o null si no es válida. */
+export function completedDateKeyOf(entry: { date: string } | null | undefined): string | null {
+  if (!entry?.date) return null;
+  // Una clave YYYY-MM-DD ya es fecha local; un timestamp ISO se
+  // convierte a la fecha local del usuario, nunca a UTC.
+  if (parseLocalDateKey(entry.date)) return entry.date;
+  const date = new Date(entry.date);
+  return Number.isNaN(date.getTime()) ? null : localDateKey(date);
+}
+
+export interface SchedulableState {
+  profile: Profile;
+  progress: { current: number; completed: CompletedMap };
+  createdAt: string;
+  phase?: string;
+}
+
+/**
+ * Fecha de cada sesión del ciclo: las completadas, su fecha real
+ * histórica; las futuras, recalculadas en cadena desde la última
+ * completada (o desde el inicio del ciclo si aún no hay ninguna).
+ * Una completada antigua sin fecha válida conserva su sitio con
+ * la fecha planeada derivada, sin reescribir su registro.
+ */
+export function plannedSessionDatesOf(state: SchedulableState): string[] {
+  const sessions = sessionsOf(state.profile);
+  const dates: string[] = [];
+  let previous: string | null = null;
+  for (const session of sessions) {
+    const completed = state.progress.completed?.[session.idx];
+    const realDate = completed ? completedDateKeyOf(completed) : null;
+    const date: string =
+      realDate ??
+      (previous === null
+        ? firstPlannedSessionDate(cycleStartDateOf(state))
+        : nextPlannedSessionDate(previous));
+    dates.push(date);
+    previous = date;
+  }
+  return dates;
+}
+
+export interface SessionSchedule {
+  currentIdx: number;
+  /** Día planeado (YYYY-MM-DD local) de la sesión actual. */
+  plannedDate: string;
+  today: string;
+  /** Deshabilitada hasta el día planeado. */
+  locked: boolean;
+  /** El día planeado ya pasó y sigue sin realizarse: disponible. */
+  overdue: boolean;
+}
+
+/**
+ * Bloqueo de la sesión actual según el reloj dado (inyectable en
+ * tests). Null en regeneración, sin sesión actual o si la actual
+ * ya está completada. Atrasada nunca bloquea: queda disponible
+ * hasta terminarla y entonces el futuro se recalcula.
+ */
+export function sessionScheduleOf(
+  state: SchedulableState,
+  now: Date = new Date()
+): SessionSchedule | null {
+  if (state.phase && state.phase !== "training") return null;
+  const sessions = sessionsOf(state.profile);
+  const current = sessions[state.progress.current];
+  if (!current || state.progress.completed?.[current.idx]) return null;
+  const plannedDate = plannedSessionDatesOf(state)[current.idx];
+  const today = localDateKey(now);
+  return {
+    currentIdx: current.idx,
+    plannedDate,
+    today,
+    locked: today < plannedDate,
+    overdue: today > plannedDate,
+  };
+}
+
+export function mapPathOf(
+  profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined,
+  startDateKey: string = localDateKey(new Date()),
+  completed: CompletedMap = {}
+): MapPathItem[] {
+  const sessions = sessionsOf(profile);
+  if (!sessions.length) return [];
+  const dates = plannedSessionDatesOf({
+    profile: { ...(profile as Profile), cycleStartDate: startDateKey },
+    progress: { current: 0, completed },
+    createdAt: startDateKey,
+  });
+  const byDate = new Map<string, Session[]>();
+  sessions.forEach((session, i) => {
+    const list = byDate.get(dates[i]) || [];
+    list.push(session);
+    byDate.set(dates[i], list);
+  });
+  const start = parseLocalDateKey(startDateKey) ?? parseLocalDateKey(dates[0])!;
+  const first = parseLocalDateKey(dates[0])!;
+  let day = start < first ? start : first;
+  const lastDate = dates.reduce((max, date) => (date > max ? date : max), dates[0]);
+  const out: MapPathItem[] = [];
+  let lastBlock = 0;
+  let lastStep = -1;
+  let seenSession = false;
+  while (localDateKey(day) <= lastDate) {
+    const key = localDateKey(day);
+    const todays = byDate.get(key);
+    if (todays?.length) {
+      seenSession = true;
+      for (const session of todays) {
+        out.push({ kind: "session", session, date: key });
+        lastBlock = session.block;
+        lastStep = session.step;
+      }
+      day = addDays(day, 1);
+    } else if (day.getDay() === 6) {
+      const sunday = addDays(day, 1);
+      const sundayHasSession = (byDate.get(localDateKey(sunday)) || []).length > 0;
+      out.push({
+        kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2,
+        date: key, endDate: sundayHasSession ? key : localDateKey(sunday),
+      });
+      day = addDays(day, sundayHasSession ? 1 : 2);
+    } else if (day.getDay() === 0) {
+      out.push({ kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2, date: key, endDate: key });
+      day = addDays(day, 1);
+    } else if (seenSession || !TRAINING_WEEKDAYS.has(day.getDay())) {
+      // Un lun/mié/vie anterior a la primera sesión real no es
+      // descanso: era el día planeado que se hizo tarde.
+      out.push({ kind: "rest", block: lastBlock, afterStep: lastStep, days: 1, date: key, endDate: key });
+      day = addDays(day, 1);
+    } else {
+      day = addDays(day, 1);
+    }
+  }
+  return out;
+}
+
+/**
+ * Fecha de inicio del ciclo para el calendario del Mapa.
+ * Persistida en el perfil en ciclos nuevos; en cuentas
+ * existentes sin el campo se deriva sin reescribir historia:
+ * desde la primera sesión completada (retrocediendo sus días de
+ * entreno) o, si no hay ninguna, desde la creación del estado.
+ */
+export function cycleStartDateOf(state: {
+  profile: Profile;
+  progress: { completed: CompletedMap };
+  createdAt: string;
+}): string {
+  if (parseLocalDateKey(state.profile.cycleStartDate)) return state.profile.cycleStartDate!;
+  const completed = Object.entries(state.progress.completed || {})
+    .map(([idx, entry]) => ({ idx: Number(idx), date: new Date(entry.date) }))
+    .filter((entry) => Number.isFinite(entry.idx) && !Number.isNaN(entry.date.getTime()))
+    .sort((a, b) => a.idx - b.idx);
+  if (completed.length) {
+    let day = parseLocalDateKey(localDateKey(completed[0].date))!;
+    // La sesión completada manda: se retrocede hasta la sesión 1
+    // contando solo días de entreno lun/mié/vie.
+    let remaining = completed[0].idx;
+    while (remaining > 0) {
+      day = addDays(day, -1);
+      if (TRAINING_WEEKDAYS.has(day.getDay())) remaining--;
+    }
+    return localDateKey(day);
+  }
+  const created = new Date(state.createdAt);
+  return localDateKey(Number.isNaN(created.getTime()) ? new Date() : created);
 }
 
 /** Máximo (RM) del ejercicio para el bloque de repeticiones dado. */
@@ -134,6 +475,31 @@ export function rmOf(exercise: Exercise, reps: number): number {
 /** Kilos de un ejercicio en una sesión: % del RM redondeado a 0,5 kg. */
 export function kgFor(exercise: Exercise, session: Session): number {
   return roundKg((rmOf(exercise, session.reps) * session.pct) / 100);
+}
+
+/**
+ * Secuencial en ambos sentidos (regla de Stefano): marcar solo la
+ * primera serie pendiente y deshacer solo la última marcada. Con
+ * 3 Hecha se deshace la 3, luego la 2, luego la 1; una Hecha con
+ * otra posterior marcada queda bloqueada para deshacer. Deshacer
+ * todas de golpe es solo con «Reiniciar ejercicio». Así ningún
+ * toggle crea huecos en los checks.
+ */
+export function canToggleSet(
+  checks: readonly (boolean | null | undefined)[] | null | undefined,
+  sets: number,
+  setIndex: number
+): boolean {
+  if (setIndex < 0 || setIndex >= sets) return false;
+  const done = (i: number) => checks?.[i] === true;
+  if (done(setIndex)) {
+    // Deshacer: solo si ninguna serie posterior está marcada.
+    for (let i = setIndex + 1; i < sets; i++) if (done(i)) return false;
+    return true;
+  }
+  // Marcar: solo la primera pendiente.
+  for (let i = 0; i < setIndex; i++) if (!done(i)) return false;
+  return true;
 }
 
 /** XP de una sesión: el jefe RM vale más que una sesión normal. */
@@ -250,7 +616,7 @@ export function softResetState<T extends SoftResettableState>(
 ): T {
   return {
     ...state,
-    profile: { ...state.profile, cycle: 1 },
+    profile: { ...state.profile, cycle: 1, cycleStartDate: localDateKey(now) },
     exercises: state.exercises.map((exercise) => ({ ...exercise })),
     progress: { current: 0, completed: {}, checks: {} },
     xp: 0,
@@ -275,21 +641,32 @@ export interface ExerciseDraft {
   rm5: number | string;
 }
 
-/** Valida y normaliza el borrador de ejercicios de la configuración. */
+/**
+ * Boost Performance: solo se introduce el 15RM habitual; 10RM y 5RM
+ * se intuyen según las proporciones HST de la app (60→75→90,
+ * 40→50→62,5): 10RM = 15RM × 1,25 y 5RM = 15RM × 1,5.
+ */
+export function inferredBoostRms(rm15: number): { rm10: number; rm5: number } {
+  return { rm10: roundKg(rm15 * 1.25), rm5: roundKg(rm15 * 1.5) };
+}
+
+/** Valida y normaliza el borrador; en Boost basta el 15RM. */
 export function normalizeExercises(
   draftExercises: ExerciseDraft[] | null | undefined,
-  makeId?: () => string
+  makeId?: () => string,
+  boostPercent: BoostPercent = 0
 ): Exercise[] {
+  const boost = boostPercent === 10 || boostPercent === 20;
   return (draftExercises || [])
-    .filter((e) => e.name && e.name.trim() && +e.rm15 > 0 && +e.rm10 > 0 && +e.rm5 > 0)
-    .map((e) => ({
+    .filter((e) => e.name && e.name.trim() && +e.rm15 > 0 && (boost || (+e.rm10 > 0 && +e.rm5 > 0)))
+    .map((e, order) => ({
+      order,
       id: e.id || (makeId ? makeId() : ""),
       name: e.name.trim(),
       group: e.group,
       sets: +e.sets || 2,
       rm15: +e.rm15,
-      rm10: +e.rm10,
-      rm5: +e.rm5,
+      ...(boost ? inferredBoostRms(+e.rm15) : { rm10: +e.rm10, rm5: +e.rm5 }),
     }));
 }
 

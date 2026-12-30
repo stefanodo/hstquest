@@ -242,12 +242,20 @@ final class AppState {
 
     func toggleSet(session: Int, exerciseId: String, setIndex: Int, sets: Int) async {
         guard !isResetting, var quest else { return }
+        // Bloqueo por día planeado también aquí: antes de ese día
+        // no se marca ninguna Hecha; atrasada, disponible.
+        guard HSTLogic.sessionSchedule(quest: quest)?.locked != true else { return }
         let key = String(session)
         var perExercise = quest.progress.checks[key] ?? [:]
         var checks = perExercise[exerciseId] ?? Array(repeating: false, count: sets)
         if checks.count < sets {
             checks += Array(repeating: false, count: sets - checks.count)
         }
+        // Secuencial inverso también aquí, no solo en el botón:
+        // deshacer solo la última marcada (3→2→1), marcar solo la
+        // primera pendiente. Deshacer todas es «Reiniciar
+        // ejercicio».
+        guard HSTLogic.canToggleSet(checks: checks, sets: sets, setIndex: setIndex) else { return }
         checks[setIndex].toggle()
         perExercise[exerciseId] = checks
         quest.progress.checks[key] = perExercise
@@ -257,6 +265,49 @@ final class AppState {
         pendingSetRevisions[pendingKey] = localRevision
         pendingSetKeys.insert(pendingKey)
         scheduleSave()
+    }
+
+    /// Reset por ejercicio: deselecciona todas las series Hecha
+    /// de ese ejercicio y lo vuelve al estado 0, sin tocar otros
+    /// ejercicios, kilos ni orden.
+    func resetExercise(session: Int, exerciseId: String, sets: Int) {
+        guard !isResetting, var quest else { return }
+        guard HSTLogic.sessionSchedule(quest: quest)?.locked != true else { return }
+        let key = String(session)
+        var perExercise = quest.progress.checks[key] ?? [:]
+        perExercise[exerciseId] = Array(repeating: false, count: sets)
+        quest.progress.checks[key] = perExercise
+        self.quest = quest
+        markLocalChange()
+        scheduleSave()
+    }
+
+    /// Reordena los ejercicios de la sesión (máquina ocupada:
+    /// saltas a otro sin perder series, que van por id). El orden
+    /// que dejas persiste como nuevo orden base para el día
+    /// siguiente y se puede volver a cambiar en el momento.
+    func moveExercise(id: String, delta: Int) {
+        guard !isResetting, var quest else { return }
+        var exercises = orderedExercises(quest.exercises)
+        guard let from = exercises.firstIndex(where: { $0.id == id }) else { return }
+        let to = from + delta
+        guard exercises.indices.contains(to) else { return }
+        exercises.swapAt(from, to)
+        quest.exercises = withExerciseOrder(exercises)
+        self.quest = quest
+        markLocalChange()
+        scheduleSave()
+    }
+
+    /// Enlace público para compartir mi rutina con otra cuenta.
+    func routineShareURL() async -> URL? {
+        do {
+            let share = try await api.createRoutineShare()
+            return URL(string: "https://hstquest.com/rutina/\(share.code)")
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
     }
 
     /// Guardado coalescido para toques seguidos (marcar series): un
@@ -313,6 +364,9 @@ final class AppState {
         -> (xp: Int, isBoss: Bool, isLast: Bool, session: HSTLogic.Session,
             health: HealthKitManager.WriteResult)? {
         guard !isResetting, var quest, let session = currentSession else { return nil }
+        // Ni completar antes del día planeado; atrasada, su fecha
+        // real recalcula el futuro.
+        guard HSTLogic.sessionSchedule(quest: quest)?.locked != true else { return nil }
         quest.progress.completed[String(session.idx)] = CompletedSession(
             date: ISO8601DateFormatter().string(from: Date()),
             xp: HSTLogic.xp(for: session)
@@ -345,7 +399,7 @@ final class AppState {
 
     func createQuest(
         name: String, variant: String, negatives: Bool, decond: Int,
-        exercises: [Exercise]
+        boostPercent: Int = 0, exercises: [Exercise]
     ) async {
         guard !isResetting else { return }
         quest = QuestState(
@@ -356,13 +410,19 @@ final class AppState {
                         bundle: .hstLocalized, locale: .app
                     ) : name.trimmingCharacters(in: .whitespaces),
                 variant: variant, negatives: negatives,
-                decond: min(14, max(9, decond)), cycle: 1
+                decond: min(14, max(9, decond)), cycle: 1,
+                boostPercent: boostPercent == 10 || boostPercent == 20 ? boostPercent : 0,
+                cycleStartDate: HSTLogic.localDateKey(Date())
             ),
             exercises: exercises,
             progress: Progress(current: 0, completed: [:], checks: [:]),
             xp: 0, weightLogs: [], phase: "training", regenStart: nil,
             theme: effectiveTheme,
             createdAt: ISO8601DateFormatter().string(from: Date())
+        )
+        noticeMessage = String(
+            localized: "Aventura creada. Primera misión: sesión 1 al \(HSTLogic.firstSessionPercent(boostPercent: boostPercent))%.",
+            bundle: .hstLocalized, locale: .app
         )
         markLocalChange()
         await save()
@@ -381,6 +441,7 @@ final class AppState {
             return next
         }
         quest.profile.cycle += 1
+        quest.profile.cycleStartDate = HSTLogic.localDateKey(Date())
         quest.phase = "training"
         quest.regenStart = nil
         quest.progress = Progress(current: 0, completed: [:], checks: [:])
@@ -578,21 +639,25 @@ final class AppState {
     /// ciclo (variante o negativas), el progreso se reinicia.
     func saveSettings(
         name: String, variant: String, negatives: Bool, decond: Int,
-        theme: String, exercises: [Exercise]
+        boostPercent: Int = 0, theme: String, exercises: [Exercise]
     ) async {
         guard !isResetting, var quest else { return }
+        let cleanBoost = boostPercent == 10 || boostPercent == 20 ? boostPercent : 0
         let structureChanged = variant != quest.profile.variant
             || negatives != quest.profile.negatives
+            || cleanBoost != (quest.profile.boostPercent ?? 0)
         quest.profile.name = name.trimmingCharacters(in: .whitespaces).isEmpty
             ? quest.profile.name : name.trimmingCharacters(in: .whitespaces)
         quest.profile.variant = variant
         quest.profile.negatives = negatives
         quest.profile.decond = min(14, max(9, decond))
+        quest.profile.boostPercent = cleanBoost
         quest.theme = theme
         themeOverride = theme
         persistLocalTheme(theme)
         quest.exercises = exercises
         if structureChanged {
+            quest.profile.cycleStartDate = HSTLogic.localDateKey(Date())
             quest.progress = Progress(current: 0, completed: [:], checks: [:])
             quest.phase = "training"
             quest.regenStart = nil

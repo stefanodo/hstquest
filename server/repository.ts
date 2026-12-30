@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type { AvatarDto, ProgressPhotoDto, QuestStateDto, UserDto } from "./dtos.js";
+import type { StoredRoutineShare } from "./routine-share.js";
 
 /**
  * Capa de repositorio. En Vercel: Blob privado si el store está conectado
@@ -46,6 +47,13 @@ export interface Repository {
    * es el derecho de supresión de quien lo solicite en Ajustes.
    */
   deleteAccount(userId: string): Promise<void>;
+  /** Guarda un enlace de rutina compartida (estructura sin pesos). */
+  saveRoutineShare(share: StoredRoutineShare): Promise<StoredRoutineShare>;
+  getRoutineShare(code: string): Promise<StoredRoutineShare | null>;
+  /** Revoca un enlace propio; false si no existe o no es suyo. */
+  deleteRoutineShare(code: string, ownerId: string): Promise<boolean>;
+  /** Borra todos los enlaces de una cuenta (al eliminarla). */
+  deleteRoutineSharesOf(userId: string): Promise<void>;
 }
 
 interface DbShape {
@@ -55,10 +63,12 @@ interface DbShape {
   avatars: Record<string, { meta: AvatarDto; data: string }>;
   /** Fotos de progreso por cuenta y hueco, en base64 (memoria/archivo). */
   progressPhotos: Record<string, Record<string, { meta: ProgressPhotoDto; data: string }>>;
+  /** Enlaces de rutina compartida por código. */
+  routineShares: Record<string, StoredRoutineShare>;
 }
 
 export class MemoryRepository implements Repository {
-  protected db: DbShape = { users: {}, states: {}, avatars: {}, progressPhotos: {} };
+  protected db: DbShape = { users: {}, states: {}, avatars: {}, progressPhotos: {}, routineShares: {} };
 
   async getUser(id: string) {
     return this.db.users[id] ?? null;
@@ -120,7 +130,29 @@ export class MemoryRepository implements Repository {
     delete this.db.progressPhotos[userId];
     this.persist();
   }
+  async saveRoutineShare(share: StoredRoutineShare) {
+    this.db.routineShares[share.code] = share;
+    this.persist();
+    return share;
+  }
+  async getRoutineShare(code: string) {
+    return this.db.routineShares[code] ?? null;
+  }
+  async deleteRoutineShare(code: string, ownerId: string) {
+    const share = this.db.routineShares[code];
+    if (!share || share.ownerId !== ownerId) return false;
+    delete this.db.routineShares[code];
+    this.persist();
+    return true;
+  }
+  async deleteRoutineSharesOf(userId: string) {
+    for (const [code, share] of Object.entries(this.db.routineShares)) {
+      if (share.ownerId === userId) delete this.db.routineShares[code];
+    }
+    this.persist();
+  }
   async deleteAccount(userId: string) {
+    await this.deleteRoutineSharesOf(userId);
     delete this.db.users[userId];
     delete this.db.states[userId];
     delete this.db.avatars[userId];
@@ -143,9 +175,10 @@ export class FileRepository extends MemoryRepository {
           states: parsed.states ?? {},
           avatars: parsed.avatars ?? {},
           progressPhotos: parsed.progressPhotos ?? {},
+          routineShares: parsed.routineShares ?? {},
         };
       } catch {
-        this.db = { users: {}, states: {}, avatars: {}, progressPhotos: {} };
+        this.db = { users: {}, states: {}, avatars: {}, progressPhotos: {}, routineShares: {} };
       }
     }
   }
@@ -248,6 +281,15 @@ export class BlobRepository implements Repository {
   private progressIndexPath(userId: string) {
     return `hst-quest/progress/${this.safe(userId)}/index.json`;
   }
+  // Enlaces de rutina: un JSON por código más un índice por
+  // cuenta para poder revocarlos/borrarlos con la cuenta. El
+  // código ya viene saneado por DTO (base64url).
+  private routineSharePath(code: string) {
+    return `hst-quest/shares/${code}.json`;
+  }
+  private routineShareIndexPath(userId: string) {
+    return `hst-quest/shares-index/${this.safe(userId)}.json`;
+  }
   private progressPhotoPath(userId: string, id: string) {
     return `hst-quest/progress/${this.safe(userId)}/${id}.webp`;
   }
@@ -333,7 +375,36 @@ export class BlobRepository implements Repository {
     }
     await this.client.del(this.progressIndexPath(userId));
   }
+  async saveRoutineShare(share: StoredRoutineShare) {
+    await this.client.put(this.routineSharePath(share.code), JSON.stringify(share));
+    const index = (await this.read<string[]>(this.routineShareIndexPath(share.ownerId))) ?? [];
+    if (!index.includes(share.code)) index.push(share.code);
+    await this.client.put(this.routineShareIndexPath(share.ownerId), JSON.stringify(index));
+    return share;
+  }
+  async getRoutineShare(code: string) {
+    return this.read<StoredRoutineShare>(this.routineSharePath(code));
+  }
+  async deleteRoutineShare(code: string, ownerId: string) {
+    const share = await this.getRoutineShare(code);
+    if (!share || share.ownerId !== ownerId) return false;
+    await this.client.del(this.routineSharePath(code));
+    const index = (await this.read<string[]>(this.routineShareIndexPath(ownerId))) ?? [];
+    await this.client.put(
+      this.routineShareIndexPath(ownerId),
+      JSON.stringify(index.filter((c) => c !== code))
+    );
+    return true;
+  }
+  async deleteRoutineSharesOf(userId: string) {
+    const index = (await this.read<string[]>(this.routineShareIndexPath(userId))) ?? [];
+    for (const code of index) {
+      await this.client.del(this.routineSharePath(code));
+    }
+    await this.client.del(this.routineShareIndexPath(userId));
+  }
   async deleteAccount(userId: string) {
+    await this.deleteRoutineSharesOf(userId);
     // Primero las fotos de progreso (índice + binarios), luego el
     // resto: si algo falla a mitad, la cuenta sigue localizable
     // por su usuario y el borrado puede repetirse.

@@ -242,7 +242,7 @@ describe("QuestStore", () => {
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
     quest.state = questState();
-    quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    quest.completeCurrentSession(new Date(2026, 11, 28, 10));
     const earnedAt = quest.state?.medals["primera-mision"]?.earnedAt;
     expect(earnedAt).toBeTruthy();
     expect(new Date(earnedAt as string).getTime()).not.toBeNaN();
@@ -279,20 +279,74 @@ describe("QuestStore", () => {
     quest.clear();
   });
 
-  test("toggleSet en la serie 3 sin marcar las anteriores no deja huecos (null al serializar)", () => {
+  test("resetExercise vuelve ese ejercicio al estado 0 sin tocar otros ni kilos/orden", () => {
     vi.useFakeTimers();
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
     quest.state = questState();
-    // Regresión: marcar primero la serie 3 creaba un array disperso
-    // [hueco, hueco, true] que JSON convierte en [null, null, true] y el
-    // DTO del backend rechazaba con «expected boolean, received null».
-    quest.toggleSet("sq", 2);
-    expect(quest.state.progress.checks[0].sq).toEqual([false, false, true]);
-    expect(JSON.parse(JSON.stringify(quest.state.progress.checks))).toEqual({
-      0: { sq: [false, false, true] },
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    const otherId = quest.state.exercises.find((e) => e.id !== "sq")!.id;
+    quest.toggleSet(otherId, 0);
+    const before = JSON.parse(JSON.stringify(quest.state.exercises));
+    quest.resetExercise("sq");
+    expect(quest.state.progress.checks[0].sq).toEqual([false, false]);
+    expect(quest.state.progress.checks[0][otherId][0]).toBe(true);
+    expect(JSON.parse(JSON.stringify(quest.state.exercises))).toEqual(before);
+    quest.clear();
+  });
+
+  test("toggleSet en la serie 3 sin marcar las anteriores no deja huecos (null al serializar)", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState({
+      exercises: [
+        { id: "sq", name: "Sentadilla", group: "lower", sets: 3, rm15: 60, rm10: 75, rm5: 90 },
+        { id: "bp", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
+      ],
     });
+    // Secuencial: marcar primero la serie 3 ya no crea el array
+    // disperso [hueco, hueco, true] que JSON convertía en nulls;
+    // la store lo bloquea y no queda ningún hueco.
     quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0]?.sq ?? []).toEqual([]);
+    expect(JSON.parse(JSON.stringify(quest.state.progress.checks))).toEqual({});
+    quest.clear();
+  });
+
+  test("deshacer secuencial inverso: con 3 Hecha solo se deshace la 3, luego la 2, luego la 1", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    quest.state = questState({
+      exercises: [
+        { id: "sq", name: "Sentadilla", group: "lower", sets: 3, rm15: 60, rm10: 75, rm5: 90 },
+        { id: "bp", name: "Press banca", group: "upper", sets: 2, rm15: 40, rm10: 50, rm5: 62.5 },
+      ],
+    });
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, true]);
+    // Intentar deshacer la 1 o la 2 con posteriores marcadas: bloqueado.
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, true]);
+    // Journey 3→2→1.
+    quest.toggleSet("sq", 2);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, false]);
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, true, false]);
+    quest.toggleSet("sq", 1);
+    expect(quest.state.progress.checks[0].sq).toEqual([true, false, false]);
+    quest.toggleSet("sq", 0);
+    expect(quest.state.progress.checks[0].sq).toEqual([false, false, false]);
+    // Deshacer todas de golpe sigue siendo «Reiniciar ejercicio».
+    quest.toggleSet("sq", 0);
+    quest.toggleSet("sq", 1);
+    quest.toggleSet("sq", 2);
+    quest.resetExercise("sq");
     expect(quest.state.progress.checks[0].sq).toEqual([false, false, false]);
     quest.clear();
   });
@@ -344,7 +398,7 @@ describe("QuestStore", () => {
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
     quest.state = questState();
-    const first = quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    const first = quest.completeCurrentSession(new Date(2026, 11, 28, 10));
     expect(first).toEqual({ xp: 100, isBoss: false, isLast: false });
     expect(quest.state.xp).toBe(100);
     expect(quest.completedCount).toBe(1);
@@ -354,11 +408,33 @@ describe("QuestStore", () => {
       progress: { current: 23, completed: {}, checks: {} },
       xp: 2000,
     });
-    const last = quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    const lastAt = new Date(2027, 2, 1, 10);
+    const last = quest.completeCurrentSession(lastAt);
     expect(last).toEqual({ xp: 250, isBoss: true, isLast: true });
     expect(quest.state.phase).toBe("regen");
-    expect(quest.state.regenStart).toBe("2026-12-27T10:00:00.000Z");
+    expect(quest.state.regenStart).toBe(lastAt.toISOString());
     expect(quest.currentSession).toBeNull();
+    quest.clear();
+  });
+
+  test("bloqueo por día planeado: ni Hecha ni completar antes; atrasada sí y recalcula", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    // Inicio domingo 27: S1 planeada lunes 28.
+    quest.state = questState();
+    quest.toggleSet("sq", 0, new Date(2026, 11, 27, 12));
+    expect(quest.state.progress.checks[0]?.sq ?? []).toEqual([]);
+    expect(quest.completeCurrentSession(new Date(2026, 11, 27, 12))).toBeNull();
+    // Atrasada el martes 29: disponible, se marca y se completa;
+    // su fecha real deja S2 para el viernes 1.
+    quest.toggleSet("sq", 0, new Date(2026, 11, 29, 12));
+    expect(quest.state.progress.checks[0].sq[0]).toBe(true);
+    expect(quest.completeCurrentSession(new Date(2026, 11, 29, 19))?.xp).toBe(100);
+    quest.toggleSet("sq", 0, new Date(2026, 11, 30, 12));
+    expect(quest.state.progress.checks[1]?.sq ?? []).toEqual([]);
+    quest.toggleSet("sq", 0, new Date(2027, 0, 1, 12));
+    expect(quest.state.progress.checks[1].sq[0]).toBe(true);
     quest.clear();
   });
 
@@ -535,10 +611,14 @@ describe("RootStore", () => {
     // reset trae la lista autoritativa del servidor y las borra.
     await root.softResetQuest();
     const put = calls.find((c) => c.url === "/api/state" && c.method === "PUT");
-    expect(put?.body?.profile).toEqual({
+    expect(put?.body?.profile).toMatchObject({
       name: "Stefano", variant: "full", negatives: true, decond: 12, cycle: 1,
     });
-    expect(put?.body?.exercises).toEqual(questState().exercises);
+    // El ciclo reiniciado ancla su calendario en la fecha local de hoy.
+    expect(put?.body?.profile.cycleStartDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(put?.body?.exercises).toEqual(
+      questState().exercises.map((e, order) => ({ ...e, order }))
+    );
     expect(put?.body?.progress).toEqual({ current: 0, completed: {}, checks: {} });
     expect(put?.body?.xp).toBe(0);
     expect(put?.body?.weightLogs).toEqual([]);

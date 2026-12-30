@@ -107,6 +107,32 @@ export const api = {
       body: form,
     });
   },
+  /** Crea el enlace para compartir mi rutina (sin pesos). */
+  createRoutineShare: () =>
+    request<JsonResponse<"/api/routine-shares", "post">>("/api/routine-shares", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  /** Rutina de un enlace compartido (pública, solo estructura). */
+  getRoutineShare: (code: string) =>
+    request<JsonResponse<"/api/routine-shares/{code}", "get">>(
+      `/api/routine-shares/${encodeURIComponent(code)}`
+    ),
+  /** Carga la rutina compartida en mi cuenta con mis pesos. */
+  importRoutineShare: (
+    code: string,
+    body: JsonBody<"/api/routine-shares/{code}/import", "post">
+  ) =>
+    request<JsonResponse<"/api/routine-shares/{code}/import", "post">>(
+      `/api/routine-shares/${encodeURIComponent(code)}/import`,
+      { method: "POST", body: JSON.stringify(body) }
+    ),
+  /** Revoca un enlace de rutina propio. */
+  deleteRoutineShare: (code: string) =>
+    request<JsonResponse<"/api/routine-shares/{code}", "delete">>(
+      `/api/routine-shares/${encodeURIComponent(code)}`,
+      { method: "DELETE" }
+    ),
   deleteProgressPhoto: (id: string) =>
     request<JsonResponse<"/api/progress-photos/{id}", "delete">>(
       `/api/progress-photos/${encodeURIComponent(id)}`,
