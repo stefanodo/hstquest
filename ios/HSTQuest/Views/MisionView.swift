@@ -341,7 +341,7 @@ struct ExerciseMissionCard: View {
     var onReset: () -> Void = {}
     var onSetUndone: () -> Void = {}
     var onSetCompleted: (Bool) -> Void = { _ in }
-    @State private var dragMoved = false
+    @State private var dragSteps = 0
 
     private var groupText: String {
         let group: String = exercise.group == "upper"
@@ -465,16 +465,20 @@ struct ExerciseMissionCard: View {
         .gesture(
             DragGesture(minimumDistance: 24)
                 .onChanged { value in
-                    guard !dragMoved else { return }
-                    if value.translation.height < -24 {
-                        dragMoved = true
-                        app.moveExercise(id: exercise.id, delta: -1)
-                    } else if value.translation.height > 24 {
-                        dragMoved = true
+                    // Cada tramo de arrastre mueve una posición:
+                    // se puede bajar o subir varias tarjetas en un
+                    // solo gesto, no solo un paso.
+                    let steps = Int(value.translation.height / 56)
+                    while dragSteps < steps {
+                        dragSteps += 1
                         app.moveExercise(id: exercise.id, delta: 1)
                     }
+                    while dragSteps > steps {
+                        dragSteps -= 1
+                        app.moveExercise(id: exercise.id, delta: -1)
+                    }
                 }
-                .onEnded { _ in dragMoved = false }
+                .onEnded { _ in dragSteps = 0 }
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Arrastrar ejercicio para reordenar"))

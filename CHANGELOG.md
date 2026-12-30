@@ -9,6 +9,32 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-30
+
+### Corregido
+
+- **Drag and drop en Misión por inserción entre cajas**: soltar un
+  ejercicio sobre otra tarjeta insertaba siempre antes del
+  destino, así que mover de arriba hacia abajo no hacía nada.
+  Ahora es inserción entre cajas, no intercambio: al arrastrar
+  desde las tres rayas se abre y resalta el hueco entre las dos
+  cajas destino —también al inicio y al final de la lista— y al
+  soltar la tarjeta entra exactamente en ese espacio, en ambos
+  sentidos (primero→último, último→primero e intermedios con
+  tests); en iOS un solo gesto puede bajar/subir varias
+  posiciones. Solo agarra desde las tres rayas; scroll normal,
+  series, kilos y cronómetro intactos. Suite en **400 tests**.
+
+### Añadido
+
+- **Landing ES/EN anuncia Boost y Pro**: nueva sección «Última
+  actualización · Ya disponible» — ahora es mucho más fácil con
+  Boost +10 % y Boost +20 % (solo agregas tu ejercicio con tu
+  15RM habitual y la app calcula el viaje del ciclo hasta esa
+  meta) y se mantiene el método Pro para personalizar los pesos
+  con más experiencia. Meta SEO actualizado. Suite en **393
+  tests**.
+
 ## [1.9.2] - 2026-12-30
 
 ### Añadido

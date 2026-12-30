@@ -441,7 +441,14 @@ a.support-link:active{transform:scale(.97)}
 .drag-handle:active{cursor:grabbing}
 .drag-handle svg{width:24px;height:24px}
 .card.dragging{opacity:.55}
-.card.drop-target{outline:2px solid var(--amber);outline-offset:2px}
+.card.drop-before,.card.drop-after{transition:margin .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
+.card.drop-before{margin-top:64px;box-shadow:0 -4px 0 0 var(--amber),var(--shadow)}
+.card.drop-after{margin-bottom:80px;box-shadow:0 4px 0 0 var(--amber),var(--shadow)}
+/* Hueco resaltado entre las dos cajas destino: al soltar, la
+   tarjeta entra exactamente en ese espacio. */
+.card.drop-before::after,.card.drop-after::after{content:"";position:absolute;left:0;right:0;height:48px;border:2px dashed var(--amber);border-radius:22px;background:rgba(255,176,32,.14);pointer-events:none}
+.card.drop-before::after{top:-60px}
+.card.drop-after::after{bottom:-64px}
 .rest-clock{font-size:44px;font-weight:900;line-height:1.05}
 
 /* Descanso entre el ejercicio anterior y el activo: aparece
@@ -460,3 +467,11 @@ html[data-theme="light"] .landing-hero h1 em,
 html[data-theme="light"] .landing-block-n,
 html[data-theme="light"] .notfound-hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)}
 @media (prefers-color-scheme:light){ html:not([data-theme]) .level-pill b, html:not([data-theme]) .xp-big, html:not([data-theme]) .landing-hero h1 em, html:not([data-theme]) .landing-block-n, html:not([data-theme]) .notfound-hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)} }
+
+/* Última actualización: Boost +10/+20 y Pro en la landing. */
+.landing-update{padding-top:10px}
+.landing-update-pitch{font-size:17px;max-width:620px;margin:0 0 22px}
+.landing-update-cards .landing-update-card:nth-child(2){transform:translateY(14px)}
+.landing-update-tag{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-text);border:1px solid color-mix(in srgb,var(--amber-text) 45%,transparent);border-radius:999px;padding:5px 12px;margin:0 0 12px}
+.landing-update-note{margin:26px 0 0;font-weight:800;color:var(--amber-text)}
+@media (max-width:760px){.landing-update-cards .landing-update-card:nth-child(2){transform:none}}
