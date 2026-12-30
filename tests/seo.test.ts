@@ -72,7 +72,11 @@ describe("SEO en hstquest.com", () => {
     // Sin catch-all: solo rutas SPA conocidas; el resto es 404 real.
     const sources = vercel.rewrites.map((w) => w.source);
     expect(sources).not.toContain("/((?!api/).*)");
-    expect(sources.some((x) => x.includes("login|mapa|mision"))).toBe(true);
+    for (const route of ["/login", "/mapa", "/mision", "/heroe", "/ajustes"]) {
+      expect(sources).toContain(route);
+    }
+    // Vercel rechaza grupos regex en rewrites: nada de "(a|b)" en source.
+    expect(sources.some((x) => x.includes("("))).toBe(false);
     expect(sources).toContain("/rutina/:code");
     expect(sources).toContain("/culturismo-clasico-hst");
     expect(sources).toContain("/en/classic-bodybuilding-hst");
