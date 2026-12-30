@@ -672,7 +672,7 @@ para expertos con todos los campos personalizables, compartir rutina
 gana un QR junto al enlace, las Hecha se deshacen en orden inverso
 (3→2→1) y el Mapa muestra el calendario real de lunes, miércoles y
 viernes con descansos, fin de semana, sesión bloqueada hasta su día
-planeado y recálculo al terminar tarde. La **v1.9.1** (30 de diciembre de 2026) oscurece el tono de texto acento solo en modo claro (eyebrow y etiquetas con contraste AA); modo oscuro sin cambios. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+planeado y recálculo al terminar tarde. La **v1.9.1** (30 de diciembre de 2026) oscurece el tono de texto acento solo en modo claro (eyebrow y etiquetas con contraste AA); modo oscuro sin cambios. La **v1.9.2** (30 de diciembre de 2026) es el hard reset único con copia previa verificada, para que cada usuario escoja Boost +10 %, Boost +20 % o Pro desde una configuración limpia. La **v1.9.3** (30 de diciembre de 2026) anuncia Boost y Pro en la landing ES/EN —solo añadir el peso que actualmente levantas para conseguir ese boost que tanto buscas, con una progresión realista y sin forzar, manteniendo Pro para personalizar los pesos con más experiencia— y corrige el drag and drop en Misión como inserción entre cajas, con el hueco resaltado también al inicio y al final de la lista. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
