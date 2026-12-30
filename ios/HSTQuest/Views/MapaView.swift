@@ -53,7 +53,7 @@ struct MapaView: View {
                 Text(app.quest?.profile.name ?? app.user?.name ?? String(localized: "Héroe", bundle: .hstLocalized, locale: .app))
                     .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstPrimary)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text("Racha de \(app.streak) semana\(app.streak == 1 ? "" : "s") · \(app.quest?.xp ?? 0) XP")
+                Text("Racha de \(app.streak) semana\(app.streak == 1 ? "" : "s") · \(app.quest?.xp ?? 0) XP · \(HSTLogic.modeLabel(boostPercent: app.quest?.profile.boostPercent))")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.75))
             }
             Spacer()

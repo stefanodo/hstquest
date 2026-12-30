@@ -79,3 +79,17 @@ test("mensaje de inicio: Boost sesión 1 al 100%, Pro al 70%", async () => {
   assert.match(read("../ios/HSTQuest/AppState.swift"), /firstSessionPercent\(boostPercent: boostPercent\)/);
   assert.match(read("../ios/HSTQuest/Localizable.xcstrings"), /Adventure created\. First mission: session 1 at %lld%\./);
 });
+
+test("indicador de modo en Mapa (junto a la racha) y Misión (tras Bloque x)", async () => {
+  assert.equal(HST.modeLabel(10), "Boost 10%");
+  assert.equal(HST.modeLabel(20), "Boost 20%");
+  assert.equal(HST.modeLabel(0), "Pro");
+  assert.equal(HST.modeLabel(undefined), "Pro");
+  const { readFileSync } = await import("node:fs");
+  const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
+  assert.match(read("../src/pages/MapaPage.tsx"), /modeLabel\(state\.profile\.boostPercent\)/);
+  assert.match(read("../src/pages/MisionPage.tsx"), /mision\.eyebrow.*modeLabel\(state\.profile\.boostPercent\)/);
+  assert.match(read("../ios/HSTQuest/Models/HSTLogic.swift"), /static func modeLabel/);
+  assert.match(read("../ios/HSTQuest/Views/MapaView.swift"), /HSTLogic\.modeLabel\(boostPercent: app\.quest\?\.profile\.boostPercent\)/);
+  assert.match(read("../ios/HSTQuest/Views/MisionView.swift"), /HSTLogic\.modeLabel\(boostPercent: app\.quest\?\.profile\.boostPercent\)/);
+});

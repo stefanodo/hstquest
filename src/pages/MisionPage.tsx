@@ -5,7 +5,7 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { fmt, kgFor, moveExercise, orderedExercises, parseLocalDateKey, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, parseLocalDateKey, sessionScheduleOf, xpForSession } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -148,7 +148,7 @@ export const MisionPage = observer(function MisionPage() {
     };
     mision = (
       <>
-        <p className="eyebrow">{t("mision.eyebrow", { block: current.block + 1 })}</p>
+        <p className="eyebrow">{t("mision.eyebrow", { block: current.block + 1 })} · {modeLabel(state.profile.boostPercent)}</p>
         <h1>{current.isBoss ? (current.neg ? t("blocks.bossNegatives") : t("blocks.boss", { reps: current.reps })) : t("blocks.session", { step: current.step + 1 })}</h1>
         <p>
           {t("mision.repsPerSetPrefix", { reps: current.reps })}{" "}

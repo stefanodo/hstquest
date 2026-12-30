@@ -5,7 +5,7 @@ import { IconCheck, IconMoon, IconWeekend } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { useTranslation } from "react-i18next";
 import "../i18n";
-import { cycleStartDateOf, mapPathOf, parseLocalDateKey, sessionScheduleOf } from "../lib/hst";
+import { cycleStartDateOf, mapPathOf, modeLabel, parseLocalDateKey, sessionScheduleOf } from "../lib/hst";
 import { useStores } from "../stores/context";
 
 /** Página Mapa (/mapa): héroe, widget Actividad y sendero de sesiones. */
@@ -43,7 +43,8 @@ export const MapaPage = observer(function MapaPage() {
               {t(streak === 1 ? "mapa.streakOne" : "mapa.streakOther", {
                 count: streak,
                 xp: state.xp,
-              })}
+              })}{" "}
+              · {modeLabel(state.profile.boostPercent)}
             </p>
           </div>
           <div className="glass level-pill">
