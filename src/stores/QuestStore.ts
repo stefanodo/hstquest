@@ -1,11 +1,17 @@
 import { makeAutoObservable, runInAction, toJS } from "mobx";
 import {
   blocksOf,
+  canToggleSet,
   levelOf,
+  localDateKey,
   medalsFor,
   nextCycleExercises,
   normalizeChecks,
+  orderedExercises,
   recordMedals,
+  reorderExercisesByIds,
+  sessionScheduleOf,
+  withExerciseOrder,
   sessionsOf,
   softResetState,
   streakWeeksFrom,
@@ -48,6 +54,9 @@ export interface QuestStoreDeps {
 export function normalizeQuestState(state: QuestState): QuestState {
   return {
     ...state,
+    // Migración del orden (v1.9.0): estados anteriores no traen
+    // `order`; manda su posición en el array y queda reindexado.
+    exercises: withExerciseOrder(orderedExercises(state.exercises)),
     medals: state.medals ?? {},
     stats: state.stats ?? { tonnageKg: 0 },
     progress: { ...state.progress, checks: normalizeChecks(state.progress.checks) },
@@ -290,12 +299,22 @@ export class QuestStore {
 
   /* ---------- Acciones de juego ---------- */
 
-  toggleSet(exerciseId: string, setIndex: number): void {
+  toggleSet(exerciseId: string, setIndex: number, now: Date = new Date()): void {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return;
+    const exercise = state.exercises.find((e) => e.id === exerciseId);
+    if (!exercise) return;
+    // Bloqueo por día planeado también en la store: antes de ese
+    // día no se marca ninguna Hecha; atrasada, disponible.
+    if (sessionScheduleOf(toJS(state), now)?.locked) return;
     const checks = normalizeChecks(toJS(state.progress.checks));
     const prev = checks[current.idx]?.[exerciseId] || [];
+    // Secuencial inverso también en la store, no solo en el
+    // botón: deshacer solo la última marcada (3→2→1) y marcar
+    // solo la primera pendiente. Ningún toggle crea huecos;
+    // deshacer todas de golpe es «Reiniciar ejercicio».
+    if (!canToggleSet(prev, exercise.sets, setIndex)) return;
     // Array denso siempre: marcar la serie 3 sin las anteriores no debe
     // crear huecos, que JSON convertiría en null y el DTO rechazaría.
     const arr = Array.from({ length: Math.max(prev.length, setIndex + 1) }, (_, i) => prev[i] === true);
@@ -309,11 +328,42 @@ export class QuestStore {
     });
   }
 
+  /**
+   * Reset por ejercicio: deselecciona todas las series Hecha de
+   * ese ejercicio en la misión actual y lo vuelve al estado 0,
+   * sin tocar otros ejercicios, kilos ni orden.
+   */
+  resetExercise(exerciseId: string, now: Date = new Date()): void {
+    const state = this.state;
+    const current = this.currentSession;
+    if (!state || !current) return;
+    const exercise = state.exercises.find((e) => e.id === exerciseId);
+    if (!exercise) return;
+    if (sessionScheduleOf(toJS(state), now)?.locked) return;
+    const checks = normalizeChecks(toJS(state.progress.checks));
+    this.apply({
+      ...toJS(state),
+      progress: {
+        ...toJS(state.progress),
+        checks: {
+          ...checks,
+          [current.idx]: {
+            ...checks[current.idx],
+            [exerciseId]: Array.from({ length: exercise.sets }, () => false),
+          },
+        },
+      },
+    });
+  }
+
   /** Completa la misión actual; devuelve el XP ganado o null si no hay misión. */
   completeCurrentSession(now = new Date()): { xp: number; isBoss: boolean; isLast: boolean } | null {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return null;
+    // Ni completar antes del día planeado; atrasada, se completa
+    // y su fecha real recalcula el futuro.
+    if (sessionScheduleOf(toJS(state), now)?.locked) return null;
     const xp = xpForSession(current);
     const isLast = current.idx === this.sessions.length - 1;
     this.apply({
@@ -346,13 +396,29 @@ export class QuestStore {
       {
         ...toJS(state),
         exercises: nextCycleExercises(toJS(state.exercises)),
-        profile: { ...toJS(state.profile), cycle: state.profile.cycle + 1 },
+        profile: { ...toJS(state.profile), cycle: state.profile.cycle + 1, cycleStartDate: localDateKey(new Date()) },
         phase: "training",
         regenStart: null,
         progress: { current: 0, completed: {}, checks: {} },
       },
       i18n.t("stores.nextCycle", { ns: "app", cycle: state.profile.cycle + 1 })
     );
+  }
+
+  /**
+   * Reordena los ejercicios de la sesión por ids estables. Vale
+   * en plena sesión (máquina ocupada: saltas a otro ejercicio) y
+   * el orden que dejas persiste como nuevo orden base para el
+   * día siguiente; se puede volver a cambiar cuando quieras.
+   * Las series marcadas van por id: no se pierde ninguna.
+   */
+  reorderExercises(ids: string[]): void {
+    const state = this.state;
+    if (!state) return;
+    const exercises = reorderExercisesByIds(toJS(state.exercises), ids);
+    const before = orderedExercises(toJS(state.exercises)).map((e) => e.id).join(",");
+    if (exercises.map((e) => e.id).join(",") === before) return;
+    this.apply({ ...toJS(state), exercises });
   }
 
   addWeight(kg: number, now = new Date()): void {

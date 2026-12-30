@@ -77,6 +77,14 @@ struct MissionContentView: View {
     var quest: QuestState
     var session: HSTLogic.Session
     var onComplete: (MissionCelebration) -> Void
+    /// Descanso HST de 3 minutos al completar una serie.
+    @State private var restEndsAt: Date?
+    @State private var restPausedLeft: TimeInterval?
+    @State private var restNow = Date()
+    @State private var restExerciseId: String?
+    /// Descanso elegido (3 min por defecto), ajustable al vuelo y
+    /// guardado como preferencia en este iPhone.
+    @AppStorage("hst-quest:rest-seconds") private var restDuration: Double = 180
 
     private var checks: [String: [Bool]] {
         quest.progress.checks[String(session.idx)] ?? [:]
@@ -102,7 +110,7 @@ struct MissionContentView: View {
     }
 
     private var subtitle: String {
-        var text = String(localized: "\(session.reps) repeticiones por serie · escalera al \(session.pct)% de tu \(session.reps)RM", bundle: .hstLocalized, locale: .app)
+        var text = String(localized: "\(session.reps) repeticiones por serie · escalera al \(HSTLogic.fmt(session.pct, locale: .app))% de tu \(session.reps)RM", bundle: .hstLocalized, locale: .app)
         if session.negatives {
             text += String(localized: " · solo fase excéntrica, baja lento", bundle: .hstLocalized, locale: .app)
         }
@@ -116,12 +124,23 @@ struct MissionContentView: View {
         return String(localized: "\(action) · +\(HSTLogic.xp(for: session)) XP", bundle: .hstLocalized, locale: .app)
     }
 
+    private var schedule: HSTLogic.SessionSchedule? {
+        HSTLogic.sessionSchedule(quest: quest, locale: .app)
+    }
+
+    private var sessionLocked: Bool { schedule?.locked == true }
+
+    private var plannedText: String {
+        guard let schedule else { return "" }
+        return HSTLogic.formatCalendarDate(schedule.plannedDate, style: .long)
+    }
+
     private var progressFraction: Double {
         totalSets > 0 ? Double(doneSets) / Double(totalSets) : 0
     }
 
     var body: some View {
-        Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1)", bundle: .hstLocalized, locale: .app))
+        Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1) · \(HSTLogic.modeLabel(boostPercent: app.quest?.profile.boostPercent))", bundle: .hstLocalized, locale: .app))
         Text(title)
             .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
         Text(subtitle)
@@ -131,6 +150,19 @@ struct MissionContentView: View {
             Text("\(doneSets) de \(totalSets) series hechas")
                 .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.65))
         }
+        if sessionLocked || schedule?.overdue == true {
+            GlassCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    Eyebrow(text: sessionLocked
+                        ? String(localized: "Sesión bloqueada hasta el \(plannedText)", bundle: .hstLocalized, locale: .app)
+                        : String(localized: "Sesión atrasada desde el \(plannedText)", bundle: .hstLocalized, locale: .app))
+                    Text(sessionLocked
+                        ? String(localized: "Hoy es día de recuperación. La sesión se desbloquea el \(plannedText); hasta entonces no se marcan series.", bundle: .hstLocalized, locale: .app)
+                        : String(localized: "Sigue disponible: termínala cuando puedas y el calendario se recalcula desde hoy.", bundle: .hstLocalized, locale: .app))
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.78))
+                }
+            }
+        }
         // Anillos de Actividad en tiempo real: cada «Hecha» los
         // mueve al instante, sin esperar a completar la sesión.
         GlassCard {
@@ -139,14 +171,67 @@ struct MissionContentView: View {
                 ActivityRingsView(quest: quest, compact: true)
             }
         }
-        ForEach(quest.exercises) { exercise in
+        ForEach(orderedExercises(quest.exercises)) { exercise in
+            // Descanso justo encima del ejercicio activo, entre el
+            // anterior y este, visible sin scroll al principio.
+            if restExerciseId == exercise.id, restEndsAt != nil || restPausedLeft != nil {
+                restTimerCard
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
             ExerciseMissionCard(
                 exercise: exercise,
                 session: session,
                 checks: checks[exercise.id]
-                    ?? Array(repeating: false, count: exercise.sets)
-            )
+                    ?? Array(repeating: false, count: exercise.sets),
+                // Mientras el descanso cuenta (también en pausa),
+                // los Hecha restantes de este ejercicio quedan
+                // bloqueados; al terminar o cancelar se habilita
+                // solo la siguiente serie, secuencialmente.
+                restBlocking: restExerciseId == exercise.id
+                    && (restPausedLeft != nil || restLeft > 0),
+                sessionLocked: sessionLocked
+            , onReset: {
+                // Reset al estado 0: cronómetro fuera y secuencial
+                // desbloqueado desde la Serie 1.
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                    if restExerciseId == exercise.id {
+                        restExerciseId = nil
+                        restPausedLeft = nil
+                        restEndsAt = nil
+                    }
+                }
+            }, onSetUndone: {
+                // Deshacer la última marcada: descanso fuera, sin
+                // tocar el resto del comportamiento del cronómetro.
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                    if restExerciseId == exercise.id {
+                        restExerciseId = nil
+                        restPausedLeft = nil
+                        restEndsAt = nil
+                    }
+                }
+            }) { exerciseComplete in
+                // Descanso solo entre series del ejercicio activo:
+                // tras la última serie se detiene y se oculta.
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                    if exerciseComplete {
+                        restExerciseId = nil
+                        restPausedLeft = nil
+                        restEndsAt = nil
+                    } else {
+                        restExerciseId = exercise.id
+                        restPausedLeft = nil
+                        restEndsAt = Date().addingTimeInterval(restDuration)
+                        restNow = Date()
+                    }
+                }
+            }
         }
+        Text("Si una máquina está ocupada, arrastra el ejercicio desde las tres rayas y sigue con otro: no pierdes series y el orden queda para el próximo día.")
+            .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+        ShareRoutineView()
         Button {
             Task { await complete() }
         } label: {
@@ -158,12 +243,81 @@ struct MissionContentView: View {
         .buttonStyle(.glassProminent)
         .tint(.orange)
         .controlSize(.large)
-        .disabled(doneSets < totalSets)
-        .opacity(doneSets < totalSets ? 0.55 : 1)
+        .disabled(sessionLocked || doneSets < totalSets)
+        .opacity(sessionLocked || doneSets < totalSets ? 0.55 : 1)
         Text("Marca cada serie al terminarla; se guarda en tu cuenta aunque cierres la app.")
             .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
+    }
+
+    private var restLeft: TimeInterval {
+        if let restPausedLeft { return restPausedLeft }
+        guard let restEndsAt else { return 0 }
+        return max(0, restEndsAt.timeIntervalSince(restNow))
+    }
+
+    private var restClock: String {
+        let seconds = Int(restLeft.rounded(.up))
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
+
+    private var restTimerCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Eyebrow(text: String(localized: "Descanso entre series", bundle: .hstLocalized, locale: .app))
+                Text(restLeft <= 0 ? String(localized: "A por la siguiente", bundle: .hstLocalized, locale: .app) : restClock)
+                    .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
+                GradientBar(fraction: min(1, max(0, (restDuration - restLeft) / restDuration)))
+                HStack(spacing: 10) {
+                    if restLeft > 0 {
+                        Button(restPausedLeft == nil ? "Pausar" : "Seguir") {
+                            if let paused = restPausedLeft {
+                                restEndsAt = Date().addingTimeInterval(paused)
+                                restPausedLeft = nil
+                            } else {
+                                restPausedLeft = restLeft
+                                restEndsAt = nil
+                            }
+                        }
+                        .buttonStyle(.glass)
+                    }
+                    Button("Cancelar") {
+                        withAnimation { restExerciseId = nil }
+                        restEndsAt = nil
+                        restPausedLeft = nil
+                    }
+                    .buttonStyle(.glass)
+                }
+            HStack(spacing: 8) {
+                ForEach([60.0, 120.0, 180.0, 300.0], id: \.self) { seconds in
+                    Button("\(Int(seconds / 60)) min") {
+                        restDuration = seconds
+                        restPausedLeft = nil
+                        restEndsAt = Date().addingTimeInterval(seconds)
+                        restNow = Date()
+                    }
+                    .buttonStyle(.glass)
+                    .tint(restDuration == seconds ? .orange : nil)
+                }
+                Button("−30 s") { adjustRest(-30) }.buttonStyle(.glass)
+                Button("+30 s") { adjustRest(30) }.buttonStyle(.glass)
+            }
+            }
+        }
+        .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { now in
+            if restEndsAt != nil { restNow = now }
+        }
+    }
+
+    private func adjustRest(_ delta: TimeInterval) {
+        let next = min(900, max(0, restLeft + delta))
+        if restPausedLeft != nil {
+            restPausedLeft = next
+        } else {
+            restEndsAt = Date().addingTimeInterval(next)
+            restNow = Date()
+        }
     }
 
     private func complete() async {
@@ -182,6 +336,12 @@ struct ExerciseMissionCard: View {
     var exercise: Exercise
     var session: HSTLogic.Session
     var checks: [Bool]
+    var restBlocking: Bool = false
+    var sessionLocked: Bool = false
+    var onReset: () -> Void = {}
+    var onSetUndone: () -> Void = {}
+    var onSetCompleted: (Bool) -> Void = { _ in }
+    @State private var dragMoved = false
 
     private var groupText: String {
         let group: String = exercise.group == "upper"
@@ -204,13 +364,15 @@ struct ExerciseMissionCard: View {
 
     var body: some View {
         GlassCard {
-            VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+              VStack(alignment: .leading, spacing: 14) {
                 header
                 GlassEffectContainer(spacing: 10) {
                     HStack(spacing: 10) {
                         ForEach(0..<exercise.sets, id: \.self) { index in
                             SetToggleButton(
                                 done: index < checks.count && checks[index],
+                                locked: isLocked(index),
                                 pending: app.isSetPending(
                                     session: session.idx,
                                     exerciseId: exercise.id,
@@ -218,6 +380,14 @@ struct ExerciseMissionCard: View {
                                 ),
                                 index: index
                             ) {
+                                if index < checks.count && checks[index] {
+                                    // Deshacer la última marcada detiene
+                                    // el descanso de este ejercicio.
+                                    onSetUndone()
+                                } else {
+                                    let doneCount = checks.filter { $0 }.count + 1
+                                    onSetCompleted(doneCount >= exercise.sets)
+                                }
                                 Task {
                                     await app.toggleSet(
                                         session: session.idx,
@@ -230,8 +400,94 @@ struct ExerciseMissionCard: View {
                         }
                     }
                 }
+                if checks.contains(true) {
+                    Button {
+                        app.resetExercise(
+                            session: session.idx,
+                            exerciseId: exercise.id,
+                            sets: exercise.sets
+                        )
+                        onReset()
+                    } label: {
+                        Label(
+                            String(localized: "Reiniciar ejercicio", bundle: .hstLocalized, locale: .app),
+                            systemImage: "arrow.counterclockwise"
+                        )
+                        .font(.footnote.weight(.semibold))
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+                    .disabled(sessionLocked)
+                }
+              }
+              dragHandle
             }
         }
+    }
+
+    /// Secuencial en ambos sentidos: marcar solo la primera
+    /// serie pendiente (y ni esa mientras el descanso cuenta);
+    /// deshacer solo la última marcada (3→2→1). Una Hecha con
+    /// otra posterior marcada sigue viéndose Hecha pero
+    /// bloqueada; deshacer todas es «Reiniciar ejercicio».
+    private func isLocked(_ index: Int) -> Bool {
+        if sessionLocked { return true }
+        if index < checks.count && checks[index] {
+            return ((index + 1)..<exercise.sets).contains {
+                $0 < checks.count && checks[$0]
+            }
+        }
+        var firstPending = exercise.sets
+        for candidate in 0..<exercise.sets {
+            if !(candidate < checks.count && checks[candidate]) {
+                firstPending = candidate
+                break
+            }
+        }
+        return index != firstPending || restBlocking
+    }
+
+    /// Asa aprobada: sección derecha con separador fino y tres
+    /// rayas claras; el resto de la caja no cambia. Arrastrar
+    /// arriba/abajo reordena sin perder series.
+    private var dragHandle: some View {
+        // Solo las tres rayas agarran: el resto de la sección
+        // derecha deja pasar el scroll normal sin reordenar.
+        VStack(spacing: 7) {
+            ForEach(0..<3, id: \.self) { _ in
+                Capsule()
+                    .fill(Color.hstPrimary(0.22))
+                    .frame(width: 24, height: 5)
+            }
+        }
+        .frame(width: 36, height: 36)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 24)
+                .onChanged { value in
+                    guard !dragMoved else { return }
+                    if value.translation.height < -24 {
+                        dragMoved = true
+                        app.moveExercise(id: exercise.id, delta: -1)
+                    } else if value.translation.height > 24 {
+                        dragMoved = true
+                        app.moveExercise(id: exercise.id, delta: 1)
+                    }
+                }
+                .onEnded { _ in dragMoved = false }
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Arrastrar ejercicio para reordenar"))
+        .accessibilityAction(named: Text("Subir ejercicio")) {
+            app.moveExercise(id: exercise.id, delta: -1)
+        }
+        .accessibilityAction(named: Text("Bajar ejercicio")) {
+            app.moveExercise(id: exercise.id, delta: 1)
+        }
+        .frame(width: 48)
+        .frame(maxHeight: .infinity)
+        .padding(.vertical, -20)
+        .overlay(alignment: .leading) { Divider() }
     }
 
     private var header: some View {
@@ -263,6 +519,7 @@ struct ExerciseMissionCard: View {
 /// animación spring del resto de la app.
 struct SetToggleButton: View {
     var done: Bool
+    var locked: Bool = false
     var pending: Bool
     var index: Int
     var action: () -> Void
@@ -309,6 +566,9 @@ struct SetToggleButton: View {
         }
         .buttonStyle(.glass)
         .tint(done ? Color.orange : nil)
+        .disabled(locked)
+        // Una Hecha bloqueada para deshacer sigue viéndose Hecha.
+        .opacity(locked ? (done ? 0.82 : 0.38) : 1)
         .accessibilityLabel(accessibilityText)
     }
 }

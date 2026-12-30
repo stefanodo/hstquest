@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.8.6** · [Live demo](https://hstquest.com) ·
+**Current version: v1.9.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 336 tests with coverage thresholds —
+continuous deployment and a suite of 384 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -51,6 +51,23 @@ sessions:
   to 100 % that culminates in the block maximum (15RM, 10RM and 5RM) in
   the sixth session.
 - Optional **negatives** block (weeks 7–8) and a short 10/5 variant.
+- The Map shows the real calendar in the path, with dates: training is
+  fixed on Monday, Wednesday and Friday, Tuesday and Thursday are rest
+  days and Saturday/Sunday is the weekend. Starting mid-week stretches
+  the block over the calendar days it needs (start Wednesday: session,
+  rest, session, weekend, session…). Rest days and weekends are not
+  sessions and give no XP. The next session is **locked until its
+  planned day** (local date): sets can't be marked or completed early.
+  If the planned day passes without training, the session stays
+  available/overdue — it is never lost or skipped. When it is finally
+  completed, the calendar recalculates from that session's real
+  completion date: the next session is planned on the first
+  Monday/Wednesday/Friday leaving at least one calendar rest day
+  (Monday → Wednesday; Tuesday → Friday; Wednesday → Friday;
+  Thursday → Monday; Friday → Monday; Saturday → Monday;
+  Sunday → Wednesday). Completed sessions keep their real historical
+  dates; only the future moves. Tuesdays, Thursdays and weekends are
+  not strict mandatory rest: Cardio, stretching, light exercise or rest is fine, ideally with no weights.
 - **Strategic deconditioning**: 9–14 days of complete rest so the muscle
   regains sensitivity to lighter loads.
 - On restart, maximums go up **+2.5 kg for upper body and +5 kg for lower
@@ -182,7 +199,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 336 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 384 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -475,7 +492,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (336 tests) |
+| `npm test` | Full Vitest suite (384 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -484,7 +501,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 336 tests
+npm test           # 384 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -567,7 +584,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.8.6`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.9.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -611,13 +628,37 @@ site's COOP is `same-origin-allow-popups` so the Google popup can return
 the credential on browsers without FedCM. **v1.8.3** (29 December 2026)
 removes the dead code left behind by the old demo sign-in and other
 orphans, and adds the root `LICENSE` showcase notice; Google is the only
-sign-in. **v1.8.4** (29 December 2026, current in production) makes
+sign-in. **v1.8.4** (29 December 2026) makes
 Google show the real logo and the «HST Quest» site name in results:
 raster favicon PNGs instead of the embedded SVG and `WebSite` structured
 data on the home page. **v1.8.5** (29 December 2026) briefly added
 Vercel Web Analytics, never enabled in the Vercel panel, and
-**v1.8.6** (29 December 2026, current in production) removes it
-entirely: no analytics package, events or tracking. Full history in
+**v1.8.6** (29 December 2026) removes it
+entirely: no analytics package, events or tracking. **v1.9.0**
+(30 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
+the session — jump a busy machine without losing marked sets; the
+only the three lines themselves grab when the user decides to reorder, so normal scrolling over the rest of the right-hand section never starts it; the order you leave persists as the new base order and can be changed
+again mid-workout or the next day (stable exercise id plus a
+reindexed integer `order` field in the same per-account state
+document) — and user-to-user routine sharing: a revocable
+`/rutina/<code>` link carrying exercises, groups, order and sets
+without weights, so the other account loads the structure and
+enters its own kilos. It also adds the adjustable 3-minute rest
+timer between sets, shown animated just above the active
+exercise: while it counts (paused included) the remaining Done
+buttons of that exercise stay locked, and finishing or
+cancelling it enables only the next set, sequentially. Each
+exercise can also be reset to zero — all its Done sets cleared,
+timer gone, sequential flow back to Set 1 — without touching
+other exercises, kilos or order. Boost Performance is now the
+default method (only the habitual 15RM is entered; 10RM and 5RM are
+inferred), the former method is Pro for experts with all fields
+customisable, routine sharing gains a QR beside the link, Done sets
+undo in reverse order (3→2→1), and the Map shows the real
+Monday/Wednesday/Friday calendar with rest days, weekends, sessions
+locked until their planned day and recalculation after a late
+completion. Full
+history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
@@ -676,7 +717,7 @@ server/               Express + TypeScript backend
 api/*.ts              Vercel serverless entries (one per route, same Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Static per-language landing/method pages, robots.txt, sitemap.xml
-tests/                336 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                384 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon) + generate-favicon.mjs (favicon PNG)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)

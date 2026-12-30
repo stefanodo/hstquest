@@ -4,7 +4,7 @@ import { DraftForm, type Draft } from "../components/DraftForm";
 import { uid } from "../components/ExerciseEditor";
 import { IconMision } from "../components/Icons";
 import { useToast } from "../components/Toasts";
-import { normalizeExercises, type ExerciseDraft } from "../lib/hst";
+import { firstSessionPercent, localDateKey, normalizeExercises, type ExerciseDraft } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -34,6 +34,7 @@ const blankDraft = (name: string, firstExercise: string): Draft => ({
   variant: "full",
   negatives: false,
   decond: 12,
+  boostPercent: 10,
   exercises: [{ id: uid(), name: firstExercise, group: "lower", sets: 2, rm15: "", rm10: "", rm5: "" }],
 });
 
@@ -60,11 +61,11 @@ export const SetupPage = observer(function SetupPage() {
           type="button"
           className="btn"
           onClick={() => {
-            const ex = normalizeExercises(d.exercises, uid);
+            const ex = normalizeExercises(d.exercises, uid, d.boostPercent);
             if (!ex.length) return toast("err", t("setup.addExerciseError"));
             quest.apply(
               {
-                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1 },
+                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1, boostPercent: d.boostPercent, cycleStartDate: localDateKey(new Date()) },
                 exercises: ex,
                 progress: { current: 0, completed: {}, checks: {} },
                 xp: 0,
@@ -76,7 +77,7 @@ export const SetupPage = observer(function SetupPage() {
                 medals: {},
                 stats: { tonnageKg: 0 },
               },
-              t("setup.adventureCreated")
+              t("setup.adventureCreated", { percent: firstSessionPercent(d.boostPercent) })
             );
             setDraft(null);
           }}

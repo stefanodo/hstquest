@@ -114,16 +114,25 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .node.done .orb{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 8px 22px rgba(255,122,0,.4)}
 .node.now{border-color:rgba(255,176,32,.65)} .node.now .orb{color:var(--amber);border-color:var(--amber);animation:pulse 1.8s ease-in-out infinite}
 .node.boss .orb{border-radius:18px}
+.node.locked{opacity:.72}.node.locked .orb{animation:none;color:var(--muted);border-color:var(--stroke)}
+.node.overdue{border-color:rgba(255,77,126,.65)}
 .node .meta{flex:1;min-width:0} .node .meta b{display:block;font-size:16px}
 .node .meta span{font-size:13px;color:var(--muted)}
 .node .pct{font-weight:900;color:var(--amber);font-size:15px}
+.node.rest-node{cursor:default;padding:11px 16px;border-style:dashed;opacity:.92}
+.node.rest-node .orb{width:44px;height:44px;color:#2ee6c8;background:rgba(46,230,200,.12);border-color:rgba(46,230,200,.35)}
+.node.rest-node.weekend .orb{border-radius:16px;color:var(--amber);background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.4)}
+.node.rest-node .meta b{font-size:15px}
+.node.rest-node .pct{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,.45)}50%{box-shadow:0 0 0 10px rgba(255,176,32,0)}}
 /* Misión */
 .kg{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1}
 .kg small{font-size:15px;color:var(--muted);font-weight:750}
 .sets{display:flex;gap:8px;margin-top:14px}
 .set{flex:1;appearance:none;font:inherit;font-weight:850;font-size:14px;padding:13px 4px;border-radius:16px;border:1px solid var(--stroke);background:rgba(127,135,165,.14);color:var(--muted);cursor:pointer;transition:all .2s}
+.set.locked{opacity:.38;cursor:not-allowed}
 .set.on{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 8px 20px rgba(255,122,0,.35)}
+.set.on.locked{opacity:.82;cursor:not-allowed}
 .progress{height:10px;border-radius:999px;background:rgba(127,135,165,.25);overflow:hidden}
 .progress i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width 1s cubic-bezier(.22,1,.36,1)}
 /* Medallas de esmalte y metal estilo Fitness: tres por fila, sin
@@ -421,3 +430,24 @@ a.support-link:visited{color:var(--link)}
 a.support-link:hover{background:color-mix(in srgb,var(--link) 20%,transparent);border-color:color-mix(in srgb,var(--link) 70%,transparent)}
 a.support-link:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.notfound-hero{animation:none}}
+
+/* Reordenar ejercicios en la sesión (v1.9.0): asa de arrastre
+   grande para el dedo, sin scroll mientras se arrastra. */
+.exercise-card{display:flex;gap:16px}
+.exercise-card-main{flex:1;min-width:0}
+.exercise-card-main .kg{white-space:nowrap;flex:0 0 auto}
+.drag-zone{border-left:1px solid var(--stroke);width:48px;margin:-20px -20px -20px 0;border-radius:0 var(--radius) var(--radius) 0;display:grid;place-items:center;flex:0 0 auto;touch-action:pan-y}
+.drag-handle{appearance:none;border:0;background:transparent;color:color-mix(in srgb,var(--faint) 55%,transparent);width:36px;height:36px;padding:0;cursor:grab;display:grid;place-items:center;touch-action:none}
+.drag-handle:active{cursor:grabbing}
+.drag-handle svg{width:24px;height:24px}
+.card.dragging{opacity:.55}
+.card.drop-target{outline:2px solid var(--amber);outline-offset:2px}
+.rest-clock{font-size:44px;font-weight:900;line-height:1.05}
+
+/* Descanso entre el ejercicio anterior y el activo: aparece
+   justo encima del activo, sin scroll al principio de Misión. */
+.rest-timer-inline{animation:rest-timer-in .45s cubic-bezier(.2,.9,.25,1) both;transform-origin:top center}
+@keyframes rest-timer-in{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.rest-timer-inline{animation:none}}
+
+.reset-exercise { margin-top: 10px; }

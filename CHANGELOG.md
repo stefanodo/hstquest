@@ -9,6 +9,162 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-30
+
+### Corregido
+
+- **Fechas en inglés en orden mes-día**: función central de
+  formato por idioma (`formatCalendarDate` web e iOS) para
+  todas las fechas visibles del Mapa, calendario, bloqueo,
+  atraso, detalle de sesión, peso, fotos y medallas. En
+  inglés «Wed, Jan 1» y «Wednesday, January 1», nunca
+  «Wed 1 Jan»; en español «mié, 1 ene». Web e iOS, con tests
+  ES/EN de fechas concretas. Suite en **384 tests**.
+
+- **Indicador de modo en Mapa y Misión**: bajo el nombre, en
+  la misma línea de la racha, y en Misión tras «Bloque x»,
+  ahora se ve el modo activo: «Boost 10%», «Boost 20%» o
+  «Pro». Web e iOS, español e inglés.
+
+- **Mensaje de sesión iniciada según método**: al crear la
+  aventura (y al cargar una rutina compartida) el aviso decía
+  siempre «sesión 1 al 70%». Con Boost Performance (+10% o
+  +20%) la sesión 1 es el peso habitual, así que ahora dice
+  «sesión 1 al 100%»; en método Pro se mantiene el 70%. El
+  texto se compone en front/iOS (no viene del backend), en
+  español e inglés, web e iOS. Suite en **384 tests**.
+
+
+- **Anillo verde de XP al crear ejercicios**: en Boost
+  Performance, guardar un ejercicio nuevo en Ajustes y aterrizar
+  en Mapa hacía crecer el círculo verde de experiencia como si
+  crear el ejercicio diera XP. La fracción no subía (crear
+  ejercicios no da XP y, con series marcadas, se diluye); el
+  anillo se montaba vacío y animaba hasta su valor en cada
+  entrada a Mapa/Misión. Ahora los anillos de Actividad nacen en
+  su fracción real, sin animación de entrada desde cero, y solo
+  animan los cambios ya en pantalla (cada «Hecha»). Web e iOS.
+
+- **Deshacer secuencial inverso en Misión**: con 3 Hecha solo
+  se puede deshacer la 3, luego la 2, luego la 1; las Hecha
+  anteriores quedan bloqueadas para deshacer mientras haya una
+  posterior marcada (siguen viéndose Hecha). Deshacer todas de
+  golpe sigue siendo solo con «Reiniciar ejercicio». Refuerzo
+  en botón, store web y AppState iOS para que ningún toggle
+  cree huecos; deshacer la última detiene el descanso y el
+  cronómetro mantiene su comportamiento (Hecha 1 → descanso
+  entre anterior y activo, cancelar/terminar habilita solo la
+  siguiente, cancelar→reiniciar→Hecha 1 lo vuelve a mostrar).
+  Web e iOS. Suite en **363 tests**.
+
+- **Cronómetro tras cancelar y reiniciar**: cancelar el
+  descanso corriendo, reiniciar el ejercicio y marcar la Serie 1
+  vuelve a mostrar el cronómetro entre el ejercicio anterior y
+  el activo, con la Serie 2 bloqueada hasta terminar o
+  cancelar. La señal de parada del reset ya no apaga el
+  descanso nuevo al remontarse.
+
+### Añadido
+
+- **Descansos y fin de semana en el Mapa, con fechas reales**:
+  el recorrido entre sesiones muestra el calendario del método
+  — entreno fijo lunes, miércoles y viernes, martes y jueves
+  descanso, sábado y domingo fin de semana — con la fecha de
+  cada sesión y día libre. Empezar cualquier día funciona: la
+  sesión 1 cae el primer lun/mié/vie desde el inicio del ciclo
+  (inicio miércoles: sesión, descanso, sesión, fin de semana,
+  sesión…; inicio viernes: sesión, fin de semana, sesión…; en
+  día libre ese día se ve primero) y el bloque se estira los
+  días calendario que necesite. La fecha de inicio del ciclo
+  se persiste en el perfil (`cycleStartDate`, fecha local) al
+  crear el mapa, reiniciar, cambiar la estructura, importar
+  una rutina o empezar ciclo nuevo; en cuentas existentes se
+  deriva de la primera sesión completada o de la creación sin
+  reescribir historia. Son nodos visuales de recuperación, sin
+  ser sesiones: no dan XP, no se marcan, no cuentan en
+  progreso, anillos, racha ni medallas. Web e iOS, ES/EN.
+  Suite en **371 tests**.
+
+- **Bloqueo hasta el día planeado y recálculo al terminar
+  tarde**: la siguiente sesión queda deshabilitada hasta su día
+  planeado (fecha local) en Mapa y Misión, con refuerzo en
+  lógica/store web y AppState iOS: ni Hecha ni completar antes.
+  Si el día pasa sin realizarla, queda disponible/atrasada, no
+  se pierde ni se salta. Al terminarla, el calendario se
+  recalcula desde la última sesión completada y su fecha real:
+  la siguiente cae el primer lunes/miércoles/viernes dejando al
+  menos un día de descanso (lunes→miércoles, martes→viernes,
+  miércoles→viernes, jueves→lunes, viernes→lunes,
+  sábado→lunes, domingo→miércoles). El historial completado no
+  se reescribe y los descansos/fin de semana se mueven con el
+  nuevo plan. Martes, jueves y fin de semana se explican en el
+  Mapa como día libre de Cardio, estiramientos, ejercicio suave o descanso, sin cargar peso, no descanso estricto obligatorio. Web e iOS,
+  ES/EN.
+
+- **QR para compartir rutina**: además del enlace, QR bonito
+  en tarjeta naranja en Misión y Ajustes, generado en el
+  cliente (web) y con CoreImage nativo (iOS).
+
+- **Modo Boost Performance por defecto** al crear el mapa
+  (Boost +10%, solo 15RM) y selector en Ajustes. El método
+  habitual pasa a llamarse **Pro**, para expertos, con
+  15/10/5RM personalizables, y sigue meta→inicio con la
+  escalera 70→100%; Boost +10%/+20% se genera inicio→meta:
+  día 1 en tu peso habitual (100%) y +10/+20% al final del
+  ciclo, repartido entre todas las sesiones, nunca más del
+  20%. En Boost solo se introduce el 15RM habitual: 10RM y
+  5RM se intuyen según HST (×1,25 y ×1,5) y se muestran
+  calculados, no editables; en Pro los tres campos
+  siguen editables. Web e iOS. Suite en **360 tests**.
+
+- **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
+  deselecciona todas las series Hecha de ese ejercicio y lo
+  vuelve al estado 0, sin tocar otros ejercicios, kilos ni
+  orden; el cronómetro de descanso desaparece y el secuencial
+  se desbloquea desde la Serie 1. Web e iOS. Suite en
+  **353 tests**.
+
+- **Reordenar ejercicios en la sesión con drag and drop**: asa de
+  arrastre en la sección derecha de cada tarjeta de Misión
+  (separador fino y tres rayas claras, web e iOS; solo las
+  tres rayas agarran, el resto de la sección deja pasar el
+  scroll normal sin activar el reordenado) para
+  saltar una máquina ocupada y seguir con otro ejercicio sin
+  perder series marcadas ni kilos. El orden no es fijo: se puede
+  cambiar en el momento del entrenamiento o al día siguiente, y
+  el orden que dejas persiste como nuevo orden base. Decisión:
+  id estable por ejercicio (las series van por id) más campo
+  `order` entero reindexado 0..n-1 en el mismo documento de
+  estado por cuenta (Blob/archivo/memoria); estados anteriores
+  se migran por su posición en el array. Enteros reindexados en
+  vez de claves fraccionarias porque la rutina vive en un solo
+  documento: reordenar es una sola escritura atómica del estado.
+- **Compartir rutina usuario a usuario**: «Compartir mi rutina»
+  en Misión y Ajustes crea un enlace `/rutina/<código>` (caduca
+  en 30 días, revocable) con ejercicios, grupos, orden y
+  series, **sin pesos**. Quien lo abre ve la estructura, entra
+  con Google, pone sus kilos y la carga en su cuenta sin
+  teclear ejercicio a ejercicio; si ya tenía aventura conserva
+  héroe, XP, medallas y peso corporal y se reinicia el progreso
+  del ciclo. API nueva `POST/GET/DELETE /api/routine-shares` y
+  `POST /api/routine-shares/:code/import`, con OpenAPI
+  regenerado; borrar la cuenta borra también sus enlaces.
+  Suite en **353 tests**.
+- **Descanso entre series de 3 minutos, ajustable al vuelo**: entre
+  series del ejercicio activo arranca un temporizador visible
+  de 3:00 por defecto, con animación de aparición justo encima
+  del ejercicio activo, entre el anterior y este, para verlo sin
+  scroll al principio de Misión; al terminar el ejercicio
+  desaparece; tras la serie que completa el ejercicio
+  no arranca y cualquier cuenta en curso se detiene, con presets
+  1/2/3/5 min y ±30 s durante la sesión; el preset elegido queda
+  guardado como preferencia. Pausable y cancelable; mientras
+  cuenta (también en pausa) los botones Hecha restantes de ese
+  ejercicio quedan bloqueados y al terminar o cancelar se
+  habilita solo la siguiente serie, secuencialmente (Serie 2 y
+  luego Serie 3); no bloquea reordenar. Vibra al terminar en la
+  web y tiene paridad en iOS.
+
 ## [1.8.6] - 2026-12-29
 
 ### Retirado

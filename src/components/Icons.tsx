@@ -31,3 +31,14 @@ export const IconCamera = () => (
 export const IconCheck = ({ size = 24 }: { size?: number }) => (
   <svg {...base} width={size} height={size} strokeWidth={3}><path d="M4 12.5 9.5 18 20 6" /></svg>
 );
+
+export const IconGrip = () => (
+  <svg {...base} strokeWidth={3.4}><path d="M5 7h14" /><path d="M5 12h14" /><path d="M5 17h14" /></svg>
+);
+
+export const IconMoon = () => (
+  <svg {...base} width={22} height={22}><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" /></svg>
+);
+export const IconWeekend = () => (
+  <svg {...base} width={22} height={22}><circle cx="8" cy="12" r="3.2" /><circle cx="16" cy="12" r="3.2" /></svg>
+);

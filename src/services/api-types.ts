@@ -326,6 +326,9 @@ export interface paths {
                                     negatives: boolean;
                                     decond: number;
                                     cycle: number;
+                                    /** @default 0 */
+                                    boostPercent: 0 | 10 | 20;
+                                    cycleStartDate?: string;
                                 };
                                 exercises: {
                                     id: string;
@@ -336,6 +339,7 @@ export interface paths {
                                     rm15: number;
                                     rm10: number;
                                     rm5: number;
+                                    order?: number;
                                 }[];
                                 progress: {
                                     current: number;
@@ -414,6 +418,9 @@ export interface paths {
                             negatives: boolean;
                             decond: number;
                             cycle: number;
+                            /** @default 0 */
+                            boostPercent?: 0 | 10 | 20;
+                            cycleStartDate?: string;
                         };
                         exercises: {
                             id: string;
@@ -424,6 +431,7 @@ export interface paths {
                             rm15: number;
                             rm10: number;
                             rm5: number;
+                            order?: number;
                         }[];
                         progress: {
                             current: number;
@@ -488,6 +496,9 @@ export interface paths {
                                     negatives: boolean;
                                     decond: number;
                                     cycle: number;
+                                    /** @default 0 */
+                                    boostPercent: 0 | 10 | 20;
+                                    cycleStartDate?: string;
                                 };
                                 exercises: {
                                     id: string;
@@ -498,6 +509,7 @@ export interface paths {
                                     rm15: number;
                                     rm10: number;
                                     rm5: number;
+                                    order?: number;
                                 }[];
                                 progress: {
                                     current: number;
@@ -1035,6 +1047,326 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/routine-shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear un enlace para compartir mi rutina (ejercicios, grupos, orden y series, sin pesos) con otra cuenta; caduca en 30 días y se puede revocar */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Enlace creado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            share: components["schemas"]["RoutineShare"];
+                        };
+                    };
+                };
+                /** @description Sin sesión o sesión caducada */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Aún no hay rutina configurada que compartir */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/routine-shares/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver la rutina de un enlace compartido (público: solo estructura y nombre de quien comparte, nunca pesos ni progreso) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Rutina compartida */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            share: components["schemas"]["RoutineShare"];
+                        };
+                    };
+                };
+                /** @description Ese enlace no existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Ese enlace ha caducado */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Revocar un enlace de rutina propio */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Enlace revocado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+                /** @description Sin sesión o sesión caducada */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Ese enlace no existe o no es tuyo */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/routine-shares/{code}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cargar la rutina compartida en mi cuenta con mis propios pesos (conserva XP, medallas y peso corporal; reinicia el progreso del ciclo) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        heroName?: string;
+                        startDate?: string;
+                        weights: {
+                            rm15: number;
+                            rm10: number;
+                            rm5: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Rutina cargada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            state: {
+                                profile: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    variant: "full" | "short";
+                                    negatives: boolean;
+                                    decond: number;
+                                    cycle: number;
+                                    /** @default 0 */
+                                    boostPercent: 0 | 10 | 20;
+                                    cycleStartDate?: string;
+                                };
+                                exercises: {
+                                    id: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    group: "upper" | "lower";
+                                    sets: number;
+                                    rm15: number;
+                                    rm10: number;
+                                    rm5: number;
+                                    order?: number;
+                                }[];
+                                progress: {
+                                    current: number;
+                                    completed: {
+                                        [key: string]: {
+                                            /** Format: date-time */
+                                            date: string;
+                                            xp: number;
+                                        };
+                                    };
+                                    checks: {
+                                        [key: string]: {
+                                            [key: string]: (boolean | null)[];
+                                        };
+                                    };
+                                };
+                                xp: number;
+                                weightLogs: {
+                                    /** Format: date-time */
+                                    date: string;
+                                    kg: number;
+                                }[];
+                                /** @enum {string} */
+                                phase: "training" | "regen";
+                                /** Format: date-time */
+                                regenStart: string | null;
+                                /** @enum {string} */
+                                theme: "auto" | "light" | "dark";
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** @default {} */
+                                medals: {
+                                    [key: string]: {
+                                        /** Format: date-time */
+                                        earnedAt: string | null;
+                                    };
+                                };
+                                /**
+                                 * @default {
+                                 *       "tonnageKg": 0
+                                 *     }
+                                 */
+                                stats: {
+                                    tonnageKg: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description DTO de entrada no válido */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión caducada */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Ese enlace no existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Ese enlace ha caducado */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1082,6 +1414,9 @@ export interface components {
                 negatives: boolean;
                 decond: number;
                 cycle: number;
+                /** @default 0 */
+                boostPercent: 0 | 10 | 20;
+                cycleStartDate?: string;
             };
             exercises: {
                 id: string;
@@ -1092,6 +1427,7 @@ export interface components {
                 rm15: number;
                 rm10: number;
                 rm5: number;
+                order?: number;
             }[];
             progress: {
                 current: number;
@@ -1153,6 +1489,34 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        RoutineShare: {
+            code: string;
+            sharedBy: string;
+            /** @enum {string} */
+            variant: "full" | "short";
+            negatives: boolean;
+            decond: number;
+            exercises: {
+                name: string;
+                /** @enum {string} */
+                group: "upper" | "lower";
+                sets: number;
+                order: number;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        ImportRoutine: {
+            heroName?: string;
+            startDate?: string;
+            weights: {
+                rm15: number;
+                rm10: number;
+                rm5: number;
+            }[];
         };
     };
     responses: never;

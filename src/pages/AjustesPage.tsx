@@ -7,7 +7,8 @@ import { AvatarImage } from "../components/HeroAvatar";
 import { uid } from "../components/ExerciseEditor";
 import { IconCheck } from "../components/Icons";
 import { useToast } from "../components/Toasts";
-import { normalizeExercises } from "../lib/hst";
+import { localDateKey, normalizeExercises, orderedExercises } from "../lib/hst";
+import { ShareRoutineCard } from "../components/ShareRoutine";
 import { APP_VERSION } from "../lib/version";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
 import { useTranslation } from "react-i18next";
@@ -90,7 +91,8 @@ export const AjustesPage = observer(function AjustesPage() {
       variant: state.profile.variant,
       negatives: state.profile.negatives,
       decond: state.profile.decond,
-      exercises: state.exercises.map((e) => ({ ...e })),
+      boostPercent: state.profile.boostPercent ?? 0,
+      exercises: orderedExercises(state.exercises).map((e) => ({ ...e })),
     };
 
   return (
@@ -133,6 +135,9 @@ export const AjustesPage = observer(function AjustesPage() {
           theme={state.theme}
           setTheme={(t) => { ui.setTheme(t); quest.setTheme(t); }}
         />
+        <div style={{ marginTop: 16 }}>
+          <ShareRoutineCard />
+        </div>
         <section className="glass card" style={{ marginTop: 16 }}>
           <h3>{tc("language.label")}</h3>
           <LanguageSelector />
@@ -142,10 +147,10 @@ export const AjustesPage = observer(function AjustesPage() {
             type="button"
             className="btn"
             onClick={() => {
-              const ex = normalizeExercises(ajustesDraft.exercises, uid);
+              const ex = normalizeExercises(ajustesDraft.exercises, uid, ajustesDraft.boostPercent);
               if (!ex.length) return toast("err", t("ajustes.keepExerciseError"));
               const structureChanged =
-                ajustesDraft.variant !== state.profile.variant || ajustesDraft.negatives !== state.profile.negatives;
+                ajustesDraft.variant !== state.profile.variant || ajustesDraft.negatives !== state.profile.negatives || ajustesDraft.boostPercent !== (state.profile.boostPercent ?? 0);
               onState(
                 {
                   ...state,
@@ -155,6 +160,10 @@ export const AjustesPage = observer(function AjustesPage() {
                     variant: ajustesDraft.variant,
                     negatives: ajustesDraft.negatives,
                     decond: ajustesDraft.decond,
+                    boostPercent: ajustesDraft.boostPercent,
+                    // Cambiar la estructura reinicia el ciclo:
+                    // su calendario empieza hoy en fecha local.
+                    ...(structureChanged ? { cycleStartDate: localDateKey(new Date()) } : {}),
                   },
                   exercises: ex,
                   ...(structureChanged

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HST Quest API",
-    "version": "1.8.6",
+    "version": "1.9.0",
     "contact": {
       "name": "HST Quest Support",
       "email": "support@hstquest.com"
@@ -186,6 +186,33 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 999
+              },
+              "boostPercent": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      0
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      10
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      20
+                    ]
+                  }
+                ],
+                "default": 0
+              },
+              "cycleStartDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               }
             },
             "required": [
@@ -235,6 +262,11 @@
                 },
                 "rm5": {
                   "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "order": {
+                  "type": "integer",
                   "minimum": 0,
                   "maximum": 1000
                 }
@@ -461,6 +493,138 @@
           "size",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "RoutineShare": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{12,32}$"
+          },
+          "sharedBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "full",
+              "short"
+            ]
+          },
+          "negatives": {
+            "type": "boolean"
+          },
+          "decond": {
+            "type": "integer",
+            "minimum": 9,
+            "maximum": 14
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "group": {
+                  "type": "string",
+                  "enum": [
+                    "upper",
+                    "lower"
+                  ]
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "name",
+                "group",
+                "sets",
+                "order"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "sharedBy",
+          "variant",
+          "negatives",
+          "decond",
+          "exercises",
+          "createdAt",
+          "expiresAt"
+        ]
+      },
+      "ImportRoutine": {
+        "type": "object",
+        "properties": {
+          "heroName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rm15": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "rm10": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "rm5": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "rm15",
+                "rm10",
+                "rm5"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "weights"
         ]
       }
     },
@@ -783,6 +947,33 @@
                               "type": "integer",
                               "minimum": 1,
                               "maximum": 999
+                            },
+                            "boostPercent": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    0
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    10
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    20
+                                  ]
+                                }
+                              ],
+                              "default": 0
+                            },
+                            "cycleStartDate": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                             }
                           },
                           "required": [
@@ -832,6 +1023,11 @@
                               },
                               "rm5": {
                                 "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "order": {
+                                "type": "integer",
                                 "minimum": 0,
                                 "maximum": 1000
                               }
@@ -1060,6 +1256,33 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 999
+                      },
+                      "boostPercent": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "enum": [
+                              0
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              10
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              20
+                            ]
+                          }
+                        ],
+                        "default": 0
+                      },
+                      "cycleStartDate": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                       }
                     },
                     "required": [
@@ -1109,6 +1332,11 @@
                         },
                         "rm5": {
                           "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "order": {
+                          "type": "integer",
                           "minimum": 0,
                           "maximum": 1000
                         }
@@ -1315,6 +1543,33 @@
                               "type": "integer",
                               "minimum": 1,
                               "maximum": 999
+                            },
+                            "boostPercent": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    0
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    10
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    20
+                                  ]
+                                }
+                              ],
+                              "default": 0
+                            },
+                            "cycleStartDate": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                             }
                           },
                           "required": [
@@ -1364,6 +1619,11 @@
                               },
                               "rm5": {
                                 "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "order": {
+                                "type": "integer",
                                 "minimum": 0,
                                 "maximum": 1000
                               }
@@ -2245,6 +2505,597 @@
           },
           "404": {
             "description": "Esa foto no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routine-shares": {
+      "post": {
+        "tags": [
+          "Rutina compartida"
+        ],
+        "summary": "Crear un enlace para compartir mi rutina (ejercicios, grupos, orden y series, sin pesos) con otra cuenta; caduca en 30 días y se puede revocar",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enlace creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "$ref": "#/components/schemas/RoutineShare"
+                    }
+                  },
+                  "required": [
+                    "share"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Aún no hay rutina configurada que compartir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routine-shares/{code}": {
+      "get": {
+        "tags": [
+          "Rutina compartida"
+        ],
+        "summary": "Ver la rutina de un enlace compartido (público: solo estructura y nombre de quien comparte, nunca pesos ni progreso)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rutina compartida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "$ref": "#/components/schemas/RoutineShare"
+                    }
+                  },
+                  "required": [
+                    "share"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ese enlace no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Ese enlace ha caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Rutina compartida"
+        ],
+        "summary": "Revocar un enlace de rutina propio",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enlace revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ese enlace no existe o no es tuyo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routine-shares/{code}/import": {
+      "post": {
+        "tags": [
+          "Rutina compartida"
+        ],
+        "summary": "Cargar la rutina compartida en mi cuenta con mis propios pesos (conserva XP, medallas y peso corporal; reinicia el progreso del ciclo)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "heroName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "weights": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rm15": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "rm10": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "rm5": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "rm15",
+                        "rm10",
+                        "rm5"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30
+                  }
+                },
+                "required": [
+                  "weights"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rutina cargada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "profile": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "variant": {
+                              "type": "string",
+                              "enum": [
+                                "full",
+                                "short"
+                              ]
+                            },
+                            "negatives": {
+                              "type": "boolean"
+                            },
+                            "decond": {
+                              "type": "integer",
+                              "minimum": 9,
+                              "maximum": 14
+                            },
+                            "cycle": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999
+                            },
+                            "boostPercent": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    0
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    10
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    20
+                                  ]
+                                }
+                              ],
+                              "default": 0
+                            },
+                            "cycleStartDate": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "variant",
+                            "negatives",
+                            "decond",
+                            "cycle"
+                          ]
+                        },
+                        "exercises": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "group": {
+                                "type": "string",
+                                "enum": [
+                                  "upper",
+                                  "lower"
+                                ]
+                              },
+                              "sets": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                              },
+                              "rm15": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "rm10": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "rm5": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "order": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "group",
+                              "sets",
+                              "rm15",
+                              "rm10",
+                              "rm5"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 30
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "completed": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "date": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "xp": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 10000
+                                  }
+                                },
+                                "required": [
+                                  "date",
+                                  "xp"
+                                ]
+                              }
+                            },
+                            "checks": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "boolean",
+                                    "nullable": true
+                                  },
+                                  "maxItems": 3
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "completed",
+                            "checks"
+                          ]
+                        },
+                        "xp": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "weightLogs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "date": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kg": {
+                                "type": "number",
+                                "minimum": 0,
+                                "exclusiveMinimum": true,
+                                "maximum": 500
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "kg"
+                            ]
+                          },
+                          "maxItems": 5000
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "training",
+                            "regen"
+                          ]
+                        },
+                        "regenStart": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "date-time"
+                        },
+                        "theme": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "light",
+                            "dark"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "medals": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "earnedAt": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "earnedAt"
+                            ]
+                          },
+                          "default": {}
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "tonnageKg": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "default": {
+                            "tonnageKg": 0
+                          },
+                          "required": [
+                            "tonnageKg"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "profile",
+                        "exercises",
+                        "progress",
+                        "xp",
+                        "weightLogs",
+                        "phase",
+                        "regenStart",
+                        "theme",
+                        "createdAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "DTO de entrada no válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión caducada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ese enlace no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Ese enlace ha caducado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
             "content": {
               "application/json": {
                 "schema": {

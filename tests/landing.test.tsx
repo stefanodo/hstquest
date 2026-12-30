@@ -131,7 +131,7 @@ describe("Landing pública en la raíz", () => {
     renderRoot(store);
     await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/mision"));
     expect(screen.queryByText("Gratis para entrenar.")).toBeNull();
-    expect(await screen.findByText("Misión del día · Bloque 1")).toBeTruthy();
+    expect(await screen.findByText("Misión del día · Bloque 1 · Pro")).toBeTruthy();
     store.ui.dispose();
   });
 
