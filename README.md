@@ -657,7 +657,7 @@ customisable, routine sharing gains a QR beside the link, Done sets
 undo in reverse order (3→2→1), and the Map shows the real
 Monday/Wednesday/Friday calendar with rest days, weekends, sessions
 locked until their planned day and recalculation after a late
-completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. Full
+completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. **v1.9.2** (30 December 2026) is the one-off hard reset with a verified prior backup, so everyone chooses Boost +10 %, Boost +20 % or Pro from a clean setup. **v1.9.3** (30 December 2026) announces Boost and Pro on the ES/EN landing — just add the weight you currently lift for that boost you are looking for, with a realistic progression and without forcing it, while Pro stays for experienced users who customise their weights — and fixes Mission drag and drop as insertion between cards, with the highlighted gap also at the start and end of the list. Full
 history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.

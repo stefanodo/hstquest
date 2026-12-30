@@ -9,18 +9,21 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-30
+
 ### Corregido
 
-- **Drag and drop en Misión en ambos sentidos**: soltar un
+- **Drag and drop en Misión por inserción entre cajas**: soltar un
   ejercicio sobre otra tarjeta insertaba siempre antes del
   destino, así que mover de arriba hacia abajo no hacía nada.
-  Ahora desde arriba se inserta después y desde abajo antes
-  (primero→último, último→primero e intermedios con tests);
-  en iOS un solo gesto puede bajar/subir varias posiciones.
-  Solo agarra desde las tres rayas; series, kilos y cronómetro
-  intactos. En develop para revisión. Hueco animado entre tarjetas al arrastrar (inserción, no intercambio). Suite en **400 tests**.
-
-## [1.9.3] - 2026-12-30
+  Ahora es inserción entre cajas, no intercambio: al arrastrar
+  desde las tres rayas se abre y resalta el hueco entre las dos
+  cajas destino —también al inicio y al final de la lista— y al
+  soltar la tarjeta entra exactamente en ese espacio, en ambos
+  sentidos (primero→último, último→primero e intermedios con
+  tests); en iOS un solo gesto puede bajar/subir varias
+  posiciones. Solo agarra desde las tres rayas; scroll normal,
+  series, kilos y cronómetro intactos. Suite en **400 tests**.
 
 ### Añadido
 
