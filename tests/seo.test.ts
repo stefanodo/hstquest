@@ -272,5 +272,17 @@ describe("SEO en hstquest.com", () => {
     expect(sitemap).toContain("<loc>https://hstquest.com/culturismo-clasico-hst</loc>");
     expect(sitemap).toContain("<loc>https://hstquest.com/en/classic-bodybuilding-hst</loc>");
     expect(sitemap).not.toContain("404");
+    // Sin subrayado en enlaces: affordance por color/peso/hover/foco.
+    for (const page of [
+      "public/metodo-hst.html",
+      "public/en/hst-method.html",
+      "public/culturismo-clasico-hst.html",
+      "public/en/classic-bodybuilding-hst.html",
+      "public/404.html",
+      "src/styles.css",
+    ]) {
+      expect(read(page)).toContain("a{text-decoration:none}");
+      expect(read(page)).toContain("a:focus-visible");
+    }
   });
 });

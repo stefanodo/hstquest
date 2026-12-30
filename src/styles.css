@@ -419,7 +419,7 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .notfound-hero h1{font-size:clamp(42px,7.5vw,72px);line-height:1.02;margin:0 0 16px}
 .notfound-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .notfound-actions{align-items:center}
-.notfound-method{color:var(--text);font-weight:800;text-decoration:none;border-bottom:2px solid var(--amber);padding-bottom:3px}
+.notfound-method{color:var(--text);font-weight:800;text-decoration:none;color:var(--amber-text,var(--amber))}
 .notfound-method:hover{color:var(--amber-text)}
 /* Enlace de soporte: color propio según el modo (ámbar en oscuro,
    naranja oscuro en claro), nunca el azul/morado por defecto del
@@ -475,3 +475,8 @@ html[data-theme="light"] .notfound-hero h1 em{background:none;-webkit-background
 .landing-update-tag{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-text);border:1px solid color-mix(in srgb,var(--amber-text) 45%,transparent);border-radius:999px;padding:5px 12px;margin:0 0 12px}
 .landing-update-note{margin:26px 0 0;font-weight:800;color:var(--amber-text)}
 @media (max-width:760px){.landing-update-cards .landing-update-card:nth-child(2){transform:none}}
+
+/* Enlaces sin subrayado: affordance por color, peso, hover y foco. */
+a{text-decoration:none}
+a:hover{color:var(--amber-text,var(--amber))}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
