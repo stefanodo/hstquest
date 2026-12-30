@@ -112,6 +112,29 @@ export function reorderByDrop<T extends { id: string; order?: number }>(
   return withExerciseOrder(next);
 }
 
+/**
+ * Inserción entre tarjetas (el método verdadero, no intercambio
+ * 1:1): el ejercicio arrastrado cae en el hueco antes o después
+ * de la tarjeta destino y el resto se desplaza manteniendo su
+ * orden relativo. Funciona arriba→abajo, abajo→arriba, primera
+ * y última posición.
+ */
+export function reorderByInsertion<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  dragId: string,
+  targetId: string,
+  position: "before" | "after"
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const from = current.findIndex((e) => e.id === dragId);
+  if (from < 0 || !current.some((e) => e.id === targetId)) return withExerciseOrder(current);
+  const next = [...current];
+  const [moved] = next.splice(from, 1);
+  const target = next.findIndex((e) => e.id === targetId);
+  next.splice(position === "after" ? target + 1 : target, 0, moved);
+  return withExerciseOrder(next);
+}
+
 /** Mueve un ejercicio una posición arriba/abajo (teclado y accesibilidad). */
 export function moveExercise<T extends { id: string; order?: number }>(
   exercises: T[] | null | undefined,

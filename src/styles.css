@@ -441,7 +441,9 @@ a.support-link:active{transform:scale(.97)}
 .drag-handle:active{cursor:grabbing}
 .drag-handle svg{width:24px;height:24px}
 .card.dragging{opacity:.55}
-.card.drop-target{outline:2px solid var(--amber);outline-offset:2px}
+.card.drop-before,.card.drop-after{transition:margin .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
+.card.drop-before{margin-top:26px;box-shadow:0 -4px 0 0 var(--amber),var(--shadow)}
+.card.drop-after{margin-bottom:42px;box-shadow:0 4px 0 0 var(--amber),var(--shadow)}
 .rest-clock{font-size:44px;font-weight:900;line-height:1.05}
 
 /* Descanso entre el ejercicio anterior y el activo: aparece

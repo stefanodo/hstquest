@@ -18,7 +18,7 @@ correcciones, respectivamente.
   (primero→último, último→primero e intermedios con tests);
   en iOS un solo gesto puede bajar/subir varias posiciones.
   Solo agarra desde las tres rayas; series, kilos y cronómetro
-  intactos. En develop para revisión. Suite en **397 tests**.
+  intactos. En develop para revisión. Hueco animado entre tarjetas al arrastrar (inserción, no intercambio). Suite en **400 tests**.
 
 ## [1.9.3] - 2026-12-30
 
