@@ -69,10 +69,13 @@ describe("SEO en hstquest.com", () => {
       source: "/en",
       destination: "/en.html",
     });
-    const catchAll = vercel.rewrites[vercel.rewrites.length - 1];
-    expect(catchAll.source).toContain("robots");
-    expect(catchAll.source).toContain("sitemap");
-    expect(catchAll.source).toContain("en\\.html");
+    // Sin catch-all: solo rutas SPA conocidas; el resto es 404 real.
+    const sources = vercel.rewrites.map((w) => w.source);
+    expect(sources).not.toContain("/((?!api/).*)");
+    expect(sources.some((x) => x.includes("login|mapa|mision"))).toBe(true);
+    expect(sources).toContain("/rutina/:code");
+    expect(sources).toContain("/culturismo-clasico-hst");
+    expect(sources).toContain("/en/classic-bodybuilding-hst");
   });
 
   test("landing en inglés en /en con canonical y hreflang cruzados", () => {
@@ -137,8 +140,8 @@ describe("SEO en hstquest.com", () => {
       );
       expect(html).not.toContain('rel="icon" href="data:');
     }
-    // Los PNG se generan en el build (scripts/generate-favicon.mjs) y el
-    // catch-all de la SPA no debe reescribirlos a index.html.
+    // Los PNG se generan en el build (scripts/generate-favicon.mjs) y
+    // ningún rewrite de la SPA debe capturarlos: solo rutas conocidas.
     const pkg = JSON.parse(read("package.json")) as {
       scripts: Record<string, string>;
     };
@@ -149,9 +152,10 @@ describe("SEO en hstquest.com", () => {
     const vercel = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string }[];
     };
-    const catchAll = vercel.rewrites[vercel.rewrites.length - 1];
-    expect(catchAll.source).toContain("favicon-192");
-    expect(catchAll.source).toContain("apple-touch-icon");
+    for (const w of vercel.rewrites) {
+      expect(w.source).not.toContain("favicon");
+      expect(w.source).not.toContain(".*");
+    }
     expect(read("public/robots.txt")).not.toContain("favicon");
 
     // Nombre del sitio en resultados: Google lo toma del WebSite
@@ -214,5 +218,54 @@ describe("SEO en hstquest.com", () => {
     expect(read("public/en/hst-method.html")).toContain(
       "Does HST build muscle mass?"
     );
+  });
+
+  test("404 real: 404.html estática noindex y sin rewrite comodín", () => {
+    const page = read("public/404.html");
+    expect(page).toContain("404");
+    expect(page).toContain('name="robots" content="noindex, follow"');
+    expect(page).toContain('href="/"');
+    expect(page).toContain('href="/metodo-hst"');
+    const vercel = JSON.parse(read("vercel.json")) as {
+      rewrites: { source: string; destination: string }[];
+    };
+    // Ningún rewrite captura rutas desconocidas hacia la SPA.
+    for (const w of vercel.rewrites) {
+      expect(w.source).not.toContain(".*");
+    }
+  });
+
+  test("landing prerenderizada: contenido indexable en el HTML inicial", () => {
+    const es = read("index.html");
+    const en = read("en.html");
+    expect(es).toContain("<h1>HST sin la libreta</h1>");
+    expect(es).toContain("Musculación e hipertrofia");
+    expect(es).toContain("Boost +10 %");
+    expect(es).toContain('href="/metodo-hst"');
+    expect(en).toContain("<h1>HST without the notebook</h1>");
+    expect(en).toContain("Boost +10%");
+    expect(en).toContain('href="/en/hst-method"');
+    // La landing principal sigue limpia de temas editoriales.
+    for (const html of [es, en]) {
+      expect(html).not.toMatch(/Arnold|Olympia|testosterona|péptidos|peptides/i);
+    }
+  });
+
+  test("editorial culturismo clásico ES/EN enlazada desde el método y en sitemap", () => {
+    const es = read("public/culturismo-clasico-hst.html");
+    const en = read("public/en/classic-bodybuilding-hst.html");
+    expect(es).toContain("Arnold");
+    expect(es).toContain("Mr. Olympia");
+    expect(es).toContain("Arnold Classic");
+    expect(es).toContain("no está afiliada");
+    expect(es).toContain('rel="canonical" href="https://hstquest.com/culturismo-clasico-hst"');
+    expect(en).toContain("not affiliated");
+    expect(en).toContain('rel="canonical" href="https://hstquest.com/en/classic-bodybuilding-hst"');
+    expect(read("public/metodo-hst.html")).toContain('href="/culturismo-clasico-hst"');
+    expect(read("public/en/hst-method.html")).toContain('href="/en/classic-bodybuilding-hst"');
+    const sitemap = read("public/sitemap.xml");
+    expect(sitemap).toContain("<loc>https://hstquest.com/culturismo-clasico-hst</loc>");
+    expect(sitemap).toContain("<loc>https://hstquest.com/en/classic-bodybuilding-hst</loc>");
+    expect(sitemap).not.toContain("404");
   });
 });

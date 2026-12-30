@@ -97,7 +97,14 @@ sessions:
   fitness and muscle-building intent (HST method, hypertrophy,
   3-day full-body routine, progressive load, Boost vs Pro) with
   useful content on the landing and method pages — no keyword
-  stuffing or doorway pages. App, login and shared-routine routes
+  stuffing or doorway pages. The landing HTML ships indexable
+  content before JS, unknown URLs return a real static 404 (only
+  known SPA routes rewrite to the app, shared routines included),
+  login and the app layout load lazily by route with cacheable
+  React/MobX/i18n vendor chunks, and a separate editorial page
+  linked from the method compares classic bodybuilding — Arnold,
+  Mr. Olympia and the Arnold Classic — against HST, with no
+  affiliation or images. App, login and shared-routine routes
   carry `X-Robots-Tag: noindex`. The site is verified in Google
   Search Console (Bing imported from it); submit
   `https://hstquest.com/sitemap.xml` after content changes.

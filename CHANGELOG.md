@@ -9,6 +9,22 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **404 real, landing prerenderizada, code-splitting y página
+  editorial de culturismo clásico** (ES/EN): Vercel solo reescribe
+  las rutas SPA conocidas (login, app y `/rutina/<código>`), así
+  que una URL desconocida sirve `404.html` con estado 404 real;
+  el HTML inicial de la landing ES/EN lleva contenido indexable
+  visible antes del JS; login y layout de la app cargan lazy por
+  ruta y React/MobX/i18n van en chunks vendor cacheables (chunk
+  principal de 582 a 349 kB); y una página editorial separada,
+  enlazada desde el método y en el sitemap, compara el culturismo
+  clásico de Arnold, Mr. Olympia y el Arnold Classic frente a
+  HST, sin afiliación ni imágenes, con testosterona y péptidos
+  tratados sin protocolos, compra ni promesas. La landing
+  principal sigue limpia de esos temas.
+
 ### Corregido
 
 - **SEO de landing y método orientado a métodos de entrenamiento,
