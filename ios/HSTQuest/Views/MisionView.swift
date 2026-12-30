@@ -131,12 +131,8 @@ struct MissionContentView: View {
     private var sessionLocked: Bool { schedule?.locked == true }
 
     private var plannedText: String {
-        guard let schedule,
-              let date = HSTLogic.parseLocalDateKey(schedule.plannedDate) else { return "" }
-        let formatter = DateFormatter()
-        formatter.locale = .app
-        formatter.setLocalizedDateFormatFromTemplate("EEEE d MMMM")
-        return formatter.string(from: date)
+        guard let schedule else { return "" }
+        return HSTLogic.formatCalendarDate(schedule.plannedDate, style: .long)
     }
 
     private var progressFraction: Double {

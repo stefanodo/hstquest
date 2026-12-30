@@ -156,6 +156,36 @@ enum HSTLogic {
         return date
     }
 
+    /// Formato central de fechas visibles, por idioma (espejo de
+    /// src/lib/dates.ts): inglés «Wed, Jan 1», nunca «Wed 1 Jan»;
+    /// español «mié, 1 ene». Toda fecha visible pasa por aquí.
+    enum CalendarDateStyle { case short, long, dayMonth, dayMonthYear, longYear }
+
+    static func formatCalendarDate(
+        _ key: String, locale: Locale = .app, style: CalendarDateStyle = .short
+    ) -> String {
+        guard let date = parseLocalDateKey(key) ?? parseDate(key) else { return key }
+        return formatCalendarDate(date, locale: locale, style: style)
+    }
+
+    static func formatCalendarDate(
+        _ date: Date, locale: Locale = .app, style: CalendarDateStyle = .short
+    ) -> String {
+        let english = locale.language.languageCode?.identifier == "en"
+        let formatter = DateFormatter()
+        // Orden fijo por idioma: en inglés mes-día con coma; la
+        // plantilla localizada con región ES daría «Wed 1 Jan».
+        formatter.locale = Locale(identifier: english ? "en_US" : "es_ES")
+        switch style {
+        case .short: formatter.dateFormat = english ? "EEE, MMM d" : "EEE, d MMM"
+        case .long: formatter.dateFormat = english ? "EEEE, MMMM d" : "EEEE, d 'de' MMMM"
+        case .dayMonth: formatter.dateFormat = english ? "MMMM d" : "d 'de' MMMM"
+        case .dayMonthYear: formatter.dateFormat = english ? "MMM d, yyyy" : "d MMM yyyy"
+        case .longYear: formatter.dateFormat = english ? "MMMM d, yyyy" : "d 'de' MMMM 'de' yyyy"
+        }
+        return formatter.string(from: date)
+    }
+
     private static func isTrainingDay(_ date: Date, calendar: Calendar) -> Bool {
         let weekday = calendar.component(.weekday, from: date) // 2=lun, 4=mié, 6=vie
         return weekday == 2 || weekday == 4 || weekday == 6

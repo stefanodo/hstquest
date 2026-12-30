@@ -13,6 +13,14 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Fechas en inglés en orden mes-día**: función central de
+  formato por idioma (`formatCalendarDate` web e iOS) para
+  todas las fechas visibles del Mapa, calendario, bloqueo,
+  atraso, detalle de sesión, peso, fotos y medallas. En
+  inglés «Wed, Jan 1» y «Wednesday, January 1», nunca
+  «Wed 1 Jan»; en español «mié, 1 ene». Web e iOS, con tests
+  ES/EN de fechas concretas. Suite en **384 tests**.
+
 - **Indicador de modo en Mapa y Misión**: bajo el nombre, en
   la misma línea de la racha, y en Misión tras «Bloque x»,
   ahora se ve el modo activo: «Boost 10%», «Boost 20%» o
@@ -24,7 +32,7 @@ correcciones, respectivamente.
   +20%) la sesión 1 es el peso habitual, así que ahora dice
   «sesión 1 al 100%»; en método Pro se mantiene el 70%. El
   texto se compone en front/iOS (no viene del backend), en
-  español e inglés, web e iOS. Suite en **379 tests**.
+  español e inglés, web e iOS. Suite en **384 tests**.
 
 
 - **Anillo verde de XP al crear ejercicios**: en Boost

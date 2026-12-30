@@ -282,11 +282,7 @@ struct MapaView: View {
     /// semana, solo visual. No es sesión, no da XP y no se toca.
     /// Fecha corta local (lun 5 ene) desde la clave YYYY-MM-DD.
     private func fmtDate(_ key: String) -> String {
-        guard let date = HSTLogic.parseLocalDateKey(key) else { return key }
-        let formatter = DateFormatter()
-        formatter.locale = .app
-        formatter.setLocalizedDateFormatFromTemplate("EEE d MMM")
-        return formatter.string(from: date)
+        HSTLogic.formatCalendarDate(key)
     }
 
     private func fmtRange(_ start: String, _ end: String) -> String {

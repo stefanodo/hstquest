@@ -451,11 +451,7 @@ struct HeroeView: View {
     }
 
     private func dateLabel(_ iso: String) -> String {
-        guard let date = HSTLogic.parseDate(iso) else { return String(iso.prefix(10)) }
-        let formatter = DateFormatter()
-        formatter.locale = .app
-        formatter.dateFormat = "d MMM yyyy"
-        return formatter.string(from: date)
+        HSTLogic.formatCalendarDate(iso, style: .dayMonthYear)
     }
 }
 
