@@ -5739,6 +5739,22 @@
           }
         }
       }
+    },
+    "Aventura creada. Primera misión: sesión 1 al %lld%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adventure created. First mission: session 1 at %lld%."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aventura creada. Primera misión: sesión 1 al %lld%."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

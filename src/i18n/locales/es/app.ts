@@ -132,7 +132,7 @@ export const app = {
     loadingRoutine: "Cargando tu rutina…",
     replaceWarning:
       "Ya tienes una aventura: al cargar esta rutina se sustituyen tus ejercicios y se reinicia el progreso del ciclo en curso. Conservas tu héroe, XP, medallas y peso corporal.",
-    loaded: "Rutina cargada. Primera misión: sesión 1 al 70%.",
+    loaded: "Rutina cargada. Primera misión: sesión 1 al {{percent}}%.",
     loadError: "No se pudo cargar la rutina",
     setsOne: "{{count}} serie",
     setsOther: "{{count}} series",
@@ -213,7 +213,7 @@ export const app = {
       "Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.",
     addExerciseError: "Añade al menos un ejercicio con sus máximos 15RM, 10RM y 5RM en kg.",
     defaultHeroName: "Héroe",
-    adventureCreated: "Aventura creada. Primera misión: sesión 1 al 70%.",
+    adventureCreated: "Aventura creada. Primera misión: sesión 1 al {{percent}}%.",
     startAdventure: "Empezar la aventura",
     exampleLoaded: "Ejemplo cargado. Ajusta los kilos a tus máximos y empieza.",
     tryExample: "Probar primero con el ejemplo",

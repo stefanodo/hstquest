@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useToast } from "../components/Toasts";
-import { localDateKey } from "../lib/hst";
+import { firstSessionPercent, localDateKey } from "../lib/hst";
 import type { RoutineShare } from "../lib/types";
 import { api, ApiClientError } from "../services/api";
 import { useStores } from "../stores/context";
@@ -86,7 +86,7 @@ export const RoutineSharePage = observer(function RoutineSharePage() {
       });
       quest.apply(state);
       await quest.flush();
-      toast("ok", t("rutinaCompartida.loaded"));
+      toast("ok", t("rutinaCompartida.loaded", { percent: firstSessionPercent(state.profile.boostPercent) }));
       navigate("/mision", { replace: true });
     } catch (e) {
       toast("err", e instanceof ApiClientError ? e.message : t("rutinaCompartida.loadError"));

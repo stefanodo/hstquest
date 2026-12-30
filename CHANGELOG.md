@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Mensaje de sesión iniciada según método**: al crear la
+  aventura (y al cargar una rutina compartida) el aviso decía
+  siempre «sesión 1 al 70%». Con Boost Performance (+10% o
+  +20%) la sesión 1 es el peso habitual, así que ahora dice
+  «sesión 1 al 100%»; en método Pro se mantiene el 70%. El
+  texto se compone en front/iOS (no viene del backend), en
+  español e inglés, web e iOS. Suite en **378 tests**.
+
+
 - **Anillo verde de XP al crear ejercicios**: en Boost
   Performance, guardar un ejercicio nuevo en Ajustes y aterrizar
   en Mapa hacía crecer el círculo verde de experiencia como si
