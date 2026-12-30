@@ -5,7 +5,7 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { fmt, kgFor, moveExercise, orderedExercises, xpForSession } from "../lib/hst";
+import { fmt, kgFor, moveExercise, orderedExercises, parseLocalDateKey, sessionScheduleOf, xpForSession } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -42,6 +42,13 @@ export const MisionPage = observer(function MisionPage() {
       </section>
     );
   } else {
+    const schedule = sessionScheduleOf(state);
+    const sessionLocked = !!schedule?.locked;
+    const plannedFmt = schedule
+      ? new Intl.DateTimeFormat(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", {
+          weekday: "long", day: "numeric", month: "long",
+        }).format(parseLocalDateKey(schedule.plannedDate) ?? new Date())
+      : "";
     const checks = state.progress.checks[current.idx] || {};
     const totalSets = state.exercises.reduce((a, e) => a + e.sets, 0);
     const doneSets = state.exercises.reduce((a, e) => a + (checks[e.id] || []).filter(Boolean).length, 0);
@@ -151,6 +158,14 @@ export const MisionPage = observer(function MisionPage() {
         <div className="progress" style={{ margin: "4px 0 18px" }}>
           <i style={{ width: (totalSets ? (doneSets / totalSets) * 100 : 0) + "%" }} />
         </div>
+        {(sessionLocked || schedule?.overdue) && (
+          <section className="glass card" aria-live="polite">
+            <p className="eyebrow">{t(sessionLocked ? "mision.lockedTitle" : "mision.overdueTitle", { date: plannedFmt })}</p>
+            <p className="small" style={{ margin: 0 }}>
+              {t(sessionLocked ? "mision.lockedHelp" : "mision.overdueHelp", { date: plannedFmt })}
+            </p>
+          </section>
+        )}
         {/* Anillos de Actividad en tiempo real: cada «Hecha» los
             mueve al instante, sin esperar a completar la sesión. */}
         <section className="glass card">
@@ -192,10 +207,10 @@ export const MisionPage = observer(function MisionPage() {
                     // marcada sigue viéndose Hecha pero bloqueada;
                     // deshacer todas es «Reiniciar ejercicio».
                     const laterDone = c.slice(i + 1, e.sets).some(Boolean);
-                    const locked = c[i]
+                    const locked = sessionLocked || (c[i]
                       ? laterDone
                       : i !== (firstPending === -1 ? e.sets : firstPending) ||
-                        (restBlocking && restExerciseId === e.id);
+                        (restBlocking && restExerciseId === e.id));
                     return (
                       <button
                         key={i}
@@ -213,6 +228,7 @@ export const MisionPage = observer(function MisionPage() {
                 {c.some(Boolean) && (
                   <button
                     type="button"
+                    disabled={sessionLocked}
                     className="chip reset-exercise"
                     aria-label={t("mision.resetExerciseAria", { name: e.name })}
                     onClick={() => resetExercise(e.id)}
@@ -243,7 +259,7 @@ export const MisionPage = observer(function MisionPage() {
         })}
         <p className="tiny" style={{ textAlign: "center" }}>{t("mision.reorderHint")}</p>
         <ShareRoutineCard />
-        <button type="button" className="btn" disabled={doneSets < totalSets} onClick={complete}>
+        <button type="button" className="btn" disabled={sessionLocked || doneSets < totalSets} onClick={complete}>
           <IconMision /> {current.isBoss ? t("mision.defeatBoss") : t("mision.completeMission")} · +{xpForSession(current)} XP
         </button>
         <p className="tiny" style={{ textAlign: "center", marginTop: 12 }}>

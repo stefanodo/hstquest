@@ -750,3 +750,100 @@ test("cycleStartDateOf: persistida manda y la existente se deriva sin reescribir
     "2026-12-30"
   );
 });
+
+/* ---------- Bloqueo hasta el día planeado y recálculo ---------- */
+
+const schedState = (patch: Record<string, unknown> = {}) => ({
+  profile: { ...full, name: "Héroe", cycleStartDate: "2026-12-28" },
+  progress: { current: 0, completed: {} },
+  createdAt: "2026-12-27T10:00:00.000Z",
+  phase: "training",
+  ...patch,
+});
+
+test("nextPlannedSessionDate: siguiente lun/mié/vie con al menos un descanso", () => {
+  // Semana del lunes 28 dic 2026 al domingo 3 ene 2027.
+  const cases: [string, string][] = [
+    ["2026-12-28", "2026-12-30"], // lunes -> miércoles
+    ["2026-12-29", "2027-01-01"], // martes (tarde) -> viernes
+    ["2026-12-30", "2027-01-01"], // miércoles -> viernes
+    ["2026-12-31", "2027-01-04"], // jueves -> lunes
+    ["2027-01-01", "2027-01-04"], // viernes -> lunes
+    ["2027-01-02", "2027-01-04"], // sábado -> lunes
+    ["2027-01-03", "2027-01-06"], // domingo -> miércoles
+  ];
+  for (const [done, next] of cases) {
+    assert.equal(HST.nextPlannedSessionDate(done), next, done);
+    const gap =
+      (HST.parseLocalDateKey(next)!.getTime() - HST.parseLocalDateKey(done)!.getTime()) / 864e5;
+    assert.ok(gap >= 2, `${done} -> ${next} deja descanso`);
+  }
+});
+
+test("sessionScheduleOf: bloqueada antes, disponible el día planeado y atrasada después", () => {
+  const state = schedState();
+  const before = HST.sessionScheduleOf(state, new Date(2026, 11, 27, 23, 59));
+  assert.deepEqual(
+    { planned: before?.plannedDate, locked: before?.locked, overdue: before?.overdue },
+    { planned: "2026-12-28", locked: true, overdue: false }
+  );
+  const onDay = HST.sessionScheduleOf(state, new Date(2026, 11, 28, 0, 1));
+  assert.equal(onDay?.locked, false);
+  assert.equal(onDay?.overdue, false);
+  const late = HST.sessionScheduleOf(state, new Date(2027, 0, 5, 12));
+  assert.equal(late?.locked, false);
+  assert.equal(late?.overdue, true);
+  // Primera sesión si el ciclo empieza en descanso/fin de semana.
+  for (const [start, planned] of [["2026-12-29", "2026-12-30"], ["2027-01-02", "2027-01-04"], ["2027-01-03", "2027-01-04"]] as const) {
+    const s = HST.sessionScheduleOf(
+      schedState({ profile: { ...full, name: "Héroe", cycleStartDate: start } }),
+      new Date(2026, 11, 28, 12)
+    );
+    assert.equal(s?.plannedDate, planned);
+    assert.equal(s?.locked, true);
+  }
+  // Regeneración: sin bloqueo de misión.
+  assert.equal(HST.sessionScheduleOf(schedState({ phase: "regen" }), new Date()), null);
+});
+
+test("plannedSessionDatesOf: terminar tarde recalcula el futuro y conserva el historial", () => {
+  // S1 planeada lunes 28, terminada martes 29: S2 viernes 1,
+  // S3 lunes 4... La fecha real de S1 no se reescribe.
+  const state = schedState({
+    progress: {
+      current: 1,
+      completed: { 0: { date: new Date(2026, 11, 29, 19).toISOString(), xp: 100 } },
+    },
+  });
+  const dates = HST.plannedSessionDatesOf(state);
+  assert.deepEqual(dates.slice(0, 7), [
+    "2026-12-29", "2027-01-01", "2027-01-04", "2027-01-06",
+    "2027-01-08", "2027-01-11", "2027-01-13",
+  ]);
+  const schedule = HST.sessionScheduleOf(state, new Date(2026, 11, 30, 12));
+  assert.equal(schedule?.plannedDate, "2027-01-01");
+  assert.equal(schedule?.locked, true);
+  // El Mapa mueve descansos con el nuevo plan: mié y jue libres.
+  const path = HST.mapPathOf(full, "2026-12-28", state.progress.completed);
+  const labels = path.slice(0, 6).map((i) => `${i.kind}@${i.date}`);
+  assert.deepEqual(labels, [
+    "session@2026-12-29", "rest@2026-12-30", "rest@2026-12-31",
+    "session@2027-01-01", "weekend@2027-01-02", "session@2027-01-04",
+  ]);
+});
+
+test("plannedSessionDatesOf: cuentas existentes sin fechas válidas no se rompen", () => {
+  const state = {
+    profile: { ...full, name: "Héroe" },
+    progress: {
+      current: 1,
+      completed: { 0: { date: "no-es-fecha", xp: 100 } },
+    },
+    createdAt: "2026-12-28T10:00:00.000Z",
+    phase: "training",
+  };
+  const dates = HST.plannedSessionDatesOf(state);
+  assert.equal(dates[0], HST.firstPlannedSessionDate(HST.cycleStartDateOf(state)));
+  assert.equal(dates[1], HST.nextPlannedSessionDate(dates[0]));
+  assert.equal(state.progress.completed[0].date, "no-es-fecha");
+});

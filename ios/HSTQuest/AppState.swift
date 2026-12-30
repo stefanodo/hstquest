@@ -242,6 +242,9 @@ final class AppState {
 
     func toggleSet(session: Int, exerciseId: String, setIndex: Int, sets: Int) async {
         guard !isResetting, var quest else { return }
+        // Bloqueo por día planeado también aquí: antes de ese día
+        // no se marca ninguna Hecha; atrasada, disponible.
+        guard HSTLogic.sessionSchedule(quest: quest)?.locked != true else { return }
         let key = String(session)
         var perExercise = quest.progress.checks[key] ?? [:]
         var checks = perExercise[exerciseId] ?? Array(repeating: false, count: sets)
@@ -269,6 +272,7 @@ final class AppState {
     /// ejercicios, kilos ni orden.
     func resetExercise(session: Int, exerciseId: String, sets: Int) {
         guard !isResetting, var quest else { return }
+        guard HSTLogic.sessionSchedule(quest: quest)?.locked != true else { return }
         let key = String(session)
         var perExercise = quest.progress.checks[key] ?? [:]
         perExercise[exerciseId] = Array(repeating: false, count: sets)
@@ -360,6 +364,9 @@ final class AppState {
         -> (xp: Int, isBoss: Bool, isLast: Bool, session: HSTLogic.Session,
             health: HealthKitManager.WriteResult)? {
         guard !isResetting, var quest, let session = currentSession else { return nil }
+        // Ni completar antes del día planeado; atrasada, su fecha
+        // real recalcula el futuro.
+        guard HSTLogic.sessionSchedule(quest: quest)?.locked != true else { return nil }
         quest.progress.completed[String(session.idx)] = CompletedSession(
             date: ISO8601DateFormatter().string(from: Date()),
             xp: HSTLogic.xp(for: session)

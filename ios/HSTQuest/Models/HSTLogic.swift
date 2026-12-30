@@ -93,14 +93,18 @@ enum HSTLogic {
         return out
     }
 
-    /// Calendario real del Mapa: entreno fijo lunes, miércoles y
-    /// viernes; martes y jueves descanso; sábado y domingo fin
-    /// de semana. La primera sesión cae el primer lun/mié/vie
-    /// desde el inicio del ciclo; si se empieza en día libre, ese
-    /// día se ve primero y la sesión 1 llega el siguiente día de
-    /// entreno. Solo guía visual: no da XP ni bloquea entrenar
-    /// fuera de fecha. Fechas YYYY-MM-DD locales a mediodía, sin
-    /// desplazamiento por UTC. Espejo de mapPathOf (web).
+    /// Calendario real del Mapa y bloqueo de la siguiente
+    /// sesión: entreno fijo lunes, miércoles y viernes; martes y
+    /// jueves descanso; sábado y domingo fin de semana. La
+    /// siguiente sesión está deshabilitada hasta su día planeado
+    /// (fecha local); si pasa sin realizarse queda disponible/
+    /// atrasada, no se pierde. Al terminarla, el futuro se
+    /// recalcula desde la última completada y su fecha real: la
+    /// siguiente cae el primer lun/mié/vie dejando al menos un
+    /// día de descanso (lunes→miércoles, martes→viernes,
+    /// miércoles→viernes, jueves→lunes, viernes→lunes,
+    /// sábado→lunes, domingo→miércoles). Las completadas
+    /// conservan su fecha histórica. Espejo de la web.
     enum MapPathItem: Identifiable, Equatable {
         case session(Session, date: String)
         case rest(block: Int, afterStep: Int, weekend: Bool, date: String, endDate: String)
@@ -140,46 +144,153 @@ enum HSTLogic {
         return date
     }
 
-    static func mapPath(
-        profile: Profile?, startDate: String,
-        locale: Locale = Locale(identifier: "es_ES"), calendar: Calendar = .current
-    ) -> [MapPathItem] {
-        let allSessions = sessions(profile: profile, locale: locale)
+    private static func isTrainingDay(_ date: Date, calendar: Calendar) -> Bool {
+        let weekday = calendar.component(.weekday, from: date) // 2=lun, 4=mié, 6=vie
+        return weekday == 2 || weekday == 4 || weekday == 6
+    }
+
+    /// Primer lun/mié/vie en o después de la fecha dada.
+    static func firstPlannedSessionDate(
+        _ startDate: String, calendar: Calendar = .current
+    ) -> String {
         var day = parseLocalDateKey(startDate, calendar: calendar)
             ?? parseLocalDateKey(localDateKey(Date(), calendar: calendar), calendar: calendar)
             ?? Date()
-        func advance(_ days: Int) {
-            day = calendar.date(byAdding: .day, value: days, to: day) ?? day
+        while !isTrainingDay(day, calendar: calendar) {
+            day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
         }
+        return localDateKey(day, calendar: calendar)
+    }
+
+    /// Siguiente día planeado tras completar en la fecha real
+    /// dada, con al menos un día calendario de descanso.
+    static func nextPlannedSessionDate(
+        completedDate: String, calendar: Calendar = .current
+    ) -> String {
+        let completed = parseLocalDateKey(completedDate, calendar: calendar)
+            ?? parseLocalDateKey(localDateKey(Date(), calendar: calendar), calendar: calendar)
+            ?? Date()
+        let earliest = calendar.date(byAdding: .day, value: 2, to: completed) ?? completed
+        return firstPlannedSessionDate(localDateKey(earliest, calendar: calendar), calendar: calendar)
+    }
+
+    /// Fecha local real de una sesión completada, o nil.
+    static func completedDateKey(
+        _ entry: CompletedSession?, calendar: Calendar = .current
+    ) -> String? {
+        guard let entry else { return nil }
+        if parseLocalDateKey(entry.date, calendar: calendar) != nil { return entry.date }
+        guard let date = parseDate(entry.date) else { return nil }
+        return localDateKey(date, calendar: calendar)
+    }
+
+    /// Fecha de cada sesión: completadas con su fecha real;
+    /// futuras recalculadas en cadena desde la última completada.
+    static func plannedSessionDates(
+        profile: Profile?, startDate: String,
+        completed: [String: CompletedSession],
+        locale: Locale = Locale(identifier: "es_ES"), calendar: Calendar = .current
+    ) -> [String] {
+        var dates: [String] = []
+        var previous: String?
+        for session in sessions(profile: profile, locale: locale) {
+            let realDate = completedDateKey(completed[String(session.idx)], calendar: calendar)
+            let date: String
+            if let realDate {
+                date = realDate
+            } else if let previous {
+                date = nextPlannedSessionDate(completedDate: previous, calendar: calendar)
+            } else {
+                date = firstPlannedSessionDate(startDate, calendar: calendar)
+            }
+            dates.append(date)
+            previous = date
+        }
+        return dates
+    }
+
+    struct SessionSchedule: Equatable {
+        var currentIdx: Int
+        var plannedDate: String
+        var today: String
+        var locked: Bool
+        var overdue: Bool
+    }
+
+    /// Bloqueo de la sesión actual; nil en regeneración o sin
+    /// sesión actual. Atrasada nunca bloquea.
+    static func sessionSchedule(
+        quest: QuestState, now: Date = Date(),
+        locale: Locale = Locale(identifier: "es_ES"), calendar: Calendar = .current
+    ) -> SessionSchedule? {
+        guard quest.phase == "training" else { return nil }
+        let allSessions = sessions(profile: quest.profile, locale: locale)
+        guard allSessions.indices.contains(quest.progress.current) else { return nil }
+        let current = allSessions[quest.progress.current]
+        guard quest.progress.completed[String(current.idx)] == nil else { return nil }
+        let dates = plannedSessionDates(
+            profile: quest.profile, startDate: cycleStartDate(quest: quest, calendar: calendar),
+            completed: quest.progress.completed, locale: locale, calendar: calendar
+        )
+        let planned = dates[current.idx]
+        let today = localDateKey(now, calendar: calendar)
+        return SessionSchedule(
+            currentIdx: current.idx, plannedDate: planned, today: today,
+            locked: today < planned, overdue: today > planned
+        )
+    }
+
+    static func mapPath(
+        profile: Profile?, startDate: String,
+        completed: [String: CompletedSession] = [:],
+        locale: Locale = Locale(identifier: "es_ES"), calendar: Calendar = .current
+    ) -> [MapPathItem] {
+        let allSessions = sessions(profile: profile, locale: locale)
+        guard !allSessions.isEmpty else { return [] }
+        let dates = plannedSessionDates(
+            profile: profile, startDate: startDate, completed: completed,
+            locale: locale, calendar: calendar
+        )
+        var byDate: [String: [Session]] = [:]
+        for (index, session) in allSessions.enumerated() {
+            byDate[dates[index], default: []].append(session)
+        }
+        let start = parseLocalDateKey(startDate, calendar: calendar)
+            ?? parseLocalDateKey(dates[0], calendar: calendar) ?? Date()
+        let first = parseLocalDateKey(dates[0], calendar: calendar) ?? start
+        var day = start < first ? start : first
+        let lastDate = dates.max() ?? dates[0]
         var out: [MapPathItem] = []
-        var idx = 0
         var lastBlock = 0
         var lastStep = -1
-        while idx < allSessions.count {
+        var seenSession = false
+        while localDateKey(day, calendar: calendar) <= lastDate {
+            let key = localDateKey(day, calendar: calendar)
             let weekday = calendar.component(.weekday, from: day) // 1 = domingo
-            if weekday == 7 {
+            if let todays = byDate[key], !todays.isEmpty {
+                seenSession = true
+                for session in todays {
+                    out.append(.session(session, date: key))
+                    lastBlock = session.block
+                    lastStep = session.step
+                }
+                day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+            } else if weekday == 7 {
                 let sunday = calendar.date(byAdding: .day, value: 1, to: day) ?? day
-                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: true,
-                                 date: localDateKey(day, calendar: calendar),
-                                 endDate: localDateKey(sunday, calendar: calendar)))
-                advance(2)
+                let sundayHasSession = !(byDate[localDateKey(sunday, calendar: calendar)] ?? []).isEmpty
+                out.append(.rest(
+                    block: lastBlock, afterStep: lastStep, weekend: true, date: key,
+                    endDate: sundayHasSession ? key : localDateKey(sunday, calendar: calendar)
+                ))
+                day = calendar.date(byAdding: .day, value: sundayHasSession ? 1 : 2, to: day) ?? day
             } else if weekday == 1 {
-                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: true,
-                                 date: localDateKey(day, calendar: calendar),
-                                 endDate: localDateKey(day, calendar: calendar)))
-                advance(1)
-            } else if weekday != 2 && weekday != 4 && weekday != 6 {
-                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: false,
-                                 date: localDateKey(day, calendar: calendar),
-                                 endDate: localDateKey(day, calendar: calendar)))
-                advance(1)
+                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: true, date: key, endDate: key))
+                day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+            } else if seenSession || !isTrainingDay(day, calendar: calendar) {
+                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: false, date: key, endDate: key))
+                day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
             } else {
-                let session = allSessions[idx]
-                idx += 1
-                out.append(.session(session, date: localDateKey(day, calendar: calendar)))
-                lastBlock = session.block
-                lastStep = session.step
-                advance(1)
+                day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
             }
         }
         return out
@@ -203,8 +314,7 @@ enum HSTLogic {
             var remaining = first.0
             while remaining > 0 {
                 day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
-                let weekday = calendar.component(.weekday, from: day)
-                if weekday == 2 || weekday == 4 || weekday == 6 { remaining -= 1 }
+                if isTrainingDay(day, calendar: calendar) { remaining -= 1 }
             }
             return localDateKey(day, calendar: calendar)
         }

@@ -124,6 +124,21 @@ struct MissionContentView: View {
         return String(localized: "\(action) · +\(HSTLogic.xp(for: session)) XP", bundle: .hstLocalized, locale: .app)
     }
 
+    private var schedule: HSTLogic.SessionSchedule? {
+        HSTLogic.sessionSchedule(quest: quest, locale: .app)
+    }
+
+    private var sessionLocked: Bool { schedule?.locked == true }
+
+    private var plannedText: String {
+        guard let schedule,
+              let date = HSTLogic.parseLocalDateKey(schedule.plannedDate) else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = .app
+        formatter.setLocalizedDateFormatFromTemplate("EEEE d MMMM")
+        return formatter.string(from: date)
+    }
+
     private var progressFraction: Double {
         totalSets > 0 ? Double(doneSets) / Double(totalSets) : 0
     }
@@ -138,6 +153,19 @@ struct MissionContentView: View {
             GradientBar(fraction: progressFraction)
             Text("\(doneSets) de \(totalSets) series hechas")
                 .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.65))
+        }
+        if sessionLocked || schedule?.overdue == true {
+            GlassCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    Eyebrow(text: sessionLocked
+                        ? String(localized: "Sesión bloqueada hasta el \(plannedText)", bundle: .hstLocalized, locale: .app)
+                        : String(localized: "Sesión atrasada desde el \(plannedText)", bundle: .hstLocalized, locale: .app))
+                    Text(sessionLocked
+                        ? String(localized: "Hoy es día de recuperación. La sesión se desbloquea el \(plannedText); hasta entonces no se marcan series.", bundle: .hstLocalized, locale: .app)
+                        : String(localized: "Sigue disponible: termínala cuando puedas y el calendario se recalcula desde hoy.", bundle: .hstLocalized, locale: .app))
+                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.78))
+                }
+            }
         }
         // Anillos de Actividad en tiempo real: cada «Hecha» los
         // mueve al instante, sin esperar a completar la sesión.
@@ -164,7 +192,8 @@ struct MissionContentView: View {
                 // bloqueados; al terminar o cancelar se habilita
                 // solo la siguiente serie, secuencialmente.
                 restBlocking: restExerciseId == exercise.id
-                    && (restPausedLeft != nil || restLeft > 0)
+                    && (restPausedLeft != nil || restLeft > 0),
+                sessionLocked: sessionLocked
             , onReset: {
                 // Reset al estado 0: cronómetro fuera y secuencial
                 // desbloqueado desde la Serie 1.
@@ -218,8 +247,8 @@ struct MissionContentView: View {
         .buttonStyle(.glassProminent)
         .tint(.orange)
         .controlSize(.large)
-        .disabled(doneSets < totalSets)
-        .opacity(doneSets < totalSets ? 0.55 : 1)
+        .disabled(sessionLocked || doneSets < totalSets)
+        .opacity(sessionLocked || doneSets < totalSets ? 0.55 : 1)
         Text("Marca cada serie al terminarla; se guarda en tu cuenta aunque cierres la app.")
             .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
@@ -312,6 +341,7 @@ struct ExerciseMissionCard: View {
     var session: HSTLogic.Session
     var checks: [Bool]
     var restBlocking: Bool = false
+    var sessionLocked: Bool = false
     var onReset: () -> Void = {}
     var onSetUndone: () -> Void = {}
     var onSetCompleted: (Bool) -> Void = { _ in }
@@ -391,6 +421,7 @@ struct ExerciseMissionCard: View {
                     }
                     .buttonStyle(.glass)
                     .controlSize(.small)
+                    .disabled(sessionLocked)
                 }
               }
               dragHandle
@@ -404,6 +435,7 @@ struct ExerciseMissionCard: View {
     /// otra posterior marcada sigue viéndose Hecha pero
     /// bloqueada; deshacer todas es «Reiniciar ejercicio».
     private func isLocked(_ index: Int) -> Bool {
+        if sessionLocked { return true }
         if index < checks.count && checks[index] {
             return ((index + 1)..<exercise.sets).contains {
                 $0 < checks.count && checks[$0]

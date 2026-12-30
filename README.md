@@ -55,9 +55,19 @@ sessions:
   fixed on Monday, Wednesday and Friday, Tuesday and Thursday are rest
   days and Saturday/Sunday is the weekend. Starting mid-week stretches
   the block over the calendar days it needs (start Wednesday: session,
-  rest, session, weekend, session…). Rest days and weekends are visual
-  recovery guidance only: they are not sessions, give no XP and lock
-  nothing — training off-date is always allowed.
+  rest, session, weekend, session…). Rest days and weekends are not
+  sessions and give no XP. The next session is **locked until its
+  planned day** (local date): sets can't be marked or completed early.
+  If the planned day passes without training, the session stays
+  available/overdue — it is never lost or skipped. When it is finally
+  completed, the calendar recalculates from that session's real
+  completion date: the next session is planned on the first
+  Monday/Wednesday/Friday leaving at least one calendar rest day
+  (Monday → Wednesday; Tuesday → Friday; Wednesday → Friday;
+  Thursday → Monday; Friday → Monday; Saturday → Monday;
+  Sunday → Wednesday). Completed sessions keep their real historical
+  dates; only the future moves. Tuesdays, Thursdays and weekends are
+  not strict mandatory rest: Cardio, stretching, light exercise or rest is fine, ideally with no weights.
 - **Strategic deconditioning**: 9–14 days of complete rest so the muscle
   regains sensitivity to lighter loads.
 - On restart, maximums go up **+2.5 kg for upper body and +5 kg for lower

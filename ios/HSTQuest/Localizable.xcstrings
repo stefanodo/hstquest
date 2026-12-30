@@ -5552,6 +5552,193 @@
           }
         }
       }
+    },
+    "Bloqueada hasta el %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked until %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueada hasta el %@"
+          }
+        }
+      }
+    },
+    "Atrasada desde el %@ · disponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overdue since %@ · available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrasada desde el %@ · disponible"
+          }
+        }
+      }
+    },
+    "Hoy · disponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today · available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy · disponible"
+          }
+        }
+      }
+    },
+    "Sesión bloqueada hasta el %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session locked until %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión bloqueada hasta el %@"
+          }
+        }
+      }
+    },
+    "Hoy es día de recuperación. La sesión se desbloquea el %@; hasta entonces no se marcan series.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today is a recovery day. The session unlocks on %@; sets can't be marked until then."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy es día de recuperación. La sesión se desbloquea el %@; hasta entonces no se marcan series."
+          }
+        }
+      }
+    },
+    "Sesión atrasada desde el %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session overdue since %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión atrasada desde el %@"
+          }
+        }
+      }
+    },
+    "Sigue disponible: termínala cuando puedas y el calendario se recalcula desde hoy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's still available: finish it when you can and the calendar recalculates from today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue disponible: termínala cuando puedas y el calendario se recalcula desde hoy."
+          }
+        }
+      }
+    },
+    "Día libre · Cardio, estiramientos, ejercicio suave o descanso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day off · Cardio, stretching, light exercise or rest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día libre · Cardio, estiramientos, ejercicio suave o descanso"
+          }
+        }
+      }
+    },
+    "Cardio, estiramientos, ejercicio suave o descanso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio, stretching, light exercise or rest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio, estiramientos, ejercicio suave o descanso"
+          }
+        }
+      }
+    },
+    "Fin de semana. Cardio, estiramientos, ejercicio suave o descanso.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekend. Cardio, stretching, light exercise or rest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de semana. Cardio, estiramientos, ejercicio suave o descanso."
+          }
+        }
+      }
+    },
+    "Descanso. Día libre: Cardio, estiramientos, ejercicio suave o descanso, sin cargar peso.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest day. Day off: Cardio, stretching, light exercise or rest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso. Día libre: Cardio, estiramientos, ejercicio suave o descanso, sin cargar peso."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

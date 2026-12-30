@@ -295,7 +295,7 @@ test("paridad visual con la web: actividad, medallas, peso y jefes RM", () => {
   assert.match(heroe, /Registrar/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /Derrotar al jefe/);
-  assert.match(mision, /\.disabled\(doneSets < totalSets\)/);
+  assert.match(mision, /\.disabled\(sessionLocked \|\| doneSets < totalSets\)/);
   assert.match(mision, /Tren superior/);
   const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
   assert.match(ajustes, /15RM/);

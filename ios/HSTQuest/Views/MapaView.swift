@@ -259,7 +259,7 @@ struct MapaView: View {
             )
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
-                    ForEach(HSTLogic.mapPath(profile: quest.profile, startDate: HSTLogic.cycleStartDate(quest: quest), locale: .app).filter { $0.block == block }) { item in
+                    ForEach(HSTLogic.mapPath(profile: quest.profile, startDate: HSTLogic.cycleStartDate(quest: quest), completed: quest.progress.completed, locale: .app).filter { $0.block == block }) { item in
                         switch item {
                         case .session(let session, let date):
                             Button {
@@ -306,8 +306,8 @@ struct MapaView: View {
                     : String(localized: "Descanso", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                 Text("\(fmtRange(date, endDate)) · \(weekend
-                    ? String(localized: "Dos días libres · recuperación", bundle: .hstLocalized, locale: .app)
-                    : String(localized: "Día libre · recuperación", bundle: .hstLocalized, locale: .app))")
+                    ? String(localized: "Cardio, estiramientos, ejercicio suave o descanso", bundle: .hstLocalized, locale: .app)
+                    : String(localized: "Día libre · Cardio, estiramientos, ejercicio suave o descanso", bundle: .hstLocalized, locale: .app))")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()
@@ -318,13 +318,21 @@ struct MapaView: View {
         .padding(.horizontal, 16).padding(.vertical, 10)
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
         .accessibilityLabel(weekend
-            ? String(localized: "Fin de semana. Dos días libres de recuperación.", bundle: .hstLocalized, locale: .app)
-            : String(localized: "Descanso. Día libre de recuperación.", bundle: .hstLocalized, locale: .app))
+            ? String(localized: "Fin de semana. Cardio, estiramientos, ejercicio suave o descanso.", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Descanso. Día libre: Cardio, estiramientos, ejercicio suave o descanso, sin cargar peso.", bundle: .hstLocalized, locale: .app))
     }
 
     private func sessionRow(session: HSTLogic.Session, date: String, quest: QuestState) -> some View {
         let done = quest.progress.completed[String(session.idx)] != nil
         let current = quest.phase == "training" && quest.progress.current == session.idx
+        let schedule = current ? HSTLogic.sessionSchedule(quest: quest, locale: .app) : nil
+        let scheduleText: String = schedule?.locked == true
+            ? String(localized: "Bloqueada hasta el \(fmtDate(date))", bundle: .hstLocalized, locale: .app)
+            : schedule?.overdue == true
+                ? String(localized: "Atrasada desde el \(fmtDate(date)) · disponible", bundle: .hstLocalized, locale: .app)
+                : current
+                    ? String(localized: "Hoy · disponible", bundle: .hstLocalized, locale: .app)
+                    : ""
         return HStack(spacing: 14) {
             ZStack {
                 if done || current {
@@ -351,7 +359,7 @@ struct MapaView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text("\(fmtDate(date)) · \(session.reps) repeticiones · escalera al \(HSTLogic.fmt(session.pct, locale: .app))%\(current ? String(localized: " · hoy", bundle: .hstLocalized, locale: .app) : "")")
+                Text("\(fmtDate(date)) · \(session.reps) repeticiones · escalera al \(HSTLogic.fmt(session.pct, locale: .app))%\(scheduleText.isEmpty ? "" : " · \(scheduleText)")")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()

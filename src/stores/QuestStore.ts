@@ -10,6 +10,7 @@ import {
   orderedExercises,
   recordMedals,
   reorderExercisesByIds,
+  sessionScheduleOf,
   withExerciseOrder,
   sessionsOf,
   softResetState,
@@ -298,12 +299,15 @@ export class QuestStore {
 
   /* ---------- Acciones de juego ---------- */
 
-  toggleSet(exerciseId: string, setIndex: number): void {
+  toggleSet(exerciseId: string, setIndex: number, now: Date = new Date()): void {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return;
     const exercise = state.exercises.find((e) => e.id === exerciseId);
     if (!exercise) return;
+    // Bloqueo por día planeado también en la store: antes de ese
+    // día no se marca ninguna Hecha; atrasada, disponible.
+    if (sessionScheduleOf(toJS(state), now)?.locked) return;
     const checks = normalizeChecks(toJS(state.progress.checks));
     const prev = checks[current.idx]?.[exerciseId] || [];
     // Secuencial inverso también en la store, no solo en el
@@ -329,12 +333,13 @@ export class QuestStore {
    * ese ejercicio en la misión actual y lo vuelve al estado 0,
    * sin tocar otros ejercicios, kilos ni orden.
    */
-  resetExercise(exerciseId: string): void {
+  resetExercise(exerciseId: string, now: Date = new Date()): void {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return;
     const exercise = state.exercises.find((e) => e.id === exerciseId);
     if (!exercise) return;
+    if (sessionScheduleOf(toJS(state), now)?.locked) return;
     const checks = normalizeChecks(toJS(state.progress.checks));
     this.apply({
       ...toJS(state),
@@ -356,6 +361,9 @@ export class QuestStore {
     const state = this.state;
     const current = this.currentSession;
     if (!state || !current) return null;
+    // Ni completar antes del día planeado; atrasada, se completa
+    // y su fecha real recalcula el futuro.
+    if (sessionScheduleOf(toJS(state), now)?.locked) return null;
     const xp = xpForSession(current);
     const isLast = current.idx === this.sessions.length - 1;
     this.apply({

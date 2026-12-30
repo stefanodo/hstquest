@@ -32,16 +32,16 @@ function TestApp() {
   return useRoutes(routes);
 }
 
-function renderMapa() {
+function renderMapa(route = "/mapa", patch: Partial<QuestState> = {}) {
   const store = new RootStore();
   store.auth.config = { googleClientId: null, googleIosClientId: null, emailConfirmation: false };
   store.auth.loading = false;
   store.auth.setUser({ id: "demo:stefano", name: "Stefano", provider: "demo" });
-  store.quest.state = state;
+  store.quest.state = { ...state, ...patch };
   render(
     <StoresProvider store={store}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/mapa"]}>
+        <MemoryRouter initialEntries={[route]}>
           <TestApp />
         </MemoryRouter>
       </ToastProvider>
@@ -72,8 +72,8 @@ describe("Descansos en el Mapa", () => {
     renderMapa();
     expect(await screen.findAllByText("Descanso")).toHaveLength(12);
     expect(screen.getAllByText("Fin de semana")).toHaveLength(5);
-    expect(screen.getAllByText(/Día libre · recuperación/)).toHaveLength(12);
-    expect(screen.getAllByText(/Dos días libres · recuperación/)).toHaveLength(5);
+    expect(screen.getAllByText(/Día libre · Cardio, estiramientos, ejercicio suave o descanso/)).toHaveLength(12);
+    expect(screen.getAllByText(/Cardio, estiramientos, ejercicio suave o descanso/)).toHaveLength(17);
     // Las sesiones reales siguen siendo botones; los descansos no.
     expect(screen.getAllByRole("button", { name: /Sesión 1 de 6/ })).toHaveLength(3);
     expect(screen.queryByRole("button", { name: /Descanso/ })).toBeNull();
@@ -84,6 +84,23 @@ describe("Descansos en el Mapa", () => {
     expect(screen.getAllByText(/2 ene/).length).toBeGreaterThan(0);
   });
 
+  test("sesión bloqueada hasta su día planeado en Mapa y Misión", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 28, 12));
+    const lockedState: Partial<QuestState> = {
+      profile: { ...state.profile, cycleStartDate: "2026-12-29" },
+    };
+    renderMapa("/mapa", lockedState);
+    expect(await screen.findByText(/Bloqueada hasta el/)).toBeTruthy();
+    cleanup();
+    renderMapa("/mision", lockedState);
+    expect(await screen.findByText(/Sesión bloqueada hasta el/)).toBeTruthy();
+    for (const button of screen.getAllByRole("button", { name: /Serie 1/ })) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    }
+    vi.useRealTimers();
+  });
+
   test("paridad iOS: mapPath y restRow en el sendero del Mapa", () => {
     const logic = readFileSync("ios/HSTQuest/Models/HSTLogic.swift", "utf8");
     const mapa = readFileSync("ios/HSTQuest/Views/MapaView.swift", "utf8");
@@ -92,7 +109,7 @@ describe("Descansos en el Mapa", () => {
     expect(mapa).toContain("HSTLogic.mapPath(profile: quest.profile, startDate:");
     expect(mapa).toContain("restRow(weekend: weekend, date: date, endDate: endDate)");
     expect(mapa).toContain("Fin de semana");
-    expect(mapa).toContain("Día libre · recuperación");
+    expect(mapa).toContain("Día libre · Cardio, estiramientos, ejercicio suave o descanso");
     expect(logic).toContain("static func cycleStartDate(");
     expect(mapa).toContain("HSTLogic.cycleStartDate(quest: quest)");
   });

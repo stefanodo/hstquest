@@ -218,19 +218,29 @@ export function sessionsOf(
 }
 
 /**
- * Calendario real del Mapa: entreno fijo lunes, miércoles y
- * viernes; martes y jueves descanso; sábado y domingo fin de
- * semana. La primera sesión cae el primer lun/mié/vie desde la
- * fecha de inicio del ciclo: si se empieza en descanso o fin de
- * semana, ese día libre se ve primero en el recorrido y la
- * sesión 1 llega el siguiente día de entreno, sin esperar una
- * semana ni romper el patrón. El bloque se estira los días
- * calendario que haga falta y el fin de semana siempre es
- * sábado/domingo. Descansos y fines de semana son guía visual:
- * no son sesiones, no dan XP, no se marcan, no cuentan en
- * progreso/anillos/racha/medallas y no bloquean entrenar fuera
- * de fecha. Fechas como YYYY-MM-DD locales, sin desplazamiento
- * por UTC (se construyen a mediodía local).
+ * Calendario real del Mapa y bloqueo de la siguiente sesión.
+ * Entreno fijo lunes, miércoles y viernes; martes y jueves
+ * descanso; sábado y domingo fin de semana. La primera sesión
+ * cae el primer lun/mié/vie desde la fecha de inicio del ciclo:
+ * si se empieza en descanso o fin de semana, queda deshabilitada
+ * hasta ese día planeado.
+ *
+ * La siguiente sesión está deshabilitada hasta su día planeado
+ * (fecha local). Si ese día pasa sin realizarla, queda
+ * disponible/atrasada: no se pierde ni se salta. Al terminarla,
+ * el futuro se recalcula desde la última sesión completada y su
+ * fecha real de finalización: la siguiente se planea en el
+ * primer lunes/miércoles/viernes que deje al menos un día
+ * calendario de descanso entre sesiones. Ejemplos: lunes →
+ * miércoles; miércoles → viernes; viernes → lunes; la de lunes
+ * terminada martes → viernes (miércoles no dejaría descanso);
+ * jueves → lunes; sábado → lunes; domingo → miércoles.
+ *
+ * Las sesiones completadas conservan su fecha real histórica y
+ * nunca se reescriben; descansos y fines de semana se mueven con
+ * el nuevo plan. Descansos no son sesiones, no dan XP y no se
+ * marcan. Fechas como YYYY-MM-DD locales, sin desplazamiento por
+ * UTC (se construyen a mediodía local).
  */
 export type MapPathItem =
   | { kind: "session"; session: Session; date: string }
@@ -258,32 +268,155 @@ function addDays(date: Date, days: number): Date {
   return next;
 }
 
+/** Primer lun/mié/vie en o después de la fecha dada. */
+export function firstPlannedSessionDate(startDateKey: string): string {
+  let day = parseLocalDateKey(startDateKey) ?? parseLocalDateKey(localDateKey(new Date()))!;
+  while (!TRAINING_WEEKDAYS.has(day.getDay())) day = addDays(day, 1);
+  return localDateKey(day);
+}
+
+/**
+ * Siguiente día planeado tras completar una sesión en la fecha
+ * real dada: primer lun/mié/vie dejando al menos un día
+ * calendario de descanso (nunca al día siguiente ni el mismo día).
+ */
+export function nextPlannedSessionDate(completedDateKey: string): string {
+  const completed = parseLocalDateKey(completedDateKey) ?? parseLocalDateKey(localDateKey(new Date()))!;
+  return firstPlannedSessionDate(localDateKey(addDays(completed, 2)));
+}
+
+/** Fecha local real de una sesión completada, o null si no es válida. */
+export function completedDateKeyOf(entry: { date: string } | null | undefined): string | null {
+  if (!entry?.date) return null;
+  // Una clave YYYY-MM-DD ya es fecha local; un timestamp ISO se
+  // convierte a la fecha local del usuario, nunca a UTC.
+  if (parseLocalDateKey(entry.date)) return entry.date;
+  const date = new Date(entry.date);
+  return Number.isNaN(date.getTime()) ? null : localDateKey(date);
+}
+
+export interface SchedulableState {
+  profile: Profile;
+  progress: { current: number; completed: CompletedMap };
+  createdAt: string;
+  phase?: string;
+}
+
+/**
+ * Fecha de cada sesión del ciclo: las completadas, su fecha real
+ * histórica; las futuras, recalculadas en cadena desde la última
+ * completada (o desde el inicio del ciclo si aún no hay ninguna).
+ * Una completada antigua sin fecha válida conserva su sitio con
+ * la fecha planeada derivada, sin reescribir su registro.
+ */
+export function plannedSessionDatesOf(state: SchedulableState): string[] {
+  const sessions = sessionsOf(state.profile);
+  const dates: string[] = [];
+  let previous: string | null = null;
+  for (const session of sessions) {
+    const completed = state.progress.completed?.[session.idx];
+    const realDate = completed ? completedDateKeyOf(completed) : null;
+    const date: string =
+      realDate ??
+      (previous === null
+        ? firstPlannedSessionDate(cycleStartDateOf(state))
+        : nextPlannedSessionDate(previous));
+    dates.push(date);
+    previous = date;
+  }
+  return dates;
+}
+
+export interface SessionSchedule {
+  currentIdx: number;
+  /** Día planeado (YYYY-MM-DD local) de la sesión actual. */
+  plannedDate: string;
+  today: string;
+  /** Deshabilitada hasta el día planeado. */
+  locked: boolean;
+  /** El día planeado ya pasó y sigue sin realizarse: disponible. */
+  overdue: boolean;
+}
+
+/**
+ * Bloqueo de la sesión actual según el reloj dado (inyectable en
+ * tests). Null en regeneración, sin sesión actual o si la actual
+ * ya está completada. Atrasada nunca bloquea: queda disponible
+ * hasta terminarla y entonces el futuro se recalcula.
+ */
+export function sessionScheduleOf(
+  state: SchedulableState,
+  now: Date = new Date()
+): SessionSchedule | null {
+  if (state.phase && state.phase !== "training") return null;
+  const sessions = sessionsOf(state.profile);
+  const current = sessions[state.progress.current];
+  if (!current || state.progress.completed?.[current.idx]) return null;
+  const plannedDate = plannedSessionDatesOf(state)[current.idx];
+  const today = localDateKey(now);
+  return {
+    currentIdx: current.idx,
+    plannedDate,
+    today,
+    locked: today < plannedDate,
+    overdue: today > plannedDate,
+  };
+}
+
 export function mapPathOf(
   profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined,
-  startDateKey: string = localDateKey(new Date())
+  startDateKey: string = localDateKey(new Date()),
+  completed: CompletedMap = {}
 ): MapPathItem[] {
   const sessions = sessionsOf(profile);
-  let day = parseLocalDateKey(startDateKey) ?? parseLocalDateKey(localDateKey(new Date()))!;
+  if (!sessions.length) return [];
+  const dates = plannedSessionDatesOf({
+    profile: { ...(profile as Profile), cycleStartDate: startDateKey },
+    progress: { current: 0, completed },
+    createdAt: startDateKey,
+  });
+  const byDate = new Map<string, Session[]>();
+  sessions.forEach((session, i) => {
+    const list = byDate.get(dates[i]) || [];
+    list.push(session);
+    byDate.set(dates[i], list);
+  });
+  const start = parseLocalDateKey(startDateKey) ?? parseLocalDateKey(dates[0])!;
+  const first = parseLocalDateKey(dates[0])!;
+  let day = start < first ? start : first;
+  const lastDate = dates.reduce((max, date) => (date > max ? date : max), dates[0]);
   const out: MapPathItem[] = [];
-  let idx = 0;
   let lastBlock = 0;
   let lastStep = -1;
-  while (idx < sessions.length) {
-    const weekday = day.getDay();
-    if (weekday === 6) {
-      out.push({ kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2, date: localDateKey(day), endDate: localDateKey(addDays(day, 1)) });
-      day = addDays(day, 2);
-    } else if (weekday === 0) {
-      out.push({ kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2, date: localDateKey(day), endDate: localDateKey(day) });
+  let seenSession = false;
+  while (localDateKey(day) <= lastDate) {
+    const key = localDateKey(day);
+    const todays = byDate.get(key);
+    if (todays?.length) {
+      seenSession = true;
+      for (const session of todays) {
+        out.push({ kind: "session", session, date: key });
+        lastBlock = session.block;
+        lastStep = session.step;
+      }
       day = addDays(day, 1);
-    } else if (!TRAINING_WEEKDAYS.has(weekday)) {
-      out.push({ kind: "rest", block: lastBlock, afterStep: lastStep, days: 1, date: localDateKey(day), endDate: localDateKey(day) });
+    } else if (day.getDay() === 6) {
+      const sunday = addDays(day, 1);
+      const sundayHasSession = (byDate.get(localDateKey(sunday)) || []).length > 0;
+      out.push({
+        kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2,
+        date: key, endDate: sundayHasSession ? key : localDateKey(sunday),
+      });
+      day = addDays(day, sundayHasSession ? 1 : 2);
+    } else if (day.getDay() === 0) {
+      out.push({ kind: "weekend", block: lastBlock, afterStep: lastStep, days: 2, date: key, endDate: key });
+      day = addDays(day, 1);
+    } else if (seenSession || !TRAINING_WEEKDAYS.has(day.getDay())) {
+      // Un lun/mié/vie anterior a la primera sesión real no es
+      // descanso: era el día planeado que se hizo tarde.
+      out.push({ kind: "rest", block: lastBlock, afterStep: lastStep, days: 1, date: key, endDate: key });
       day = addDays(day, 1);
     } else {
-      const session = sessions[idx++];
-      out.push({ kind: "session", session, date: localDateKey(day) });
-      lastBlock = session.block;
-      lastStep = session.step;
       day = addDays(day, 1);
     }
   }
