@@ -82,7 +82,7 @@ sessions:
   straight on their mission.
 - **Custom 404 page** in Spanish and English: an unknown route shows
   "This set doesn't exist" with the activity rings (15 · 10 · 5) as
-  the zero between the two fours, optically evenly spaced on both sides (also on the real static 404), a way
+  the zero between the two fours, evenly spaced on both sides, a way
   back to the landing and a link to the HST method — never the login.
 - **SEO on hstquest.com**: `robots.txt` and `sitemap.xml` point at the
   own domain, canonical and social metadata live there too — sharing the

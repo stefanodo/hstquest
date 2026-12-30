@@ -408,13 +408,8 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
    gap de flex: el primer 4 queda tan espaciado como el segundo). */
 .notfound-language{margin-left:auto}
 .notfound-hero{padding:26px 0 54px;max-width:680px;animation:landing-rise .7s cubic-bezier(.2,.9,.25,1) both}
-/* Espaciado óptico del 404: un único gap de flex, pero el glifo
-   «4» deja más aire a su izquierda que a su derecha, así que el
-   segundo 4 se acerca -.045em al círculo para que el hueco
-   visible a cada lado sea el mismo (medido en captura móvil). */
-.notfound-code{display:flex;align-items:center;gap:clamp(14px,4vw,26px);margin:10px 0 4px}
+.notfound-code{display:flex;align-items:center;gap:clamp(16px,4.5vw,30px);margin:10px 0 4px}
 .notfound-digit{font-size:clamp(96px,26vw,168px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--text)}
-.notfound-digit:last-child{margin-left:-.045em}
 .notfound-rings{width:clamp(104px,30vw,176px);height:auto;flex:0 0 auto;transform:rotate(-90deg)}
 .notfound-rings circle{fill:none;stroke-width:10;stroke-linecap:round}
 .notfound-ring-cycle{stroke:var(--orange)}

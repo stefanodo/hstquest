@@ -281,7 +281,7 @@ describe("SEO en hstquest.com", () => {
       "public/404.html",
       "src/styles.css",
     ]) {
-      expect(read(page)).toContain("a{text-decoration:none}");
+      expect(read(page)).toMatch(/a\{text-decoration:none[;}]/);
       expect(read(page)).toContain("a:focus-visible");
     }
   });
