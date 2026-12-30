@@ -102,7 +102,7 @@ sessions:
   known SPA routes rewrite to the app, shared routines included),
   login and the app layout load lazily by route with cacheable
   React/MobX/i18n vendor chunks, and a separate editorial page
-  linked from the method compares classic bodybuilding — Arnold,
+  linked from the method with a visible card compares classic bodybuilding — Arnold,
   Mr. Olympia and the Arnold Classic — against HST, with no
   affiliation or images. App, login and shared-routine routes
   carry `X-Robots-Tag: noindex`. The site is verified in Google

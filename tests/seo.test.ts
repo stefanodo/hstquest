@@ -261,8 +261,9 @@ describe("SEO en hstquest.com", () => {
     expect(es).toContain('rel="canonical" href="https://hstquest.com/culturismo-clasico-hst"');
     expect(en).toContain("not affiliated");
     expect(en).toContain('rel="canonical" href="https://hstquest.com/en/classic-bodybuilding-hst"');
-    expect(read("public/metodo-hst.html")).toContain('href="/culturismo-clasico-hst"');
-    expect(read("public/en/hst-method.html")).toContain('href="/en/classic-bodybuilding-hst"');
+    expect(read("public/metodo-hst.html")).toContain('class="editorial" href="/culturismo-clasico-hst"');
+    expect(read("public/metodo-hst.html")).toContain("Lectura editorial");
+    expect(read("public/en/hst-method.html")).toContain('class="editorial" href="/en/classic-bodybuilding-hst"');
     const sitemap = read("public/sitemap.xml");
     expect(sitemap).toContain("<loc>https://hstquest.com/culturismo-clasico-hst</loc>");
     expect(sitemap).toContain("<loc>https://hstquest.com/en/classic-bodybuilding-hst</loc>");
