@@ -9,6 +9,17 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Drag and drop en Misión en ambos sentidos**: soltar un
+  ejercicio sobre otra tarjeta insertaba siempre antes del
+  destino, así que mover de arriba hacia abajo no hacía nada.
+  Ahora desde arriba se inserta después y desde abajo antes
+  (primero→último, último→primero e intermedios con tests);
+  en iOS un solo gesto puede bajar/subir varias posiciones.
+  Solo agarra desde las tres rayas; series, kilos y cronómetro
+  intactos. En develop para revisión. Hueco animado entre tarjetas al arrastrar (inserción, no intercambio). Suite en **400 tests**.
+
 ## [1.9.3] - 2026-12-30
 
 ### Añadido

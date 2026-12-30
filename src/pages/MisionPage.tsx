@@ -5,7 +5,7 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, reorderByInsertion, sessionScheduleOf, xpForSession } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -16,8 +16,8 @@ export const MisionPage = observer(function MisionPage() {
   const { t, i18n } = useTranslation("app");
   const { quest, ui } = useStores();
   const [dragId, setDragId] = useState<string | null>(null);
-  const [overId, setOverId] = useState<string | null>(null);
-  const dragRef = useRef<{ id: string; over: string | null } | null>(null);
+  const [over, setOver] = useState<{ id: string; position: "before" | "after" } | null>(null);
+  const dragRef = useRef<{ id: string; over: { id: string; position: "before" | "after" } | null } | null>(null);
   const [restSignal, setRestSignal] = useState(0);
   const [restStopSignal, setRestStopSignal] = useState(0);
   const [restExerciseId, setRestExerciseId] = useState<string | null>(null);
@@ -95,32 +95,38 @@ export const MisionPage = observer(function MisionPage() {
      * puede volver a cambiar en el momento). Las series marcadas
      * van por id estable: no se pierde ninguna ni cambian kilos.
      */
-    const dropOn = (targetId: string | null) => {
+    const dropOn = (target: { id: string; position: "before" | "after" } | null) => {
       const drag = dragRef.current;
       dragRef.current = null;
       setDragId(null);
-      setOverId(null);
-      if (!drag || !targetId || targetId === drag.id) return;
-      const ids = exercises.map((e) => e.id).filter((id) => id !== drag.id);
-      ids.splice(ids.indexOf(targetId), 0, drag.id);
-      quest.reorderExercises(ids);
+      setOver(null);
+      if (!drag || !target) return;
+      quest.reorderExercises(
+        reorderByInsertion(exercises, drag.id, target.id, target.position).map((e) => e.id)
+      );
     };
     const onHandlePointerDown = (id: string) => (ev: React.PointerEvent<HTMLButtonElement>) => {
       ev.preventDefault();
       ev.currentTarget.setPointerCapture(ev.pointerId);
-      dragRef.current = { id, over: id };
+      dragRef.current = { id, over: null };
       setDragId(id);
-      setOverId(id);
+      setOver(null);
     };
     const onHandlePointerMove = (ev: React.PointerEvent<HTMLButtonElement>) => {
       if (!dragRef.current) return;
       const el = document
         .elementFromPoint(ev.clientX, ev.clientY)
         ?.closest<HTMLElement>("[data-exercise-card]");
-      const over = el?.dataset.exerciseCard ?? null;
-      if (over && over !== dragRef.current.over) {
-        dragRef.current.over = over;
-        setOverId(over);
+      const overId = el?.dataset.exerciseCard ?? null;
+      if (!el || !overId) return;
+      // Hueco entre cajas: la mitad superior de la tarjeta
+      // destino abre el hueco antes de ella; la inferior, después.
+      const rect = el.getBoundingClientRect();
+      const position = ev.clientY < rect.top + rect.height / 2 ? "before" : "after";
+      const next = { id: overId, position } as const;
+      if (dragRef.current.over?.id !== next.id || dragRef.current.over?.position !== next.position) {
+        dragRef.current.over = next;
+        setOver(next);
       }
     };
     const onHandlePointerUp = () => dropOn(dragRef.current?.over ?? null);
@@ -181,7 +187,7 @@ export const MisionPage = observer(function MisionPage() {
             <section
               key={e.id}
               data-exercise-card={e.id}
-              className={`glass card exercise-card${dragId === e.id ? " dragging" : ""}${overId === e.id && dragId && dragId !== e.id ? " drop-target" : ""}`}
+              className={`glass card exercise-card${dragId === e.id ? " dragging" : ""}${over?.id === e.id && dragId && dragId !== e.id ? ` drop-${over.position}` : ""}`}
             >
               <div className="exercise-card-main">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
