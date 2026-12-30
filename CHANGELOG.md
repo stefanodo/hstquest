@@ -28,6 +28,13 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Espaciado del 404 equilibrado**: el hueco visible entre el
+  primer 4, el círculo de anillos y el último 4 queda igual a
+  cada lado con corrección óptica del segundo 4, en la página
+  de la app y en la 404 estática real, que ahora lleva el mismo
+  4-círculo-4 con «15 · 10 · 5» e hipervínculos ámbar
+  legibles sobre fondo oscuro, sin azul por defecto.
+
 - **Enlaces sin subrayado** en landing, método, editorial, 404
   y pie (ES/EN): la affordance va por color, peso, hover y
   foco visible, sin líneas de hipervínculo.

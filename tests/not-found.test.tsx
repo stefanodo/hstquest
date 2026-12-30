@@ -80,13 +80,21 @@ describe("Página 404", () => {
     ]);
     expect(children[0].textContent).toBe("4");
     expect(children[2].textContent).toBe("4");
-    /* Un solo gap de flex: el primer 4 queda tan espaciado del
-       círculo como el segundo, sin márgenes asimétricos. */
+    /* Un solo gap de flex más corrección óptica: el glifo «4»
+       deja más aire a su izquierda, así que el segundo 4 se
+       acerca -.045em al círculo y el hueco visible a cada lado
+       queda igual (medido en captura móvil, 30 dic 2026). */
     const css = readFileSync(join(root, "src/styles.css"), "utf8");
     const rule = css.match(/\.notfound-code\{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("display:flex");
-    expect(rule).toMatch(/gap:clamp\(/);
-    expect(css).not.toMatch(/\.notfound-digit\{[^}]*margin/);
-    expect(css).not.toMatch(/\.notfound-rings\{[^}]*margin/);
+    expect(rule).toContain("gap:clamp(14px,4vw,26px)");
+    expect(css).toContain(".notfound-digit:last-child{margin-left:-.045em}");
+    /* La 404 estática real lleva el mismo 4-círculo-4. */
+    const page = readFileSync(join(root, "public/404.html"), "utf8");
+    expect(page).toContain('class="code"');
+    expect(page).toContain(".digit:last-child{margin-left:-.045em}");
+    /* Hipervínculos ámbar legibles sobre fondo oscuro, sin azul
+       por defecto ni subrayado. */
+    expect(page).toContain("a{text-decoration:none;color:var(--amber)}");
   });
 });

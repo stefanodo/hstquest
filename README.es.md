@@ -82,8 +82,8 @@ sueltas:
   la misión.
 - **Página 404 propia** en español e inglés: la ruta desconocida
   muestra «Esta serie no existe» con los anillos de actividad
-  (15 · 10 · 5) como cero entre los dos cuatros, con el mismo hueco
-  a cada lado, salida a la landing y enlace al método HST; nunca al
+  (15 · 10 · 5) como cero entre los dos cuatros, con el mismo hueco visible
+  a cada lado (también en la 404 estática real), salida a la landing y enlace al método HST; nunca al
   login.
 - **SEO en hstquest.com**: `robots.txt` y `sitemap.xml` apuntan al
   dominio propio, el canonical y los metadatos sociales también —al compartir
