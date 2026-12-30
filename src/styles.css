@@ -442,8 +442,13 @@ a.support-link:active{transform:scale(.97)}
 .drag-handle svg{width:24px;height:24px}
 .card.dragging{opacity:.55}
 .card.drop-before,.card.drop-after{transition:margin .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
-.card.drop-before{margin-top:26px;box-shadow:0 -4px 0 0 var(--amber),var(--shadow)}
-.card.drop-after{margin-bottom:42px;box-shadow:0 4px 0 0 var(--amber),var(--shadow)}
+.card.drop-before{margin-top:64px;box-shadow:0 -4px 0 0 var(--amber),var(--shadow)}
+.card.drop-after{margin-bottom:80px;box-shadow:0 4px 0 0 var(--amber),var(--shadow)}
+/* Hueco resaltado entre las dos cajas destino: al soltar, la
+   tarjeta entra exactamente en ese espacio. */
+.card.drop-before::after,.card.drop-after::after{content:"";position:absolute;left:0;right:0;height:48px;border:2px dashed var(--amber);border-radius:22px;background:rgba(255,176,32,.14);pointer-events:none}
+.card.drop-before::after{top:-60px}
+.card.drop-after::after{bottom:-64px}
 .rest-clock{font-size:44px;font-weight:900;line-height:1.05}
 
 /* Descanso entre el ejercicio anterior y el activo: aparece
