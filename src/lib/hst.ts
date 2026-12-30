@@ -186,6 +186,18 @@ export function blocksOf(profile: Pick<Profile, "variant" | "negatives"> | null 
   return out;
 }
 
+/** Porcentaje de la sesión 1 para el mensaje de inicio: Boost
+ * Performance (+10/+20) empieza en el peso habitual (100%); el
+ * método Pro/desarrollo empieza la escalera en el 70%. */
+export function firstSessionPercent(boostPercent: BoostPercent | number | null | undefined): number {
+  return boostPercent === 10 || boostPercent === 20 ? 100 : 70;
+}
+
+/** Etiqueta del modo activo para Mapa/Misión (igual en ES y EN). */
+export function modeLabel(boostPercent: BoostPercent | number | null | undefined): string {
+  return boostPercent === 10 ? "Boost 10%" : boostPercent === 20 ? "Boost 20%" : "Pro";
+}
+
 /** Todas las sesiones del ciclo en orden; la sexta de cada bloque es el jefe RM. */
 export function sessionsOf(
   profile: Pick<Profile, "variant" | "negatives" | "boostPercent"> | null | undefined

@@ -420,6 +420,10 @@ final class AppState {
             theme: effectiveTheme,
             createdAt: ISO8601DateFormatter().string(from: Date())
         )
+        noticeMessage = String(
+            localized: "Aventura creada. Primera misión: sesión 1 al \(HSTLogic.firstSessionPercent(boostPercent: boostPercent))%.",
+            bundle: .hstLocalized, locale: .app
+        )
         markLocalChange()
         await save()
     }

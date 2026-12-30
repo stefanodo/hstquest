@@ -130,7 +130,7 @@ export const app: Widen<typeof import("../es/app").app> = {
     loadingRoutine: "Loading your routine…",
     replaceWarning:
       "You already have an adventure: loading this routine replaces your exercises and restarts the current cycle's progress. You keep your hero, XP, medals and body weight.",
-    loaded: "Routine loaded. First mission: session 1 at 70%.",
+    loaded: "Routine loaded. First mission: session 1 at {{percent}}%.",
     loadError: "Couldn't load the routine",
     setsOne: "{{count}} set",
     setsOther: "{{count}} sets",
@@ -211,7 +211,7 @@ export const app: Widen<typeof import("../es/app").app> = {
       "Set up your exercises with their 15RM, 10RM and 5RM maxes. The app calculates the kilos for each session.",
     addExerciseError: "Add at least one exercise with its 15RM, 10RM and 5RM maxes in kg.",
     defaultHeroName: "Hero",
-    adventureCreated: "Adventure created. First mission: session 1 at 70%.",
+    adventureCreated: "Adventure created. First mission: session 1 at {{percent}}%.",
     startAdventure: "Start the adventure",
     exampleLoaded: "Example loaded. Adjust the kilos to your maxes and start.",
     tryExample: "Try the example first",

@@ -5739,6 +5739,54 @@
           }
         }
       }
+    },
+    "Aventura creada. Primera misión: sesión 1 al %lld%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adventure created. First mission: session 1 at %lld%."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aventura creada. Primera misión: sesión 1 al %lld%."
+          }
+        }
+      }
+    },
+    "Racha de %lld semana%@ · %lld XP · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streak of %lld week%@ · %lld XP · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha de %lld semana%@ · %lld XP · %@"
+          }
+        }
+      }
+    },
+    "Misión del día · Bloque %lld · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's mission · Block %lld · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misión del día · Bloque %lld · %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

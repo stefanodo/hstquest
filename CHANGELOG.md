@@ -11,6 +11,20 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Indicador de modo en Mapa y Misión**: bajo el nombre, en
+  la misma línea de la racha, y en Misión tras «Bloque x»,
+  ahora se ve el modo activo: «Boost 10%», «Boost 20%» o
+  «Pro». Web e iOS, español e inglés.
+
+- **Mensaje de sesión iniciada según método**: al crear la
+  aventura (y al cargar una rutina compartida) el aviso decía
+  siempre «sesión 1 al 70%». Con Boost Performance (+10% o
+  +20%) la sesión 1 es el peso habitual, así que ahora dice
+  «sesión 1 al 100%»; en método Pro se mantiene el 70%. El
+  texto se compone en front/iOS (no viene del backend), en
+  español e inglés, web e iOS. Suite en **379 tests**.
+
+
 - **Anillo verde de XP al crear ejercicios**: en Boost
   Performance, guardar un ejercicio nuevo en Ajustes y aterrizar
   en Mapa hacía crecer el círculo verde de experiencia como si

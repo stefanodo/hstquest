@@ -4,7 +4,7 @@ import { DraftForm, type Draft } from "../components/DraftForm";
 import { uid } from "../components/ExerciseEditor";
 import { IconMision } from "../components/Icons";
 import { useToast } from "../components/Toasts";
-import { localDateKey, normalizeExercises, type ExerciseDraft } from "../lib/hst";
+import { firstSessionPercent, localDateKey, normalizeExercises, type ExerciseDraft } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -77,7 +77,7 @@ export const SetupPage = observer(function SetupPage() {
                 medals: {},
                 stats: { tonnageKg: 0 },
               },
-              t("setup.adventureCreated")
+              t("setup.adventureCreated", { percent: firstSessionPercent(d.boostPercent) })
             );
             setDraft(null);
           }}

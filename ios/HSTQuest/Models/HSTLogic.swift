@@ -67,6 +67,18 @@ enum HSTLogic {
         return out
     }
 
+    /// Porcentaje de la sesión 1 para el mensaje de inicio: Boost
+    /// Performance (+10/+20) empieza en el peso habitual (100%);
+    /// el método Pro/desarrollo empieza la escalera en el 70%.
+    static func firstSessionPercent(boostPercent: Int?) -> Int {
+        boostPercent == 10 || boostPercent == 20 ? 100 : 70
+    }
+
+    /// Etiqueta del modo activo para Mapa/Misión (igual en ES y EN).
+    static func modeLabel(boostPercent: Int?) -> String {
+        boostPercent == 10 ? "Boost 10%" : boostPercent == 20 ? "Boost 20%" : "Pro"
+    }
+
     static func sessions(
         profile: Profile?, locale: Locale = Locale(identifier: "es_ES")
     ) -> [Session] {

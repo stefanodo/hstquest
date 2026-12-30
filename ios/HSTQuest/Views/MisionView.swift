@@ -144,7 +144,7 @@ struct MissionContentView: View {
     }
 
     var body: some View {
-        Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1)", bundle: .hstLocalized, locale: .app))
+        Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1) · \(HSTLogic.modeLabel(boostPercent: app.quest?.profile.boostPercent))", bundle: .hstLocalized, locale: .app))
         Text(title)
             .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
         Text(subtitle)

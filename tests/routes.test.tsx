@@ -134,7 +134,7 @@ describe("Páginas lazy por ruta", () => {
   test("/mision carga la misión del día con sus kilos", async () => {
     const store = readyStore();
     renderApp(store, "/mision");
-    expect(await screen.findByText("Misión del día · Bloque 1")).toBeTruthy();
+    expect(await screen.findByText("Misión del día · Bloque 1 · Pro")).toBeTruthy();
     expect(screen.getByText("Sentadilla")).toBeTruthy();
     store.ui.dispose();
   });
