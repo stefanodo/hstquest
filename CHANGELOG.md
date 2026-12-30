@@ -28,6 +28,10 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Enlaces sin subrayado** en landing, método, editorial, 404
+  y pie (ES/EN): la affordance va por color, peso, hover y
+  foco visible, sin líneas de hipervínculo.
+
 - **Rewrites de Vercel válidos**: el grupo regex
   `/(login|mapa|…)/?` hacía que Vercel rechazara los
   despliegues de develop; ahora cada ruta SPA tiene su rewrite
