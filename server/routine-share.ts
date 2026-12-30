@@ -124,6 +124,7 @@ export function importRoutineState(
     decond: share.decond,
     cycle: existing?.profile.cycle ?? 1,
     boostPercent: existing?.profile.boostPercent ?? 0,
+    cycleStartDate: dto.startDate ?? now.toISOString().slice(0, 10),
   };
   return {
     profile,

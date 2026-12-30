@@ -5,17 +5,32 @@ import { IconCheck, IconMoon, IconWeekend } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { useTranslation } from "react-i18next";
 import "../i18n";
-import { mapPathOf } from "../lib/hst";
+import { cycleStartDateOf, mapPathOf, parseLocalDateKey } from "../lib/hst";
 import { useStores } from "../stores/context";
 
 /** Página Mapa (/mapa): héroe, widget Actividad y sendero de sesiones. */
 export const MapaPage = observer(function MapaPage() {
-  const { t } = useTranslation("app");
+  const { t, i18n } = useTranslation("app");
   const { quest, ui } = useStores();
   const state = quest.state!;
   const blocks = quest.blocks;
   const lvl = quest.level;
   const streak = quest.streak;
+  // Fecha real del calendario lun/mié/vie, en el idioma y la
+  // zona local del usuario (las claves YYYY-MM-DD se parsean a
+  // mediodía local: nunca se desplazan por UTC).
+  const dateFmt = new Intl.DateTimeFormat(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  const fmtDate = (key: string) => {
+    const date = parseLocalDateKey(key);
+    return date ? dateFmt.format(date) : key;
+  };
+  const fmtRange = (start: string, end: string) =>
+    start === end ? fmtDate(start) : `${fmtDate(start)} – ${fmtDate(end)}`;
+  const path = mapPathOf(state.profile, cycleStartDateOf(state));
   return (
       <>
         <div className="hero-head">
@@ -44,21 +59,21 @@ export const MapaPage = observer(function MapaPage() {
               <span className="tag">{b.neg ? t("blocks.negativesLabel") : t("blocks.repsLabel", { reps: b.reps })}</span>
             </div>
             <div className="path">
-              {mapPathOf(state.profile)
+              {path
                 .filter((item) => (item.kind === "session" ? item.session.block : item.block) === bi)
                 .map((item) => {
                   if (item.kind !== "session") {
                     const weekend = item.kind === "weekend";
                     return (
                       <div
-                        key={`${item.kind}-${item.block}-${item.afterStep}`}
+                        key={`${item.kind}-${item.block}-${item.afterStep}-${item.date}`}
                         className={`glass node rest-node${weekend ? " weekend" : ""}`}
                         aria-label={t(weekend ? "mapa.weekendMeta" : "mapa.restDayMeta")}
                       >
                         <span className="orb">{weekend ? <IconWeekend /> : <IconMoon />}</span>
                         <span className="meta">
                           <b>{t(weekend ? "mapa.weekend" : "mapa.restDay")}</b>
-                          <span>{t(weekend ? "mapa.weekendMeta" : "mapa.restDayMeta")}</span>
+                          <span>{fmtRange(item.date, item.endDate)} · {t(weekend ? "mapa.weekendMeta" : "mapa.restDayMeta")}</span>
                         </span>
                         <span className="pct">{t("mapa.dayOff")}</span>
                       </div>
@@ -77,7 +92,7 @@ export const MapaPage = observer(function MapaPage() {
                       <span className="orb">{done ? <IconCheck /> : s.isBoss ? "RM" : s.step + 1}</span>
                       <span className="meta">
                         <b>{s.isBoss ? (s.neg ? t("blocks.bossNegatives") : t("blocks.boss", { reps: s.reps })) : t("blocks.sessionOf", { step: s.step + 1 })}</b>
-                        <span>{t("mapa.sessionMeta", { reps: s.reps, pct: s.pct })}</span>
+                        <span>{fmtDate(item.date)} · {t("mapa.sessionMeta", { reps: s.reps, pct: s.pct })}</span>
                       </span>
                       <span className="pct num">{s.pct}%</span>
                     </button>

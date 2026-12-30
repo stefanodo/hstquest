@@ -4,7 +4,7 @@ import { DraftForm, type Draft } from "../components/DraftForm";
 import { uid } from "../components/ExerciseEditor";
 import { IconMision } from "../components/Icons";
 import { useToast } from "../components/Toasts";
-import { normalizeExercises, type ExerciseDraft } from "../lib/hst";
+import { localDateKey, normalizeExercises, type ExerciseDraft } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -65,7 +65,7 @@ export const SetupPage = observer(function SetupPage() {
             if (!ex.length) return toast("err", t("setup.addExerciseError"));
             quest.apply(
               {
-                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1, boostPercent: d.boostPercent },
+                profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1, boostPercent: d.boostPercent, cycleStartDate: localDateKey(new Date()) },
                 exercises: ex,
                 progress: { current: 0, completed: {}, checks: {} },
                 xp: 0,

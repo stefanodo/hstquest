@@ -42,15 +42,24 @@ correcciones, respectivamente.
 
 ### Añadido
 
-- **Descansos y fin de semana en el Mapa**: el recorrido entre
-  sesiones muestra la semana real — sesión, descanso, sesión,
-  descanso, sesión, fin de semana — para que cada bloque se lea
-  como dos semanas. Son nodos visuales de recuperación (día
-  libre / dos días libres), sin ser sesiones: no dan XP, no se
-  marcan, no cuentan en progreso, anillos, racha ni medallas y
-  no bloquean entrenar. Tras el jefe RM solo hay fin de semana
-  si viene otro bloque; al cerrar el ciclo manda la
-  regeneración. Web e iOS, ES/EN. Suite en **368 tests**.
+- **Descansos y fin de semana en el Mapa, con fechas reales**:
+  el recorrido entre sesiones muestra el calendario del método
+  — entreno fijo lunes, miércoles y viernes, martes y jueves
+  descanso, sábado y domingo fin de semana — con la fecha de
+  cada sesión y día libre. Empezar cualquier día funciona: la
+  sesión 1 cae el primer lun/mié/vie desde el inicio del ciclo
+  (inicio miércoles: sesión, descanso, sesión, fin de semana,
+  sesión…; inicio viernes: sesión, fin de semana, sesión…; en
+  día libre ese día se ve primero) y el bloque se estira los
+  días calendario que necesite. La fecha de inicio del ciclo
+  se persiste en el perfil (`cycleStartDate`, fecha local) al
+  crear el mapa, reiniciar, cambiar la estructura, importar
+  una rutina o empezar ciclo nuevo; en cuentas existentes se
+  deriva de la primera sesión completada o de la creación sin
+  reescribir historia. Son nodos visuales de recuperación, sin
+  ser sesiones: no dan XP, no se marcan, no cuentan en
+  progreso, anillos, racha ni medallas y no bloquean entrenar
+  fuera de fecha. Web e iOS, ES/EN. Suite en **371 tests**.
 
 - **QR para compartir rutina**: además del enlace, QR bonito
   en tarjeta naranja en Misión y Ajustes, generado en el

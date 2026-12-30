@@ -93,45 +93,122 @@ enum HSTLogic {
         return out
     }
 
-    /// Recorrido del Mapa con días libres intercalados:
-    /// Sesión–Descanso–Sesión–Descanso–Sesión–Fin de semana.
-    /// Solo guía visual: no son sesiones ni dan XP. Tras el jefe
-    /// RM solo hay fin de semana si viene otro bloque.
+    /// Calendario real del Mapa: entreno fijo lunes, miércoles y
+    /// viernes; martes y jueves descanso; sábado y domingo fin
+    /// de semana. La primera sesión cae el primer lun/mié/vie
+    /// desde el inicio del ciclo; si se empieza en día libre, ese
+    /// día se ve primero y la sesión 1 llega el siguiente día de
+    /// entreno. Solo guía visual: no da XP ni bloquea entrenar
+    /// fuera de fecha. Fechas YYYY-MM-DD locales a mediodía, sin
+    /// desplazamiento por UTC. Espejo de mapPathOf (web).
     enum MapPathItem: Identifiable, Equatable {
-        case session(Session)
-        case rest(block: Int, afterStep: Int, weekend: Bool)
+        case session(Session, date: String)
+        case rest(block: Int, afterStep: Int, weekend: Bool, date: String, endDate: String)
 
         var id: String {
             switch self {
-            case .session(let session): return "session-\(session.idx)"
-            case .rest(let block, let afterStep, let weekend):
-                return "\(weekend ? "weekend" : "rest")-\(block)-\(afterStep)"
+            case .session(let session, _): return "session-\(session.idx)"
+            case .rest(let block, let afterStep, let weekend, let date, _):
+                return "\(weekend ? "weekend" : "rest")-\(block)-\(afterStep)-\(date)"
             }
         }
 
         var block: Int {
             switch self {
-            case .session(let session): return session.block
-            case .rest(let block, _, _): return block
+            case .session(let session, _): return session.block
+            case .rest(let block, _, _, _, _): return block
             }
         }
     }
 
+    /// Fecha local YYYY-MM-DD en la zona del usuario.
+    static func localDateKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// YYYY-MM-DD válido a fecha local a mediodía (sin salto DST/UTC).
+    static func parseLocalDateKey(_ key: String?, calendar: Calendar = .current) -> Date? {
+        guard let key else { return nil }
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var components = DateComponents()
+        components.year = parts[0]; components.month = parts[1]; components.day = parts[2]
+        components.hour = 12
+        guard let date = calendar.date(from: components),
+              localDateKey(date, calendar: calendar) == key else { return nil }
+        return date
+    }
+
     static func mapPath(
-        profile: Profile?, locale: Locale = Locale(identifier: "es_ES")
+        profile: Profile?, startDate: String,
+        locale: Locale = Locale(identifier: "es_ES"), calendar: Calendar = .current
     ) -> [MapPathItem] {
         let allSessions = sessions(profile: profile, locale: locale)
-        let totalBlocks = blocks(profile: profile, locale: locale).count
+        var day = parseLocalDateKey(startDate, calendar: calendar)
+            ?? parseLocalDateKey(localDateKey(Date(), calendar: calendar), calendar: calendar)
+            ?? Date()
+        func advance(_ days: Int) {
+            day = calendar.date(byAdding: .day, value: days, to: day) ?? day
+        }
         var out: [MapPathItem] = []
-        for session in allSessions {
-            out.append(.session(session))
-            if session.step == 2 || (session.step == 5 && session.block < totalBlocks - 1) {
-                out.append(.rest(block: session.block, afterStep: session.step, weekend: true))
-            } else if session.step != 5 {
-                out.append(.rest(block: session.block, afterStep: session.step, weekend: false))
+        var idx = 0
+        var lastBlock = 0
+        var lastStep = -1
+        while idx < allSessions.count {
+            let weekday = calendar.component(.weekday, from: day) // 1 = domingo
+            if weekday == 7 {
+                let sunday = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: true,
+                                 date: localDateKey(day, calendar: calendar),
+                                 endDate: localDateKey(sunday, calendar: calendar)))
+                advance(2)
+            } else if weekday == 1 {
+                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: true,
+                                 date: localDateKey(day, calendar: calendar),
+                                 endDate: localDateKey(day, calendar: calendar)))
+                advance(1)
+            } else if weekday != 2 && weekday != 4 && weekday != 6 {
+                out.append(.rest(block: lastBlock, afterStep: lastStep, weekend: false,
+                                 date: localDateKey(day, calendar: calendar),
+                                 endDate: localDateKey(day, calendar: calendar)))
+                advance(1)
+            } else {
+                let session = allSessions[idx]
+                idx += 1
+                out.append(.session(session, date: localDateKey(day, calendar: calendar)))
+                lastBlock = session.block
+                lastStep = session.step
+                advance(1)
             }
         }
         return out
+    }
+
+    /// Inicio del ciclo para el calendario: persistido en ciclos
+    /// nuevos; en cuentas existentes se deriva de la primera
+    /// sesión completada o de la creación, sin reescribir historia.
+    static func cycleStartDate(quest: QuestState, calendar: Calendar = .current) -> String {
+        if parseLocalDateKey(quest.profile.cycleStartDate, calendar: calendar) != nil {
+            return quest.profile.cycleStartDate ?? localDateKey(Date(), calendar: calendar)
+        }
+        let completed = quest.progress.completed
+            .compactMap { key, entry -> (Int, Date)? in
+                guard let idx = Int(key), let date = parseDate(entry.date) else { return nil }
+                return (idx, date)
+            }
+            .sorted { $0.0 < $1.0 }
+        if let first = completed.first,
+           var day = parseLocalDateKey(localDateKey(first.1, calendar: calendar), calendar: calendar) {
+            var remaining = first.0
+            while remaining > 0 {
+                day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
+                let weekday = calendar.component(.weekday, from: day)
+                if weekday == 2 || weekday == 4 || weekday == 6 { remaining -= 1 }
+            }
+            return localDateKey(day, calendar: calendar)
+        }
+        return localDateKey(parseDate(quest.createdAt) ?? Date(), calendar: calendar)
     }
 
     /// Boost: solo 15RM editable; 10RM = ×1,25 y 5RM = ×1,5 (HST).
@@ -415,6 +492,7 @@ enum HSTLogic {
     static func softReset(quest: QuestState, now: Date = Date()) -> QuestState {
         var next = quest
         next.profile.cycle = 1
+        next.profile.cycleStartDate = localDateKey(now)
         next.progress = Progress(current: 0, completed: [:], checks: [:])
         next.xp = 0
         next.weightLogs = []

@@ -259,18 +259,18 @@ struct MapaView: View {
             )
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
-                    ForEach(HSTLogic.mapPath(profile: quest.profile, locale: .app).filter { $0.block == block }) { item in
+                    ForEach(HSTLogic.mapPath(profile: quest.profile, startDate: HSTLogic.cycleStartDate(quest: quest), locale: .app).filter { $0.block == block }) { item in
                         switch item {
-                        case .session(let session):
+                        case .session(let session, let date):
                             Button {
                                 sessionDetent = .large
                                 selectedSession = session
                             } label: {
-                                sessionRow(session: session, quest: quest)
+                                sessionRow(session: session, date: date, quest: quest)
                             }
                             .buttonStyle(.plain)
-                        case .rest(_, _, let weekend):
-                            restRow(weekend: weekend)
+                        case .rest(_, _, let weekend, let date, let endDate):
+                            restRow(weekend: weekend, date: date, endDate: endDate)
                         }
                     }
                 }
@@ -280,7 +280,20 @@ struct MapaView: View {
 
     /// Día libre del método en el sendero: descanso o fin de
     /// semana, solo visual. No es sesión, no da XP y no se toca.
-    private func restRow(weekend: Bool) -> some View {
+    /// Fecha corta local (lun 5 ene) desde la clave YYYY-MM-DD.
+    private func fmtDate(_ key: String) -> String {
+        guard let date = HSTLogic.parseLocalDateKey(key) else { return key }
+        let formatter = DateFormatter()
+        formatter.locale = .app
+        formatter.setLocalizedDateFormatFromTemplate("EEE d MMM")
+        return formatter.string(from: date)
+    }
+
+    private func fmtRange(_ start: String, _ end: String) -> String {
+        start == end ? fmtDate(start) : "\(fmtDate(start)) – \(fmtDate(end))"
+    }
+
+    private func restRow(weekend: Bool, date: String, endDate: String) -> some View {
         HStack(spacing: 14) {
             Image(systemName: weekend ? "sun.max" : "moon.zzz")
                 .font(.headline.weight(.bold))
@@ -292,9 +305,9 @@ struct MapaView: View {
                     ? String(localized: "Fin de semana", bundle: .hstLocalized, locale: .app)
                     : String(localized: "Descanso", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text(weekend
+                Text("\(fmtRange(date, endDate)) · \(weekend
                     ? String(localized: "Dos días libres · recuperación", bundle: .hstLocalized, locale: .app)
-                    : String(localized: "Día libre · recuperación", bundle: .hstLocalized, locale: .app))
+                    : String(localized: "Día libre · recuperación", bundle: .hstLocalized, locale: .app))")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()
@@ -309,7 +322,7 @@ struct MapaView: View {
             : String(localized: "Descanso. Día libre de recuperación.", bundle: .hstLocalized, locale: .app))
     }
 
-    private func sessionRow(session: HSTLogic.Session, quest: QuestState) -> some View {
+    private func sessionRow(session: HSTLogic.Session, date: String, quest: QuestState) -> some View {
         let done = quest.progress.completed[String(session.idx)] != nil
         let current = quest.phase == "training" && quest.progress.current == session.idx
         return HStack(spacing: 14) {
@@ -338,7 +351,7 @@ struct MapaView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text("\(session.reps) repeticiones · escalera al \(HSTLogic.fmt(session.pct, locale: .app))%\(current ? String(localized: " · hoy", bundle: .hstLocalized, locale: .app) : "")")
+                Text("\(fmtDate(date)) · \(session.reps) repeticiones · escalera al \(HSTLogic.fmt(session.pct, locale: .app))%\(current ? String(localized: " · hoy", bundle: .hstLocalized, locale: .app) : "")")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()

@@ -7,7 +7,7 @@ import { AvatarImage } from "../components/HeroAvatar";
 import { uid } from "../components/ExerciseEditor";
 import { IconCheck } from "../components/Icons";
 import { useToast } from "../components/Toasts";
-import { normalizeExercises, orderedExercises } from "../lib/hst";
+import { localDateKey, normalizeExercises, orderedExercises } from "../lib/hst";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { APP_VERSION } from "../lib/version";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
@@ -161,6 +161,9 @@ export const AjustesPage = observer(function AjustesPage() {
                     negatives: ajustesDraft.negatives,
                     decond: ajustesDraft.decond,
                     boostPercent: ajustesDraft.boostPercent,
+                    // Cambiar la estructura reinicia el ciclo:
+                    // su calendario empieza hoy en fecha local.
+                    ...(structureChanged ? { cycleStartDate: localDateKey(new Date()) } : {}),
                   },
                   exercises: ex,
                   ...(structureChanged

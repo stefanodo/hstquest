@@ -39,6 +39,10 @@ struct Profile: Codable, Equatable {
     var cycle: Int
     /// Boost Performance 10/20; 0/ausente = Desarrollo.
     var boostPercent: Int? = nil
+    /// Fecha local (YYYY-MM-DD) de inicio del ciclo: ancla el
+    /// calendario lun/mié/vie del Mapa. Ausente en estados
+    /// anteriores; se deriva sin reescribir historia.
+    var cycleStartDate: String? = nil
 }
 
 struct Exercise: Codable, Identifiable, Equatable {

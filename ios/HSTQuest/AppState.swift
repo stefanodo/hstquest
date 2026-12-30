@@ -404,7 +404,8 @@ final class AppState {
                     ) : name.trimmingCharacters(in: .whitespaces),
                 variant: variant, negatives: negatives,
                 decond: min(14, max(9, decond)), cycle: 1,
-                boostPercent: boostPercent == 10 || boostPercent == 20 ? boostPercent : 0
+                boostPercent: boostPercent == 10 || boostPercent == 20 ? boostPercent : 0,
+                cycleStartDate: HSTLogic.localDateKey(Date())
             ),
             exercises: exercises,
             progress: Progress(current: 0, completed: [:], checks: [:]),
@@ -429,6 +430,7 @@ final class AppState {
             return next
         }
         quest.profile.cycle += 1
+        quest.profile.cycleStartDate = HSTLogic.localDateKey(Date())
         quest.phase = "training"
         quest.regenStart = nil
         quest.progress = Progress(current: 0, completed: [:], checks: [:])
@@ -644,6 +646,7 @@ final class AppState {
         persistLocalTheme(theme)
         quest.exercises = exercises
         if structureChanged {
+            quest.profile.cycleStartDate = HSTLogic.localDateKey(Date())
             quest.progress = Progress(current: 0, completed: [:], checks: [:])
             quest.phase = "training"
             quest.regenStart = nil

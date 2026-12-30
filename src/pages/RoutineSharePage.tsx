@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useToast } from "../components/Toasts";
+import { localDateKey } from "../lib/hst";
 import type { RoutineShare } from "../lib/types";
 import { api, ApiClientError } from "../services/api";
 import { useStores } from "../stores/context";
@@ -76,6 +77,7 @@ export const RoutineSharePage = observer(function RoutineSharePage() {
     try {
       const { state } = await api.importRoutineShare(code, {
         heroName: heroName.trim() || undefined,
+        startDate: localDateKey(new Date()),
         weights: weights.map((w) => ({
           rm15: Number(w.rm15) || 0,
           rm10: Number(w.rm10) || 0,

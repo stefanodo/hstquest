@@ -17,7 +17,7 @@ import { StoresProvider } from "../src/stores/context.js";
  */
 
 const state: QuestState = {
-  profile: { name: "Stefano", variant: "full", negatives: false, decond: 12, cycle: 1 },
+  profile: { name: "Stefano", variant: "full", negatives: false, decond: 12, cycle: 1, cycleStartDate: "2026-12-28" },
   exercises: [{ id: "sq", name: "Sentadilla", group: "lower", sets: 2, rm15: 60, rm10: 75, rm5: 90 }],
   progress: { current: 0, completed: {}, checks: {} },
   xp: 0,
@@ -72,22 +72,28 @@ describe("Descansos en el Mapa", () => {
     renderMapa();
     expect(await screen.findAllByText("Descanso")).toHaveLength(12);
     expect(screen.getAllByText("Fin de semana")).toHaveLength(5);
-    expect(screen.getAllByText("Día libre · recuperación")).toHaveLength(12);
-    expect(screen.getAllByText("Dos días libres · recuperación")).toHaveLength(5);
+    expect(screen.getAllByText(/Día libre · recuperación/)).toHaveLength(12);
+    expect(screen.getAllByText(/Dos días libres · recuperación/)).toHaveLength(5);
     // Las sesiones reales siguen siendo botones; los descansos no.
     expect(screen.getAllByRole("button", { name: /Sesión 1 de 6/ })).toHaveLength(3);
     expect(screen.queryByRole("button", { name: /Descanso/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Fin de semana/ })).toBeNull();
+    // Fechas reales lun/mié/vie visibles en sesiones y descansos.
+    expect(screen.getAllByText(/28 dic/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/29 dic/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2 ene/).length).toBeGreaterThan(0);
   });
 
   test("paridad iOS: mapPath y restRow en el sendero del Mapa", () => {
     const logic = readFileSync("ios/HSTQuest/Models/HSTLogic.swift", "utf8");
     const mapa = readFileSync("ios/HSTQuest/Views/MapaView.swift", "utf8");
     expect(logic).toContain("static func mapPath(");
-    expect(logic).toContain("case rest(block: Int, afterStep: Int, weekend: Bool)");
-    expect(mapa).toContain("HSTLogic.mapPath(profile: quest.profile, locale: .app)");
-    expect(mapa).toContain("restRow(weekend: weekend)");
+    expect(logic).toContain("case rest(block: Int, afterStep: Int, weekend: Bool, date: String, endDate: String)");
+    expect(mapa).toContain("HSTLogic.mapPath(profile: quest.profile, startDate:");
+    expect(mapa).toContain("restRow(weekend: weekend, date: date, endDate: endDate)");
     expect(mapa).toContain("Fin de semana");
     expect(mapa).toContain("Día libre · recuperación");
+    expect(logic).toContain("static func cycleStartDate(");
+    expect(mapa).toContain("HSTLogic.cycleStartDate(quest: quest)");
   });
 });

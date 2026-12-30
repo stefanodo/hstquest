@@ -3,6 +3,7 @@ import {
   blocksOf,
   canToggleSet,
   levelOf,
+  localDateKey,
   medalsFor,
   nextCycleExercises,
   normalizeChecks,
@@ -387,7 +388,7 @@ export class QuestStore {
       {
         ...toJS(state),
         exercises: nextCycleExercises(toJS(state.exercises)),
-        profile: { ...toJS(state.profile), cycle: state.profile.cycle + 1 },
+        profile: { ...toJS(state.profile), cycle: state.profile.cycle + 1, cycleStartDate: localDateKey(new Date()) },
         phase: "training",
         regenStart: null,
         progress: { current: 0, completed: {}, checks: {} },

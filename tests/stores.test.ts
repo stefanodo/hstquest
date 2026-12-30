@@ -589,9 +589,11 @@ describe("RootStore", () => {
     // reset trae la lista autoritativa del servidor y las borra.
     await root.softResetQuest();
     const put = calls.find((c) => c.url === "/api/state" && c.method === "PUT");
-    expect(put?.body?.profile).toEqual({
+    expect(put?.body?.profile).toMatchObject({
       name: "Stefano", variant: "full", negatives: true, decond: 12, cycle: 1,
     });
+    // El ciclo reiniciado ancla su calendario en la fecha local de hoy.
+    expect(put?.body?.profile.cycleStartDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(put?.body?.exercises).toEqual(
       questState().exercises.map((e, order) => ({ ...e, order }))
     );
