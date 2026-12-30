@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-30
+
 ### Corregido
 
 - **Indicador de modo en Mapa y Misión**: bajo el nombre, en
@@ -104,7 +106,7 @@ correcciones, respectivamente.
   ciclo, repartido entre todas las sesiones, nunca más del
   20%. En Boost solo se introduce el 15RM habitual: 10RM y
   5RM se intuyen según HST (×1,25 y ×1,5) y se muestran
-  calculados, no editables; en Desarrollo los tres campos
+  calculados, no editables; en Pro los tres campos
   siguen editables. Web e iOS. Suite en **360 tests**.
 
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
@@ -113,10 +115,6 @@ correcciones, respectivamente.
   orden; el cronómetro de descanso desaparece y el secuencial
   se desbloquea desde la Serie 1. Web e iOS. Suite en
   **353 tests**.
-
-## [1.9.0] - 2026-12-29
-
-### Añadido
 
 - **Reordenar ejercicios en la sesión con drag and drop**: asa de
   arrastre en la sección derecha de cada tarjeta de Misión

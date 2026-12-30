@@ -654,7 +654,7 @@ structured data `WebSite` en la home. La **v1.8.5** (29 de diciembre
 de 2026) añadió brevemente Vercel Web Analytics, nunca activado en el
 panel, y la **v1.8.6** (29 de diciembre de 2026)
 lo retira por completo: sin paquete de analítica, eventos ni tracking.
-La **v1.9.0** (29 de diciembre de 2026) añade reordenar ejercicios desde el asa derecha de tres rayas
+La **v1.9.0** (30 de diciembre de 2026) añade reordenar ejercicios desde el asa derecha de tres rayas
 con drag and drop dentro de la sesión —saltar una máquina ocupada
 sin perder series marcadas; solo agarran las tres rayas cuando el usuario decide reordenar, el scroll normal sobre el resto de la sección no lo activa; el orden que dejas persiste como nuevo
 orden base y se puede volver a cambiar en el momento o al día
@@ -665,7 +665,14 @@ ejercicios, grupos, orden y series sin pesos, para que la otra
 cuenta cargue la estructura y ponga sus kilos. También añade
 descanso de 3 minutos ajustable entre series, con Hecha
 secuencial bloqueado mientras cuenta, y reset por ejercicio al
-estado 0 sin tocar otros ejercicios, kilos ni orden. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+estado 0 sin tocar otros ejercicios, kilos ni orden. Boost
+Performance pasa a ser el método por defecto (solo se introduce el
+15RM habitual; 10RM y 5RM se intuyen), el método anterior es Pro
+para expertos con todos los campos personalizables, compartir rutina
+gana un QR junto al enlace, las Hecha se deshacen en orden inverso
+(3→2→1) y el Mapa muestra el calendario real de lunes, miércoles y
+viernes con descansos, fin de semana, sesión bloqueada hasta su día
+planeado y recálculo al terminar tarde. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución

@@ -635,7 +635,7 @@ data on the home page. **v1.8.5** (29 December 2026) briefly added
 Vercel Web Analytics, never enabled in the Vercel panel, and
 **v1.8.6** (29 December 2026) removes it
 entirely: no analytics package, events or tracking. **v1.9.0**
-(29 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
+(30 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
 the session — jump a busy machine without losing marked sets; the
 only the three lines themselves grab when the user decides to reorder, so normal scrolling over the rest of the right-hand section never starts it; the order you leave persists as the new base order and can be changed
 again mid-workout or the next day (stable exercise id plus a
@@ -650,7 +650,14 @@ buttons of that exercise stay locked, and finishing or
 cancelling it enables only the next set, sequentially. Each
 exercise can also be reset to zero — all its Done sets cleared,
 timer gone, sequential flow back to Set 1 — without touching
-other exercises, kilos or order. Full
+other exercises, kilos or order. Boost Performance is now the
+default method (only the habitual 15RM is entered; 10RM and 5RM are
+inferred), the former method is Pro for experts with all fields
+customisable, routine sharing gains a QR beside the link, Done sets
+undo in reverse order (3→2→1), and the Map shows the real
+Monday/Wednesday/Friday calendar with rest days, weekends, sessions
+locked until their planned day and recalculation after a late
+completion. Full
 history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
