@@ -94,11 +94,14 @@ sueltas:
   del alias de Vercel— y una
   página pública estática explica el método HST en
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), enlazada
-  desde la landing. Para verificar el sitio en Google Search Console y
-  Bing Webmaster Tools, pega en `index.html` las etiquetas meta que te
-  den, sustituyendo los huecos comentados
-  (`google-site-verification` / `msvalidate.01`), y envía
-  `https://hstquest.com/sitemap.xml` en ambos.
+  desde la landing. El posicionamiento apunta a la intención de
+  métodos de entrenamiento, fitness y musculación (método HST,
+  hipertrofia, rutina full body de 3 días, carga progresiva,
+  Boost frente a Pro) con contenido útil en landing y páginas del
+  método, sin keyword stuffing ni páginas puerta. App, login y
+  rutinas compartidas llevan `X-Robots-Tag: noindex`. El sitio está
+  verificado en Google Search Console (Bing importado desde ahí);
+  envía `https://hstquest.com/sitemap.xml` tras cambios de contenido.
 - **Español e inglés en todo**: landing, página del método, web app y
   app iOS autodetectan el idioma del navegador/sistema (español por
   defecto) y ofrecen selector manual ES/EN que fuerza el idioma y

@@ -14,13 +14,13 @@ export const landing = {
     enter: "Entrar",
   },
   hero: {
-    eyebrow: "Método HST de Bryan Haycock",
+    eyebrow: "Método HST de Bryan Haycock · Musculación e hipertrofia",
     titleLine1: "HST sin",
     titleLine2Prefix: "la ",
     titleEmphasis: "libreta",
     titleSuffix: ".",
     pitch:
-      "Tus kilos calculados, tu ciclo en el bolsillo y nada más que abrir y entrenar. Sin hojas de papel, sin apuntes y sin aplicaciones engorrosas que piden más tiempo que la propia sesión.",
+      "Tu método de entrenamiento de musculación en el gimnasio, con los kilos calculados: tu ciclo en el bolsillo y nada más que abrir y entrenar. Sin hojas de papel, sin apuntes y sin aplicaciones engorrosas que piden más tiempo que la propia sesión.",
     freeStrong: "Gratis para entrenar.",
     freeRest: " El método completo, sin tarjeta y sin letra pequeña.",
     seeHow: "Ver cómo funciona",
@@ -81,7 +81,7 @@ export const landing = {
     blocks: [
       {
         title: "Kilos calculados",
-        text: "Escribes tus máximos 15RM, 10RM y 5RM una vez. Cada sesión amanece con los kilos exactos de la escalera, del 70 % al jefe RM. Ni calculadora ni apuntes a mano.",
+        text: "Con Boost solo escribes tu 15RM habitual; en Pro personalizas 15RM, 10RM y 5RM. Cada sesión amanece con los kilos exactos hasta el jefe RM. Ni calculadora ni apuntes a mano.",
       },
       {
         title: "Ciclo gamificado",

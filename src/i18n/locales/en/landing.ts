@@ -16,13 +16,13 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     enter: "Log in",
   },
   hero: {
-    eyebrow: "Bryan Haycock's HST method",
+    eyebrow: "Bryan Haycock's HST method · Muscle building and hypertrophy",
     titleLine1: "HST without",
     titleLine2Prefix: "the ",
     titleEmphasis: "notebook",
     titleSuffix: ".",
     pitch:
-      "Your weights calculated, your cycle in your pocket, and nothing left to do but open the app and train. No sheets of paper, no handwritten notes, and no cumbersome apps that take more time than the workout itself.",
+      "Your muscle-building gym training method with the weights calculated: your cycle in your pocket and nothing left to do but open the app and train. No sheets of paper, no handwritten notes, and no cumbersome apps that take more time than the workout itself.",
     freeStrong: "Free to train.",
     freeRest: " The full method, no card and no fine print.",
     seeHow: "See how it works",
@@ -83,7 +83,7 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     blocks: [
       {
         title: "Calculated weights",
-        text: "Enter your 15RM, 10RM and 5RM maxes once. Every session starts with the exact weights for the ladder, from 70% up to the RM boss. No calculator, no handwritten notes.",
+        text: "With Boost you only enter your usual 15RM; in Pro you customise 15RM, 10RM and 5RM. Every session starts with the exact weights up to the RM boss. No calculator, no handwritten notes.",
       },
       {
         title: "Gamified cycle",

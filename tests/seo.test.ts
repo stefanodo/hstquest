@@ -20,6 +20,7 @@ describe("SEO en hstquest.com", () => {
     expect(robots).toContain("Allow: /");
     expect(robots).toContain("Disallow: /api/");
     expect(robots).toContain("Disallow: /login");
+    expect(robots).toContain("Disallow: /rutina/");
     expect(robots).toContain("Sitemap: https://hstquest.com/sitemap.xml");
     expect(robots).not.toContain("vercel.app");
   });
@@ -36,6 +37,8 @@ describe("SEO en hstquest.com", () => {
       '<xhtml:link rel="alternate" hreflang="es" href="https://hstquest.com/"/>'
     );
     expect(sitemap).not.toContain("vercel.app");
+    expect(sitemap).toContain("<lastmod>2026-12-30</lastmod>");
+    expect(sitemap).not.toContain("2026-12-28");
   });
 
   test("página del método: estática, con canonical y metadatos propios", () => {
@@ -88,7 +91,7 @@ describe("SEO en hstquest.com", () => {
       expect(html).not.toContain("vercel.app");
     }
     expect(en).toContain('<html lang="en">');
-    expect(en).toContain("<title>HST Quest — HST without the notebook</title>");
+    expect(en).toContain("<title>HST Quest — HST without the notebook | Training app</title>");
     expect(en).toContain('rel="canonical" href="https://hstquest.com/en"');
     expect(en).toContain('property="og:url" content="https://hstquest.com/en"');
     expect(en).toContain('property="og:locale" content="en_US"');
@@ -101,15 +104,16 @@ describe("SEO en hstquest.com", () => {
     );
   });
 
-  test("verificación de Google puesta y hueco de Bing listo para pegar", () => {
+  test("verificación de Google puesta y sin placeholder de Bing", () => {
     const html = read("index.html");
     const sinComentarios = html.replace(/<!--[\s\S]*?-->/g, "");
     expect(sinComentarios).toContain(
       '<meta name="google-site-verification" content="w2OI6ViK-J7WN__YLLjyr7RvRIaICQ2cFjAwOfsJk1Y">',
     );
     expect(html).not.toContain("PEGA_AQUI_EL_CODIGO_DE_GOOGLE");
-    expect(html).toContain("msvalidate.01");
-    expect(html).toContain("PEGA_AQUI_EL_CODIGO_DE_BING");
+    // Bing se importó desde Search Console: no queda placeholder.
+    expect(html).not.toContain("PEGA_AQUI_EL_CODIGO_DE_BING");
+    expect(read("en.html")).not.toContain("PEGA_AQUI");
     expect(html).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(html).not.toContain("hst-quest.vercel.app");
   });
@@ -161,5 +165,54 @@ describe("SEO en hstquest.com", () => {
         '<meta property="og:site_name" content="HST Quest">'
       );
     }
+  });
+
+  test("descripciones cortas con Boost y schema sin precios Plus", () => {
+    for (const page of ["index.html", "en.html", "public/metodo-hst.html", "public/en/hst-method.html"]) {
+      const html = read(page);
+      const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+      expect(desc.length).toBeGreaterThan(80);
+      expect(desc.length).toBeLessThanOrEqual(160);
+      expect(desc).toContain("Boost");
+      expect(html).not.toContain("Plus mensual");
+      expect(html).not.toContain("Plus monthly");
+    }
+    expect(read("index.html")).toContain("Boost +10 % y +20 %");
+    expect(read("en.html")).toContain("Boost +10% and +20%");
+    expect(read("public/metodo-hst.html")).toContain("Boost Performance");
+    expect(read("public/en/hst-method.html")).toContain("Boost Performance");
+  });
+
+  test("app, login y rutinas compartidas con X-Robots-Tag noindex", () => {
+    const vercel = JSON.parse(read("vercel.json")) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    const rule = vercel.headers.find((h) => h.source.includes("rutina"));
+    expect(rule?.source).toContain("login");
+    expect(rule?.headers).toContainEqual({
+      key: "X-Robots-Tag",
+      value: "noindex, nofollow",
+    });
+  });
+
+  test("intención entrenamiento/fitness/musculación sin stuffing", () => {
+    expect(read("index.html")).toContain("App de entrenamiento");
+    expect(read("index.html")).toContain("musculación e hipertrofia");
+    expect(read("en.html")).toContain("Training app");
+    expect(read("public/metodo-hst.html")).toContain(
+      "entrenamiento de musculación e hipertrofia"
+    );
+    expect(read("public/metodo-hst.html")).toContain(
+      "¿El HST sirve para ganar masa muscular?"
+    );
+    expect(read("public/metodo-hst.html")).toContain(
+      "¿Es una rutina full body de 3 días?"
+    );
+    expect(read("public/en/hst-method.html")).toContain(
+      "Muscle-Building and Hypertrophy Training"
+    );
+    expect(read("public/en/hst-method.html")).toContain(
+      "Does HST build muscle mass?"
+    );
   });
 });
