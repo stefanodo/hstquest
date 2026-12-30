@@ -242,7 +242,7 @@ describe("QuestStore", () => {
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
     quest.state = questState();
-    quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    quest.completeCurrentSession(new Date(2026, 11, 28, 10));
     const earnedAt = quest.state?.medals["primera-mision"]?.earnedAt;
     expect(earnedAt).toBeTruthy();
     expect(new Date(earnedAt as string).getTime()).not.toBeNaN();
@@ -398,7 +398,7 @@ describe("QuestStore", () => {
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     const quest = new QuestStore();
     quest.state = questState();
-    const first = quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    const first = quest.completeCurrentSession(new Date(2026, 11, 28, 10));
     expect(first).toEqual({ xp: 100, isBoss: false, isLast: false });
     expect(quest.state.xp).toBe(100);
     expect(quest.completedCount).toBe(1);
@@ -408,11 +408,33 @@ describe("QuestStore", () => {
       progress: { current: 23, completed: {}, checks: {} },
       xp: 2000,
     });
-    const last = quest.completeCurrentSession(new Date("2026-12-27T10:00:00Z"));
+    const lastAt = new Date(2027, 2, 1, 10);
+    const last = quest.completeCurrentSession(lastAt);
     expect(last).toEqual({ xp: 250, isBoss: true, isLast: true });
     expect(quest.state.phase).toBe("regen");
-    expect(quest.state.regenStart).toBe("2026-12-27T10:00:00.000Z");
+    expect(quest.state.regenStart).toBe(lastAt.toISOString());
     expect(quest.currentSession).toBeNull();
+    quest.clear();
+  });
+
+  test("bloqueo por día planeado: ni Hecha ni completar antes; atrasada sí y recalcula", () => {
+    vi.useFakeTimers();
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    const quest = new QuestStore();
+    // Inicio domingo 27: S1 planeada lunes 28.
+    quest.state = questState();
+    quest.toggleSet("sq", 0, new Date(2026, 11, 27, 12));
+    expect(quest.state.progress.checks[0]?.sq ?? []).toEqual([]);
+    expect(quest.completeCurrentSession(new Date(2026, 11, 27, 12))).toBeNull();
+    // Atrasada el martes 29: disponible, se marca y se completa;
+    // su fecha real deja S2 para el viernes 1.
+    quest.toggleSet("sq", 0, new Date(2026, 11, 29, 12));
+    expect(quest.state.progress.checks[0].sq[0]).toBe(true);
+    expect(quest.completeCurrentSession(new Date(2026, 11, 29, 19))?.xp).toBe(100);
+    quest.toggleSet("sq", 0, new Date(2026, 11, 30, 12));
+    expect(quest.state.progress.checks[1]?.sq ?? []).toEqual([]);
+    quest.toggleSet("sq", 0, new Date(2027, 0, 1, 12));
+    expect(quest.state.progress.checks[1].sq[0]).toBe(true);
     quest.clear();
   });
 

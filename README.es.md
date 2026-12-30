@@ -56,8 +56,18 @@ sueltas:
   sábado/domingo fin de semana. Empezar a mitad de semana estira el
   bloque los días calendario que necesite (inicio miércoles: sesión,
   descanso, sesión, fin de semana, sesión…). Descansos y fines de
-  semana son solo guía visual de recuperación: no son sesiones, no dan
-  XP y no bloquean nada; entrenar fuera de fecha siempre se puede.
+  semana no son sesiones ni dan XP. La siguiente sesión queda
+  **deshabilitada hasta su día planeado** (fecha local): no se marcan
+  series ni se completa antes. Si el día planeado pasa sin entrenar,
+  la sesión queda disponible/atrasada: no se pierde ni se salta. Al
+  terminarla, el calendario se recalcula desde su fecha real de
+  finalización: la siguiente se planea el primer
+  lunes/miércoles/viernes dejando al menos un día calendario de
+  descanso (lunes → miércoles; martes → viernes; miércoles →
+  viernes; jueves → lunes; viernes → lunes; sábado → lunes;
+  domingo → miércoles). Las sesiones completadas conservan su fecha
+  real histórica; solo se mueve el futuro. Martes, jueves y fin de
+  semana no son descanso estricto obligatorio: se puede hacer Cardio, estiramientos, ejercicio suave o descanso, idealmente sin cargar peso.
 - **Desacondicionamiento estratégico**: 9–14 días de descanso total para que
   el músculo recupere sensibilidad a cargas menores.
 - Al reiniciar, los máximos suben **+2,5 kg en tren superior y +5 kg en tren

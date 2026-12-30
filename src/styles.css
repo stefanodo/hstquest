@@ -114,6 +114,8 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .node.done .orb{background:var(--grad);color:#231300;border-color:transparent;box-shadow:0 8px 22px rgba(255,122,0,.4)}
 .node.now{border-color:rgba(255,176,32,.65)} .node.now .orb{color:var(--amber);border-color:var(--amber);animation:pulse 1.8s ease-in-out infinite}
 .node.boss .orb{border-radius:18px}
+.node.locked{opacity:.72}.node.locked .orb{animation:none;color:var(--muted);border-color:var(--stroke)}
+.node.overdue{border-color:rgba(255,77,126,.65)}
 .node .meta{flex:1;min-width:0} .node .meta b{display:block;font-size:16px}
 .node .meta span{font-size:13px;color:var(--muted)}
 .node .pct{font-weight:900;color:var(--amber);font-size:15px}

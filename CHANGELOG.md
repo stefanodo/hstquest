@@ -58,8 +58,24 @@ correcciones, respectivamente.
   deriva de la primera sesión completada o de la creación sin
   reescribir historia. Son nodos visuales de recuperación, sin
   ser sesiones: no dan XP, no se marcan, no cuentan en
-  progreso, anillos, racha ni medallas y no bloquean entrenar
-  fuera de fecha. Web e iOS, ES/EN. Suite en **371 tests**.
+  progreso, anillos, racha ni medallas. Web e iOS, ES/EN.
+  Suite en **371 tests**.
+
+- **Bloqueo hasta el día planeado y recálculo al terminar
+  tarde**: la siguiente sesión queda deshabilitada hasta su día
+  planeado (fecha local) en Mapa y Misión, con refuerzo en
+  lógica/store web y AppState iOS: ni Hecha ni completar antes.
+  Si el día pasa sin realizarla, queda disponible/atrasada, no
+  se pierde ni se salta. Al terminarla, el calendario se
+  recalcula desde la última sesión completada y su fecha real:
+  la siguiente cae el primer lunes/miércoles/viernes dejando al
+  menos un día de descanso (lunes→miércoles, martes→viernes,
+  miércoles→viernes, jueves→lunes, viernes→lunes,
+  sábado→lunes, domingo→miércoles). El historial completado no
+  se reescribe y los descansos/fin de semana se mueven con el
+  nuevo plan. Martes, jueves y fin de semana se explican en el
+  Mapa como día libre de Cardio, estiramientos, ejercicio suave o descanso, sin cargar peso, no descanso estricto obligatorio. Web e iOS,
+  ES/EN.
 
 - **QR para compartir rutina**: además del enlace, QR bonito
   en tarjeta naranja en Misión y Ajustes, generado en el

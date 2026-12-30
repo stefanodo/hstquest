@@ -48,11 +48,14 @@ export const app = {
     streakOther: "Racha de {{count}} semanas · {{xp}} XP",
     level: "Nivel",
     restDay: "Descanso",
-    restDayMeta: "Día libre · recuperación",
+    restDayMeta: "Día libre · Cardio, estiramientos, ejercicio suave o descanso",
     weekend: "Fin de semana",
-    weekendMeta: "Dos días libres · recuperación",
+    weekendMeta: "Cardio, estiramientos, ejercicio suave o descanso",
     dayOff: "Libre",
     sessionMeta: "{{reps}} repeticiones · escalera al {{pct}}%",
+    lockedUntil: "Bloqueada hasta el {{date}}",
+    overdueSince: "Atrasada desde el {{date}} · disponible",
+    plannedToday: "Hoy · disponible",
   },
   mision: {
     regenReturn: "La misión vuelve cuando acabe la regeneración.",
@@ -77,6 +80,12 @@ export const app = {
     completeMission: "Completar misión",
     markSetsNote:
       "Marca cada serie al terminarla; se guarda en tu cuenta aunque cierres la app.",
+    lockedTitle: "Sesión bloqueada hasta el {{date}}",
+    lockedHelp:
+      "Hoy es día de recuperación. La sesión se desbloquea el {{date}}; hasta entonces no se marcan series.",
+    overdueTitle: "Sesión atrasada desde el {{date}}",
+    overdueHelp:
+      "Sigue disponible: termínala cuando puedas y el calendario se recalcula desde hoy.",
     reorderHint:
       "Arrastra desde el asa para reordenar: si una máquina está ocupada, salta a otro ejercicio sin perder tus series. El orden que dejes queda para el próximo día.",
     resetExercise: "Reiniciar ejercicio",

@@ -46,11 +46,14 @@ export const app: Widen<typeof import("../es/app").app> = {
     streakOther: "{{count}}-week streak · {{xp}} XP",
     level: "Level",
     restDay: "Rest day",
-    restDayMeta: "Day off · recovery",
+    restDayMeta: "Day off · Cardio, stretching, light exercise or rest",
     weekend: "Weekend",
-    weekendMeta: "Two days off · recovery",
+    weekendMeta: "Cardio, stretching, light exercise or rest",
     dayOff: "Off",
     sessionMeta: "{{reps}} reps · ladder at {{pct}}%",
+    lockedUntil: "Locked until {{date}}",
+    overdueSince: "Overdue since {{date}} · available",
+    plannedToday: "Today · available",
   },
   mision: {
     regenReturn: "The mission returns when deconditioning ends.",
@@ -75,6 +78,12 @@ export const app: Widen<typeof import("../es/app").app> = {
     completeMission: "Complete mission",
     markSetsNote:
       "Mark each set as you finish it; it's saved to your account even if you close the app.",
+    lockedTitle: "Session locked until {{date}}",
+    lockedHelp:
+      "Today is a recovery day. The session unlocks on {{date}}; sets can't be marked until then.",
+    overdueTitle: "Session overdue since {{date}}",
+    overdueHelp:
+      "It's still available: finish it when you can and the calendar recalculates from today.",
     reorderHint:
       "Drag from the handle to reorder: if a machine is busy, jump to another exercise without losing your sets. The order you leave stays for the next day.",
     resetExercise: "Reset exercise",
