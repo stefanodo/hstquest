@@ -145,7 +145,7 @@ struct AjustesView: View {
                 if language == value {
                     Image(systemName: "checkmark")
                         .font(.headline.weight(.bold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.hstAccent)
                 }
             }
             .contentShape(Rectangle())
@@ -395,7 +395,7 @@ struct AjustesView: View {
             TextField("0", text: text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.center)
-                .font(.headline.weight(.black)).foregroundStyle(.orange)
+                .font(.headline.weight(.black)).foregroundStyle(Color.hstAccent)
                 .padding(.vertical, 10)
                 .glassEffect(.regular, in: .rect(cornerRadius: 16))
             Text("\(label) kg").font(.caption2.weight(.heavy)).tracking(1)

@@ -9,6 +9,19 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-30
+
+### Corregido
+
+- **Contraste en modo claro**: los eyebrow y etiquetas en
+  ámbar («CYCLE 1 · HST QUEST», «ACTIVITY», «15 REPS»,
+  «TODAY'S MISSION» y equivalentes en Mapa, Misión, Héroe,
+  Ajustes y landing) no se leían sobre fondo claro. Nuevo
+  token de texto acento (`--amber-text` web, `hstAccent` iOS)
+  oscurecido solo en light a #8a3d00, contraste AA sobre los
+  fondos claros; dark, rellenos, gradientes, botones y
+  anillos sin cambios. Suite en **387 tests**.
+
 ## [1.9.0] - 2026-12-30
 
 ### Corregido

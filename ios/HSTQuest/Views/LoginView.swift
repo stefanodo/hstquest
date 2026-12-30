@@ -55,7 +55,7 @@ struct LoginView: View {
                             .controlSize(.large)
                             .disabled(signingIn)
                             if let notice {
-                                Text(notice).font(.footnote).foregroundStyle(.orange)
+                                Text(notice).font(.footnote).foregroundStyle(Color.hstAccent)
                             }
                         }
                     }

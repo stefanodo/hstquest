@@ -227,7 +227,7 @@ struct HeroeView: View {
                             RoundedRectangle(cornerRadius: 18)
                                 .strokeBorder(Color.hstPrimary(0.30), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
                             Image(systemName: "camera")
-                                .font(.title2).foregroundStyle(.orange)
+                                .font(.title2).foregroundStyle(Color.hstAccent)
                         }
                         .frame(width: 96, height: 128)
                         Text("Tu archivo fotográfico empieza aquí. Al finalizar tu sesión podrás agregar la foto de fin de sesión y mantener un archivo fotográfico de progreso.")
@@ -311,7 +311,7 @@ struct HeroeView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(HSTLogic.fmt(last.kg, locale: .app))
                                 .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
-                            Text("kg").font(.headline.weight(.bold)).foregroundStyle(.orange)
+                            Text("kg").font(.headline.weight(.bold)).foregroundStyle(Color.hstAccent)
                             Spacer()
                             if let logs = app.quest?.weightLogs, logs.count > 1, let first = logs.first {
                                 let delta = last.kg - first.kg
