@@ -68,31 +68,12 @@ describe("Página 404", () => {
     expect(screen.getByRole("link", { name: "Back to training" })).toBeTruthy();
   });
 
-  test("el 4, el círculo y el 4 comparten un único hueco parejo", () => {
+  test("diseno simple sin 4-circulo-4 grande", () => {
     const { container } = renderNotFound();
-    const code = container.querySelector(".notfound-code");
-    expect(code).toBeTruthy();
-    const children = [...(code?.children ?? [])];
-    expect(children.map((el) => el.getAttribute("class"))).toEqual([
-      "notfound-digit num",
-      "notfound-rings",
-      "notfound-digit num",
-    ]);
-    expect(children[0].textContent).toBe("4");
-    expect(children[2].textContent).toBe("4");
-    /* Un solo gap de flex: el primer 4 queda tan espaciado del
-       círculo como el segundo, sin márgenes asimétricos. */
-    const css = readFileSync(join(root, "src/styles.css"), "utf8");
-    const rule = css.match(/\.notfound-code\{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).toContain("display:flex");
-    expect(rule).toMatch(/gap:clamp\(/);
-    expect(css).not.toMatch(/\.notfound-digit\{[^}]*margin/);
-    expect(css).not.toMatch(/\.notfound-rings\{[^}]*margin/);
-    /* La 404 estática real lleva el mismo 4-círculo-4 e
-       hipervínculos ámbar legibles sobre fondo oscuro, sin azul
-       por defecto ni subrayado. */
+    expect(container.querySelector(".notfound-code")).toBeNull();
+    expect(container.querySelector(".notfound-rings")).toBeNull();
     const page = readFileSync(join(root, "public/404.html"), "utf8");
-    expect(page).toContain('class="code"');
+    expect(page).not.toContain('class="code"');
     expect(page).toContain("a{text-decoration:none;color:var(--amber)}");
   });
 });

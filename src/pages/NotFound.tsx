@@ -6,11 +6,8 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../lib/support";
 /*
  * Página 404 propia: ruta desconocida, nunca al login.
  *
- * Boceto aprobado por Stefano: el cero del 404 son los tres
- * anillos de actividad (15 · 10 · 5) entre los dos cuatros, con
- * el mismo hueco a cada lado del círculo — el primer 4 no queda
- * pegado ni lejos: espaciado parejo, resuelto con un único gap
- * de flex en .notfound-code.
+ * Diseño simple aprobado por Stefano: eyebrow «Error 404 ·
+ * 15 · 10 · 5» y titular, sin 4-círculo-4 grande.
  *
  * Salida clara: botón principal a la landing del idioma activo
  * (con sesión, la raíz manda a la misión) y enlace secundario a
@@ -37,19 +34,6 @@ export function NotFound() {
 
       <section className="notfound-hero">
         <p className="eyebrow">{t("notFound.eyebrow")}</p>
-        <div className="notfound-code" aria-hidden="true">
-          <span className="notfound-digit num">4</span>
-          <svg className="notfound-rings" viewBox="0 0 120 120" role="presentation">
-            <circle cx="60" cy="60" r="52" className="ring-track" />
-            <circle cx="60" cy="60" r="52" className="notfound-ring notfound-ring-cycle" style={{ strokeDasharray: "245 82" }} />
-            <circle cx="60" cy="60" r="40" className="ring-track" />
-            <circle cx="60" cy="60" r="40" className="notfound-ring notfound-ring-week" style={{ strokeDasharray: "156 95" }} />
-            <circle cx="60" cy="60" r="28" className="ring-track" />
-            <circle cx="60" cy="60" r="28" className="notfound-ring notfound-ring-level" style={{ strokeDasharray: "84 92" }} />
-          </svg>
-          <span className="notfound-digit num">4</span>
-        </div>
-        <p className="notfound-rings-caption num">15 · 10 · 5</p>
         <h1>
           {t("notFound.titleLine1")}
           <br />

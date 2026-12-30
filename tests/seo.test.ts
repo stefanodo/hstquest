@@ -230,10 +230,11 @@ describe("SEO en hstquest.com", () => {
     expect(page).toContain('name="robots" content="noindex, follow"');
     expect(page).toContain('href="/"');
     expect(page).toContain('href="/metodo-hst"');
-    // Espaciado 4-circulo-4 equilibrado en movil: gap corto y
-    // compensacion del bearing del segundo 4.
-    expect(page).toContain("gap:clamp(10px,3vw,20px)");
-    expect(page).toContain(".digit:last-child{margin-left:-.07em}");
+    // Diseno simple aprobado: sin 4-circulo-4 grande.
+    expect(page).not.toContain('class="code"');
+    expect(page).not.toContain('class="rings"');
+    expect(page).toContain("Error 404 · 15 · 10 · 5");
+    expect(page).toContain("Esta sesión");
     const vercel = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string; destination: string }[];
     };

@@ -28,9 +28,9 @@ correcciones, respectivamente.
 
 ### Corregido
 
-- **Espaciado 4-círculo-4 de la 404 equilibrado**: gap más corto,
-  anillos a la altura del dígito y compensación del bearing del
-  segundo 4, sin hueco mayor a la derecha en móvil.
+- **404 simple sin 4-círculo-4 grande**: queda el diseño simple
+  «Error 404 · 15 · 10 · 5 / Esta sesión no existe», con enlaces
+  ámbar legibles y botón con texto oscuro sobre ámbar.
 
 - **Sin página fantasma al volver a inicio y botones legibles**:
   el prerender replica el hero real de la landing (cabecera,
@@ -40,10 +40,9 @@ correcciones, respectivamente.
   ámbar sobre el degradado ámbar en modo noche; el hero ya no
   entra con animación de subida que delataba el cambio.
 
-- **404 estática con anillos e hipervínculos legibles**: la
-  página 404 real lleva el mismo 4-círculo-4 con «15 · 10 · 5»
-  de la app y los enlaces en ámbar legible sobre fondo oscuro,
-  sin azul por defecto ni subrayado.
+- **404 estática simple e hipervínculos legibles**: enlaces en
+  ámbar legible sobre fondo oscuro, sin azul por defecto ni
+  subrayado.
 
 - **Enlaces sin subrayado** en landing, método, editorial, 404
   y pie (ES/EN): la affordance va por color, peso, hover y
