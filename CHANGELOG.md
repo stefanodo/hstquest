@@ -28,6 +28,10 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Espaciado 4-círculo-4 de la 404 equilibrado**: gap más corto,
+  anillos a la altura del dígito y compensación del bearing del
+  segundo 4, sin hueco mayor a la derecha en móvil.
+
 - **Sin página fantasma al volver a inicio y botones legibles**:
   el prerender replica el hero real de la landing (cabecera,
   titular, pitch, botones y tira) con CSS crítico acotado a
