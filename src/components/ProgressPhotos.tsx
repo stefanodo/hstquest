@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { PROGRESS_MAX_ORIGINAL_BYTES, fitWithin } from "../lib/progress-photos";
+import { formatCalendarDate } from "../lib/dates";
 import type { ProgressPhoto } from "../lib/types";
 import { api, ApiClientError } from "../services/api";
 import { useStores } from "../stores/context";
@@ -170,10 +171,7 @@ function useProgressPhotoLabel(): (photo: ProgressPhoto) => string {
       cycle: photo.cycle,
       block: photo.block + 1,
       session: photo.session + 1,
-      date: new Date(photo.createdAt).toLocaleDateString(
-        i18nInstance.language?.startsWith("en") ? "en-GB" : "es-ES",
-        { day: "numeric", month: "short", year: "numeric" }
-      ),
+      date: formatCalendarDate(photo.createdAt, i18nInstance.language, "dayMonthYear"),
     });
 }
 

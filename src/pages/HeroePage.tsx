@@ -6,6 +6,7 @@ import { ProgressPhotosSection } from "../components/ProgressPhotos";
 import { MedalsGrid } from "../components/Medals";
 import { useToast } from "../components/Toasts";
 import { fmt } from "../lib/hst";
+import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -91,7 +92,7 @@ export const HeroePage = observer(function HeroePage() {
                   <div key={i} className="wlog">
                     <span className="num">{fmt(w.kg).replace(",", i18n.language?.startsWith("en") ? "." : ",")} kg</span>
                     <span className="small">
-                      {new Date(w.date).toLocaleDateString(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" })}
+                      {formatCalendarDate(w.date, i18n.language, "dayMonthYear")}
                     </span>
                   </div>
                 ))}

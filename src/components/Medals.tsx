@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import type { Medal, MedalId } from "../lib/hst";
+import { formatCalendarDate } from "../lib/dates";
 
 /*
  * Nombre y descripción se traducen por id de medalla; el nombre
@@ -283,11 +284,7 @@ function MedalPlate({
 /** Fecha grabada en el reverso, en el idioma activo; sin inventar si no hay. */
 export function medalDateLabel(earnedAt: string | null): string {
   if (!earnedAt) return i18n.t("medals.dateNotRecorded", { ns: "app" });
-  return new Date(earnedAt).toLocaleDateString(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return formatCalendarDate(earnedAt, i18n.language, "longYear");
 }
 
 /**

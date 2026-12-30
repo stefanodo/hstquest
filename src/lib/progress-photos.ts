@@ -1,4 +1,5 @@
 import type { ProgressPhoto } from "./types";
+import { formatCalendarDate } from "./dates";
 
 /*
  * Lógica pura de las fotos de progreso de cuerpo completo: orden
@@ -20,11 +21,7 @@ export function sortProgressPhotos(photos: readonly ProgressPhoto[]): ProgressPh
 
 /** Fecha corta en español: «27 dic 2026». */
 export function progressDateLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatCalendarDate(iso, "es", "dayMonthYear");
 }
 
 /** Etiqueta de una foto: «Ciclo 1 · Bloque 2 · Sesión 8 · 27 dic 2026». */

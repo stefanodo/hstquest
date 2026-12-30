@@ -5,7 +5,8 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, parseLocalDateKey, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useStores } from "../stores/context";
@@ -45,9 +46,7 @@ export const MisionPage = observer(function MisionPage() {
     const schedule = sessionScheduleOf(state);
     const sessionLocked = !!schedule?.locked;
     const plannedFmt = schedule
-      ? new Intl.DateTimeFormat(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", {
-          weekday: "long", day: "numeric", month: "long",
-        }).format(parseLocalDateKey(schedule.plannedDate) ?? new Date())
+      ? formatCalendarDate(schedule.plannedDate, i18n.language, "long")
       : "";
     const checks = state.progress.checks[current.idx] || {};
     const totalSets = state.exercises.reduce((a, e) => a + e.sets, 0);

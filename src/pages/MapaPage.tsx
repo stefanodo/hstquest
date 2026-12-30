@@ -5,7 +5,8 @@ import { IconCheck, IconMoon, IconWeekend } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { useTranslation } from "react-i18next";
 import "../i18n";
-import { cycleStartDateOf, mapPathOf, modeLabel, parseLocalDateKey, sessionScheduleOf } from "../lib/hst";
+import { cycleStartDateOf, mapPathOf, modeLabel, sessionScheduleOf } from "../lib/hst";
+import { formatCalendarDate } from "../lib/dates";
 import { useStores } from "../stores/context";
 
 /** Página Mapa (/mapa): héroe, widget Actividad y sendero de sesiones. */
@@ -19,15 +20,7 @@ export const MapaPage = observer(function MapaPage() {
   // Fecha real del calendario lun/mié/vie, en el idioma y la
   // zona local del usuario (las claves YYYY-MM-DD se parsean a
   // mediodía local: nunca se desplazan por UTC).
-  const dateFmt = new Intl.DateTimeFormat(i18n.language?.startsWith("en") ? "en-GB" : "es-ES", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  const fmtDate = (key: string) => {
-    const date = parseLocalDateKey(key);
-    return date ? dateFmt.format(date) : key;
-  };
+  const fmtDate = (key: string) => formatCalendarDate(key, i18n.language);
   const fmtRange = (start: string, end: string) =>
     start === end ? fmtDate(start) : `${fmtDate(start)} – ${fmtDate(end)}`;
   const path = mapPathOf(state.profile, cycleStartDateOf(state), state.progress.completed);

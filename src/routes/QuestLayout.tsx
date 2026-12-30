@@ -10,6 +10,7 @@ const ProgressPhotoButton = lazy(() =>
   import("../components/ProgressPhotos").then((m) => ({ default: m.ProgressPhotoButton }))
 );
 import { fmt, kgFor, orderedExercises } from "../lib/hst";
+import { formatCalendarDate } from "../lib/dates";
 import { SetupPage } from "../pages/SetupPage";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -85,11 +86,10 @@ export const QuestLayout = observer(function QuestLayout() {
                   {t("layout.ladder", { pct: shownSheetSession.pct, reps: shownSheetSession.reps })}
                   {state.progress.completed[shownSheetSession.idx]
                     ? t("layout.completedOn", {
-                        date: new Date(
-                          state.progress.completed[shownSheetSession.idx].date
-                        ).toLocaleDateString(
-                          i18n.language?.startsWith("en") ? "en-GB" : "es-ES",
-                          { day: "numeric", month: "long" }
+                        date: formatCalendarDate(
+                          state.progress.completed[shownSheetSession.idx].date,
+                          i18n.language,
+                          "dayMonth"
                         ),
                       })
                     : ""}

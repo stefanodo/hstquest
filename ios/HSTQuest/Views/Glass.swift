@@ -24,7 +24,7 @@ extension Color {
         Color(UIColor { traits in
             traits.userInterfaceStyle == .dark
                 ? UIColor(red: 1.0, green: 0.62, blue: 0.10, alpha: 1)
-                : UIColor(red: 0.78, green: 0.36, blue: 0.0, alpha: 1)
+                : UIColor(red: 0.54, green: 0.24, blue: 0.0, alpha: 1) // #8a3d00, AA sobre fondo claro
         })
     }
 }

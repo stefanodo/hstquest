@@ -9,7 +9,30 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-30
+
 ### Corregido
+
+- **Contraste en modo claro**: los eyebrow y etiquetas en
+  ámbar («CYCLE 1 · HST QUEST», «ACTIVITY», «15 REPS»,
+  «TODAY'S MISSION» y equivalentes en Mapa, Misión, Héroe,
+  Ajustes y landing) no se leían sobre fondo claro. Nuevo
+  token de texto acento (`--amber-text` web, `hstAccent` iOS)
+  oscurecido solo en light a #8a3d00, contraste AA sobre los
+  fondos claros; dark, rellenos, gradientes, botones y
+  anillos sin cambios. Suite en **387 tests**.
+
+## [1.9.0] - 2026-12-30
+
+### Corregido
+
+- **Fechas en inglés en orden mes-día**: función central de
+  formato por idioma (`formatCalendarDate` web e iOS) para
+  todas las fechas visibles del Mapa, calendario, bloqueo,
+  atraso, detalle de sesión, peso, fotos y medallas. En
+  inglés «Wed, Jan 1» y «Wednesday, January 1», nunca
+  «Wed 1 Jan»; en español «mié, 1 ene». Web e iOS, con tests
+  ES/EN de fechas concretas. Suite en **384 tests**.
 
 - **Indicador de modo en Mapa y Misión**: bajo el nombre, en
   la misma línea de la racha, y en Misión tras «Bloque x»,
@@ -22,7 +45,7 @@ correcciones, respectivamente.
   +20%) la sesión 1 es el peso habitual, así que ahora dice
   «sesión 1 al 100%»; en método Pro se mantiene el 70%. El
   texto se compone en front/iOS (no viene del backend), en
-  español e inglés, web e iOS. Suite en **379 tests**.
+  español e inglés, web e iOS. Suite en **384 tests**.
 
 
 - **Anillo verde de XP al crear ejercicios**: en Boost
@@ -104,7 +127,7 @@ correcciones, respectivamente.
   ciclo, repartido entre todas las sesiones, nunca más del
   20%. En Boost solo se introduce el 15RM habitual: 10RM y
   5RM se intuyen según HST (×1,25 y ×1,5) y se muestran
-  calculados, no editables; en Desarrollo los tres campos
+  calculados, no editables; en Pro los tres campos
   siguen editables. Web e iOS. Suite en **360 tests**.
 
 - **Reset por ejercicio en Misión**: «Reiniciar ejercicio»
@@ -113,10 +136,6 @@ correcciones, respectivamente.
   orden; el cronómetro de descanso desaparece y el secuencial
   se desbloquea desde la Serie 1. Web e iOS. Suite en
   **353 tests**.
-
-## [1.9.0] - 2026-12-29
-
-### Añadido
 
 - **Reordenar ejercicios en la sesión con drag and drop**: asa de
   arrastre en la sección derecha de cada tarjeta de Misión
