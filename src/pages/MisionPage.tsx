@@ -5,7 +5,7 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, reorderByDrop, sessionScheduleOf, xpForSession } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -101,9 +101,7 @@ export const MisionPage = observer(function MisionPage() {
       setDragId(null);
       setOverId(null);
       if (!drag || !targetId || targetId === drag.id) return;
-      const ids = exercises.map((e) => e.id).filter((id) => id !== drag.id);
-      ids.splice(ids.indexOf(targetId), 0, drag.id);
-      quest.reorderExercises(ids);
+      quest.reorderExercises(reorderByDrop(exercises, drag.id, targetId).map((e) => e.id));
     };
     const onHandlePointerDown = (id: string) => (ev: React.PointerEvent<HTMLButtonElement>) => {
       ev.preventDefault();
