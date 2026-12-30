@@ -91,6 +91,50 @@ export function reorderExercisesByIds<T extends { id: string; order?: number }>(
   return withExerciseOrder(next);
 }
 
+/**
+ * Soltar un ejercicio sobre otra tarjeta: si viene de arriba se
+ * inserta DESPUÉS del destino y si viene de abajo, ANTES. Insertar
+ * siempre antes hacía imposible mover de arriba hacia abajo
+ * (soltar el primero sobre el segundo devolvía el mismo orden).
+ */
+export function reorderByDrop<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  dragId: string,
+  targetId: string
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const from = current.findIndex((e) => e.id === dragId);
+  const to = current.findIndex((e) => e.id === targetId);
+  if (from < 0 || to < 0 || from === to) return withExerciseOrder(current);
+  const next = [...current];
+  const [moved] = next.splice(from, 1);
+  next.splice(from < to ? to : to, 0, moved);
+  return withExerciseOrder(next);
+}
+
+/**
+ * Inserción entre tarjetas (el método verdadero, no intercambio
+ * 1:1): el ejercicio arrastrado cae en el hueco antes o después
+ * de la tarjeta destino y el resto se desplaza manteniendo su
+ * orden relativo. Funciona arriba→abajo, abajo→arriba, primera
+ * y última posición.
+ */
+export function reorderByInsertion<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  dragId: string,
+  targetId: string,
+  position: "before" | "after"
+): T[] {
+  const current = orderedExercises(exercises || []);
+  const from = current.findIndex((e) => e.id === dragId);
+  if (from < 0 || !current.some((e) => e.id === targetId)) return withExerciseOrder(current);
+  const next = [...current];
+  const [moved] = next.splice(from, 1);
+  const target = next.findIndex((e) => e.id === targetId);
+  next.splice(position === "after" ? target + 1 : target, 0, moved);
+  return withExerciseOrder(next);
+}
+
 /** Mueve un ejercicio una posición arriba/abajo (teclado y accesibilidad). */
 export function moveExercise<T extends { id: string; order?: number }>(
   exercises: T[] | null | undefined,
