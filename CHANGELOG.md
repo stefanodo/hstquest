@@ -28,11 +28,13 @@ correcciones, respectivamente.
 
 ### Corregido
 
-- **Sin página fantasma al volver a inicio**: la landing
-  prerenderizada lleva CSS crítico inline con el fondo y la
-  tipografía de la landing (claro y oscuro), así no se ve una
-  página sin estilos entre el método y el montaje de React,
-  manteniendo el contenido indexable.
+- **Sin página fantasma al volver a inicio y botones legibles**:
+  el prerender replica el hero real de la landing (cabecera,
+  titular, pitch, botones y tira) con CSS crítico acotado a
+  `.prerender`, así no hay flash entre el método y el montaje
+  de React ni el CSS crítico pinta el texto de los botones
+  ámbar sobre el degradado ámbar en modo noche; el hero ya no
+  entra con animación de subida que delataba el cambio.
 
 - **404 estática con anillos e hipervínculos legibles**: la
   página 404 real lleva el mismo 4-círculo-4 con «15 · 10 · 5»

@@ -98,6 +98,8 @@ sessions:
   3-day full-body routine, progressive load, Boost vs Pro) with
   useful content on the landing and method pages — no keyword
   stuffing or doorway pages. The landing HTML ships indexable
+  hero-identical prerender markup (scoped critical CSS, no ghost
+  flash and no button-colour side effects) and
   content before JS, unknown URLs return a real static 404 (only
   known SPA routes rewrite to the app, shared routines included),
   login and the app layout load lazily by route with cacheable
