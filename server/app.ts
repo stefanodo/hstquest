@@ -43,6 +43,7 @@ import {
   routineShareExpired,
 } from "./routine-share.js";
 import { runDailyBackup, vercelBackupClient, type BackupClient } from "./backup.js";
+import { runHardReset } from "./hard-reset.js";
 import { createRateLimiter, securityHeaders } from "./security.js";
 
 /*
@@ -535,6 +536,33 @@ export function createApp(
         throw unauthorized();
       }
       res.json({ ok: true, ...(await runDailyBackup(backupClient)) });
+    })
+  );
+
+  /*
+   * Hard reset único ordenado por Stefano (2026-12-30): todos a
+   * configuración inicial para escoger Boost/Pro. Protegido por
+   * CRON_SECRET; dry-run por defecto y ejecución solo con
+   * confirmación exacta. Copia previa verificada o no borra.
+   */
+  api.post(
+    "/cron/hard-reset",
+    wrap(async (req, res) => {
+      const secret = process.env.CRON_SECRET;
+      if (!secret) {
+        throw new ApiError(503, "RESET_NOT_CONFIGURED", "CRON_SECRET sin configurar");
+      }
+      const given = Buffer.from(req.headers.authorization ?? "");
+      const expected = Buffer.from(`Bearer ${secret}`);
+      if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+        throw unauthorized();
+      }
+      const body = (req.body ?? {}) as { dryRun?: unknown; confirm?: unknown };
+      const dryRun = body.dryRun !== false;
+      if (!dryRun && body.confirm !== "HARD-RESET-2026-12-30") {
+        throw new ApiError(400, "RESET_CONFIRM_REQUIRED", "Falta la confirmación exacta");
+      }
+      res.json({ ok: true, ...(await runHardReset(backupClient, { dryRun })) });
     })
   );
 
