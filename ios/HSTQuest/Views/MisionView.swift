@@ -131,12 +131,8 @@ struct MissionContentView: View {
     private var sessionLocked: Bool { schedule?.locked == true }
 
     private var plannedText: String {
-        guard let schedule,
-              let date = HSTLogic.parseLocalDateKey(schedule.plannedDate) else { return "" }
-        let formatter = DateFormatter()
-        formatter.locale = .app
-        formatter.setLocalizedDateFormatFromTemplate("EEEE d MMMM")
-        return formatter.string(from: date)
+        guard let schedule else { return "" }
+        return HSTLogic.formatCalendarDate(schedule.plannedDate, style: .long)
     }
 
     private var progressFraction: Double {
@@ -507,9 +503,9 @@ struct ExerciseMissionCard: View {
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(kgText)
-                    .font(.system(size: 34, weight: .black)).foregroundStyle(.orange)
+                    .font(.system(size: 34, weight: .black)).foregroundStyle(Color.hstAccent)
                 Text("kg").font(.headline.weight(.bold))
-                    .foregroundStyle(.orange.opacity(0.8))
+                    .foregroundStyle(Color.hstAccent.opacity(0.8))
             }
         }
     }
@@ -714,13 +710,13 @@ struct CelebrationSheetView: View {
                 VStack(spacing: 16) {
                     Eyebrow(text: "HST Quest")
                     Image(systemName: icon)
-                        .font(.system(size: 54)).foregroundStyle(.orange)
+                        .font(.system(size: 54)).foregroundStyle(Color.hstAccent)
                     Text(title)
                         .font(.largeTitle.weight(.black))
                         .foregroundStyle(Color.hstPrimary)
                         .multilineTextAlignment(.center)
                     Text("+\(celebration.xp) XP")
-                        .font(.title.weight(.black)).foregroundStyle(.orange)
+                        .font(.title.weight(.black)).foregroundStyle(Color.hstAccent)
                     Text(detail)
                         .foregroundStyle(Color.hstPrimary(0.78))
                         .multilineTextAlignment(.center)

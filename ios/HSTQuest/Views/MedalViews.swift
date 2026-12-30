@@ -265,15 +265,10 @@ private struct FacetsShape: Shape {
 
 /// Fecha grabada en el reverso; sin inventar si no se conoce.
 func medalDateLabel(_ earnedAt: String?) -> String {
-    guard let earnedAt, let date = HSTLogic.parseDate(earnedAt) else {
+    guard let earnedAt else {
         return String(localized: "Fecha no registrada", bundle: .hstLocalized, locale: .app)
     }
-    let formatter = DateFormatter()
-    formatter.locale = .app
-    // Plantilla localizada: «28 de diciembre de 2026» en español,
-    // «December 28, 2026» en inglés.
-    formatter.setLocalizedDateFormatFromTemplate("dMMMM yyyy")
-    return formatter.string(from: date)
+    return HSTLogic.formatCalendarDate(earnedAt, style: .longYear)
 }
 
 /// Medalla en grande, girable con el dedo en 3D. Al dar la vuelta,

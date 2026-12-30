@@ -58,7 +58,7 @@ struct MapaView: View {
             }
             Spacer()
             VStack(spacing: 0) {
-                Text("\(app.levelInfo.level)").font(.title.weight(.black)).foregroundStyle(.orange)
+                Text("\(app.levelInfo.level)").font(.title.weight(.black)).foregroundStyle(Color.hstAccent)
                 Text("NIVEL").font(.caption2.weight(.heavy)).tracking(1)
                     .foregroundStyle(Color.hstPrimary(0.6))
             }
@@ -282,11 +282,7 @@ struct MapaView: View {
     /// semana, solo visual. No es sesión, no da XP y no se toca.
     /// Fecha corta local (lun 5 ene) desde la clave YYYY-MM-DD.
     private func fmtDate(_ key: String) -> String {
-        guard let date = HSTLogic.parseLocalDateKey(key) else { return key }
-        let formatter = DateFormatter()
-        formatter.locale = .app
-        formatter.setLocalizedDateFormatFromTemplate("EEE d MMM")
-        return formatter.string(from: date)
+        HSTLogic.formatCalendarDate(key)
     }
 
     private func fmtRange(_ start: String, _ end: String) -> String {
@@ -297,7 +293,7 @@ struct MapaView: View {
         HStack(spacing: 14) {
             Image(systemName: weekend ? "sun.max" : "moon.zzz")
                 .font(.headline.weight(.bold))
-                .foregroundStyle(weekend ? Color.orange : Color.teal)
+                .foregroundStyle(weekend ? Color.hstAccent : Color.teal)
                 .frame(width: 44, height: 44)
                 .glassEffect(.regular, in: .circle)
             VStack(alignment: .leading, spacing: 2) {
@@ -365,7 +361,7 @@ struct MapaView: View {
             Spacer()
             Text("\(HSTLogic.fmt(session.pct, locale: .app))%")
                 .font(.headline.weight(.black))
-                .foregroundStyle(current ? .orange : Color.hstPrimary(0.55))
+                .foregroundStyle(current ? Color.hstAccent : Color.hstPrimary(0.55))
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .glassEffect(
@@ -409,7 +405,7 @@ struct MapaView: View {
                                     }
                                     Spacer()
                                     Text("\(HSTLogic.fmt(HSTLogic.kg(for: exercise, session: session), locale: .app)) kg")
-                                        .font(.title3.weight(.black)).foregroundStyle(.orange)
+                                        .font(.title3.weight(.black)).foregroundStyle(Color.hstAccent)
                                 }
                             }
                         }

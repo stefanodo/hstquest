@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.9.0** · [Live demo](https://hstquest.com) ·
+**Current version: v1.9.1** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 379 tests with coverage thresholds —
+continuous deployment and a suite of 387 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -199,7 +199,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 379 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 387 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -492,7 +492,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (379 tests) |
+| `npm test` | Full Vitest suite (387 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -501,7 +501,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 379 tests
+npm test           # 387 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -584,7 +584,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.9.0`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.9.1`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -635,7 +635,7 @@ data on the home page. **v1.8.5** (29 December 2026) briefly added
 Vercel Web Analytics, never enabled in the Vercel panel, and
 **v1.8.6** (29 December 2026) removes it
 entirely: no analytics package, events or tracking. **v1.9.0**
-(29 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
+(30 December 2026) adds drag-and-drop exercise reordering from the right-hand three-line handle inside
 the session — jump a busy machine without losing marked sets; the
 only the three lines themselves grab when the user decides to reorder, so normal scrolling over the rest of the right-hand section never starts it; the order you leave persists as the new base order and can be changed
 again mid-workout or the next day (stable exercise id plus a
@@ -650,7 +650,14 @@ buttons of that exercise stay locked, and finishing or
 cancelling it enables only the next set, sequentially. Each
 exercise can also be reset to zero — all its Done sets cleared,
 timer gone, sequential flow back to Set 1 — without touching
-other exercises, kilos or order. Full
+other exercises, kilos or order. Boost Performance is now the
+default method (only the habitual 15RM is entered; 10RM and 5RM are
+inferred), the former method is Pro for experts with all fields
+customisable, routine sharing gains a QR beside the link, Done sets
+undo in reverse order (3→2→1), and the Map shows the real
+Monday/Wednesday/Friday calendar with rest days, weekends, sessions
+locked until their planned day and recalculation after a late
+completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. Full
 history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
@@ -710,7 +717,7 @@ server/               Express + TypeScript backend
 api/*.ts              Vercel serverless entries (one per route, same Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Static per-language landing/method pages, robots.txt, sitemap.xml
-tests/                379 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                387 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon) + generate-favicon.mjs (favicon PNG)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)
