@@ -71,6 +71,14 @@
       "destination": "/en/hst-method.html"
     },
     {
+      "source": "/culturismo-clasico-hst",
+      "destination": "/culturismo-clasico-hst.html"
+    },
+    {
+      "source": "/en/classic-bodybuilding-hst",
+      "destination": "/en/classic-bodybuilding-hst.html"
+    },
+    {
       "source": "/en",
       "destination": "/en.html"
     },
@@ -79,7 +87,15 @@
       "destination": "/en.html"
     },
     {
-      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|favicon-192\\.png|apple-touch-icon\\.png|metodo-hst\\.html|en\\.html|en/hst-method\\.html).*)",
+      "source": "/(login|mapa|mision|heroe|ajustes)/?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/rutina/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/index.html",
       "destination": "/index.html"
     }
   ],

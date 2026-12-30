@@ -94,7 +94,8 @@ describe("Rutas protegidas", () => {
     store.auth.loading = false;
     renderApp(store, "/mision");
     await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/login"));
-    expect(screen.getByText("Entra en tu cuenta")).toBeTruthy();
+    // Login es lazy: la landing no descarga su chunk hasta entrar.
+    expect(await screen.findByText("Entra en tu cuenta")).toBeTruthy();
     store.ui.dispose();
   });
 

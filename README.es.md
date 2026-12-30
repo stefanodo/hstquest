@@ -98,7 +98,15 @@ sueltas:
   métodos de entrenamiento, fitness y musculación (método HST,
   hipertrofia, rutina full body de 3 días, carga progresiva,
   Boost frente a Pro) con contenido útil en landing y páginas del
-  método, sin keyword stuffing ni páginas puerta. App, login y
+  método, sin keyword stuffing ni páginas puerta. El HTML de la
+  landing lleva contenido indexable antes del JS, las URL
+  desconocidas devuelven una 404 estática real (solo reescriben a
+  la app las rutas SPA conocidas, rutinas compartidas incluidas),
+  login y layout de la app cargan lazy por ruta con chunks vendor
+  cacheables de React/MobX/i18n, y una página editorial separada,
+  enlazada desde el método, compara el culturismo clásico
+  —Arnold, Mr. Olympia y el Arnold Classic— frente a HST, sin
+  afiliación ni imágenes. App, login y
   rutinas compartidas llevan `X-Robots-Tag: noindex`. El sitio está
   verificado en Google Search Console (Bing importado desde ahí);
   envía `https://hstquest.com/sitemap.xml` tras cambios de contenido.

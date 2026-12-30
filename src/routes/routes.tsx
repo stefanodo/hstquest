@@ -1,9 +1,8 @@
-import { lazy } from "react";
+import { Suspense, lazy } from "react";
 import { type RouteObject } from "react-router";
 import { FallbackGate, HomeGate } from "../pages/Landing";
-import { Login } from "../pages/Login";
 import { NotFound } from "../pages/NotFound";
-import { QuestLayout, RequireAuth } from "./QuestLayout";
+import { RequireAuth } from "./RequireAuth";
 
 /*
  * Mapa de rutas de HST Quest (React Router):
@@ -20,9 +19,16 @@ import { QuestLayout, RequireAuth } from "./QuestLayout";
  *
  * Las páginas protegidas se cargan con React.lazy: Vite divide el
  * bundle por ruta y cada página llega solo cuando se visita.
- * En Vercel, vercel.json reescribe todo lo que no es /api a index.html,
- * así que las rutas directas (/mision, /ajustes…) funcionan al recargar.
+ * En Vercel, vercel.json solo reescribe a index.html las rutas
+ * conocidas de la SPA (login, app y /rutina/<código>); cualquier
+ * otra URL sirve la 404.html estática con estado 404 real.
  */
+const Login = lazy(() =>
+  import("../pages/Login").then((m) => ({ default: m.Login }))
+);
+const QuestLayout = lazy(() =>
+  import("./QuestLayout").then((m) => ({ default: m.QuestLayout }))
+);
 const MapaPage = lazy(() => import("../pages/MapaPage"));
 const MisionPage = lazy(() => import("../pages/MisionPage"));
 const HeroePage = lazy(() => import("../pages/HeroePage"));
@@ -30,14 +36,25 @@ const AjustesPage = lazy(() => import("../pages/AjustesPage"));
 const RoutineSharePage = lazy(() => import("../pages/RoutineSharePage"));
 
 export const routes: RouteObject[] = [
-  { path: "/login", element: <Login /> },
+  {
+    path: "/login",
+    element: (
+      <Suspense fallback={null}>
+        <Login />
+      </Suspense>
+    ),
+  },
   // Enlace de rutina compartida: público para verla; cargar exige sesión.
   { path: "/rutina/:code", element: <RoutineSharePage /> },
   {
     element: <RequireAuth />,
     children: [
       {
-        element: <QuestLayout />,
+        element: (
+          <Suspense fallback={null}>
+            <QuestLayout />
+          </Suspense>
+        ),
         children: [
           { path: "/mapa", element: <MapaPage /> },
           { path: "/mision", element: <MisionPage /> },
