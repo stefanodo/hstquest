@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Flash del prerender de la landing**: el HTML inicial ES/EN
+  replica ahora el primer viewport React completo (fondo ambient,
+  contenedor `#app`, cabecera con selector ES/EN, hero y teléfono)
+  con fuente del sistema y tema guardado aplicado antes del primer
+  pintado; el párrafo SEO del hero se renderiza igual en React y
+  los bloques dejan de entrar con animación de montaje. SEO en
+  todas las páginas, sin mini salto al montar.
+
 ### Añadido
 
 - **404 real, landing prerenderizada, code-splitting y página

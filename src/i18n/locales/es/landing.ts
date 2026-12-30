@@ -29,6 +29,8 @@ export const landing = {
       "Bloques 15 · 10 · 5",
       "Regeneración respetada",
     ],
+    seo: "Con Boost +10 % y +20 % es tan solo añadir el peso que actualmente levantas, tu 15RM habitual, para conseguir ese boost que tanto buscas con una progresión realista y sin forzar. La app calcula tu ciclo sesión a sesión; el método Pro queda para personalizar los pesos con más experiencia. Cuerpo completo tres veces por semana, bloques de 15, 10 y 5 repeticiones, kilos calculados, misiones, medallas y Apple Health en iPhone. ",
+    seoLink: "Qué es el método HST",
   },
   update: {
     eyebrow: "Última actualización · Ya disponible",

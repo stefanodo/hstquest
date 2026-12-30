@@ -264,7 +264,18 @@ describe("SEO en hstquest.com", () => {
       expect(html).toContain(".prerender .btn{");
       expect(html).toContain("color:#231300");
       expect(html).not.toContain(".landing a{color:var(--amber-text)");
+      // Replica exacta del primer viewport React: sin salto CLS
+      // al montar (ambient, #app, selector, hero y telefono).
+      expect(html).toContain('class="ambient"');
+      expect(html).toContain('id="app"');
+      expect(html).toContain("language-selector");
+      expect(html).toContain("landing-phone");
+      expect(html).toContain('class="landing-seo"');
+      expect(html).toContain("hst-quest:theme");
     }
+    // El parrafo SEO vive igual en React: no desaparece al montar.
+    expect(read("src/pages/Landing.tsx")).toContain('className="landing-seo"');
+    expect(read("src/styles.css")).not.toContain("animation:landing-rise");
     // La landing principal sigue limpia de temas editoriales.
     for (const html of [es, en]) {
       expect(html).not.toMatch(/Arnold|Olympia|testosterona|péptidos|peptides/i);
