@@ -249,6 +249,12 @@ describe("SEO en hstquest.com", () => {
     expect(en).toContain("<h1>HST without the notebook</h1>");
     expect(en).toContain("Boost +10%");
     expect(en).toContain('href="/en/hst-method"');
+    // CSS critico inline: nada de pagina fantasma sin estilos
+    // al volver del metodo a inicio antes de que React monte.
+    for (const html of [es, en]) {
+      expect(html).toContain("CSS critico del prerender");
+      expect(html).toContain("prefers-color-scheme:light");
+    }
     // La landing principal sigue limpia de temas editoriales.
     for (const html of [es, en]) {
       expect(html).not.toMatch(/Arnold|Olympia|testosterona|péptidos|peptides/i);
