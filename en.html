@@ -39,6 +39,21 @@
 <meta name="apple-mobile-web-app-title" content="HST Quest">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style>
+/* CSS critico del prerender: sin esto, al volver del metodo a
+   inicio se veia una pagina fantasma sin estilos hasta que
+   React montaba. Mismo fondo/tipografia que la landing. */
+:root{--bg:#0b0e1a;--bg2:#12172b;--text:#f5f7ff;--muted:#a7aec7;--amber-text:#ffb020}
+@media (prefers-color-scheme:light){:root{--bg:#f2f0ea;--bg2:#e9e6dd;--text:#161a2e;--muted:#4c5470;--amber-text:#8a3d00}}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased}
+.landing{width:min(1140px,calc(100vw - 32px));margin:0 auto;padding:24px 0}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber-text);font-weight:800;margin:0 0 6px}
+.landing h1{font-size:clamp(42px,7.5vw,72px);line-height:1.02;letter-spacing:-.02em;font-weight:900;margin:0 0 16px}
+.landing-pitch{font-size:19px;line-height:1.55;max-width:540px}
+.landing p{color:var(--muted);line-height:1.55}
+.landing a{color:var(--amber-text);font-weight:800;text-decoration:none}
+</style>
 </head>
 <body>
 <div id="root"><main class="landing"><section class="landing-hero"><div class="landing-hero-copy"><p class="eyebrow">Muscle building and hypertrophy · HST method</p><h1>HST without the notebook</h1><p class="landing-pitch">A muscle-building training app: with Boost +10% and +20% you just add the weight you currently lift, your usual 15RM, to get that boost you are looking for with a realistic progression and without forcing it. The app calculates your cycle session by session; the Pro method stays for experienced users who customise their weights.</p><p><strong>Free forever.</strong> Full body three times a week, 15, 10 and 5 rep blocks, calculated kilos, missions, medals and Apple Health on iPhone.</p><p><a href="/login">Start training</a> · <a href="/en/hst-method">What the HST method is</a></p></div></section></main></div>

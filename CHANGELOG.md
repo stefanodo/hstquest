@@ -28,6 +28,12 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Sin página fantasma al volver a inicio**: la landing
+  prerenderizada lleva CSS crítico inline con el fondo y la
+  tipografía de la landing (claro y oscuro), así no se ve una
+  página sin estilos entre el método y el montaje de React,
+  manteniendo el contenido indexable.
+
 - **404 estática con anillos e hipervínculos legibles**: la
   página 404 real lleva el mismo 4-círculo-4 con «15 · 10 · 5»
   de la app y los enlaces en ámbar legible sobre fondo oscuro,
