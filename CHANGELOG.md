@@ -28,9 +28,12 @@ correcciones, respectivamente.
 
 ### Corregido
 
-- **404 simple sin 4-círculo-4 grande**: queda el diseño simple
-  «Error 404 · 15 · 10 · 5 / Esta sesión no existe», con enlaces
-  ámbar legibles y botón con texto oscuro sobre ámbar.
+- **Una sola 404, simple y estática**: queda solo
+  `public/404.html` con estado 404 real y noindex, diseño
+  «Error 404 · 15 · 10 · 5 / Esta sesión no existe» sin gráfico
+  entre los dos cuatros, enlaces ámbar y botón con texto oscuro
+  sobre ámbar. La página 404 de la SPA se elimina y su ruta
+  comodín redirige a la estática.
 
 - **Sin página fantasma al volver a inicio y botones legibles**:
   el prerender replica el hero real de la landing (cabecera,

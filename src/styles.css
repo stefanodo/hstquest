@@ -403,14 +403,6 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .language-selector button.on{background:var(--grad);color:#231300;box-shadow:0 6px 16px rgba(255,122,0,.35)}
 
 
-/* Página 404 simple: sin 4-círculo-4 grande. */
-.notfound-language{margin-left:auto}
-.notfound-hero{padding:26px 0 54px;max-width:680px;animation:landing-rise .7s cubic-bezier(.2,.9,.25,1) both}
-.notfound-hero h1{font-size:clamp(42px,7.5vw,72px);line-height:1.02;margin:0 0 16px}
-.notfound-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.notfound-actions{align-items:center}
-.notfound-method{color:var(--text);font-weight:800;text-decoration:none;color:var(--amber-text,var(--amber))}
-.notfound-method:hover{color:var(--amber-text)}
 /* Enlace de soporte: color propio según el modo (ámbar en oscuro,
    naranja oscuro en claro), nunca el azul/morado por defecto del
    navegador, que se perdía sobre ambos fondos. */
@@ -419,7 +411,6 @@ a.support-link:not(.no-dot)::before{content:"";width:7px;height:7px;border-radiu
 a.support-link:visited{color:var(--link)}
 a.support-link:hover{background:color-mix(in srgb,var(--link) 20%,transparent);border-color:color-mix(in srgb,var(--link) 70%,transparent)}
 a.support-link:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){.notfound-hero{animation:none}}
 
 /* Reordenar ejercicios en la sesión (v1.9.0): asa de arrastre
    grande para el dedo, sin scroll mientras se arrastra. */
@@ -455,8 +446,7 @@ html[data-theme="light"] .level-pill b,
 html[data-theme="light"] .xp-big,
 html[data-theme="light"] .landing-hero h1 em,
 html[data-theme="light"] .landing-block-n,
-html[data-theme="light"] .notfound-hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)}
-@media (prefers-color-scheme:light){ html:not([data-theme]) .level-pill b, html:not([data-theme]) .xp-big, html:not([data-theme]) .landing-hero h1 em, html:not([data-theme]) .landing-block-n, html:not([data-theme]) .notfound-hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)} }
+html[data-theme="light"] @media (prefers-color-scheme:light){ html:not([data-theme]) .level-pill b, html:not([data-theme]) .xp-big, html:not([data-theme]) .landing-hero h1 em, html:not([data-theme]) .landing-block-n{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)} }
 
 /* Última actualización: Boost +10/+20 y Pro en la landing. */
 .landing-update{padding-top:10px}
