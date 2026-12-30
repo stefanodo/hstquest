@@ -39,8 +39,16 @@ export const vercelBackupClient: BackupClient = {
     return pathnames;
   },
   async getBytes(pathname) {
-    const { get } = await import("@vercel/blob");
-    const result = await get(pathname, { access: "private", useCache: false });
+    const { get, list } = await import("@vercel/blob");
+    let result = await get(pathname, { access: "private", useCache: false });
+    if ((!result || result.statusCode !== 200 || !result.stream) && pathname.includes("%")) {
+      // Legado demo con %3A en el pathname: por ruta no se sirve,
+      // pero sí por la URL que devuelve list().
+      const dir = pathname.slice(0, pathname.lastIndexOf("/") + 1);
+      const page = await list({ prefix: dir, limit: 1000 });
+      const blob = page.blobs.find((b) => b.pathname === pathname);
+      if (blob) result = await get(blob.url, { access: "private", useCache: false });
+    }
     if (!result || result.statusCode !== 200 || !result.stream) return null;
     return Buffer.from(await new Response(result.stream).arrayBuffer());
   },

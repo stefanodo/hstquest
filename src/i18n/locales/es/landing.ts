@@ -30,6 +30,30 @@ export const landing = {
       "Regeneración respetada",
     ],
   },
+  update: {
+    eyebrow: "Última actualización · Ya disponible",
+    title: "Ahora es mucho más fácil: Boost +10 % y Boost +20 %.",
+    pitch:
+      "Con Boost es tan solo añadir el peso que actualmente levantas para conseguir ese boost que tanto buscas, con una progresión realista y sin forzar: agregas tu ejercicio con tu 15RM habitual y la app te calcula el viaje completo del ciclo hasta esa meta, sesión a sesión. Sin rellenar tres máximos ni hacer cuentas.",
+    cards: [
+      {
+        tag: "Boost +10 %",
+        title: "Tu meta, paso a paso",
+        text: "Empiezas en tu peso habitual y el ciclo te lleva hacia un 10 % más al final. Solo necesitas tu 15RM de siempre.",
+      },
+      {
+        tag: "Boost +20 %",
+        title: "Un empujón mayor",
+        text: "La misma facilidad con una meta del 20 % sobre tu peso habitual. La app calcula cada sesión del camino.",
+      },
+      {
+        tag: "Método Pro",
+        title: "Para quien tiene experiencia",
+        text: "Se mantiene el método Pro: personaliza tus pesos a tu gusto con 15RM, 10RM y 5RM editables, como siempre.",
+      },
+    ],
+    note: "Disponible desde este momento en la última actualización, en web y en iPhone.",
+  },
   phone: {
     eyebrow: "Misión del día · Bloque 2",
     title: "Sesión 4 de 6",

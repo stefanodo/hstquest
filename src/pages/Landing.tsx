@@ -124,6 +124,22 @@ export function Landing() {
         <Telefono />
       </section>
 
+      <section className="landing-section landing-update" id="boost">
+        <p className="eyebrow">{t("update.eyebrow")}</p>
+        <h2>{t("update.title")}</h2>
+        <p className="landing-update-pitch">{t("update.pitch")}</p>
+        <div className="landing-blocks landing-update-cards">
+          {t("update.cards", { returnObjects: true }).map((card, i) => (
+            <article key={card.tag} className={`glass landing-block landing-update-card${i === 1 ? " featured" : ""}`}>
+              <span className="landing-update-tag num">{card.tag}</span>
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+            </article>
+          ))}
+        </div>
+        <p className="landing-update-note">{t("update.note")}</p>
+      </section>
+
       <section className="landing-section" id="como">
         <p className="eyebrow">{t("how.eyebrow")}</p>
         <h2>{t("how.title")}</h2>

@@ -9,6 +9,32 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-30
+
+### Añadido
+
+- **Landing ES/EN anuncia Boost y Pro**: nueva sección «Última
+  actualización · Ya disponible» — ahora es mucho más fácil con
+  Boost +10 % y Boost +20 % (solo agregas tu ejercicio con tu
+  15RM habitual y la app calcula el viaje del ciclo hasta esa
+  meta) y se mantiene el método Pro para personalizar los pesos
+  con más experiencia. Meta SEO actualizado. Suite en **393
+  tests**.
+
+## [1.9.2] - 2026-12-30
+
+### Añadido
+
+- **Hard reset único con copia previa verificada**: endpoint
+  protegido por `CRON_SECRET` con dry-run por defecto; al
+  ejecutar copia todo el store privado a
+  `hst-quest-backups/pre-hard-reset-2026-12-30/` con manifiesto
+  SHA-256, verifica la copia releyéndola y solo entonces borra
+  estados, fotos de progreso y enlaces de rutina, conservando
+  cuenta, login y foto de perfil para que cada usuario escoja
+  Boost +10/+20 o Pro desde la configuración inicial.
+  Idempotente. Suite en **390 tests**.
+
 ## [1.9.1] - 2026-12-30
 
 ### Corregido
