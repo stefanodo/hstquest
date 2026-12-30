@@ -32,6 +32,30 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
       "Strategic deconditioning respected",
     ],
   },
+  update: {
+    eyebrow: "Latest update · Available now",
+    title: "Now it's much easier: Boost +10% and Boost +20%.",
+    pitch:
+      "With Boost, you just add the weight you currently lift to get that boost you have been chasing, with a realistic progression and no forcing it: add your exercise with your usual 15RM and the app calculates the whole cycle journey toward that goal, session by session. No filling in three maxes, no math.",
+    cards: [
+      {
+        tag: "Boost +10%",
+        title: "Your goal, step by step",
+        text: "You start at your usual weight and the cycle takes you toward 10% more by the end. All you need is your everyday 15RM.",
+      },
+      {
+        tag: "Boost +20%",
+        title: "A bigger push",
+        text: "The same simplicity with a goal 20% above your usual weight. The app calculates every session along the way.",
+      },
+      {
+        tag: "Pro method",
+        title: "For experienced lifters",
+        text: "The Pro method stays: customize your weights your way with editable 15RM, 10RM and 5RM, just like always.",
+      },
+    ],
+    note: "Available right now in the latest update, on web and iPhone.",
+  },
   phone: {
     eyebrow: "Today's mission · Block 2",
     title: "Session 4 of 6",
