@@ -92,7 +92,7 @@ describe("Landing pública en la raíz", () => {
     const store = guestStore();
     renderRoot(store);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("HST sin");
-    expect(screen.getByText(/Tus kilos calculados, tu ciclo en el bolsillo/)).toBeTruthy();
+    expect(screen.getByText(/método de entrenamiento de musculación/)).toBeTruthy();
     expect(screen.getByText("Gratis para entrenar.")).toBeTruthy();
     const ctas = screen.getAllByRole("link", { name: "Entrar a entrenar" });
     expect(ctas.length).toBeGreaterThan(0);
@@ -137,9 +137,9 @@ describe("Landing pública en la raíz", () => {
 
   test("SEO y metadatos sociales con el pitch y el plan gratis", () => {
     const html = read("index.html");
-    expect(html).toContain("<title>HST Quest — HST sin la libreta</title>");
+    expect(html).toContain("<title>HST Quest — HST sin la libreta | App de entrenamiento</title>");
     expect(html).toContain('name="description"');
-    expect(html).toContain("El método HST completo, gratis");
+    expect(html).toContain("Boost +10 % y +20 %");
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:description"');
     expect(html).toContain('property="og:url" content="https://hstquest.com/"');

@@ -6,5 +6,6 @@ Disallow: /mapa
 Disallow: /mision
 Disallow: /heroe
 Disallow: /ajustes
+Disallow: /rutina/
 
 Sitemap: https://hstquest.com/sitemap.xml

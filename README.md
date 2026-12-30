@@ -93,11 +93,14 @@ sessions:
   Vercel alias — and a
   static public page explains the HST method at
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
-  from the landing. To verify the site in Google Search Console and
-  Bing Webmaster Tools, paste the meta tags they give you into
-  `index.html`, replacing the commented placeholders
-  (`google-site-verification` / `msvalidate.01`), then submit
-  `https://hstquest.com/sitemap.xml` in both.
+  from the landing. Search positioning targets training-method,
+  fitness and muscle-building intent (HST method, hypertrophy,
+  3-day full-body routine, progressive load, Boost vs Pro) with
+  useful content on the landing and method pages — no keyword
+  stuffing or doorway pages. App, login and shared-routine routes
+  carry `X-Robots-Tag: noindex`. The site is verified in Google
+  Search Console (Bing imported from it); submit
+  `https://hstquest.com/sitemap.xml` after content changes.
 - **Spanish and English everywhere**: landing, method page, web app and
   the iOS app auto-detect the browser/system language (Spanish by
   default) and offer a manual ES/EN selector that forces the language

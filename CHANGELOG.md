@@ -9,6 +9,18 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **SEO de landing y método orientado a métodos de entrenamiento,
+  fitness y musculación** (ES/EN): títulos y descripciones cortas
+  con Boost/Pro e hipertrofia, Open Graph/Twitter alineados,
+  páginas del método con Boost frente a Pro y preguntas frecuentes
+  de masa muscular y rutina full body de 3 días, schema sin
+  precios Plus aún no vendibles, sitemap con `lastmod` al día,
+  `robots.txt` cierra `/rutina/` y app/login/rutinas compartidas
+  llevan `X-Robots-Tag: noindex`. Sin keyword stuffing ni páginas
+  puerta; marca y «HST sin la libreta» intactos.
+
 ## [1.9.3] - 2026-12-30
 
 ### Corregido
