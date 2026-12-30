@@ -88,5 +88,11 @@ describe("Página 404", () => {
     expect(rule).toMatch(/gap:clamp\(/);
     expect(css).not.toMatch(/\.notfound-digit\{[^}]*margin/);
     expect(css).not.toMatch(/\.notfound-rings\{[^}]*margin/);
+    /* La 404 estática real lleva el mismo 4-círculo-4 e
+       hipervínculos ámbar legibles sobre fondo oscuro, sin azul
+       por defecto ni subrayado. */
+    const page = readFileSync(join(root, "public/404.html"), "utf8");
+    expect(page).toContain('class="code"');
+    expect(page).toContain("a{text-decoration:none;color:var(--amber)}");
   });
 });

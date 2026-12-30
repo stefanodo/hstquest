@@ -28,6 +28,11 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **404 estática con anillos e hipervínculos legibles**: la
+  página 404 real lleva el mismo 4-círculo-4 con «15 · 10 · 5»
+  de la app y los enlaces en ámbar legible sobre fondo oscuro,
+  sin azul por defecto ni subrayado.
+
 - **Enlaces sin subrayado** en landing, método, editorial, 404
   y pie (ES/EN): la affordance va por color, peso, hover y
   foco visible, sin líneas de hipervínculo.
