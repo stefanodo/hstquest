@@ -104,7 +104,7 @@ sueltas:
   la app las rutas SPA conocidas, rutinas compartidas incluidas),
   login y layout de la app cargan lazy por ruta con chunks vendor
   cacheables de React/MobX/i18n, y una página editorial separada,
-  enlazada desde el método, compara el culturismo clásico
+  enlazada desde el método con tarjeta visible, compara el culturismo clásico
   —Arnold, Mr. Olympia y el Arnold Classic— frente a HST, sin
   afiliación ni imágenes. App, login y
   rutinas compartidas llevan `X-Robots-Tag: noindex`. El sitio está

@@ -19,7 +19,8 @@ correcciones, respectivamente.
   visible antes del JS; login y layout de la app cargan lazy por
   ruta y React/MobX/i18n van en chunks vendor cacheables (chunk
   principal de 582 a 349 kB); y una página editorial separada,
-  enlazada desde el método y en el sitemap, compara el culturismo
+  enlazada desde el método con una tarjeta editorial visible
+  antes del cierre y en el sitemap, compara el culturismo
   clásico de Arnold, Mr. Olympia y el Arnold Classic frente a
   HST, sin afiliación ni imágenes, con testosterona y péptidos
   tratados sin protocolos, compra ni promesas. La landing
