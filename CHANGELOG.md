@@ -9,7 +9,14 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-30
+
 ### Sincronizado
+
+- **v1.9.1**: versión y docs sincronizados con producción
+  (Boost/Pro, calendario, fechas EN y contraste light están en
+  producción; no se arrastran funciones a esta rama). Plus
+  simulado intacto. Suite en **347 tests**.
 
 - **v1.8.6**: versión y docs sincronizados con producción (Vercel
   Web Analytics retirado allí; nunca estuvo en esta rama ni se
