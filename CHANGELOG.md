@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-30
+
+### Sincronizado
+
+- **v1.9.3**: versión y docs sincronizados con producción
+  (landing Boost/Pro y drag and drop por inserción entre cajas
+  están en producción; no se arrastran funciones a esta rama).
+  Plus simulado intacto. Suite en **347 tests**.
+
 ## [1.9.2] - 2026-12-30
 
 ### Sincronizado
