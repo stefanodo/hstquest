@@ -118,7 +118,26 @@ export const MisionPage = observer(function MisionPage() {
         .elementFromPoint(ev.clientX, ev.clientY)
         ?.closest<HTMLElement>("[data-exercise-card]");
       const overId = el?.dataset.exerciseCard ?? null;
-      if (!el || !overId) return;
+      if (!el || !overId) {
+        // Bordes de la lista: por encima de la primera caja el
+        // hueco resaltado es el inicio; por debajo de la última,
+        // el final. Al soltar queda primera o última.
+        const cards = [...document.querySelectorAll<HTMLElement>("[data-exercise-card]")];
+        if (!cards.length) return;
+        const first = cards[0].getBoundingClientRect();
+        const last = cards[cards.length - 1].getBoundingClientRect();
+        const edge =
+          ev.clientY < first.top
+            ? { id: cards[0].dataset.exerciseCard!, position: "before" as const }
+            : ev.clientY > last.bottom
+              ? { id: cards[cards.length - 1].dataset.exerciseCard!, position: "after" as const }
+              : null;
+        if (edge && (dragRef.current.over?.id !== edge.id || dragRef.current.over?.position !== edge.position)) {
+          dragRef.current.over = edge;
+          setOver(edge);
+        }
+        return;
+      }
       // Hueco entre cajas: la mitad superior de la tarjeta
       // destino abre el hueco antes de ella; la inferior, después.
       const rect = el.getBoundingClientRect();
