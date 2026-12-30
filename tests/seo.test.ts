@@ -230,6 +230,11 @@ describe("SEO en hstquest.com", () => {
     expect(page).toContain('name="robots" content="noindex, follow"');
     expect(page).toContain('href="/"');
     expect(page).toContain('href="/metodo-hst"');
+    // Diseno simple aprobado: sin 4-circulo-4 grande.
+    expect(page).not.toContain('class="code"');
+    expect(page).not.toContain('class="rings"');
+    expect(page).toContain("Error 404 · 15 · 10 · 5");
+    expect(page).toContain("Esta sesión");
     const vercel = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string; destination: string }[];
     };

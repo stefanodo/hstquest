@@ -22,7 +22,7 @@ describe("correo de soporte", () => {
   });
 
   test("landing, 404 y Ajustes web enlazan el soporte", () => {
-    for (const page of ["src/pages/Landing.tsx", "src/pages/NotFound.tsx", "src/pages/AjustesPage.tsx"]) {
+    for (const page of ["src/pages/Landing.tsx", "src/pages/AjustesPage.tsx"]) {
       expect(read(page)).toContain("SUPPORT_MAILTO");
       expect(read(page)).toContain("SUPPORT_EMAIL");
     }
@@ -47,7 +47,7 @@ describe("correo de soporte", () => {
     expect(css).toContain("color:var(--link)");
     expect(css).toContain("text-decoration:none");
     expect(css).toContain("a.support-link:visited{color:var(--link)}");
-    for (const page of ["src/pages/Landing.tsx", "src/pages/NotFound.tsx", "src/pages/AjustesPage.tsx"]) {
+    for (const page of ["src/pages/Landing.tsx", "src/pages/AjustesPage.tsx"]) {
       expect(read(page)).toContain('className="support-link" href={SUPPORT_MAILTO}');
     }
     // El pie de la landing lleva el mismo estilo en método y abrir la app.

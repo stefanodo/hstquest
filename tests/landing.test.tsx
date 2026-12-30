@@ -180,13 +180,13 @@ describe("Flujo exacto: landing, login tras el botón, salir a la landing", () =
     store.ui.dispose();
   });
 
-  test("una ruta desconocida sin sesión muestra la 404, nunca el login", async () => {
+  test("una ruta desconocida sin sesión sale a la 404 estatica unica, nunca el login", async () => {
     const store = guestStore();
     renderRoot(store, "/lo-que-sea");
-    expect(await screen.findByText("Esta serie")).toBeTruthy();
+    await screen.findByTestId("ruta");
     expect(screen.getByTestId("ruta").textContent).toBe("/lo-que-sea");
     expect(screen.queryByText("Entra en tu cuenta")).toBeNull();
-    expect(screen.getByRole("link", { name: "Volver a entrenar" }).getAttribute("href")).toBe("/");
+    expect(screen.queryByText("Esta serie")).toBeNull();
     store.ui.dispose();
   });
 

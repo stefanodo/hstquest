@@ -1,7 +1,6 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { type RouteObject } from "react-router";
 import { FallbackGate, HomeGate } from "../pages/Landing";
-import { NotFound } from "../pages/NotFound";
 import { RequireAuth } from "./RequireAuth";
 
 /*
@@ -14,8 +13,8 @@ import { RequireAuth } from "./RequireAuth";
  *   /mision    Misión del día       │ protegidas: sin sesión → /login
  *   /heroe     Nivel y medallas     │
  *   /ajustes   Cuenta y ciclo       ┘
- *   *          página 404 propia (es/en), con salida a la landing
- *              y enlace al método; nunca al login
+ *   *          una sola 404: redirige a la estática real
+ *              public/404.html (noindex, sin gráfico entre cuatros)
  *
  * Las páginas protegidas se cargan con React.lazy: Vite divide el
  * bundle por ruta y cada página llega solo cuando se visita.
@@ -34,6 +33,20 @@ const MisionPage = lazy(() => import("../pages/MisionPage"));
 const HeroePage = lazy(() => import("../pages/HeroePage"));
 const AjustesPage = lazy(() => import("../pages/AjustesPage"));
 const RoutineSharePage = lazy(() => import("../pages/RoutineSharePage"));
+
+/* Una sola 404 en todo el sitio: la estática public/404.html,
+   servida por Vercel con estado 404 real y noindex (la mejor
+   para SEO, sin gráfico entre los dos cuatros). Si la navegación
+   interna de la SPA cae en una ruta desconocida, se sale a esa
+   misma página en vez de pintar una segunda 404. */
+function StaticNotFound() {
+  useEffect(() => {
+    if (window.location.pathname !== "/404") {
+      window.location.replace("/404");
+    }
+  }, []);
+  return null;
+}
 
 export const routes: RouteObject[] = [
   {
@@ -67,5 +80,5 @@ export const routes: RouteObject[] = [
   { path: "/", element: <HomeGate /> },
   { path: "/en", element: <HomeGate /> },
   { path: "/index.html", element: <FallbackGate /> },
-  { path: "*", element: <NotFound /> },
+  { path: "*", element: <StaticNotFound /> },
 ];

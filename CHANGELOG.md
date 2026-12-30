@@ -28,6 +28,13 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Una sola 404, simple y estática**: queda solo
+  `public/404.html` con estado 404 real y noindex, diseño
+  «Error 404 · 15 · 10 · 5 / Esta sesión no existe» sin gráfico
+  entre los dos cuatros, enlaces ámbar y botón con texto oscuro
+  sobre ámbar. La página 404 de la SPA se elimina y su ruta
+  comodín redirige a la estática.
+
 - **Sin página fantasma al volver a inicio y botones legibles**:
   el prerender replica el hero real de la landing (cabecera,
   titular, pitch, botones y tira) con CSS crítico acotado a
@@ -36,10 +43,9 @@ correcciones, respectivamente.
   ámbar sobre el degradado ámbar en modo noche; el hero ya no
   entra con animación de subida que delataba el cambio.
 
-- **404 estática con anillos e hipervínculos legibles**: la
-  página 404 real lleva el mismo 4-círculo-4 con «15 · 10 · 5»
-  de la app y los enlaces en ámbar legible sobre fondo oscuro,
-  sin azul por defecto ni subrayado.
+- **404 estática simple e hipervínculos legibles**: enlaces en
+  ámbar legible sobre fondo oscuro, sin azul por defecto ni
+  subrayado.
 
 - **Enlaces sin subrayado** en landing, método, editorial, 404
   y pie (ES/EN): la affordance va por color, peso, hover y
