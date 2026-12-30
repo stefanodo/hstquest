@@ -87,7 +87,43 @@
       "destination": "/en.html"
     },
     {
-      "source": "/(login|mapa|mision|heroe|ajustes)/?",
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mapa",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mapa/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mision",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mision/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/heroe",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/heroe/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ajustes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ajustes/",
       "destination": "/index.html"
     },
     {

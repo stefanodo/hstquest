@@ -28,6 +28,11 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Rewrites de Vercel válidos**: el grupo regex
+  `/(login|mapa|…)/?` hacía que Vercel rechazara los
+  despliegues de develop; ahora cada ruta SPA tiene su rewrite
+  propio y el enlace editorial se ve en develop oficial.
+
 - **SEO de landing y método orientado a métodos de entrenamiento,
   fitness y musculación** (ES/EN): títulos y descripciones cortas
   con Boost/Pro e hipertrofia, Open Graph/Twitter alineados,
