@@ -120,6 +120,12 @@ export function Landing() {
               <li key={item}>{item}</li>
             ))}
           </ul>
+          {/* Mismo párrafo SEO del prerender: visible e idéntico
+              antes y después de montar React, sin salto. */}
+          <p className="landing-seo">
+            {t("hero.seo")}
+            <a href={methodHref}>{t("hero.seoLink")}</a>
+          </p>
         </div>
         <Telefono />
       </section>

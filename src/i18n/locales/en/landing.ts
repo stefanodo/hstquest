@@ -31,6 +31,8 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
       "15 · 10 · 5 blocks",
       "Strategic deconditioning respected",
     ],
+    seo: "With Boost +10% and +20% you just add the weight you currently lift, your usual 15RM, to get that boost you are looking for with a realistic progression and without forcing it. The app calculates your cycle session by session; the Pro method stays for experienced users who customise their weights. Full body three times a week, 15, 10 and 5 rep blocks, calculated kilos, missions, medals and Apple Health on iPhone. ",
+    seoLink: "What the HST method is",
   },
   update: {
     eyebrow: "Latest update · Available now",

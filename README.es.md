@@ -100,8 +100,10 @@ sueltas:
   Boost frente a Pro) con contenido útil en landing y páginas del
   método, sin keyword stuffing ni páginas puerta. El HTML de la
   landing lleva un prerender idéntico al hero antes del JS (CSS
-  crítico acotado, sin página fantasma ni efectos sobre el color
-  de los botones), las URL
+  crítico acotado que replica fondo ambient, cabecera, hero y
+  teléfono, fuente del sistema y tema guardado antes del primer
+  pintado: sin página fantasma, sin salto de layout ni efectos
+  sobre el color de los botones), las URL
   desconocidas devuelven una 404 estática real (solo reescriben a
   la app las rutas SPA conocidas, rutinas compartidas incluidas),
   login y layout de la app cargan lazy por ruta con chunks vendor
