@@ -6,6 +6,7 @@
 <title>404 — HST Quest</title>
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#0b0e1a">
+<script src="/404-lang.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <style>
 :root{--bg:#0b0e1a;--card:#161b30;--text:#f4f6ff;--muted:#a7aec7;--amber:#ffb020;--orange:#ff7a00;--pink:#ff4d7e;--teal:#2ee6c8;--stroke:rgba(255,255,255,.12);--grad:linear-gradient(100deg,#ffd23e,#ff7a00)}
@@ -48,10 +49,13 @@ footer a{color:var(--muted)}
 a{text-decoration:none;color:var(--amber)}
 a:hover{color:var(--amber)}
 a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+html[lang="es"] .en{display:none}
+html[lang="en"] .es{display:none}
 </style>
 </head>
 <body>
 <main>
+<div class="es">
 <nav><a class="brand" href="/">HST Quest</a><span class="sp"></span><a href="/en" hreflang="en" lang="en">English</a></nav>
 <section class="hero">
 <p class="eyebrow">Error 404 · 15 · 10 · 5</p>
@@ -61,6 +65,18 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:
 <p><a href="/metodo-hst">Qué es el método HST</a> · <a href="/en/hst-method" hreflang="en" lang="en">The HST method in English</a></p>
 </section>
 <footer><span>HST Quest · HST sin la libreta</span><a href="mailto:support@hstquest.com">Soporte: support@hstquest.com</a></footer>
+</div>
+<div class="en" lang="en">
+<nav><a class="brand" href="/en">HST Quest</a><span class="sp"></span><a href="/" hreflang="es" lang="es">Español</a></nav>
+<section class="hero">
+<p class="eyebrow">Error 404 · 15 · 10 · 5</p>
+<h1>This session <em>does not exist</em>.</h1>
+<p class="lede">The page you are looking for is not on the map. Head back to the landing or read the HST method.</p>
+<p><a class="cta" href="/en">Back to HST Quest</a></p>
+<p><a href="/en/hst-method">What the HST method is</a> · <a href="/metodo-hst" hreflang="es" lang="es">Qué es el método HST</a></p>
+</section>
+<footer><span>HST Quest · HST without the notebook</span><a href="mailto:support@hstquest.com">Support: support@hstquest.com</a></footer>
+</div>
 </main>
 </body>
 </html>

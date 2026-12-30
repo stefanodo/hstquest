@@ -271,11 +271,18 @@ describe("SEO en hstquest.com", () => {
       expect(html).toContain("language-selector");
       expect(html).toContain("landing-phone");
       expect(html).toContain('class="landing-seo"');
-      expect(html).toContain("hst-quest:theme");
+      expect(html).toContain('src="/theme-init.js"');
     }
     // El parrafo SEO vive igual en React: no desaparece al montar.
     expect(read("src/pages/Landing.tsx")).toContain('className="landing-seo"');
     expect(read("src/styles.css")).not.toContain("animation:landing-rise");
+    // 404 por idioma: una sola estatica, /en/* en ingles.
+    const nf = read("public/404.html");
+    expect(nf).toContain('src="/404-lang.js"');
+    expect(nf).toContain("This session");
+    expect(nf).toContain("Esta sesión");
+    expect(nf).toContain('content="noindex, follow"');
+    expect(read("public/404-lang.js")).toContain("location.pathname");
     // La landing principal sigue limpia de temas editoriales.
     for (const html of [es, en]) {
       expect(html).not.toMatch(/Arnold|Olympia|testosterona|péptidos|peptides/i);
