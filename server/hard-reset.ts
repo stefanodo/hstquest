@@ -82,7 +82,11 @@ export async function runHardReset(
   if (!existingManifest) {
     const manifest: { path: string; size: number; sha256: string }[] = [];
     for (const pathname of sources) {
-      const bytes = await client.getBytes(pathname);
+      // Legado demo: hay pathnames con %3A que Blob solo sirve
+      // decodificados; se prueba ambas formas antes de abortar.
+      const bytes =
+        (await client.getBytes(pathname)) ??
+        (pathname.includes("%") ? await client.getBytes(decodeURIComponent(pathname)) : null);
       if (bytes === null) throw new Error(`Copia abortada: no se pudo leer ${pathname}`);
       await client.putBytes(`${HARD_RESET_BACKUP_PREFIX}${pathname}`, bytes);
       manifest.push({ path: pathname, size: bytes.length, sha256: sha256(bytes) });
