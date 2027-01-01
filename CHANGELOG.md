@@ -9,9 +9,11 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.5] - 2027-01-01
+
 ### Corregido
 
-- **Error de compilación iOS restante en Ajustes**: tras v1.11.4,
+- **Error de compilación iOS restante en Ajustes**: tras la release anterior,
   Xcode seguía rechazando `app.weightUnit.parseKg` dentro de la
   función anidada del `compactMap` de guardar, porque esa
   clausura no está aislada al actor principal. La unidad (y el
