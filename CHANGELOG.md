@@ -9,6 +9,26 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.4] - 2027-01-01
+
+### Corregido
+
+- **Error de compilación iOS en el switch kg/libras**: Xcode
+  rechazaba el `Binding(get:set:)` a mano de Ajustes y Setup
+  («Main actor-isolated property 'weightUnit' can not be
+  referenced from a nonisolated context»), porque esas clausuras
+  no están aisladas al actor principal. Ahora el Picker usa
+  `@Bindable`, el patrón de Apple para Observation, enlazando
+  directo con la propiedad observable; al cambiar se convierten
+  los borradores y se sincroniza la unidad igual que antes.
+- **Consola de Xcode con avisos de Liquid Glass**: la píldora
+  «Guardando…» y la tarjeta de descanso entraban desplazándose
+  (`.move`), lo que hace nacer el cristal con altura cero y
+  repetía «glassEffect() tried to update multiple times per
+  frame» y errores de conversión de frame. Ahora entran solo
+  con fundido y la animación de guardado va acotada al overlay,
+  no a todo el TabView. Liquid Glass intacto.
+
 ## [1.11.3] - 2027-01-01
 
 ### Corregido

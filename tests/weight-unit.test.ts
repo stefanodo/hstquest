@@ -141,6 +141,28 @@ describe("iOS: switch e idioma al instante", () => {
     expect(appState).toMatch(/adoptWeightUnitFromQuest/);
   });
 
+  test("Picker kg/lb con @Bindable, sin Binding no aislado (build Xcode)", () => {
+    // Xcode: «Main actor-isolated property 'weightUnit' can not be
+    // referenced from a nonisolated context». Las clausuras de un
+    // Binding(get:set:) a mano no están aisladas al actor
+    // principal; el patrón Apple para Observation es @Bindable y
+    // enlazar directo con $app.weightUnit.
+    for (const view of ["AjustesView", "SetupView"]) {
+      const source = read(`ios/HSTQuest/Views/${view}.swift`);
+      expect(source).toMatch(/@Bindable var app = app/);
+      expect(source).toMatch(/Picker\("Unidad de peso", selection: \$app\.weightUnit\)/);
+      expect(source).not.toMatch(/get: \{ app\.weightUnit \}/);
+      expect(source).toMatch(/app\.setWeightUnit\(newUnit\)/);
+    }
+    // Consola Xcode limpia: ninguna vista con glassEffect entra
+    // desplazándose (.move la hace nacer con altura cero y el
+    // cristal se actualiza varias veces por frame); solo fundido.
+    const content = read("ios/HSTQuest/ContentView.swift");
+    expect(content).not.toMatch(/\.move\(edge: \.bottom\)/);
+    const mision = read("ios/HSTQuest/Views/MisionView.swift");
+    expect(mision).not.toMatch(/\.move\(edge: \.top\)/);
+  });
+
   test("la rejilla de medallas interpola cantidad y unidad (build web)", () => {
     // Sin opciones, el t() tipado de la descripción de Tonelaje no
     // compila y el despliegue de develop falla: la rejilla debe
