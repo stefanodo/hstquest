@@ -111,33 +111,7 @@ struct SetupView: View {
                             }
                         }
                     }
-                    GlassCard {
-                        VStack(alignment: .leading, spacing: 8) {
-                            label(String(localized: "Unidad de peso", bundle: app.localizedBundle, locale: app.locale))
-                            Picker("Unidad de peso", selection: Binding(
-                                get: { app.weightUnit },
-                                set: { newUnit in
-                                    let oldUnit = app.weightUnit
-                                    if oldUnit != newUnit {
-                                        drafts = drafts.map { draft in
-                                            var next = draft
-                                            for keyPath in [\Draft.rm15, \Draft.rm10, \Draft.rm5] {
-                                                if let kg = oldUnit.parseKg(draft[keyPath: keyPath]), kg > 0 {
-                                                    next[keyPath: keyPath] = newUnit.formatInput(kg: kg, locale: app.locale)
-                                                }
-                                            }
-                                            return next
-                                        }
-                                    }
-                                    app.setWeightUnit(newUnit)
-                                }
-                            )) {
-                                Text("kg").tag(WeightUnit.kg)
-                                Text("lb").tag(WeightUnit.lb)
-                            }
-                            .pickerStyle(.segmented)
-                        }
-                    }
+                    weightUnitCard
                     SectionHead(title: String(localized: "Ejercicios", bundle: app.localizedBundle, locale: app.locale), tag: "\(drafts.count)")
                     ForEach($drafts) { $draft in
                         GlassCard {
@@ -225,6 +199,38 @@ struct SetupView: View {
             if heroName.isEmpty { heroName = app.user?.name ?? "" }
             if drafts.count == 1, drafts[0].name.isEmpty {
                 drafts[0].name = String(localized: "Sentadilla", bundle: app.localizedBundle, locale: app.locale)
+            }
+        }
+    }
+
+    /// Switch kg/libras con @Bindable (patrón Apple para
+    /// Observation): un Binding(get:set:) a mano no compila, sus
+    /// clausuras no están aisladas al actor principal y no pueden
+    /// leer `app.weightUnit`.
+    private var weightUnitCard: some View {
+        @Bindable var app = app
+        return GlassCard {
+            VStack(alignment: .leading, spacing: 8) {
+                label(String(localized: "Unidad de peso", bundle: app.localizedBundle, locale: app.locale))
+                Picker("Unidad de peso", selection: $app.weightUnit) {
+                    Text("kg").tag(WeightUnit.kg)
+                    Text("lb").tag(WeightUnit.lb)
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: app.weightUnit) { oldUnit, newUnit in
+                    if oldUnit != newUnit {
+                        drafts = drafts.map { draft in
+                            var next = draft
+                            for keyPath in [\Draft.rm15, \Draft.rm10, \Draft.rm5] {
+                                if let kg = oldUnit.parseKg(draft[keyPath: keyPath]), kg > 0 {
+                                    next[keyPath: keyPath] = newUnit.formatInput(kg: kg, locale: app.locale)
+                                }
+                            }
+                            return next
+                        }
+                    }
+                    app.setWeightUnit(newUnit)
+                }
             }
         }
     }

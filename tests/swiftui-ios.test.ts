@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1124,7 +1124,7 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
@@ -1154,7 +1154,7 @@ test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
   );
   assert.match(rings, /\.font\(compact \? \.subheadline : \.caption\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
@@ -1184,7 +1184,7 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
@@ -1206,7 +1206,7 @@ test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
   assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
   assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("asa de tres rayas iOS centrada en su franja", () => {
@@ -1234,7 +1234,7 @@ test("asa de tres rayas iOS centrada en su franja", () => {
     /DragGesture\(minimumDistance: 8, coordinateSpace: \.named\("misionExercises"\)\)/,
   );
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("margen lateral único iOS alineado con el título", () => {
@@ -1265,7 +1265,7 @@ test("margen lateral único iOS alineado con el título", () => {
   assert.equal(mision.match(/\.pageMargin\(\)/g)?.length, 2);
   assert.match(mision, /\.padding\(\.trailing, -20\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("título nativo iOS fijo al scroll, contenido a su margen", () => {
@@ -1317,7 +1317,7 @@ test("Dynamic Type iOS: sin fuentes de tamaño fijo", () => {
   const medal = read("ios/HSTQuest/Views/MedalViews.swift");
   assert.match(medal, /\.font\(\.title\.weight\(\.black\)\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("accesibilidad iOS: controles con nombre VoiceOver", () => {
@@ -1343,7 +1343,7 @@ test("accesibilidad iOS: controles con nombre VoiceOver", () => {
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.equal(glass.match(/\.accessibilityHidden\(true\)/g)?.length, 2);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("Reducir movimiento iOS: sin springs con la opción activada", () => {
@@ -1363,12 +1363,14 @@ test("Reducir movimiento iOS: sin springs con la opción activada", () => {
     assert.doesNotMatch(src, /\.animation\(\.spring/, file);
   }
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
-  assert.match(mision, /reduceMotion \? \.opacity : \.move\(edge: \.top\)/);
+  // Cristal solo con fundido: .move lo hace nacer con altura
+  // cero y ensucia la consola de Xcode (glassEffect por frame).
+  assert.doesNotMatch(mision, /\.move\(edge: \.top\)/);
   assert.match(mision, /reduceMotion \? \.opacity : \.scale/);
   assert.match(mision, /\.symbolEffect\(\.bounce, value: reduceMotion \? false : done\)/);
   assert.match(mision, /isDragging && !reduceMotion \? 0\.98 : 1/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("Reauditoría Apple iOS: diseño, componentes y accesibilidad", () => {
@@ -1391,7 +1393,7 @@ test("Reauditoría Apple iOS: diseño, componentes y accesibilidad", () => {
   const crop = read("ios/HSTQuest/Views/AvatarCropView.swift");
   assert.match(crop, /accessibilityAction\(named: Text\("Mover foto a la izquierda"\)\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("margen iOS en capturas Pro Max: sin scenePadding", () => {
@@ -1418,7 +1420,7 @@ test("margen iOS en capturas Pro Max: sin scenePadding", () => {
   assert.doesNotMatch(ajustes, /Eyebrow\(text: String\(localized: "Ajustes"/);
   assert.match(ajustes, /Text\("Salir"\)[^\n]*foregroundStyle\(Color\.hstAccent\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("fondo ambiental iOS no desplaza el margen", () => {
@@ -1433,7 +1435,7 @@ test("fondo ambiental iOS no desplaza el margen", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /minHeight: 30/);
   const readme = read("README.es.md");
-  assert.match(readme, /445 tests/);
+  assert.match(readme, /446 tests/);
 });
 
 test("presets de descanso iOS en píldora y leyenda sin truncar", () => {
