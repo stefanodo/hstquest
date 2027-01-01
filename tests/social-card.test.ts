@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { createHash } from "node:crypto";
 import handler from "../api/og";
 import { OG_IMAGE_URL, OG_IMAGE_URL_EN, ogCardSvg } from "../server/og-card";
+import { OG_PNG_EN_BASE64, OG_PNG_ES_BASE64 } from "../server/og-images";
 
 /*
  * Tarjeta social al compartir hstquest.com: imagen Open Graph
@@ -19,7 +21,7 @@ describe("tarjeta social de hstquest.com", () => {
     for (const page of ["index.html", "public/metodo-hst.html"]) {
       const html = read(page);
       expect(html).toContain(
-        'property="og:image" content="https://hstquest.com/api/og"',
+        'property="og:image" content="https://hstquest.com/og.png"',
       );
       expect(html).toContain('property="og:image:width" content="1200"');
       expect(html).toContain('property="og:image:height" content="630"');
@@ -27,44 +29,79 @@ describe("tarjeta social de hstquest.com", () => {
         'name="twitter:card" content="summary_large_image"',
       );
       expect(html).toContain(
-        'name="twitter:image" content="https://hstquest.com/api/og"',
+        'name="twitter:image" content="https://hstquest.com/og.png"',
       );
       expect(html).not.toContain("vercel.app");
     }
     const landing = read("index.html");
     expect(landing).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(landing).toContain('property="og:url" content="https://hstquest.com/"');
-    expect(landing).toContain('"image":"https://hstquest.com/api/og"');
+    expect(landing).toContain('"image":"https://hstquest.com/og.png"');
   });
 
   test("el SVG de la tarjeta lleva el pitch y el dominio, sin vercel", () => {
     const svg = ogCardSvg();
     expect(svg).toContain('width="1200"');
     expect(svg).toContain('height="630"');
-    expect(svg).toContain("<title>HST Quest — HST sin la libreta.");
+    expect(svg).toContain("<title>HST Quest — Adiós a tu libreta.");
     expect(svg).toContain("GRATIS · hstquest.com</title>");
     // Sin <text>: Vercel no tiene fuentes y saldría en cajitas.
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
-    expect(OG_IMAGE_URL).toBe("https://hstquest.com/api/og");
+    // Puntos clave + QR a hstquest.com en la tarjeta.
+    expect(svg).toContain('x="1012" y="452"');
+    expect(OG_IMAGE_URL).toBe("https://hstquest.com/og.png");
   });
 
   test("la tarjeta en inglés lleva su pitch y su URL", () => {
     const svg = ogCardSvg("en");
     expect(svg).toContain(
-      "<title>HST Quest — HST without the notebook. FREE · hstquest.com</title>"
+      "<title>HST Quest — Say goodbye to your notebook. FREE · hstquest.com</title>"
     );
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
-    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/api/og?lang=en");
+    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/og-en.png");
     const en = read("en.html");
     expect(en).toContain(
-      'name="twitter:image" content="https://hstquest.com/api/og?lang=en"'
+      'name="twitter:image" content="https://hstquest.com/og-en.png"'
     );
-    expect(en).toContain('"image":"https://hstquest.com/api/og?lang=en"');
+    expect(en).toContain('"image":"https://hstquest.com/og-en.png"');
     const methodEn = read("public/en/hst-method.html");
     expect(methodEn).toContain(
-      'property="og:image" content="https://hstquest.com/api/og?lang=en"'
+      'property="og:image" content="https://hstquest.com/og-en.png"'
+    );
+  });
+
+
+  test("la imagen OG es PNG estático fuera de /api/ (robots bloquea /api/ y X salía sin preview)", () => {
+    const robots = read("public/robots.txt");
+    expect(robots).toContain("Disallow: /api/");
+    for (const page of [
+      "index.html",
+      "en.html",
+      "public/metodo-hst.html",
+      "public/en/hst-method.html",
+      "public/culturismo-clasico-hst.html",
+      "public/en/classic-bodybuilding-hst.html",
+    ]) {
+      const html = read(page);
+      expect(html).not.toContain("hstquest.com/api/og");
+      expect(html).toMatch(/og(-en)?\.png/);
+    }
+    const pkg = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.build).toContain("scripts/generate-og.ts");
+    expect(read(".gitignore")).toContain("public/og.png");
+    // PNG exactos aprobados por Stefano (logo oficial sin recrear,
+    // fondo monocromático oficial, anillos casi completos en curva): hash fijado.
+    const sha = (b64: string) =>
+      createHash("sha256").update(Buffer.from(b64, "base64")).digest("hex");
+    expect(sha(OG_PNG_ES_BASE64)).toBe(
+      "2179d723de18179fecd0bc251aee671cc7e0627b9be9e58ca8cfa5d9299353cb",
+    );
+    expect(sha(OG_PNG_EN_BASE64)).toBe(
+      "58b2c445ee75b781e419d33827831fa59635107a3546706099b5f268e33fa85c",
     );
   });
 
