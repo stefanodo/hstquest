@@ -2,6 +2,7 @@ import AuthenticationServices
 import SwiftUI
 
 struct LoginView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 44
     @Environment(AppState.self) private var app
     @Environment(\.colorScheme) private var colorScheme
     @State private var notice: String?
@@ -14,7 +15,7 @@ struct LoginView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Eyebrow(text: String(localized: "01 · Método HST de Bryan Haycock", bundle: .hstLocalized, locale: .app))
                     Text("Tu ciclo,\ncomo aventura.")
-                        .font(.system(size: 44, weight: .black))
+                        .font(.system(size: displaySize, weight: .black))
                         .foregroundStyle(Color.hstPrimary)
                     Text("Full-body tres veces por semana. Bloques de dos semanas que suben la escalera del 70% al 100% hasta el jefe RM, y una fase de regeneración que casi nadie respeta. Aquí sí.")
                         .foregroundStyle(Color.hstPrimary(0.75))
@@ -63,7 +64,8 @@ struct LoginView: View {
                         .font(.caption).foregroundStyle(Color.hstPrimary(0.55))
                         .frame(maxWidth: .infinity)
                 }
-                .padding(20)
+                .pageMargin()
+                .padding(.vertical, 20)
             }
         }
     }

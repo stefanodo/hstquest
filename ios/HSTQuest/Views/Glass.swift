@@ -16,7 +16,17 @@ extension Color {
     }
 
     static func hstPrimary(_ opacity: Double) -> Color {
-        hstPrimary.opacity(opacity)
+        // Con «Aumentar contraste» el texto secundario sube de
+        // opacidad para no quedarse lavado sobre el cristal.
+        Color(UIColor { traits in
+            let base: UIColor = traits.userInterfaceStyle == .dark
+                ? .white
+                : UIColor(red: 0.07, green: 0.09, blue: 0.17, alpha: 1)
+            let alpha = traits.accessibilityContrast == .high
+                ? min(1, opacity + 0.3)
+                : opacity
+            return base.withAlphaComponent(alpha)
+        })
     }
 
     /// Naranja de marca legible en ambos modos.
@@ -29,15 +39,62 @@ extension Color {
     }
 }
 
+/// Movimiento según Apple Design (HIG): con «Reducir
+/// movimiento» activado en el iPhone, las animaciones de
+/// desplazamiento/escala se sustituyen por fundido suave o
+/// cambio directo, sin springs. Con la opción desactivada,
+/// el comportamiento es el de siempre.
+enum AppMotion {
+    static func spring(response: Double, dampingFraction: Double, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .spring(response: response, dampingFraction: dampingFraction)
+    }
+
+    /// Fundido breve para apariciones cuando no debe haber
+    /// desplazamiento; `nil` deja la animación por defecto.
+    static func fade(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? .easeInOut(duration: 0.2) : nil
+    }
+}
+
+/// Margen lateral de página alineado con el título grande
+/// nativo. Ojo: `.scenePadding(.horizontal)` NO sirve en
+/// iPhone: es el padding de la escena/ventana y dentro de
+/// un ScrollView a pantalla completa da casi cero, así que
+/// el contenido quedaba pegado al borde mientras el título
+/// arrancaba a 20 pt (capturas de Stefano, iPhone 17 Pro
+/// Max, 1 ene 2027). El margen del sistema en iPhone va
+/// de 16 a 20 pt según el ancho (20 en Pro Max/Plus, 16 en
+/// compactos) y SwiftUI no lo expone como valor en iOS 26,
+/// así que se aplica ese mismo margen según el ancho de
+/// la ventana: contenido y título comparten x y el margen
+/// derecho es el mismo.
+struct PageMargin: ViewModifier {
+    func body(content: Content) -> some View {
+        let width = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first?.screen.bounds.width ?? 393
+        return content.padding(.horizontal, width >= 414 ? 20 : 16)
+    }
+}
+
+extension View {
+    func pageMargin() -> some View { modifier(PageMargin()) }
+}
 /// Piezas Liquid Glass del sistema (iOS 26): cristal real de Apple con
 /// `.glassEffect`, contenedores que fusionan formas y botones de cristal,
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.
 struct AmbientBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        ZStack {
-            LinearGradient(
+        // Los halos van en overlay: como hijos de un ZStack
+        // proponían 460 pt de ancho, ensanchaban el contenedor
+        // de cada pantalla y desplazaban el contenido 10 pt
+        // a la izquierda en un Pro Max de 440 pt (margen de
+        // 20 pt convertido en 10, capturas 1 ene 2027). En
+        // overlay no afectan al tamaño: manda el degradado.
+        LinearGradient(
                 colors: colorScheme == .dark
                     ? [
                         Color(red: 0.10, green: 0.05, blue: 0.04),
@@ -51,6 +108,11 @@ struct AmbientBackground: View {
                     ],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
+            .overlay {
+            ZStack {
+            // Con «Reducir transparencia» el fondo se queda en el
+            // degradado base, sin halos difuminados tras el cristal.
+            if !reduceTransparency {
             Circle().fill(Color.orange.opacity(colorScheme == .dark ? 0.42 : 0.30))
                 .frame(width: 460).blur(radius: 90)
                 .offset(x: -150, y: -280)
@@ -63,8 +125,11 @@ struct AmbientBackground: View {
             Circle().fill(Color.teal.opacity(colorScheme == .dark ? 0.20 : 0.16))
                 .frame(width: 300).blur(radius: 90)
                 .offset(x: -170, y: 260)
-        }
-        .ignoresSafeArea()
+            }
+            }
+            }
+            .clipped()
+            .ignoresSafeArea()
     }
 }
 
@@ -154,6 +219,7 @@ struct SectionHead: View {
 /// spring al cambiar la fracción. Sustituye a la barra dibujada a mano:
 /// mismo dato, componente SwiftUI.
 struct GradientBar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var fraction: Double
     var body: some View {
         ProgressView(value: min(1, max(0, fraction)), total: 1)
@@ -161,7 +227,7 @@ struct GradientBar: View {
             .tint(.orange)
             .scaleEffect(x: 1, y: 2.2, anchor: .center)
             .frame(height: 10)
-            .animation(.spring(response: 0.7, dampingFraction: 0.85), value: fraction)
+            .animation(AppMotion.spring(response: 0.7, dampingFraction: 0.85, reduceMotion: reduceMotion), value: fraction)
             .accessibilityValue("\(Int(min(1, max(0, fraction)) * 100))%")
     }
 }
@@ -185,6 +251,7 @@ struct StatTile: View {
 
 /// Anillo de actividad estilo Salud de Apple.
 struct ActivityRing: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var fraction: Double
     var color: Color
     var diameter: CGFloat
@@ -204,7 +271,7 @@ struct ActivityRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: diameter, height: diameter)
-        .animation(.spring(response: 0.8, dampingFraction: 0.85), value: fraction)
+        .animation(AppMotion.spring(response: 0.8, dampingFraction: 0.85, reduceMotion: reduceMotion), value: fraction)
     }
 }
 
@@ -221,10 +288,13 @@ struct ActivityRingsView: View {
         HSTLogic.activityProgress(quest: quest)
     }
 
-    private var outer: CGFloat { compact ? 96 : 132 }
-    private var middle: CGFloat { compact ? 70 : 96 }
-    private var inner: CGFloat { compact ? 44 : 60 }
-    private var lineWidth: CGFloat { compact ? 10 : 13 }
+    // La variante compacta (Misión) casi iguala a la grande:
+    // con anillos de 96 y leyendas pequeñas media caja quedaba
+    // vacía a la derecha (captura de Stefano, 1 ene 2027).
+    private var outer: CGFloat { compact ? 120 : 132 }
+    private var middle: CGFloat { compact ? 90 : 96 }
+    private var inner: CGFloat { 60 }
+    private var lineWidth: CGFloat { compact ? 12 : 13 }
 
     private var cycleLabel: String {
         if activity.doneSets > 0 {
@@ -256,7 +326,13 @@ struct ActivityRingsView: View {
                     diameter: inner, lineWidth: lineWidth
                 )
             }
-            VStack(alignment: .leading, spacing: compact ? 7 : 12) {
+            .accessibilityHidden(true)
+            // Las leyendas van juntas a la izquierda, pegadas a
+            // los anillos como en Mapa (captura de Stefano, 1 ene
+            // 2027): empujarlas al borde derecho dejaba un hueco
+            // raro entre círculo y texto. El vacío de la derecha
+            // se compensa con anillos y texto mayores.
+            VStack(alignment: .leading, spacing: compact ? 16 : 14) {
                 legend(
                     color: .orange,
                     value: "\(activity.completed)/\(activity.totalSessions)",
@@ -278,13 +354,28 @@ struct ActivityRingsView: View {
     }
 
     private func legend(color: Color, value: String, label: String) -> some View {
+        // Valor y etiqueta en una sola línea («1/24 sesiones del
+        // ciclo»), como pidió Stefano con captura el 1 ene 2027:
+        // antes el valor iba encima de la etiqueta y la leyenda
+        // ocupaba dos líneas en Mapa y en Misión. La fuente del
+        // valor baja un paso y ambas partes quedan fijadas a una
+        // línea con escala mínima, para que entre también la
+        // variante «en curso» con series y en EN.
         HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 10, height: 10)
-            VStack(alignment: .leading, spacing: 0) {
+            Circle().fill(color)
+                .frame(width: compact ? 11 : 10, height: compact ? 11 : 10)
+                .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
-                    .font(compact ? .subheadline.weight(.black) : .headline.weight(.black))
+                    .font(compact ? .headline.weight(.black) : .subheadline.weight(.black))
                     .foregroundStyle(Color.hstPrimary)
-                Text(label).font(.caption).foregroundStyle(Color.hstPrimary(0.65))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(label)
+                    .font(compact ? .subheadline : .caption)
+                    .foregroundStyle(Color.hstPrimary(0.65))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
             }
         }
     }

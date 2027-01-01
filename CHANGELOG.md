@@ -9,6 +9,163 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.2] - 2027-01-01
+
+### Corregido
+
+- **Margen iOS desplazado por el fondo ambiental**: tras el
+  pull, las capturas en Pro Max (440 pt) mostraron título
+  en x≈20,7 pt y tarjetas en x≈10 pt. Los halos de 460 pt
+  del fondo, como hijos de un ZStack, ensanchaban el
+  contenedor y lo centraban: (460-440)/2 = 10 pt de
+  desplazamiento. Ahora van en overlay con recorte, sin
+  proponer tamaño, y el margen de 20 pt es real. Chips de
+  series con altura proporcionada. Presets de descanso
+  (1/2/3/5 min, −30 s, +30 s) en píldora de una línea y
+  leyenda de Actividad en curso sin truncar.
+
+- **Margen iOS alineado con el título en Pro Max**: las
+  capturas de Stefano mostraron el contenido pegado al
+  borde con el título a 20 pt; `.scenePadding` es padding
+  de escena y en un ScrollView iPhone da casi cero. Nuevo
+  `pageMargin()` con el margen del sistema según ancho
+  (20 pt en Pro Max/Plus, 16 en compactos) en las cuatro
+  pestañas, setup, login y hojas. Chips de series sin el
+  padding que los hinchaba, fuera la cabecera duplicada
+  «AJUSTES» y «Salir» con el naranja de contraste AA.
+  Solo iOS en develop.
+
+- **Reauditoría iOS punto por punto según Apple
+  Design/SwiftUI** (diseño y componentes incluidos):
+  la píldora «Guardando…» ya respeta Reducir
+  movimiento, los botones de cerrar y papelera llegan
+  al área táctil HIG de 44 pt, la medalla y el recorte
+  de foto tienen acciones VoiceOver equivalentes a sus
+  gestos, el texto secundario sube de opacidad con
+  Aumentar contraste y el fondo ambiental se simplifica
+  con Reducir transparencia. Solo iOS en develop.
+
+
+- **Reducir movimiento en iOS según Apple Design/HIG**:
+  con «Reducir movimiento» activado en el iPhone, los
+  springs de anillos/XP, gráficos, hueco del
+  drag-and-drop, descanso, chips de series y giro de
+  medalla se sustituyen por fundido suave o cambio
+  directo, sin desplazamiento ni escala; el rebote del
+  check y la escala de la caja arrastrada también se
+  apagan. Con la opción desactivada, todo como antes.
+  Solo iOS en develop.
+
+- **Auditoría iOS contra la documentación SwiftUI/HIG de
+  Apple**: navegación, márgenes del sistema, Dynamic Type,
+  controles nativos y localización conformes. Corregidos
+  los controles sin nombre VoiceOver (Toggle de negativas
+  con etiqueta vacía, Slider de desacondicionamiento y
+  papelera de Setup sin etiqueta) y los anillos de
+  Actividad marcados decorativos para VoiceOver, porque el
+  dato lo leen las leyendas. Solo iOS en develop.
+
+- **Margen del sistema y Dynamic Type en iOS según Apple
+  Design/HIG**: fuera el `pageMargin` fijo de 16 pt (en un
+  Pro Max el margen del sistema es el de anchos mayores);
+  el contenido usa `.scenePadding(.horizontal)` en las
+  cuatro pestañas, setup, login y hojas, con el título
+  grande nativo que colapsa y queda fijo. Las fuentes de
+  tamaño fijo pasan a estilos semánticos o `@ScaledMetric`
+  para responder al tamaño de letra del usuario, y el asa
+  de arrastre y los chips de series suben al área táctil
+  mínima de 44 pt. Solo iOS en develop, pendiente de la
+  prueba de Stefano en su iPhone.
+
+- **Título nativo iOS según Apple Design**: el título
+  propio alineaba las tarjetas a 20 pt pero se perdía el
+  título grande de navegación que colapsa y queda fijo al
+  hacer scroll. Stefano decidió seguir lo que manda Apple
+  Design con SwiftUI: vuelve el `navigationTitle` nativo en
+  Mapa, Misión, Héroe y Ajustes, fuera `PageTitle` y la
+  barra oculta, y el contenido se alinea al margen del
+  sistema en iPhone (`AppLayout.pageMargin` 20→16 pt),
+  igual a izquierda y derecha. Solo iOS en develop,
+  pendiente de la prueba de Stefano en su iPhone.
+- **Título de página iOS en la misma línea que las
+  tarjetas**: el margen único de 20 pt no bastaba porque el
+  título grande era el de navegación de SwiftUI, con inset
+  del sistema fuera del padding de página; en la tira de
+  Mapa de Stefano el título arrancaba a la derecha de la
+  tarjeta ACTIVIDAD. Mapa, Misión y Héroe usan ahora un
+  título propio (`PageTitle`) dentro del mismo contenedor
+  y la barra de navegación se oculta en las cuatro
+  pestañas: título, títulos de sección y borde izquierdo
+  de las tarjetas comparten x = 20 pt y el margen derecho
+  es el mismo espacio. Solo iOS en develop, pendiente de
+  la prueba de Stefano en su iPhone.
+
+- **Margen lateral único en iOS alineado con el título**:
+  toda la app comparte la línea donde empieza el título de
+  la página («Mapa», «Misión»…) y ese mismo espacio queda
+  como margen derecho. Constante compartida
+  `AppLayout.pageMargin` (20 pt) en Mapa, Misión, Héroe,
+  Ajustes, setup, login y hojas; el detalle de sesión y la
+  celebración iban a 24 pt y quedan unificados a 20. El
+  padding interno de las tarjetas no cambia. Solo develop,
+  pendiente de la prueba de Stefano en su iPhone.
+- **Leyendas de Actividad compacta en iOS a la izquierda**:
+  tras empujarlas al borde derecho quedaba un hueco raro entre
+  el círculo y el texto. Las tres leyendas vuelven junto a los
+  anillos, con la misma separación que en Mapa (20) y el
+  `Spacer` al final, y el texto sube un paso (valor
+  `.subheadline`→`.headline`, etiqueta
+  `.footnote`→`.subheadline`) en una sola línea. Anillos
+  grandes y variante de Mapa intactos. Solo develop,
+  pendiente de la prueba de Stefano en su iPhone.
+- **Asa de tres rayas en iOS centrada en su franja**: en la
+  tarjeta de ejercicio de Misión había 12 pt del divisor a las
+  rayas y 32 pt de las rayas al borde derecho, porque la
+  franja medía 48 y el padding de la caja sumaba 20 a la
+  derecha. La franja pasa a 68 hasta el borde (48 de layout
+  más los 20 recuperados con padding negativo) y las rayas
+  quedan centradas con 22 pt a cada lado, con el área táctil
+  36×36 y el arrastre intactos. Solo develop, pendiente de la
+  prueba de Stefano en su iPhone.
+- **Email de la cuenta en iOS con fuente menor**: en la tarjeta
+  de cuenta el email partía en dos líneas con guion junto al
+  botón Salir. Pasa de `.subheadline` a `.caption` de tamaño
+  fijo, sin autoescalado, para que entre en una línea; un email
+  aún más largo puede partir en dos. Solo develop, pendiente
+  de la prueba de Stefano en su iPhone.
+- **Espaciado de la tarjeta de Actividad compacta en iOS**: en
+  Misión media caja quedaba vacía a la derecha. La variante
+  compacta agranda los anillos (96→120, 70→90, 44→60, trazo
+  10→12), sube las fuentes de las leyendas (valor a
+  `.subheadline`, etiqueta a `.footnote`), separa más las
+  leyendas (10→16) y pone el hueco entre anillos y leyendas
+  para que estas lleguen al borde derecho. La variante grande
+  de Mapa no cambia. Solo develop, pendiente de la prueba de
+  Stefano en su iPhone.
+- **Subtítulo de sesión en iOS sin traducir a inglés**: bajo
+  «Session 2» salía «15 repeticiones por serie · escalera al
+  10.9% de tu 15RM». Causa: `HSTLogic.fmt` devuelve texto, la
+  clave en tiempo de ejecución lleva `%@` para el porcentaje y
+  el catálogo tenía `%lld`, así que nunca casaba. Corregidas
+  esa clave y las dos hermanas (detalle de sesión en Mapa y
+  etiqueta de accesibilidad), y añadidas al catálogo las que
+  faltaban («Modo», descripción Boost/Pro, «Escanea el QR…»,
+  «Compartir enlace», «Arrastrar ejercicio para reordenar»).
+  Solo develop, pendiente de la prueba de Stefano en inglés.
+- **Leyendas de Actividad en iOS a una sola línea**: valor y
+  etiqueta de cada anillo («1/24 sesiones del ciclo»,
+  «1/3 esta semana», «Nv 1 100/300 XP») van ahora en la misma
+  línea en Mapa y en Misión, con la fuente del valor un paso
+  menor y ambas partes fijadas con `lineLimit(1)` y escala
+  mínima 0,75. Solo develop, pendiente de la prueba de
+  Stefano en su iPhone.
+- **Chips de series en iOS a una sola línea**: la fuente del chip
+  baja de `.subheadline` a `.footnote` y el título queda fijado
+  con `lineLimit(1)` y escala mínima 0,8, para que «Serie 2» y
+  «Serie 3» dejen de partir en dos líneas y los tres chips midan
+  lo mismo. Solo develop, pendiente de la prueba de Stefano en
+  su iPhone.
+
 ## [1.10.1] - 2027-01-01
 
 ### Corregido

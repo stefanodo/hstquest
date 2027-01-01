@@ -4,6 +4,7 @@ import SwiftUI
 /// web: héroe, variante, negativas, regeneración y ejercicios con sus
 /// máximos, con ejemplo cargable.
 struct SetupView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
 
     struct Draft: Identifiable {
@@ -49,7 +50,7 @@ struct SetupView: View {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     Eyebrow(text: String(localized: "02 · Tu héroe y tu ciclo", bundle: .hstLocalized, locale: .app))
                     Text("Prepara la aventura.")
-                        .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
+                        .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                     Text("Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.")
                         .foregroundStyle(Color.hstPrimary(0.78))
                     GlassCard {
@@ -85,7 +86,7 @@ struct SetupView: View {
                                     label(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
                                     Spacer()
                                     TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
-                                    Toggle("", isOn: $negatives).labelsHidden().tint(.orange)
+                                    Toggle("Bloque de negativas", isOn: $negatives).labelsHidden().tint(.orange)
                                 }
                                 Text(negatives
                                     ? "Al final del ciclo añades las semanas de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración."
@@ -96,6 +97,7 @@ struct SetupView: View {
                                 label(String(localized: "Desacondicionamiento (días de regeneración)", bundle: .hstLocalized, locale: .app))
                                 HStack(spacing: 14) {
                                     Slider(value: $decond, in: 9...14, step: 1).tint(.orange)
+                                        .accessibilityLabel("Desacondicionamiento (días de regeneración)")
                                     Text("\(Int(decond))")
                                         .font(.title3.weight(.black)).foregroundStyle(Color.hstPrimary)
                                 }
@@ -114,9 +116,10 @@ struct SetupView: View {
                                     Button(role: .destructive) {
                                         drafts.removeAll { $0.id == draft.id }
                                     } label: {
-                                        Image(systemName: "trash")
+                                        Image(systemName: "trash").frame(width: 44, height: 44) // área táctil HIG
                                     }
                                     .buttonStyle(.glass)
+                                    .accessibilityLabel("Quitar ejercicio")
                                 }
                                 Picker("Tren", selection: $draft.group) {
                                     Text("Tren Superior").tag("upper")
@@ -181,8 +184,9 @@ struct SetupView: View {
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
-                .padding(20)
-                .padding(.bottom, 24)
+                .pageMargin()
+                .padding(.top, 20)
+                .padding(.bottom, 44)
             }
         }
         .onAppear { if heroName.isEmpty { heroName = app.user?.name ?? "" } }

@@ -299,6 +299,27 @@ final class AppState {
         scheduleSave()
     }
 
+    /// Inserción en el hueco destino al soltar el arrastre en
+    /// Misión, espejo de `reorderByInsertion` de web: `gap` es
+    /// la posición entre cajas en la lista original (0 = antes
+    /// de la primera, count = después de la última). Nunca es
+    /// un intercambio con la caja destino.
+    func insertExercise(id: String, gap: Int) {
+        guard !isResetting, var quest else { return }
+        var exercises = orderedExercises(quest.exercises)
+        guard let from = exercises.firstIndex(where: { $0.id == id }) else { return }
+        let item = exercises.remove(at: from)
+        var target = gap
+        if target > from { target -= 1 }
+        target = min(max(target, 0), exercises.count)
+        guard target != from else { return }
+        exercises.insert(item, at: target)
+        quest.exercises = withExerciseOrder(exercises)
+        self.quest = quest
+        markLocalChange()
+        scheduleSave()
+    }
+
     /// Enlace público para compartir mi rutina con otra cuenta.
     func routineShareURL() async -> URL? {
         do {

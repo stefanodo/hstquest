@@ -23,8 +23,10 @@ struct MisionView: View {
                     LazyVStack(alignment: .leading, spacing: 16) {
                         content
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .pageMargin()
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .sheet(item: $celebration) { item in
@@ -74,6 +76,9 @@ struct MissionCelebration: Identifiable {
 /// Sesión del día: escalera, progreso de series y ejercicios.
 struct MissionContentView: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // Titular de sesión: escala con Dynamic Type del usuario.
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 44
     var quest: QuestState
     var session: HSTLogic.Session
     var onComplete: (MissionCelebration) -> Void
@@ -85,6 +90,69 @@ struct MissionContentView: View {
     /// Descanso elegido (3 min por defecto), ajustable al vuelo y
     /// guardado como preferencia en este iPhone.
     @AppStorage("hst-quest:rest-seconds") private var restDuration: Double = 180
+    /// Arrastre para reordenar, como en web: la tarjeta agarrada
+    /// se atenúa y un hueco resaltado marca entre qué dos cajas
+    /// caerá al soltar (también inicio y final). El orden solo
+    /// cambia al soltar, por inserción, nunca por intercambio.
+    @State private var dragExerciseId: String?
+    @State private var dropGap: Int?
+    @State private var cardFrames: [String: CGRect] = [:]
+    @State private var dragStartFrames: [String: CGRect] = [:]
+
+    private var ordered: [Exercise] {
+        orderedExercises(quest.exercises)
+    }
+
+    /// Hueco destino según la posición del dedo: la mitad
+    /// superior de cada caja abre el hueco antes de ella y la
+    /// inferior después, igual que web. Se calcula sobre los
+    /// marcos capturados al empezar el arrastre para que el
+    /// propio indicador no desplace el cálculo.
+    private func updateDropGap(fingerY: CGFloat) {
+        let frames = dragStartFrames.isEmpty ? cardFrames : dragStartFrames
+        var gap = 0
+        for exercise in ordered {
+            if let frame = frames[exercise.id], fingerY > frame.midY {
+                gap += 1
+            }
+        }
+        if gap != dropGap {
+            withAnimation(AppMotion.spring(response: 0.35, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+                dropGap = gap
+            }
+        }
+    }
+
+    private func dragChanged(id: String, fingerY: CGFloat) {
+        if dragExerciseId != id {
+            dragExerciseId = id
+            dragStartFrames = cardFrames
+        }
+        updateDropGap(fingerY: fingerY)
+    }
+
+    private func dragEnded(id: String) {
+        if let gap = dropGap {
+            app.insertExercise(id: id, gap: gap)
+        }
+        withAnimation(AppMotion.spring(response: 0.35, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+            dragExerciseId = nil
+            dropGap = nil
+        }
+        dragStartFrames = [:]
+    }
+
+    /// Línea ámbar en el hueco abierto entre las dos cajas
+    /// destino, espejo del `drop-before`/`drop-after` de web.
+    private var insertionIndicator: some View {
+        Capsule()
+            .fill(Color.hstAccent)
+            .frame(height: 4)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 22)
+            .transition(.opacity)
+            .accessibilityHidden(true)
+    }
 
     private var checks: [String: [Bool]] {
         quest.progress.checks[String(session.idx)] ?? [:]
@@ -142,7 +210,7 @@ struct MissionContentView: View {
     var body: some View {
         Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1) · \(HSTLogic.modeLabel(boostPercent: app.quest?.profile.boostPercent))", bundle: .hstLocalized, locale: .app))
         Text(title)
-            .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
+            .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
         Text(subtitle)
             .font(.body).foregroundStyle(Color.hstPrimary(0.78))
         VStack(alignment: .leading, spacing: 8) {
@@ -171,12 +239,16 @@ struct MissionContentView: View {
                 ActivityRingsView(quest: quest, compact: true)
             }
         }
-        ForEach(orderedExercises(quest.exercises)) { exercise in
+        VStack(alignment: .leading, spacing: 16) {
+        ForEach(Array(ordered.enumerated()), id: \.element.id) { index, exercise in
+            if dragExerciseId != nil, dropGap == index {
+                insertionIndicator
+            }
             // Descanso justo encima del ejercicio activo, entre el
             // anterior y este, visible sin scroll al principio.
             if restExerciseId == exercise.id, restEndsAt != nil || restPausedLeft != nil {
                 restTimerCard
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
             ExerciseMissionCard(
                 exercise: exercise,
@@ -190,10 +262,17 @@ struct MissionContentView: View {
                 restBlocking: restExerciseId == exercise.id
                     && (restPausedLeft != nil || restLeft > 0),
                 sessionLocked: sessionLocked
+            , isDragging: dragExerciseId == exercise.id
+            , onDragChanged: { fingerY in
+                dragChanged(id: exercise.id, fingerY: fingerY)
+            }
+            , onDragEnded: {
+                dragEnded(id: exercise.id)
+            }
             , onReset: {
                 // Reset al estado 0: cronómetro fuera y secuencial
                 // desbloqueado desde la Serie 1.
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                     if restExerciseId == exercise.id {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -203,7 +282,7 @@ struct MissionContentView: View {
             }, onSetUndone: {
                 // Deshacer la última marcada: descanso fuera, sin
                 // tocar el resto del comportamiento del cronómetro.
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                     if restExerciseId == exercise.id {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -213,7 +292,7 @@ struct MissionContentView: View {
             }) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                     if exerciseComplete {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -226,7 +305,18 @@ struct MissionContentView: View {
                     }
                 }
             }
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .named("misionExercises"))
+            } action: { frame in
+                cardFrames[exercise.id] = frame
+            }
         }
+            if dragExerciseId != nil, dropGap == ordered.count {
+                insertionIndicator
+            }
+        }
+        .coordinateSpace(name: "misionExercises")
+        .sensoryFeedback(.selection, trigger: dropGap)
         Text("Si una máquina está ocupada, arrastra el ejercicio desde las tres rayas y sigue con otro: no pierdes series y el orden queda para el próximo día.")
             .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
@@ -267,7 +357,7 @@ struct MissionContentView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow(text: String(localized: "Descanso entre series", bundle: .hstLocalized, locale: .app))
                 Text(restLeft <= 0 ? String(localized: "A por la siguiente", bundle: .hstLocalized, locale: .app) : restClock)
-                    .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
+                    .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                 GradientBar(fraction: min(1, max(0, (restDuration - restLeft) / restDuration)))
                 HStack(spacing: 10) {
                     if restLeft > 0 {
@@ -283,31 +373,47 @@ struct MissionContentView: View {
                         .buttonStyle(.glass)
                     }
                     Button("Cancelar") {
-                        withAnimation { restExerciseId = nil }
+                        withAnimation(AppMotion.fade(reduceMotion: reduceMotion)) { restExerciseId = nil }
                         restEndsAt = nil
                         restPausedLeft = nil
                     }
                     .buttonStyle(.glass)
                 }
-            HStack(spacing: 8) {
+            // Presets en píldora y una línea: sin fijar la
+            // línea, «1 min» partía en dos y el cristal salía
+            // como círculo alto (captura de Stefano, 1 ene
+            // 2027), mientras «+30 s» iba en píldora.
+            HStack(spacing: 6) {
                 ForEach([60.0, 120.0, 180.0, 300.0], id: \.self) { seconds in
-                    Button("\(Int(seconds / 60)) min") {
+                    Button {
                         restDuration = seconds
                         restPausedLeft = nil
                         restEndsAt = Date().addingTimeInterval(seconds)
                         restNow = Date()
+                    } label: {
+                        presetLabel("\(Int(seconds / 60)) min")
                     }
                     .buttonStyle(.glass)
                     .tint(restDuration == seconds ? .orange : nil)
                 }
-                Button("−30 s") { adjustRest(-30) }.buttonStyle(.glass)
-                Button("+30 s") { adjustRest(30) }.buttonStyle(.glass)
+                Button { adjustRest(-30) } label: { presetLabel("−30 s") }
+                    .buttonStyle(.glass)
+                Button { adjustRest(30) } label: { presetLabel("+30 s") }
+                    .buttonStyle(.glass)
             }
             }
         }
         .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { now in
             if restEndsAt != nil { restNow = now }
         }
+    }
+
+    private func presetLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: 30)
     }
 
     private func adjustRest(_ delta: TimeInterval) {
@@ -333,15 +439,18 @@ struct MissionContentView: View {
 /// Tarjeta de un ejercicio con sus kilos y botones de serie.
 struct ExerciseMissionCard: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var exercise: Exercise
     var session: HSTLogic.Session
     var checks: [Bool]
     var restBlocking: Bool = false
     var sessionLocked: Bool = false
+    var isDragging: Bool = false
+    var onDragChanged: (CGFloat) -> Void = { _ in }
+    var onDragEnded: () -> Void = {}
     var onReset: () -> Void = {}
     var onSetUndone: () -> Void = {}
     var onSetCompleted: (Bool) -> Void = { _ in }
-    @State private var dragSteps = 0
 
     private var groupText: String {
         let group: String = exercise.group == "upper"
@@ -423,6 +532,10 @@ struct ExerciseMissionCard: View {
               dragHandle
             }
         }
+        // Como el `.dragging` de web: la caja agarrada se atenúa
+        // mientras el hueco resaltado marca dónde caerá.
+        .opacity(isDragging ? 0.55 : 1)
+        .scaleEffect(isDragging && !reduceMotion ? 0.98 : 1)
     }
 
     /// Secuencial en ambos sentidos: marcar solo la primera
@@ -456,29 +569,21 @@ struct ExerciseMissionCard: View {
         VStack(spacing: 7) {
             ForEach(0..<3, id: \.self) { _ in
                 Capsule()
-                    .fill(Color.hstPrimary(0.22))
+                    .fill(isDragging ? Color.hstAccent : Color.hstPrimary(0.22))
                     .frame(width: 24, height: 5)
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: 44, height: 44) // área táctil mínima HIG
         .contentShape(Rectangle())
         .gesture(
-            DragGesture(minimumDistance: 24)
+            // La posición del dedo en el espacio de la lista
+            // alimenta el hueco resaltado entre cajas; el orden
+            // no cambia hasta soltar, igual que en web.
+            DragGesture(minimumDistance: 8, coordinateSpace: .named("misionExercises"))
                 .onChanged { value in
-                    // Cada tramo de arrastre mueve una posición:
-                    // se puede bajar o subir varias tarjetas en un
-                    // solo gesto, no solo un paso.
-                    let steps = Int(value.translation.height / 56)
-                    while dragSteps < steps {
-                        dragSteps += 1
-                        app.moveExercise(id: exercise.id, delta: 1)
-                    }
-                    while dragSteps > steps {
-                        dragSteps -= 1
-                        app.moveExercise(id: exercise.id, delta: -1)
-                    }
+                    onDragChanged(value.location.y)
                 }
-                .onEnded { _ in dragSteps = 0 }
+                .onEnded { _ in onDragEnded() }
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Arrastrar ejercicio para reordenar"))
@@ -488,9 +593,17 @@ struct ExerciseMissionCard: View {
         .accessibilityAction(named: Text("Bajar ejercicio")) {
             app.moveExercise(id: exercise.id, delta: 1)
         }
-        .frame(width: 48)
+        // Franja de 68 hasta el borde derecho de la caja: 48 de
+        // layout más los 20 de padding de GlassCard, que el
+        // padding negativo recupera. Las rayas (24) quedan
+        // centradas en la franja: 22 del divisor a las rayas y
+        // 22 de las rayas al borde derecho, el mismo aire a
+        // ambos lados. Antes la franja medía 48 y el padding de
+        // la caja dejaba 12 a la izquierda y 32 a la derecha.
+        .frame(width: 68)
         .frame(maxHeight: .infinity)
         .padding(.vertical, -20)
+        .padding(.trailing, -20)
         .overlay(alignment: .leading) { Divider() }
     }
 
@@ -507,7 +620,7 @@ struct ExerciseMissionCard: View {
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(kgText)
-                    .font(.system(size: 34, weight: .black)).foregroundStyle(Color.hstAccent)
+                    .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstAccent)
                 Text("kg").font(.headline.weight(.bold))
                     .foregroundStyle(Color.hstAccent.opacity(0.8))
             }
@@ -522,6 +635,7 @@ struct ExerciseMissionCard: View {
 /// camino. Todo SwiftUI y Liquid Glass del sistema, con la misma
 /// animación spring del resto de la app.
 struct SetToggleButton: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var done: Bool
     var locked: Bool = false
     var pending: Bool
@@ -553,20 +667,23 @@ struct SetToggleButton: View {
                     ProgressView()
                         .controlSize(.small)
                         .tint(.orange)
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                 } else {
                     Image(systemName: icon)
-                        .symbolEffect(.bounce, value: done)
-                        .transition(.scale.combined(with: .opacity))
+                        .symbolEffect(.bounce, value: reduceMotion ? false : done)
+                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                 }
                 Text(title)
+                    // Una sola línea siempre: con .subheadline
+                    // «Serie 2» partía en dos y el chip crecía.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .contentTransition(.opacity)
             }
-            .font(.subheadline.weight(.bold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
-            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: pending)
-            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: done)
+            .font(.footnote.weight(.bold))
+            .frame(maxWidth: .infinity, minHeight: 30) // el cristal del botón añade su padding: total táctil ≥44 HIG sin óvalo hinchado
+            .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: pending)
+            .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: done)
         }
         .buttonStyle(.glass)
         .tint(done ? Color.orange : nil)
@@ -662,6 +779,7 @@ struct RegenMissionView: View {
 
 /// Celebración al completar: XP, Apple Health y foto de progreso.
 struct CelebrationSheetView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 54
     @Environment(AppState.self) private var app
     var celebration: MissionCelebration
     var onClose: () -> Void
@@ -714,7 +832,7 @@ struct CelebrationSheetView: View {
                 VStack(spacing: 16) {
                     Eyebrow(text: "HST Quest")
                     Image(systemName: icon)
-                        .font(.system(size: 54)).foregroundStyle(Color.hstAccent)
+                        .font(.system(size: iconSize)).foregroundStyle(Color.hstAccent)
                     Text(title)
                         .font(.largeTitle.weight(.black))
                         .foregroundStyle(Color.hstPrimary)
@@ -736,7 +854,8 @@ struct CelebrationSheetView: View {
                     .buttonStyle(.glass)
                     .controlSize(.large)
                 }
-                .padding(24)
+                .pageMargin()
+                .padding(.vertical, 24)
             }
         }
         .presentationDetents([.medium, .large])

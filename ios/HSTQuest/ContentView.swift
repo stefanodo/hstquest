@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Selector manual de idioma (Ajustes): "auto" sigue al iPhone,
     /// "es"/"en" fuerzan el suyo sin reiniciar. Al cambiar, esta
     /// vista se repinta y el nuevo locale baja a toda la app.
@@ -36,11 +37,11 @@ struct ContentView: View {
                         SavingPill()
                             .allowsHitTesting(false)
                             .padding(.bottom, 72)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     }
                 }
                 .animation(
-                    .spring(response: 0.45, dampingFraction: 0.85),
+                    AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion),
                     value: app.isSaving
                 )
             }
