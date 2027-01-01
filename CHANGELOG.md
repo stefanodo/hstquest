@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.0] - 2027-01-01
+
 ### Añadido
 
 - **Logo nuevo en SVG vectorial**: H crema con dos chevrones ámbar
