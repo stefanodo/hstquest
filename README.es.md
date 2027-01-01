@@ -4,7 +4,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.11.2** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.11.3** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -92,7 +92,7 @@ sueltas:
   el enlace se ve una tarjeta Open Graph grande en el idioma de la
   URL (español en la raíz, inglés en
   [hstquest.com/en](https://hstquest.com/en), generada en
-  `https://hstquest.com/og.png` y `og-en.png`) sin rastro
+  `https://hstquest.com/og-2027.png` y `og-en-2027.png`) sin rastro
   del alias de Vercel— y una
   página pública estática explica el método HST en
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), enlazada
@@ -624,7 +624,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.11.2`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.11.3`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 

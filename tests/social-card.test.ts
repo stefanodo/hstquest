@@ -21,7 +21,7 @@ describe("tarjeta social de hstquest.com", () => {
     for (const page of ["index.html", "public/metodo-hst.html"]) {
       const html = read(page);
       expect(html).toContain(
-        'property="og:image" content="https://hstquest.com/og.png"',
+        'property="og:image" content="https://hstquest.com/og-2027.png"',
       );
       expect(html).toContain('property="og:image:width" content="1200"');
       expect(html).toContain('property="og:image:height" content="630"');
@@ -29,14 +29,14 @@ describe("tarjeta social de hstquest.com", () => {
         'name="twitter:card" content="summary_large_image"',
       );
       expect(html).toContain(
-        'name="twitter:image" content="https://hstquest.com/og.png"',
+        'name="twitter:image" content="https://hstquest.com/og-2027.png"',
       );
       expect(html).not.toContain("vercel.app");
     }
     const landing = read("index.html");
     expect(landing).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(landing).toContain('property="og:url" content="https://hstquest.com/"');
-    expect(landing).toContain('"image":"https://hstquest.com/og.png"');
+    expect(landing).toContain('"image":"https://hstquest.com/og-2027.png"');
   });
 
   test("el SVG de la tarjeta lleva el pitch y el dominio, sin vercel", () => {
@@ -50,7 +50,7 @@ describe("tarjeta social de hstquest.com", () => {
     expect(svg).not.toContain("vercel");
     // Puntos clave + QR a hstquest.com en la tarjeta.
     expect(svg).toContain('x="1012" y="452"');
-    expect(OG_IMAGE_URL).toBe("https://hstquest.com/og.png");
+    expect(OG_IMAGE_URL).toBe("https://hstquest.com/og-2027.png");
   });
 
   test("la tarjeta en inglés lleva su pitch y su URL", () => {
@@ -60,15 +60,15 @@ describe("tarjeta social de hstquest.com", () => {
     );
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
-    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/og-en.png");
+    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/og-en-2027.png");
     const en = read("en.html");
     expect(en).toContain(
-      'name="twitter:image" content="https://hstquest.com/og-en.png"'
+      'name="twitter:image" content="https://hstquest.com/og-en-2027.png"'
     );
-    expect(en).toContain('"image":"https://hstquest.com/og-en.png"');
+    expect(en).toContain('"image":"https://hstquest.com/og-en-2027.png"');
     const methodEn = read("public/en/hst-method.html");
     expect(methodEn).toContain(
-      'property="og:image" content="https://hstquest.com/og-en.png"'
+      'property="og:image" content="https://hstquest.com/og-en-2027.png"'
     );
   });
 
@@ -86,13 +86,13 @@ describe("tarjeta social de hstquest.com", () => {
     ]) {
       const html = read(page);
       expect(html).not.toContain("hstquest.com/api/og");
-      expect(html).toMatch(/og(-en)?\.png/);
+      expect(html).toMatch(/og(-en)?-2027\.png/);
     }
     const pkg = JSON.parse(read("package.json")) as {
       scripts: Record<string, string>;
     };
     expect(pkg.scripts.build).toContain("scripts/generate-og.ts");
-    expect(read(".gitignore")).toContain("public/og.png");
+    expect(read(".gitignore")).toContain("public/og-2027.png");
     // PNG exactos aprobados por Stefano (logo oficial sin recrear,
     // fondo monocromático oficial, anillos casi completos en curva): hash fijado.
     const sha = (b64: string) =>
