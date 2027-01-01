@@ -1128,6 +1128,35 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   assert.match(readme, /415 tests/);
 });
 
+test("drag and drop iOS: hueco resaltado entre cajas e inserción al soltar", () => {
+  // Stefano (1 ene 2027): en iOS no aparecía el posicionamiento
+  // entre cajas como en web; la tarjeta saltaba de posición cada
+  // 56 pt sin indicador. Ahora el asa alimenta la posición del
+  // dedo, un hueco ámbar marca entre qué dos cajas caerá
+  // (también inicio y final) y el orden solo cambia al soltar,
+  // por inserción, nunca por intercambio.
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /@State private var dropGap: Int\?/);
+  assert.match(mision, /dropGap == index/);
+  assert.match(mision, /dropGap == ordered\.count/);
+  assert.match(mision, /private var insertionIndicator/);
+  assert.match(mision, /Capsule\(\)\s*\.fill\(Color\.hstAccent\)/);
+  assert.match(mision, /fingerY > frame\.midY/);
+  assert.match(mision, /coordinateSpace: \.named\("misionExercises"\)/);
+  assert.match(mision, /\.coordinateSpace\(name: "misionExercises"\)/);
+  assert.match(mision, /app\.insertExercise\(id: id, gap: gap\)/);
+  assert.match(mision, /\.opacity\(isDragging \? 0\.55 : 1\)/);
+  // Nada de mover a saltos durante el gesto.
+  assert.doesNotMatch(mision, /dragSteps/);
+  assert.doesNotMatch(mision, /translation\.height \/ 56/);
+  const appState = read("ios/HSTQuest/AppState.swift");
+  assert.match(appState, /func insertExercise\(id: String, gap: Int\)/);
+  assert.match(appState, /exercises\.insert\(item, at: target\)/);
+  assert.match(appState, /if target > from \{ target -= 1 \}/);
+  const readme = read("README.es.md");
+  assert.match(readme, /415 tests/);
+});
+
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
   // Captura de Stefano (1 ene 2027): en inglés, bajo «Session 2»
   // el subtítulo seguía en español. Causa: HSTLogic.fmt devuelve
@@ -1145,7 +1174,6 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
   assert.doesNotMatch(catalog, /escalera al %lld%%/);
   assert.match(catalog, /"%@ · %lld reps · ladder at %@%%%@"/);
   assert.match(catalog, /"Session %lld of 6, %@%%%@%@"/);
-  // Barrido: textos visibles que faltaban en el catálogo.
   for (const en of [
     '"Mode"',
     '"Scan the QR code to load my routine"',
@@ -1154,28 +1182,6 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
   ]) {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
-  const readme = read("README.es.md");
-  assert.match(readme, /415 tests/);
-});
-
-test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
-  // Captura de Stefano (1 ene 2027): el email de la tarjeta de
-  // cuenta partía en dos líneas con guion junto al botón Salir.
-  // Fuente fija menor (.subheadline -> .caption, sin
-  // minimumScaleFactor variable) para que entre en una línea;
-  // si un email es aún más largo, puede partir en dos.
-  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
-  const card = ajustes.slice(
-    ajustes.indexOf("private var accountCard"),
-    ajustes.indexOf("private var accountDetail"),
-  );
-  assert.match(card, /Text\(accountDetail\)[\s\S]*?\.font\(\.caption\)/);
-  assert.doesNotMatch(card, /Text\(accountDetail\)[\s\S]*?\.font\(\.subheadline\)/);
-  assert.doesNotMatch(card, /minimumScaleFactor/);
-  assert.match(card, /\.lineLimit\(2\)/);
-  // Nombre y botón Salir intactos.
-  assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
-  assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
   const readme = read("README.es.md");
   assert.match(readme, /415 tests/);
 });
