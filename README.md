@@ -4,7 +4,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.11.2** · [Live demo](https://hstquest.com) ·
+**Current version: v1.11.3** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -91,7 +91,7 @@ sessions:
   link shows a large Open Graph card in the language of the URL
   (Spanish at the root, English at
   [hstquest.com/en](https://hstquest.com/en), generated at
-  `https://hstquest.com/og.png` and `og-en.png`) with no trace of the
+  `https://hstquest.com/og-2027.png` and `og-en-2027.png`) with no trace of the
   Vercel alias — and a
   static public page explains the HST method at
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
@@ -609,7 +609,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.11.2`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.11.3`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
