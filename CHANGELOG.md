@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.8] - 2027-01-02
+
+### Sincronizado
+
+- **v1.11.8**: versión y docs sincronizados con producción
+  (gráfico Semana con descanso/fin de semana no se arrastra
+  a esta rama: su base es anterior a Boost/calendario). Plus
+  simulado intacto.
+
 ## [1.11.7] - 2027-01-01
 
 ### Sincronizado
