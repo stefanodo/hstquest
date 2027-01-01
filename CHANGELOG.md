@@ -9,6 +9,91 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.0] - 2027-01-01
+
+### Añadido
+
+- **Logo nuevo en SVG vectorial**: H crema con dos chevrones ámbar
+  planos (`#ffd23e` arriba, `#ff8a00` abajo) que terminan en la
+  medianía de los montantes (x=320/704, módulo 64 en lienzo 1024)
+  sobre azul noche `#0b0e1a`, como flecha de aventura. Fuente única
+  en `public/logo.svg` (favicon SVG y cabeceras, sin pixelar),
+  idéntica en `resources/icon.svg` para iOS y con las cuatro
+  variaciones versionadas en `brand/` (oscuro, blanco y monocromos
+  con stroke 8) y su README de marca. PNG solo donde la plataforma
+  lo exige —favicon 192 de Google, apple-touch-icon 180, tarjeta OG
+  y correo—, generado desde el SVG en el build. Manifest web con
+  el icono SVG y el PNG de respaldo.
+
+### Corregido
+
+- **Flash del prerender de la landing**: el HTML inicial ES/EN
+  replica ahora el primer viewport React completo (fondo ambient,
+  contenedor `#app`, cabecera con selector ES/EN, hero y teléfono)
+  con fuente del sistema y tema guardado aplicado antes del primer
+  pintado; el párrafo SEO del hero se renderiza igual en React y
+  los bloques dejan de entrar con animación de montaje. SEO en
+  todas las páginas, sin mini salto al montar. La 404 estática única
+  responde en inglés bajo `/en/*` y en español en el resto, con
+  estado 404 real y `noindex`.
+
+### Añadido
+
+- **404 real, landing prerenderizada, code-splitting y página
+  editorial de culturismo clásico** (ES/EN): Vercel solo reescribe
+  las rutas SPA conocidas (login, app y `/rutina/<código>`), así
+  que una URL desconocida sirve `404.html` con estado 404 real;
+  el HTML inicial de la landing ES/EN lleva contenido indexable
+  visible antes del JS; login y layout de la app cargan lazy por
+  ruta y React/MobX/i18n van en chunks vendor cacheables (chunk
+  principal de 582 a 349 kB); y una página editorial separada,
+  enlazada desde el método con una tarjeta editorial visible
+  antes del cierre y en el sitemap, compara el culturismo
+  clásico de Arnold, Mr. Olympia y el Arnold Classic frente a
+  HST, sin afiliación ni imágenes, con testosterona y péptidos
+  tratados sin protocolos, compra ni promesas. La landing
+  principal sigue limpia de esos temas.
+
+### Corregido
+
+- **Una sola 404, simple y estática**: queda solo
+  `public/404.html` con estado 404 real y noindex, diseño
+  «Error 404 · 15 · 10 · 5 / Esta sesión no existe» sin gráfico
+  entre los dos cuatros, enlaces ámbar y botón con texto oscuro
+  sobre ámbar. La página 404 de la SPA se elimina y su ruta
+  comodín redirige a la estática.
+
+- **Sin página fantasma al volver a inicio y botones legibles**:
+  el prerender replica el hero real de la landing (cabecera,
+  titular, pitch, botones y tira) con CSS crítico acotado a
+  `.prerender`, así no hay flash entre el método y el montaje
+  de React ni el CSS crítico pinta el texto de los botones
+  ámbar sobre el degradado ámbar en modo noche; el hero ya no
+  entra con animación de subida que delataba el cambio.
+
+- **404 estática simple e hipervínculos legibles**: enlaces en
+  ámbar legible sobre fondo oscuro, sin azul por defecto ni
+  subrayado.
+
+- **Enlaces sin subrayado** en landing, método, editorial, 404
+  y pie (ES/EN): la affordance va por color, peso, hover y
+  foco visible, sin líneas de hipervínculo.
+
+- **Rewrites de Vercel válidos**: el grupo regex
+  `/(login|mapa|…)/?` hacía que Vercel rechazara los
+  despliegues de develop; ahora cada ruta SPA tiene su rewrite
+  propio y el enlace editorial se ve en develop oficial.
+
+- **SEO de landing y método orientado a métodos de entrenamiento,
+  fitness y musculación** (ES/EN): títulos y descripciones cortas
+  con Boost/Pro e hipertrofia, Open Graph/Twitter alineados,
+  páginas del método con Boost frente a Pro y preguntas frecuentes
+  de masa muscular y rutina full body de 3 días, schema sin
+  precios Plus aún no vendibles, sitemap con `lastmod` al día,
+  `robots.txt` cierra `/rutina/` y app/login/rutinas compartidas
+  llevan `X-Robots-Tag: noindex`. Sin keyword stuffing ni páginas
+  puerta; marca y «HST sin la libreta» intactos.
+
 ## [1.9.3] - 2026-12-30
 
 ### Corregido

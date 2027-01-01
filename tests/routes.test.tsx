@@ -94,7 +94,8 @@ describe("Rutas protegidas", () => {
     store.auth.loading = false;
     renderApp(store, "/mision");
     await waitFor(() => expect(screen.getByTestId("ruta").textContent).toBe("/login"));
-    expect(screen.getByText("Entra en tu cuenta")).toBeTruthy();
+    // Login es lazy: la landing no descarga su chunk hasta entrar.
+    expect(await screen.findByText("Entra en tu cuenta")).toBeTruthy();
     store.ui.dispose();
   });
 
@@ -105,12 +106,12 @@ describe("Rutas protegidas", () => {
     store.ui.dispose();
   });
 
-  test("las rutas desconocidas muestran la página 404, nunca el login", async () => {
+  test("las rutas desconocidas salen a la 404 estatica unica, nunca el login", async () => {
     const store = readyStore();
     renderApp(store, "/no-existe");
-    expect(await screen.findByText("Esta serie")).toBeTruthy();
+    await screen.findByTestId("ruta");
     expect(screen.getByTestId("ruta").textContent).toBe("/no-existe");
-    expect(screen.getByRole("link", { name: "Volver a entrenar" }).getAttribute("href")).toBe("/");
+    expect(screen.queryByText("Esta serie")).toBeNull();
     store.ui.dispose();
   });
 

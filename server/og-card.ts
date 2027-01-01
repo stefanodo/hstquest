@@ -264,8 +264,13 @@ export function ogCardSvg(lang: OgLanguage = "es"): string {
     <circle cx="930" cy="300" r="96" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
     <circle cx="930" cy="300" r="96" stroke="#35d0ba" stroke-width="34" stroke-dasharray="470 604"/>
   </g>
-  <rect x="72" y="86" width="54" height="54" rx="15" fill="#141a30"/>
-  <circle cx="99" cy="113" r="16" fill="none" stroke="url(#brand)" stroke-width="7" stroke-linecap="round" stroke-dasharray="76 30" transform="rotate(-90 99 113)"/>
+  <rect x="72" y="86" width="54" height="54" rx="15" fill="#0b0e1a"/>
+  <g transform="translate(72 86) scale(0.052734375)">
+    <polygon points="256,192 384,192 384,384 320,448 384,512 384,832 256,832" fill="#fff4e0"/>
+    <polygon points="768,192 640,192 640,384 704,448 640,512 640,832 768,832" fill="#fff4e0"/>
+    <polygon points="320,448 512,256 704,448 704,576 512,384 320,576" fill="#ffd23e"/>
+    <polygon points="320,640 512,448 704,640 704,768 512,576 320,768" fill="#ff8a00"/>
+  </g>
   <rect x="72" y="516" width="${PILL_WIDTH[lang]}" height="58" rx="29" fill="url(#brand)"/>
   <g fill="#f4f6ff">
     <path transform="translate(144.0 124) scale(0.0151 -0.0151)" d="M188 1493H573V924H1141V1493H1526V0H1141V633H573V0H188Z"/>

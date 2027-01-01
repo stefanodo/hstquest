@@ -106,20 +106,16 @@ export function replyToAddress(emailFrom: string): string {
   return (match ? match[1] : emailFrom).trim();
 }
 
-/* Logo de la app (el anillo ámbar sobre tinta de resources/icon.svg,
-   con esquinas redondeadas) como SVG de formas, sin texto. */
+/* Logo de la app (la H crema con dos chevrones ámbar de
+   resources/icon.svg, con esquinas redondeadas) como SVG de formas,
+   sin texto; se rasteriza a PNG porque el correo no admite SVG. */
 function logoSvg(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffd23e"/><stop offset="1" stop-color="#ff7a00"/>
-    </linearGradient>
-    <radialGradient id="bg" cx="0.3" cy="0.2" r="1.1">
-      <stop offset="0" stop-color="#1b2140"/><stop offset="1" stop-color="#0b0e1a"/>
-    </radialGradient>
-  </defs>
-  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-  <circle cx="512" cy="512" r="300" fill="none" stroke="url(#g)" stroke-width="112" stroke-linecap="round" stroke-dasharray="1500 600" transform="rotate(-90 512 512)"/>
+  <rect width="1024" height="1024" rx="224" fill="#0b0e1a"/>
+  <polygon points="256,192 384,192 384,384 320,448 384,512 384,832 256,832" fill="#fff4e0"/>
+  <polygon points="768,192 640,192 640,384 704,448 640,512 640,832 768,832" fill="#fff4e0"/>
+  <polygon points="320,448 512,256 704,448 704,576 512,384 320,576" fill="#ffd23e"/>
+  <polygon points="320,640 512,448 704,640 704,768 512,576 320,768" fill="#ff8a00"/>
 </svg>`;
 }
 

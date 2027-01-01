@@ -1,8 +1,10 @@
 # HST Quest
 
+<p align="center"><img src="brand/hst-quest-logo-oscuro.svg" alt="HST Quest" width="160" height="160"></p>
+
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.9.3** · [Live demo](https://hstquest.com) ·
+**Current version: v1.10.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -14,7 +16,7 @@ progression between cycles and a mandatory regeneration phase.
 
 A full-stack project end to end — React frontend, Express backend with an
 OpenAPI contract, real Google authentication, cloud persistence, Docker,
-continuous deployment and a suite of 400 tests with coverage thresholds —
+continuous deployment and a suite of 410 tests with coverage thresholds —
 built as a real product in production and a technical showcase.
 
 ## Table of contents
@@ -93,11 +95,25 @@ sessions:
   Vercel alias — and a
   static public page explains the HST method at
   [hstquest.com/metodo-hst](https://hstquest.com/metodo-hst), linked
-  from the landing. To verify the site in Google Search Console and
-  Bing Webmaster Tools, paste the meta tags they give you into
-  `index.html`, replacing the commented placeholders
-  (`google-site-verification` / `msvalidate.01`), then submit
-  `https://hstquest.com/sitemap.xml` in both.
+  from the landing. Search positioning targets training-method,
+  fitness and muscle-building intent (HST method, hypertrophy,
+  3-day full-body routine, progressive load, Boost vs Pro) with
+  useful content on the landing and method pages — no keyword
+  stuffing or doorway pages. The landing HTML ships indexable
+  hero-identical prerender markup (scoped critical CSS replicating
+  ambient background, header, hero and phone, system font and saved
+  theme before first paint: no ghost flash, no layout shift and no
+  button-colour side effects) and
+  content before JS, unknown URLs return a real static 404 (only
+  known SPA routes rewrite to the app, shared routines included),
+  login and the app layout load lazily by route with cacheable
+  React/MobX/i18n vendor chunks, and a separate editorial page
+  linked from the method with a visible card and underline-free links compares classic bodybuilding — Arnold,
+  Mr. Olympia and the Arnold Classic — against HST, with no
+  affiliation or images. App, login and shared-routine routes
+  carry `X-Robots-Tag: noindex`. The site is verified in Google
+  Search Console (Bing imported from it); submit
+  `https://hstquest.com/sitemap.xml` after content changes.
 - **Spanish and English everywhere**: landing, method page, web app and
   the iOS app auto-detect the browser/system language (Spanish by
   default) and offer a manual ES/EN selector that forces the language
@@ -199,7 +215,7 @@ sessions:
 | Auth | Google Identity Services + ID token verification against Google's JWKS; HS256 JWT session in an `httpOnly` cookie |
 | Photos | Crop/compression in the browser; **magic bytes** validation and re-encoding to WebP without EXIF with **sharp** (hero 512×512; progress fitted into 1080×1440 without cropping) |
 | Persistence | Private **Vercel Blob** in production; JSON file in Docker; memory locally. Swappable repository |
-| Tests | **Vitest** + Testing Library + v8 coverage: 400 tests, thresholds ≥ 80 % |
+| Tests | **Vitest** + Testing Library + v8 coverage: 410 tests, thresholds ≥ 80 % |
 | Deployment | Vercel (static frontend + serverless functions) with continuous deployment from GitHub; single **Docker** image for local or another host |
 
 ### Translations: i18n technology and control
@@ -492,7 +508,7 @@ never in the repository. Template in `.env.example`.
 | `npm run build:server` | Compiles the backend to `dist-server/` |
 | `npm start` | Serves backend + compiled frontend (Docker/local) |
 | `npm run preview` | Previews the frontend build |
-| `npm test` | Full Vitest suite (400 tests) |
+| `npm test` | Full Vitest suite (410 tests) |
 | `npm run coverage` | Suite with v8 coverage and thresholds ≥ 80 % |
 | `npm run generate:api` | Regenerates `openapi.json` and frontend types from the DTOs |
 | `npm run ios:assets` | Regenerates the iOS icon SVG layers (light and dark) from `resources/icon.svg` |
@@ -501,7 +517,7 @@ never in the repository. Template in `.env.example`.
 ## Tests and coverage
 
 ```bash
-npm test           # 400 tests
+npm test           # 410 tests
 npm run coverage   # measured coverage with thresholds that fail the suite
 ```
 
@@ -584,7 +600,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.9.3`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.10.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -657,7 +673,7 @@ customisable, routine sharing gains a QR beside the link, Done sets
 undo in reverse order (3→2→1), and the Map shows the real
 Monday/Wednesday/Friday calendar with rest days, weekends, sessions
 locked until their planned day and recalculation after a late
-completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. **v1.9.2** (30 December 2026) is the one-off hard reset with a verified prior backup, so everyone chooses Boost +10 %, Boost +20 % or Pro from a clean setup. **v1.9.3** (30 December 2026) announces Boost and Pro on the ES/EN landing — just add the weight you currently lift for that boost you are looking for, with a realistic progression and without forcing it, while Pro stays for experienced users who customise their weights — and fixes Mission drag and drop as insertion between cards, with the highlighted gap also at the start and end of the list. Full
+completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. **v1.9.2** (30 December 2026) is the one-off hard reset with a verified prior backup, so everyone chooses Boost +10 %, Boost +20 % or Pro from a clean setup. **v1.9.3** (30 December 2026) announces Boost and Pro on the ES/EN landing — just add the weight you currently lift for that boost you are looking for, with a realistic progression and without forcing it, while Pro stays for experienced users who customise their weights — and fixes Mission drag and drop as insertion between cards, with the highlighted gap also at the start and end of the list. **v1.10.0** (1 January 2027) brings the new vector logo — a cream H with two flat amber chevrons ending at the midpoint of the uprights on night blue, as an adventure arrow — as a single SVG source for favicon, headers, manifest, OG card, email and the iOS icon in light, dark and tinted variants, with the four brand variants versioned in `brand/`; plus the widened SEO layer: prerendered ES/EN landing with no visible flash, a single real 404 (English under `/en/*`, Spanish elsewhere), method pages with Boost vs Pro and FAQs, and a separate classic-bodybuilding editorial page (ES/EN) linked from the method and the sitemap, with links styled without underlines. Full
 history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
@@ -717,11 +733,12 @@ server/               Express + TypeScript backend
 api/*.ts              Vercel serverless entries (one per route, same Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Static per-language landing/method pages, robots.txt, sitemap.xml
-tests/                400 tests: logic, API, repository, stores, hooks, routes, components,
+tests/                410 tests: logic, API, repository, stores, hooks, routes, components,
                       hero photo, progress photos, Google sign-in, .gitignore and version
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (iOS icon) + generate-favicon.mjs (favicon PNG)
 ios/                  Native SwiftUI iOS app (Xcode); outside the web deployment (.vercelignore)
 resources/            iOS icon in SVG (the PNG is generated)
+brand/                Logo masters in SVG (dark, white, mono) + brand README; not served
 openapi.json          Generated specification (versioned)
 README.md             Main README in English (this version)
 README.es.md          README in Spanish
@@ -773,12 +790,12 @@ and Docker does not include `ios/` either (`.dockerignore`).
   changed; it must be confirmed before that moment. With a free account on
   your own iPhone it can still be adjusted.
 - **Icon** Liquid Glass from Icon Composer (`ios/HSTQuest/AppIcon.icon`,
-  `icon.json` + SVG layers of the same gradient ring as the favicon),
-  versioned in the repo: cloning and running needs nothing generated. It
-  follows the iPhone's system mode: the light variant is the default
-  (cream-to-blue gradient background from the app's light mode and a ring
-  with deeper stops for contrast) and the dark one keeps the previous
-  design on ink blue. In `icon.json` they are `fill-specializations` and
+  `icon.json` + SVG layers of the logo: a cream H with two flat amber
+  chevrons ending at the midpoint of each upright), versioned in the
+  repo: cloning and running needs nothing generated. It follows the iPhone's system mode: the light variant is the
+  default (white background and navy uprights for contrast), the dark
+  one keeps the cream H on ink blue, and the tinted one is monochrome
+  with an 8-unit stroke around the chevrons. In `icon.json` they are `fill-specializations` and
   `image-name-specializations` with no flat key, because the flat key would
   shadow the specializations. `npm run ios:assets` only regenerates the
   layers if `resources/icon.svg` changes.
