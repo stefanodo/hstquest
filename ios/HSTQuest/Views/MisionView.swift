@@ -247,8 +247,11 @@ struct MissionContentView: View {
             // Descanso justo encima del ejercicio activo, entre el
             // anterior y este, visible sin scroll al principio.
             if restExerciseId == exercise.id, restEndsAt != nil || restPausedLeft != nil {
+                // Solo fundido, como la píldora de guardado:
+                // desplazar cristal con .move lo hace nacer con
+                // altura cero y ensucia la consola de Xcode.
                 restTimerCard
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .transition(.opacity)
             }
             ExerciseMissionCard(
                 exercise: exercise,
