@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.1] - 2027-01-01
+
 ### Corregido
 
 - **Web: drag and drop de Misión sin flickering en el borde**.
