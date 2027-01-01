@@ -37,7 +37,7 @@ describe("SEO en hstquest.com", () => {
       '<xhtml:link rel="alternate" hreflang="es" href="https://hstquest.com/"/>'
     );
     expect(sitemap).not.toContain("vercel.app");
-    expect(sitemap).toContain("<lastmod>2026-12-30</lastmod>");
+    expect(sitemap).toContain("<lastmod>2027-01-01</lastmod>");
     expect(sitemap).not.toContain("2026-12-28");
   });
 
