@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useIsMobile } from "../hooks/useMediaQuery";
 import { useStores } from "../stores/context";
 import type { ChartKind } from "../stores/UiStore";
-import { activityProgressOf, fmt, kgToUnit, sessionsOf } from "../lib/hst";
+import { activityProgressOf, fmt, kgToUnit, sessionsOf, weekChartValues } from "../lib/hst";
 import type { QuestState } from "../lib/types";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -130,19 +130,11 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
   if (chart === "peso") {
     chartEl = <LineChart vals={state.weightLogs.map((w) => kgToUnit(w.kg, ui.weightUnit))} unit={ui.weightUnit} />;
   } else {
-    const cols: { v: number; lbl: string; dim: boolean }[] = [];
+    const cols: { v: number; lbl: string; dim: boolean; kind?: string }[] = [];
     if (chart === "semana") {
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const k = d.toISOString().slice(0, 10);
-        const doneToday = Object.values(state.progress.completed).filter(
-          (c) => c.date.slice(0, 10) === k
-        ).length;
-        // Hoy suma la fracción de la sesión en curso: la barra se
-        // mueve con cada serie, igual que los anillos.
-        const n = doneToday + (i === 0 ? activity.currentFraction : 0);
-        cols.push({ v: n, lbl: t("activity.weekdayInitials").split("")[d.getDay()], dim: n === 0 });
+      // Últimos 7 días locales; hoy suma la fracción en curso.
+      for (const col of weekChartValues(state.progress.completed, activity.currentFraction)) {
+        cols.push({ v: col.barValue, kind: col.kind, lbl: t("activity.weekdayInitials").split("")[col.weekday], dim: col.kind === "pending" });
       }
     } else {
       sess.forEach((s) => {
@@ -156,17 +148,26 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
     }
     const max = Math.max(1, ...cols.map((c) => c.v));
     chartEl = (
+      <>
       <div className="bars">
         {cols.map((c, i) => (
           <div key={i} className="bar-col">
             <div
-              className={`bar${c.dim ? " dim" : ""}`}
+              className={`bar${c.dim ? " dim" : ""}${c.kind ? ` bar-${c.kind}` : ""}`}
               style={{ height: animate ? Math.max(4, (c.v / max) * 92) : 4 }}
             />
             <span className="bar-lbl">{c.lbl}</span>
           </div>
         ))}
       </div>
+      {chart === "semana" && (
+        <p className="bar-legend">
+          <i className="dot" style={{ background: "var(--orange)" }} />{t("activity.legendSession")}
+          <i className="dot" style={{ background: "#2ee6c8" }} />{t("activity.legendRest")}
+          <i className="dot" style={{ background: "#8b7cf6" }} />{t("activity.legendWeekend")}
+        </p>
+      )}
+      </>
     );
   }
 

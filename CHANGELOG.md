@@ -9,6 +9,23 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.8] - 2027-01-02
+
+### Corregido
+
+- **Gráfico Semana de iOS vacío con sesiones hechas**: con la
+  Sesión 1 (mié 30 dic) y la Sesión 2 (vie 1 ene) completadas y
+  el anillo en 2/3, las barras no se veían. Causa: `BarMark` con
+  eje X numérico continuo y `width: .ratio(0.62)` (añadido en
+  v1.11.6 contra el aviso de Charts) no tiene banda de referencia
+  y deja las barras invisibles. Ahora el eje X es categórico
+  —una banda por columna, como la web— y la ventana de 7 días
+  locales vive en un helper espejo web/iOS (`weekChartValues`)
+  con claves locales, sin desplazamiento UTC de madrugada. El
+gráfico pinta además descanso (mar/jue, verde azulado) y fin
+de semana (sáb/dom, violeta) diferenciados de la sesión, con
+leyenda, en web e iOS.
+
 ## [1.11.7] - 2027-01-01
 
 ### Corregido
