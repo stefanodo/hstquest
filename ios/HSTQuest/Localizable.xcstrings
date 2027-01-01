@@ -5015,6 +5015,23 @@
         }
       }
     },
+    "Sesión": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión"
+          }
+        }
+      }
+    },
     "Sesión %lld": {
       "localizations": {
         "en": {

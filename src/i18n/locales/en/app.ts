@@ -237,6 +237,9 @@ export const app: Widen<typeof import("../es/app").app> = {
     chartCycle: "Cycle",
     chartWeight: "Weight",
     weekdayInitials: "SMTWTFS",
+    legendSession: "Session",
+    legendRest: "Rest",
+    legendWeekend: "Weekend",
   },
   draft: {
     heroName: "Hero name",

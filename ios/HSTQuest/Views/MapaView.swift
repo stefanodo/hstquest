@@ -111,25 +111,31 @@ struct MapaView: View {
                 normalizeFromMin: false
             )
         } else {
-            let days = (0..<7).reversed().map {
-                Calendar.current.date(byAdding: .day, value: -$0, to: Date()) ?? Date()
-            }
-            let counts = days.map { day in
-                quest.progress.completed.values.filter { entry in
-                    guard let date = HSTLogic.parseDate(entry.date) else { return false }
-                    return Calendar.current.isDate(date, inSameDayAs: day)
-                }.count
-            }
+            let activity = HSTLogic.activityProgress(quest: quest)
+            let week = HSTLogic.weekChartValues(
+                completed: quest.progress.completed,
+                currentFraction: activity.currentFraction
+            )
             // Iniciales de día en el idioma elegido (domingo primero),
             // calculadas fuera del ViewBuilder: una asignación suelta
             // dentro se interpreta como vista «()» y Xcode falla con
             // «Type '()' cannot conform to 'View'».
             let letters = weekdayLetters()
             bars(
-                values: weekValues(counts: counts, quest: quest),
-                labels: days.map { letters[Calendar.current.component(.weekday, from: $0) - 1] },
-                normalizeFromMin: false
+                values: week.map { $0.barValue },
+                labels: week.map { letters[$0.weekday - 1] },
+                normalizeFromMin: false,
+                kinds: week.map { $0.kind }
             )
+            HStack(spacing: 6) {
+                Spacer()
+                legendDot(color: .orange, text: "Sesión")
+                legendDot(color: .teal, text: "Descanso")
+                legendDot(color: .purple, text: "Fin de semana")
+                Spacer()
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(Color.hstPrimary(0.6))
         }
     }
 
@@ -152,47 +158,59 @@ struct MapaView: View {
         }
     }
 
-    /// Barras de la semana: hoy suma la fracción de la sesión en curso.
-    private func weekValues(counts: [Int], quest: QuestState) -> [Double] {
-        let activity = HSTLogic.activityProgress(quest: quest)
-        return counts.enumerated().map { index, count in
-            Double(count) + (index == counts.count - 1 ? activity.currentFraction : 0)
-        }
-    }
-
     /// Gráfico de barras con Swift Charts, el componente del sistema:
     /// animación, ejes y accesibilidad de Apple en vez de rectángulos
     /// dibujados a mano. `normalizeFromMin` recorta el eje para el peso.
-    private func bars(values: [Double], labels: [String], normalizeFromMin: Bool) -> some View {
+    private func barStyle(index: Int, values: [Double], minValue: Double, kinds: [String]) -> AnyShapeStyle {
+        let kind = kinds.indices.contains(index) ? kinds[index] : "session"
+        switch kind {
+        case "rest":
+            return AnyShapeStyle(LinearGradient(colors: [.teal, .green], startPoint: .bottom, endPoint: .top))
+        case "weekend":
+            return AnyShapeStyle(LinearGradient(colors: [.purple, .indigo], startPoint: .bottom, endPoint: .top))
+        default:
+            return values[index] > minValue
+                ? AnyShapeStyle(LinearGradient(colors: [.orange, .pink], startPoint: .bottom, endPoint: .top))
+                : AnyShapeStyle(Color.hstPrimary(0.16))
+        }
+    }
+
+    private func legendDot(color: Color, text: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text)
+        }
+        .padding(.leading, 10)
+    }
+
+    private func bars(values: [Double], labels: [String], normalizeFromMin: Bool, kinds: [String] = []) -> some View {
         let minValue = normalizeFromMin ? (values.min() ?? 0) : 0
         let maxValue = max(values.max() ?? 1, minValue + 0.001)
         return Chart {
             ForEach(values.indices, id: \.self) { index in
-                // Ancho explícito: sin él, Charts avisa en consola
-                // «Falling back to a fixed dimension size for a mark».
+                // Eje X categórico (una banda por columna, como la
+                // web): con x numérico continuo, width .ratio no
+                // tiene banda de referencia y las barras quedan
+                // invisibles aunque haya datos. La categoría es el
+                // índice como texto, único aunque la etiqueta se
+                // repita; el eje pinta labels[index].
                 BarMark(
-                    x: .value("Posición", index),
+                    x: .value("Posición", String(index)),
                     yStart: .value("Base", minValue),
                     yEnd: .value("Valor", chartAnimated ? max(values[index], minValue) : minValue),
                     width: .ratio(0.62)
                 )
-                .foregroundStyle(
-                    values[index] > minValue
-                        ? AnyShapeStyle(LinearGradient(
-                            colors: [.orange, .pink],
-                            startPoint: .bottom, endPoint: .top
-                        ))
-                        : AnyShapeStyle(Color.hstPrimary(0.16))
-                )
+                .foregroundStyle(barStyle(index: index, values: values, minValue: minValue, kinds: kinds))
                 .cornerRadius(6)
             }
         }
         .chartYScale(domain: minValue...maxValue)
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks(values: Array(values.indices)) { value in
+            AxisMarks(values: values.indices.map { String($0) }) { value in
                 AxisValueLabel {
-                    if let index = value.as(Int.self), labels.indices.contains(index) {
+                    if let key = value.as(String.self), let index = Int(key),
+                       labels.indices.contains(index) {
                         Text(labels[index])
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(Color.hstPrimary(0.6))
