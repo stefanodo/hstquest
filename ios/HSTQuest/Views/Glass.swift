@@ -29,6 +29,23 @@ extension Color {
     }
 }
 
+/// Movimiento según Apple Design (HIG): con «Reducir
+/// movimiento» activado en el iPhone, las animaciones de
+/// desplazamiento/escala se sustituyen por fundido suave o
+/// cambio directo, sin springs. Con la opción desactivada,
+/// el comportamiento es el de siempre.
+enum AppMotion {
+    static func spring(response: Double, dampingFraction: Double, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .spring(response: response, dampingFraction: dampingFraction)
+    }
+
+    /// Fundido breve para apariciones cuando no debe haber
+    /// desplazamiento; `nil` deja la animación por defecto.
+    static func fade(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? .easeInOut(duration: 0.2) : nil
+    }
+}
+
 /// Margen lateral de página: el del sistema, sin números
 /// propios. Apple Design (HIG): título grande nativo de
 /// navegación que colapsa y queda fijo al scroll, y el
@@ -162,6 +179,7 @@ struct SectionHead: View {
 /// spring al cambiar la fracción. Sustituye a la barra dibujada a mano:
 /// mismo dato, componente SwiftUI.
 struct GradientBar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var fraction: Double
     var body: some View {
         ProgressView(value: min(1, max(0, fraction)), total: 1)
@@ -169,7 +187,7 @@ struct GradientBar: View {
             .tint(.orange)
             .scaleEffect(x: 1, y: 2.2, anchor: .center)
             .frame(height: 10)
-            .animation(.spring(response: 0.7, dampingFraction: 0.85), value: fraction)
+            .animation(AppMotion.spring(response: 0.7, dampingFraction: 0.85, reduceMotion: reduceMotion), value: fraction)
             .accessibilityValue("\(Int(min(1, max(0, fraction)) * 100))%")
     }
 }
@@ -193,6 +211,7 @@ struct StatTile: View {
 
 /// Anillo de actividad estilo Salud de Apple.
 struct ActivityRing: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var fraction: Double
     var color: Color
     var diameter: CGFloat
@@ -212,7 +231,7 @@ struct ActivityRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: diameter, height: diameter)
-        .animation(.spring(response: 0.8, dampingFraction: 0.85), value: fraction)
+        .animation(AppMotion.spring(response: 0.8, dampingFraction: 0.85, reduceMotion: reduceMotion), value: fraction)
     }
 }
 

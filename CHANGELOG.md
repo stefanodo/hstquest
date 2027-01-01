@@ -11,6 +11,16 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Reducir movimiento en iOS según Apple Design/HIG**:
+  con «Reducir movimiento» activado en el iPhone, los
+  springs de anillos/XP, gráficos, hueco del
+  drag-and-drop, descanso, chips de series y giro de
+  medalla se sustituyen por fundido suave o cambio
+  directo, sin desplazamiento ni escala; el rebote del
+  check y la escala de la caja arrastrada también se
+  apagan. Con la opción desactivada, todo como antes.
+  Solo iOS en develop.
+
 - **Auditoría iOS contra la documentación SwiftUI/HIG de
   Apple**: navegación, márgenes del sistema, Dynamic Type,
   controles nativos y localización conformes. Corregidos

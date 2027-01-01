@@ -8,6 +8,7 @@ import SwiftUI
 struct HeroeView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var weightText = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var cropImage: AvatarCropImage?
@@ -432,7 +433,7 @@ struct HeroeView: View {
             .chartYAxis(.hidden)
             .frame(height: 96)
             .onAppear {
-                withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { chartAnimated = true }
+                withAnimation(AppMotion.spring(response: 0.9, dampingFraction: 0.85, reduceMotion: reduceMotion)) { chartAnimated = true }
             }
             .accessibilityLabel("Curva de peso corporal")
         }

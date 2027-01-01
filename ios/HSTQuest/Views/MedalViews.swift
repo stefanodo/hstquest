@@ -276,6 +276,7 @@ func medalDateLabel(_ earnedAt: String?) -> String {
 struct MedalDetailView: View {
     var medal: HSTLogic.Medal
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var angle: Double = 0
     @State private var dragStartAngle: Double?
 
@@ -393,7 +394,7 @@ struct MedalDetailView: View {
                         }
                         .onEnded { _ in
                             dragStartAngle = nil
-                            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+                            withAnimation(AppMotion.spring(response: 0.55, dampingFraction: 0.82, reduceMotion: reduceMotion)) {
                                 angle = (angle / 180).rounded() * 180
                             }
                         }
@@ -404,7 +405,7 @@ struct MedalDetailView: View {
                 Text(medal.desc)
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 Button {
-                    withAnimation(.spring(response: 0.65, dampingFraction: 0.82)) {
+                    withAnimation(AppMotion.spring(response: 0.65, dampingFraction: 0.82, reduceMotion: reduceMotion)) {
                         angle = (angle / 180).rounded() * 180 + 180
                     }
                 } label: {

@@ -6,6 +6,7 @@ import SwiftUI
 /// a la altura de la web y con Liquid Glass del sistema.
 struct MapaView: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chart = "semana"
     @State private var chartAnimated = false
     @State private var selectedSession: HSTLogic.Session?
@@ -196,9 +197,9 @@ struct MapaView: View {
         }
         .frame(height: 118)
         .onAppear {
-            withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { chartAnimated = true }
+            withAnimation(AppMotion.spring(response: 0.9, dampingFraction: 0.85, reduceMotion: reduceMotion)) { chartAnimated = true }
         }
-        .animation(.spring(response: 0.7, dampingFraction: 0.85), value: chart)
+        .animation(AppMotion.spring(response: 0.7, dampingFraction: 0.85, reduceMotion: reduceMotion), value: chart)
         .accessibilityLabel("Gráfico de actividad")
     }
 

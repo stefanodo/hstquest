@@ -76,6 +76,7 @@ struct MissionCelebration: Identifiable {
 /// Sesión del día: escalera, progreso de series y ejercicios.
 struct MissionContentView: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     // Titular de sesión: escala con Dynamic Type del usuario.
     @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 44
     var quest: QuestState
@@ -116,7 +117,7 @@ struct MissionContentView: View {
             }
         }
         if gap != dropGap {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            withAnimation(AppMotion.spring(response: 0.35, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                 dropGap = gap
             }
         }
@@ -134,7 +135,7 @@ struct MissionContentView: View {
         if let gap = dropGap {
             app.insertExercise(id: id, gap: gap)
         }
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+        withAnimation(AppMotion.spring(response: 0.35, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
             dragExerciseId = nil
             dropGap = nil
         }
@@ -247,7 +248,7 @@ struct MissionContentView: View {
             // anterior y este, visible sin scroll al principio.
             if restExerciseId == exercise.id, restEndsAt != nil || restPausedLeft != nil {
                 restTimerCard
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
             ExerciseMissionCard(
                 exercise: exercise,
@@ -271,7 +272,7 @@ struct MissionContentView: View {
             , onReset: {
                 // Reset al estado 0: cronómetro fuera y secuencial
                 // desbloqueado desde la Serie 1.
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                     if restExerciseId == exercise.id {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -281,7 +282,7 @@ struct MissionContentView: View {
             }, onSetUndone: {
                 // Deshacer la última marcada: descanso fuera, sin
                 // tocar el resto del comportamiento del cronómetro.
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                     if restExerciseId == exercise.id {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -291,7 +292,7 @@ struct MissionContentView: View {
             }) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
                     if exerciseComplete {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -372,7 +373,7 @@ struct MissionContentView: View {
                         .buttonStyle(.glass)
                     }
                     Button("Cancelar") {
-                        withAnimation { restExerciseId = nil }
+                        withAnimation(AppMotion.fade(reduceMotion: reduceMotion)) { restExerciseId = nil }
                         restEndsAt = nil
                         restPausedLeft = nil
                     }
@@ -422,6 +423,7 @@ struct MissionContentView: View {
 /// Tarjeta de un ejercicio con sus kilos y botones de serie.
 struct ExerciseMissionCard: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var exercise: Exercise
     var session: HSTLogic.Session
     var checks: [Bool]
@@ -517,7 +519,7 @@ struct ExerciseMissionCard: View {
         // Como el `.dragging` de web: la caja agarrada se atenúa
         // mientras el hueco resaltado marca dónde caerá.
         .opacity(isDragging ? 0.55 : 1)
-        .scaleEffect(isDragging ? 0.98 : 1)
+        .scaleEffect(isDragging && !reduceMotion ? 0.98 : 1)
     }
 
     /// Secuencial en ambos sentidos: marcar solo la primera
@@ -617,6 +619,7 @@ struct ExerciseMissionCard: View {
 /// camino. Todo SwiftUI y Liquid Glass del sistema, con la misma
 /// animación spring del resto de la app.
 struct SetToggleButton: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var done: Bool
     var locked: Bool = false
     var pending: Bool
@@ -648,11 +651,11 @@ struct SetToggleButton: View {
                     ProgressView()
                         .controlSize(.small)
                         .tint(.orange)
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                 } else {
                     Image(systemName: icon)
-                        .symbolEffect(.bounce, value: done)
-                        .transition(.scale.combined(with: .opacity))
+                        .symbolEffect(.bounce, value: reduceMotion ? false : done)
+                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                 }
                 Text(title)
                     // Una sola línea siempre: con .subheadline
@@ -664,8 +667,8 @@ struct SetToggleButton: View {
             .font(.footnote.weight(.bold))
             .frame(maxWidth: .infinity, minHeight: 44) // área táctil HIG
             .padding(.vertical, 6)
-            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: pending)
-            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: done)
+            .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: pending)
+            .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: done)
         }
         .buttonStyle(.glass)
         .tint(done ? Color.orange : nil)
