@@ -867,7 +867,7 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
   // Espacios como en el ejemplo que Stefano confirmó: rayita
   // arriba, aire generoso antes del eyebrow y del título y
   // márgenes laterales amplios, sin texto explicativo en la hoja.
-  assert.match(mapa, /\.padding\(\.horizontal, 24\)\s*\.padding\(\.top, 24\)\s*\.padding\(\.bottom, 24\)/);
+  assert.match(mapa, /\.padding\(\.horizontal, AppLayout\.pageMargin\)\s*\.padding\(\.top, 24\)\s*\.padding\(\.bottom, 24\)/);
   assert.match(mapa, /Eyebrow\(text: String\(localized: "Bloque[^\n]*\n\s*\.padding\(\.top, 4\)/);
   assert.match(mapa, /\.font\(\.largeTitle\.weight\(\.black\)\)\.foregroundStyle\(Color\.hstPrimary\)\s*\.padding\(\.top, 6\)/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
