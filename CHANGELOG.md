@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.7] - 2027-01-01
+
+### Sincronizado
+
+- **v1.11.7**: versión y docs sincronizados con producción
+  (corrección iOS de avisos glassEffect/frame no se arrastra
+  a esta rama: su base es anterior a Boost/calendario). Plus
+  simulado intacto.
+
 ## [1.11.6] - 2027-01-01
 
 ### Sincronizado
