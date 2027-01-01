@@ -1,4 +1,3 @@
-import Charts
 import PhotosUI
 import SwiftUI
 
@@ -13,7 +12,6 @@ struct HeroeView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var cropImage: AvatarCropImage?
     @State private var uploadingPhoto = false
-    @State private var chartAnimated = false
     @State private var viewerIndex: Int?
     @State private var selectedMedal: HSTLogic.Medal?
 
@@ -38,6 +36,7 @@ struct HeroeView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .pageMargin()
+                    .pageEntrance()
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -331,7 +330,11 @@ struct HeroeView: View {
                             }
                         }
                     }
-                    weightChart
+                    WeightChartView(
+                        logs: app.quest?.weightLogs ?? [],
+                        unit: app.weightUnit,
+                        emptyText: "Registra tu peso y aquí verás la curva."
+                    )
                     HStack(spacing: 12) {
                         TextField(app.weightUnit.formatInput(kg: 78.5, locale: app.locale), text: $weightText)
                             .keyboardType(.decimalPad)
@@ -393,57 +396,6 @@ struct HeroeView: View {
                     }
                 }
             }
-        }
-    }
-
-    /// Curva de peso con Swift Charts (línea y área del sistema),
-    /// animada al aparecer, en vez de barras dibujadas a mano.
-    @ViewBuilder
-    private var weightChart: some View {
-        let logs = Array((app.quest?.weightLogs ?? []).suffix(14))
-        if logs.count < 2 {
-            Text("Registra tu peso y aquí verás la curva.")
-                .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
-                .frame(maxWidth: .infinity).padding(.vertical, 22)
-        } else {
-            let unit = app.weightUnit
-            let values = logs.map { unit.displayValue(kg: $0.kg) }
-            let minValue = (values.min() ?? 0) - 0.5
-            let maxValue = (values.max() ?? 1) + 0.5
-            Chart {
-                ForEach(Array(logs.enumerated()), id: \.offset) { index, log in
-                    AreaMark(
-                        x: .value("Registro", index),
-                        yStart: .value("Base", minValue),
-                        yEnd: .value("Peso", chartAnimated ? unit.displayValue(kg: log.kg) : minValue)
-                    )
-                    .foregroundStyle(LinearGradient(
-                        colors: [.teal.opacity(0.45), .blue.opacity(0.05)],
-                        startPoint: .top, endPoint: .bottom
-                    ))
-                    .interpolationMethod(.catmullRom)
-                    LineMark(
-                        x: .value("Registro", index),
-                        y: .value("Peso", chartAnimated ? unit.displayValue(kg: log.kg) : minValue)
-                    )
-                    .foregroundStyle(.teal)
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .interpolationMethod(.catmullRom)
-                    PointMark(
-                        x: .value("Registro", index),
-                        y: .value("Peso", chartAnimated ? unit.displayValue(kg: log.kg) : minValue)
-                    )
-                    .foregroundStyle(Color.hstPrimary)
-                    .symbolSize(36)
-                }
-            }
-            .chartYScale(domain: minValue...maxValue)
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .frame(height: 96)
-            // Sin animación de entrada dentro del cristal.
-            .onAppear { chartAnimated = true }
-            .accessibilityLabel("Curva de peso corporal")
         }
     }
 

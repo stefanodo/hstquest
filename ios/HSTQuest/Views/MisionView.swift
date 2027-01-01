@@ -25,6 +25,7 @@ struct MisionView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .pageMargin()
+                    .pageEntrance()
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }

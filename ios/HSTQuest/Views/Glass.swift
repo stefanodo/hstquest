@@ -54,6 +54,47 @@ enum AppMotion {
     static func fade(reduceMotion: Bool) -> Animation? {
         reduceMotion ? .easeInOut(duration: 0.2) : nil
     }
+
+    /// Entrada de página/tarjeta: fundido y subida corta, como el
+    /// fade-in de la web. Con Reduce Motion solo queda fundido.
+    static func entrance(reduceMotion: Bool, delay: Double = 0) -> Animation {
+        reduceMotion
+            ? .easeInOut(duration: 0.2).delay(delay)
+            : .spring(response: 0.55, dampingFraction: 0.86).delay(delay)
+    }
+
+    /// Crecimiento de gráficos Swift Charts, acotado a las marcas:
+    /// no se anima el layout de la tarjeta de cristal que los rodea.
+    static func chart(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .spring(response: 0.8, dampingFraction: 0.86)
+    }
+}
+
+/// Entrada suave una sola vez al aparecer: opacidad y desplazamiento
+/// visual, sin cambiar frames ni tamaños. Así el cristal no recibe
+/// actualizaciones de layout por frame.
+struct EntranceModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var delay: Double = 0
+    @State private var appeared = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(appeared ? 1 : 0)
+            .offset(y: appeared || reduceMotion ? 0 : 12)
+            .onAppear {
+                guard !appeared else { return }
+                withAnimation(AppMotion.entrance(reduceMotion: reduceMotion, delay: delay)) {
+                    appeared = true
+                }
+            }
+    }
+}
+
+extension View {
+    func pageEntrance(delay: Double = 0) -> some View {
+        modifier(EntranceModifier(delay: delay))
+    }
 }
 
 /// Margen lateral de página alineado con el título grande
@@ -299,6 +340,8 @@ struct ActivityRing: View {
 /// (compacto, junto a las series que se están marcando).
 struct ActivityRingsView: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
     var quest: QuestState
     var compact: Bool = false
 
@@ -344,6 +387,8 @@ struct ActivityRingsView: View {
                     diameter: inner, lineWidth: lineWidth
                 )
             }
+            .scaleEffect(appeared || reduceMotion ? 1 : 0.94)
+            .opacity(appeared ? 1 : 0)
             .accessibilityHidden(true)
             // Las leyendas van juntas a la izquierda, pegadas a
             // los anillos como en Mapa (captura de Stefano, 1 ene
@@ -369,6 +414,12 @@ struct ActivityRingsView: View {
             }
             Spacer()
         }
+        .onAppear {
+            guard !appeared else { return }
+            withAnimation(AppMotion.entrance(reduceMotion: reduceMotion)) {
+                appeared = true
+            }
+        }
     }
 
     private func legend(color: Color, value: String, label: String) -> some View {
@@ -385,6 +436,8 @@ struct ActivityRingsView: View {
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
+                    .contentTransition(.numericText())
+                    .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: value)
                     .font(compact ? .headline.weight(.black) : .subheadline.weight(.black))
                     .foregroundStyle(Color.hstPrimary)
                     .lineLimit(1)

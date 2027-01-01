@@ -12,6 +12,7 @@ struct MapaView: View {
     @State private var selectedSession: HSTLogic.Session?
     @State private var sessionDetent: PresentationDetent = .large
     @State private var confirmEarlyCycle = false
+    @State private var currentPulse = false
 
     var body: some View {
         NavigationStack {
@@ -37,6 +38,7 @@ struct MapaView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .pageMargin()
+                    .pageEntrance()
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -82,6 +84,9 @@ struct MapaView: View {
                 }
                 .pickerStyle(.segmented)
                 chartView(quest: quest)
+                    .id(chart)
+                    .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 0.98)))
+                    .animation(AppMotion.entrance(reduceMotion: reduceMotion), value: chart)
             }
         }
     }
@@ -89,17 +94,14 @@ struct MapaView: View {
     @ViewBuilder
     private func chartView(quest: QuestState) -> some View {
         if chart == "peso" {
-            if quest.weightLogs.count < 2 {
-                Text("Registra tu peso en Héroe y aquí verás la curva.")
-                    .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
-                    .frame(maxWidth: .infinity).padding(.vertical, 26)
-            } else {
-                let unit = app.weightUnit
-                bars(
-                    values: quest.weightLogs.suffix(14).map { log in unit.displayValue(kg: log.kg) },
-                    labels: quest.weightLogs.suffix(14).map { _ in "" },
-                    normalizeFromMin: true
-                )
+            WeightChartView(
+                logs: quest.weightLogs,
+                unit: app.weightUnit,
+                emptyText: "Registra tu peso en Héroe y aquí verás la curva.",
+                height: 118,
+                emptyVerticalPadding: 26
+            )
+            if quest.weightLogs.count >= 2 {
                 Text("\(app.weightUnit.format(kg: quest.weightLogs.last?.kg ?? 0, locale: app.locale)) \(app.weightUnit.symbol)")
                     .font(.caption.weight(.bold)).foregroundStyle(Color.hstPrimary(0.7))
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -107,8 +109,7 @@ struct MapaView: View {
         } else if chart == "ciclo" {
             bars(
                 values: cycleValues(quest: quest),
-                labels: app.sessions.map { session in session.isBoss ? "RM" : "\(session.step + 1)" },
-                normalizeFromMin: false
+                labels: app.sessions.map { session in session.isBoss ? "RM" : "\(session.step + 1)" }
             )
         } else {
             let activity = HSTLogic.activityProgress(quest: quest)
@@ -124,7 +125,6 @@ struct MapaView: View {
             bars(
                 values: week.map { $0.barValue },
                 labels: week.map { letters[$0.weekday - 1] },
-                normalizeFromMin: false,
                 kinds: week.map { $0.kind }
             )
             HStack(spacing: 6) {
@@ -160,7 +160,8 @@ struct MapaView: View {
 
     /// Gráfico de barras con Swift Charts, el componente del sistema:
     /// animación, ejes y accesibilidad de Apple en vez de rectángulos
-    /// dibujados a mano. `normalizeFromMin` recorta el eje para el peso.
+    /// dibujados a mano. Solo para Semana y Ciclo; Peso usa la curva
+    /// compartida con Héroe.
     private func barStyle(index: Int, values: [Double], minValue: Double, kinds: [String]) -> AnyShapeStyle {
         let kind = kinds.indices.contains(index) ? kinds[index] : "session"
         switch kind {
@@ -183,8 +184,8 @@ struct MapaView: View {
         .padding(.leading, 10)
     }
 
-    private func bars(values: [Double], labels: [String], normalizeFromMin: Bool, kinds: [String] = []) -> some View {
-        let minValue = normalizeFromMin ? (values.min() ?? 0) : 0
+    private func bars(values: [Double], labels: [String], kinds: [String] = []) -> some View {
+        let minValue = 0.0
         let maxValue = max(values.max() ?? 1, minValue + 0.001)
         return Chart {
             ForEach(values.indices, id: \.self) { index in
@@ -219,9 +220,15 @@ struct MapaView: View {
             }
         }
         .frame(height: 118)
-        // Sin animación de entrada: crecer las barras dentro de
-        // la tarjeta de cristal actualizaba el cristal por frame.
-        .onAppear { chartAnimated = true }
+        // Las marcas crecen con spring acotado al Chart; el layout
+        // de la tarjeta de cristal no se anima.
+        .animation(AppMotion.chart(reduceMotion: reduceMotion), value: chartAnimated)
+        .onAppear {
+            guard !chartAnimated else { return }
+            withAnimation(AppMotion.chart(reduceMotion: reduceMotion)) {
+                chartAnimated = true
+            }
+        }
         .accessibilityLabel("Gráfico de actividad")
     }
 
@@ -380,6 +387,22 @@ struct MapaView: View {
                 done || current ? .regular.tint(.orange).interactive() : .regular.interactive(),
                 in: .circle
             )
+            .overlay {
+                // Pulso de la sesión actual como la web: anillo
+                // visual fuera del cristal, sin cambiar su frame.
+                if current, !reduceMotion {
+                    Circle()
+                        .stroke(Color.orange.opacity(currentPulse ? 0 : 0.45), lineWidth: 2)
+                        .scaleEffect(currentPulse ? 1.28 : 1)
+                        .allowsHitTesting(false)
+                }
+            }
+            .onAppear {
+                guard current, !reduceMotion, !currentPulse else { return }
+                withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
+                    currentPulse = true
+                }
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.isBoss ? session.boss : String(localized: "Sesión \(session.step + 1) de 6", bundle: app.localizedBundle, locale: app.locale))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
