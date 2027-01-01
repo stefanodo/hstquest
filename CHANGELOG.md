@@ -9,6 +9,20 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Logo nuevo en SVG vectorial**: H crema con dos chevrones ámbar
+  planos (`#ffd23e` arriba, `#ff8a00` abajo) que terminan en la
+  medianía de los montantes (x=320/704, módulo 64 en lienzo 1024)
+  sobre azul noche `#0b0e1a`, como flecha de aventura. Fuente única
+  en `public/logo.svg` (favicon SVG y cabeceras, sin pixelar),
+  idéntica en `resources/icon.svg` para iOS y con las cuatro
+  variaciones versionadas en `brand/` (oscuro, blanco y monocromos
+  con stroke 8) y su README de marca. PNG solo donde la plataforma
+  lo exige —favicon 192 de Google, apple-touch-icon 180, tarjeta OG
+  y correo—, generado desde el SVG en el build. Manifest web con
+  el icono SVG y el PNG de respaldo.
+
 ### Corregido
 
 - **Flash del prerender de la landing**: el HTML inicial ES/EN

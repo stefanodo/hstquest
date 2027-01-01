@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">HST Quest</title>
+  <rect width="1024" height="1024" fill="#0b0e1a"/>
+  <polygon points="256,192 384,192 384,384 320,448 384,512 384,832 256,832" fill="#fff4e0"/>
+  <polygon points="768,192 640,192 640,384 704,448 640,512 640,832 768,832" fill="#fff4e0"/>
+  <polygon points="320,448 512,256 704,448 704,576 512,384 320,576" fill="#ffd23e"/>
+  <polygon points="320,640 512,448 704,640 704,768 512,576 320,768" fill="#ff8a00"/>
+</svg>

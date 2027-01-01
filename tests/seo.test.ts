@@ -125,7 +125,7 @@ describe("SEO en hstquest.com", () => {
     expect(html).not.toContain("hst-quest.vercel.app");
   });
 
-  test("favicon PNG y nombre del sitio para Google, sin data: URI ni SVG", () => {
+  test("favicon SVG vectorial, PNG para Google y nombre del sitio, sin data: URI", () => {
     // Google Search solo muestra favicon si es un fichero rastreable
     // en formato raster admitido (PNG/ICO...), cuadrado y en URL
     // estable; el SVG en data: URI que había daba el globo genérico.
@@ -136,6 +136,9 @@ describe("SEO en hstquest.com", () => {
       "public/en/hst-method.html",
     ]) {
       const html = read(page);
+      expect(html).toContain(
+        '<link rel="icon" type="image/svg+xml" href="/logo.svg">'
+      );
       expect(html).toContain(
         '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">'
       );

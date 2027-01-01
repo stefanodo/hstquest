@@ -23,7 +23,9 @@
 {"@context":"https://schema.org","@type":"Article","headline":"Classic bodybuilding vs HST: Arnold, Mr. Olympia and frequency | HST Quest","inLanguage":"en","author":{"@type":"Organization","name":"HST Quest"},"publisher":{"@type":"Organization","name":"HST Quest","url":"https://hstquest.com/"},"mainEntityOfPage":"https://hstquest.com/en/classic-bodybuilding-hst"}
 </script>
 <meta name="theme-color" content="#0b0e1a">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <style>
 :root{--bg:#0b0e1a;--card:#161b30;--text:#f4f6ff;--muted:#a7aec7;--amber:#ffb020;--orange:#ff7a00;--stroke:rgba(255,255,255,.12);--grad:linear-gradient(100deg,#ffd23e,#ff7a00)}
@@ -31,7 +33,8 @@
 body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,122,0,.18),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
 main{width:min(1080px,calc(100vw - 36px));margin:0 auto;padding:22px 0 56px}
 nav{display:flex;align-items:center;gap:22px;padding:8px 0 34px}
-.brand{font-weight:900;font-size:19px;color:var(--text);text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{width:26px;height:26px;border-radius:8px;display:block}
 nav .sp{flex:1}
 nav a{color:var(--muted);text-decoration:none;font-weight:750}
 .cta{color:#231300!important;background:var(--grad);border-radius:999px;padding:11px 20px;font-weight:850;box-shadow:0 10px 24px rgba(255,122,0,.32)}
@@ -71,7 +74,7 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:
 <main>
 
 <nav>
-  <a class="brand" href="/en">HST Quest</a>
+  <a class="brand" href="/en"><img src="/logo.svg" alt="" width="26" height="26">HST Quest</a>
   <span class="sp"></span>
   <a href="/en/hst-method">The HST method</a>
   <a class="lang" href="/culturismo-clasico-hst" hreflang="es" lang="es">Español</a>

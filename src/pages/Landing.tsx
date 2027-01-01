@@ -74,7 +74,7 @@ export function Landing() {
     <main className="landing">
       <header className="landing-nav">
         <span className="landing-brand">
-          <i aria-hidden="true" />
+          <img src="/logo.svg" alt="" width={26} height={26} />
           HST Quest
         </span>
         <nav aria-label={t("nav.ariaLabel")}>

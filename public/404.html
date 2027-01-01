@@ -7,14 +7,17 @@
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#0b0e1a">
 <script src="/404-lang.js"></script>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="manifest" href="/site.webmanifest">
 <style>
 :root{--bg:#0b0e1a;--card:#161b30;--text:#f4f6ff;--muted:#a7aec7;--amber:#ffb020;--orange:#ff7a00;--pink:#ff4d7e;--teal:#2ee6c8;--stroke:rgba(255,255,255,.12);--grad:linear-gradient(100deg,#ffd23e,#ff7a00)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,122,0,.18),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
 main{width:min(1080px,calc(100vw - 36px));margin:0 auto;padding:22px 0 56px}
 nav{display:flex;align-items:center;gap:22px;padding:8px 0 34px}
-.brand{font-weight:900;font-size:19px;color:var(--text);text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{width:26px;height:26px;border-radius:8px;display:block}
 nav .sp{flex:1}
 nav a{color:var(--muted);text-decoration:none;font-weight:750}
 .cta{color:#231300!important;background:var(--grad);border-radius:999px;padding:11px 20px;font-weight:850;box-shadow:0 10px 24px rgba(255,122,0,.32)}
@@ -56,7 +59,7 @@ html[lang="en"] .es{display:none}
 <body>
 <main>
 <div class="es">
-<nav><a class="brand" href="/">HST Quest</a><span class="sp"></span><a href="/en" hreflang="en" lang="en">English</a></nav>
+<nav><a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26">HST Quest</a><span class="sp"></span><a href="/en" hreflang="en" lang="en">English</a></nav>
 <section class="hero">
 <p class="eyebrow">Error 404 · 15 · 10 · 5</p>
 <h1>Esta sesión <em>no existe</em>.</h1>
@@ -67,7 +70,7 @@ html[lang="en"] .es{display:none}
 <footer><span>HST Quest · HST sin la libreta</span><a href="mailto:support@hstquest.com">Soporte: support@hstquest.com</a></footer>
 </div>
 <div class="en" lang="en">
-<nav><a class="brand" href="/en">HST Quest</a><span class="sp"></span><a href="/" hreflang="es" lang="es">Español</a></nav>
+<nav><a class="brand" href="/en"><img src="/logo.svg" alt="" width="26" height="26">HST Quest</a><span class="sp"></span><a href="/" hreflang="es" lang="es">Español</a></nav>
 <section class="hero">
 <p class="eyebrow">Error 404 · 15 · 10 · 5</p>
 <h1>This session <em>does not exist</em>.</h1>
