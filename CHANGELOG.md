@@ -11,6 +11,21 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Email de la cuenta en iOS con fuente menor**: en la tarjeta
+  de cuenta el email partía en dos líneas con guion junto al
+  botón Salir. Pasa de `.subheadline` a `.caption` de tamaño
+  fijo, sin autoescalado, para que entre en una línea; un email
+  aún más largo puede partir en dos. Solo develop, pendiente
+  de la prueba de Stefano en su iPhone.
+- **Espaciado de la tarjeta de Actividad compacta en iOS**: en
+  Misión media caja quedaba vacía a la derecha. La variante
+  compacta agranda los anillos (96→120, 70→90, 44→60, trazo
+  10→12), sube las fuentes de las leyendas (valor a
+  `.subheadline`, etiqueta a `.footnote`), separa más las
+  leyendas (10→16) y pone el hueco entre anillos y leyendas
+  para que estas lleguen al borde derecho. La variante grande
+  de Mapa no cambia. Solo develop, pendiente de la prueba de
+  Stefano en su iPhone.
 - **Subtítulo de sesión en iOS sin traducir a inglés**: bajo
   «Session 2» salía «15 repeticiones por serie · escalera al
   10.9% de tu 15RM». Causa: `HSTLogic.fmt` devuelve texto, la
@@ -21,15 +36,6 @@ correcciones, respectivamente.
   faltaban («Modo», descripción Boost/Pro, «Escanea el QR…»,
   «Compartir enlace», «Arrastrar ejercicio para reordenar»).
   Solo develop, pendiente de la prueba de Stefano en inglés.
-- **Drag and drop en iOS con hueco resaltado entre cajas**:
-  arrastrar desde las tres rayas ya no mueve la tarjeta a
-  saltos sin indicador; como en web, la caja agarrada se
-  atenúa y una línea ámbar en el hueco abierto marca entre
-  qué dos cajas caerá al soltar, también al inicio y al
-  final de la lista. El orden solo cambia al soltar, por
-  inserción (`insertExercise`), nunca por intercambio. Solo
-  develop, pendiente de la prueba de Stefano en su iPhone.
-
 - **Leyendas de Actividad en iOS a una sola línea**: valor y
   etiqueta de cada anillo («1/24 sesiones del ciclo»,
   «1/3 esta semana», «Nv 1 100/300 XP») van ahora en la misma

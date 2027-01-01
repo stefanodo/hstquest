@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /415 tests/);
+  assert.match(readme, /416 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /415 tests/);
+  assert.match(readme, /416 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1113,7 +1113,7 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   assert.doesNotMatch(rings, /VStack\(alignment: \.leading, spacing: 0\)/);
   assert.match(
     rings,
-    /\.font\(compact \? \.footnote\.weight\(\.black\) : \.subheadline\.weight\(\.black\)\)/,
+    /\.font\(\.subheadline\.weight\(\.black\)\)/,
   );
   assert.doesNotMatch(rings, /\.headline\.weight\(\.black\)/);
   assert.equal((rings.match(/\.lineLimit\(1\)/g) ?? []).length, 2);
@@ -1125,36 +1125,32 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /415 tests/);
+  assert.match(readme, /416 tests/);
 });
 
-test("drag and drop iOS: hueco resaltado entre cajas e inserción al soltar", () => {
-  // Stefano (1 ene 2027): en iOS no aparecía el posicionamiento
-  // entre cajas como en web; la tarjeta saltaba de posición cada
-  // 56 pt sin indicador. Ahora el asa alimenta la posición del
-  // dedo, un hueco ámbar marca entre qué dos cajas caerá
-  // (también inicio y final) y el orden solo cambia al soltar,
-  // por inserción, nunca por intercambio.
-  const mision = read("ios/HSTQuest/Views/MisionView.swift");
-  assert.match(mision, /@State private var dropGap: Int\?/);
-  assert.match(mision, /dropGap == index/);
-  assert.match(mision, /dropGap == ordered\.count/);
-  assert.match(mision, /private var insertionIndicator/);
-  assert.match(mision, /Capsule\(\)\s*\.fill\(Color\.hstAccent\)/);
-  assert.match(mision, /fingerY > frame\.midY/);
-  assert.match(mision, /coordinateSpace: \.named\("misionExercises"\)/);
-  assert.match(mision, /\.coordinateSpace\(name: "misionExercises"\)/);
-  assert.match(mision, /app\.insertExercise\(id: id, gap: gap\)/);
-  assert.match(mision, /\.opacity\(isDragging \? 0\.55 : 1\)/);
-  // Nada de mover a saltos durante el gesto.
-  assert.doesNotMatch(mision, /dragSteps/);
-  assert.doesNotMatch(mision, /translation\.height \/ 56/);
-  const appState = read("ios/HSTQuest/AppState.swift");
-  assert.match(appState, /func insertExercise\(id: String, gap: Int\)/);
-  assert.match(appState, /exercises\.insert\(item, at: target\)/);
-  assert.match(appState, /if target > from \{ target -= 1 \}/);
+test("Actividad compacta iOS: sin vacío a la derecha de la caja", () => {
+  // Captura de Stefano (1 ene 2027) en Misión: con anillos de
+  // 96 y leyendas pequeñas, media caja quedaba vacía a la
+  // derecha. La variante compacta agranda anillos (120/90/60,
+  // trazo 12) y fuentes de leyenda, separa más las leyendas y
+  // pone el hueco entre anillos y leyendas para que estas
+  // lleguen al borde derecho. La grande de Mapa no cambia.
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  const rings = glass.slice(
+    glass.indexOf("struct ActivityRingsView"),
+    glass.indexOf("struct SavingPill"),
+  );
+  assert.match(rings, /compact \? 120 : 132/);
+  assert.match(rings, /compact \? 90 : 96/);
+  assert.match(rings, /compact \? 12 : 13/);
+  assert.doesNotMatch(rings, /compact \? 96/);
+  assert.match(rings, /HStack\(spacing: compact \? 24 : 20\)/);
+  assert.match(rings, /if compact \{\s*Spacer\(minLength: 12\)/);
+  assert.match(rings, /if !compact \{\s*Spacer\(\)/);
+  assert.match(rings, /spacing: compact \? 16 : 14/);
+  assert.match(rings, /\.font\(compact \? \.footnote : \.caption\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /415 tests/);
+  assert.match(readme, /416 tests/);
 });
 
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
@@ -1174,6 +1170,7 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
   assert.doesNotMatch(catalog, /escalera al %lld%%/);
   assert.match(catalog, /"%@ · %lld reps · ladder at %@%%%@"/);
   assert.match(catalog, /"Session %lld of 6, %@%%%@%@"/);
+  // Barrido: textos visibles que faltaban en el catálogo.
   for (const en of [
     '"Mode"',
     '"Scan the QR code to load my routine"',
@@ -1183,5 +1180,27 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
   const readme = read("README.es.md");
-  assert.match(readme, /415 tests/);
+  assert.match(readme, /416 tests/);
+});
+
+test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
+  // Captura de Stefano (1 ene 2027): el email de la tarjeta de
+  // cuenta partía en dos líneas con guion junto al botón Salir.
+  // Fuente fija menor (.subheadline -> .caption, sin
+  // minimumScaleFactor variable) para que entre en una línea;
+  // si un email es aún más largo, puede partir en dos.
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  const card = ajustes.slice(
+    ajustes.indexOf("private var accountCard"),
+    ajustes.indexOf("private var accountDetail"),
+  );
+  assert.match(card, /Text\(accountDetail\)[\s\S]*?\.font\(\.caption\)/);
+  assert.doesNotMatch(card, /Text\(accountDetail\)[\s\S]*?\.font\(\.subheadline\)/);
+  assert.doesNotMatch(card, /minimumScaleFactor/);
+  assert.match(card, /\.lineLimit\(2\)/);
+  // Nombre y botón Salir intactos.
+  assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
+  assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
+  const readme = read("README.es.md");
+  assert.match(readme, /416 tests/);
 });

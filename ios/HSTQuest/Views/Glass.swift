@@ -221,10 +221,13 @@ struct ActivityRingsView: View {
         HSTLogic.activityProgress(quest: quest)
     }
 
-    private var outer: CGFloat { compact ? 96 : 132 }
-    private var middle: CGFloat { compact ? 70 : 96 }
-    private var inner: CGFloat { compact ? 44 : 60 }
-    private var lineWidth: CGFloat { compact ? 10 : 13 }
+    // La variante compacta (Misión) casi iguala a la grande:
+    // con anillos de 96 y leyendas pequeñas media caja quedaba
+    // vacía a la derecha (captura de Stefano, 1 ene 2027).
+    private var outer: CGFloat { compact ? 120 : 132 }
+    private var middle: CGFloat { compact ? 90 : 96 }
+    private var inner: CGFloat { 60 }
+    private var lineWidth: CGFloat { compact ? 12 : 13 }
 
     private var cycleLabel: String {
         if activity.doneSets > 0 {
@@ -240,7 +243,7 @@ struct ActivityRingsView: View {
     }
 
     var body: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: compact ? 24 : 20) {
             ZStack {
                 ActivityRing(
                     fraction: activity.cycleFraction, color: .orange,
@@ -256,7 +259,14 @@ struct ActivityRingsView: View {
                     diameter: inner, lineWidth: lineWidth
                 )
             }
-            VStack(alignment: .leading, spacing: compact ? 10 : 14) {
+            // En compacto el hueco va entre anillos y leyendas,
+            // para que estas lleguen al borde derecho de la caja
+            // en vez de dejar el vacío a la derecha. La grande
+            // de Mapa conserva su distribución de siempre.
+            if compact {
+                Spacer(minLength: 12)
+            }
+            VStack(alignment: .leading, spacing: compact ? 16 : 14) {
                 legend(
                     color: .orange,
                     value: "\(activity.completed)/\(activity.totalSessions)",
@@ -273,7 +283,9 @@ struct ActivityRingsView: View {
                     label: "\(activity.levelInto)/\(activity.levelNeed) XP"
                 )
             }
-            Spacer()
+            if !compact {
+                Spacer()
+            }
         }
     }
 
@@ -286,16 +298,17 @@ struct ActivityRingsView: View {
         // línea con escala mínima, para que entre también la
         // variante «en curso» con series y en EN.
         HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 10, height: 10)
+            Circle().fill(color)
+                .frame(width: compact ? 11 : 10, height: compact ? 11 : 10)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
-                    .font(compact ? .footnote.weight(.black) : .subheadline.weight(.black))
+                    .font(.subheadline.weight(.black))
                     .foregroundStyle(Color.hstPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .layoutPriority(1)
                 Text(label)
-                    .font(.caption)
+                    .font(compact ? .footnote : .caption)
                     .foregroundStyle(Color.hstPrimary(0.65))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
