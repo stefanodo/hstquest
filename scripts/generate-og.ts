@@ -1,17 +1,14 @@
 /*
- * Genera las tarjetas Open Graph estáticas public/og.png (ES) y
- * public/og-en.png (EN), 1200×630, desde el SVG de
- * server/og-card.ts en cada build, sin versionarse.
- *
- * Antes la imagen vivía en /api/og y robots.txt bloquea /api/:
- * el robot de X no podía leerla y la tarjeta preview salía gris
- * con icono genérico (1 ene 2027). Como PNG estático fuera de
- * /api/ es rastreable, rápido y con extensión .png.
+ * Escribe las tarjetas Open Graph estáticas public/og.png (ES) y
+ * public/og-en.png (EN), PNG 1200x630 aprobados por Stefano,
+ * embebidos en server/og-images.ts. Fuera de /api/ porque
+ * robots.txt bloquea /api/ y el robot de X no podía leer la
+ * imagen (tarjeta gris sin preview, 1 ene 2027).
  */
-import sharp from "sharp";
-import { ogCardSvg } from "../server/og-card.js";
+import { writeFile } from "node:fs/promises";
+import { OG_PNG_EN_BASE64, OG_PNG_ES_BASE64 } from "../server/og-images.js";
 
-await sharp(Buffer.from(ogCardSvg("es"))).png().toFile("public/og.png");
-await sharp(Buffer.from(ogCardSvg("en"))).png().toFile("public/og-en.png");
+await writeFile("public/og.png", Buffer.from(OG_PNG_ES_BASE64, "base64"));
+await writeFile("public/og-en.png", Buffer.from(OG_PNG_EN_BASE64, "base64"));
 
-console.log("Tarjetas OG PNG generadas: public/og.png y public/og-en.png");
+console.log("Tarjetas OG PNG escritas: public/og.png y public/og-en.png");
