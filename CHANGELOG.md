@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Auditoría iOS contra la documentación SwiftUI/HIG de
+  Apple**: navegación, márgenes del sistema, Dynamic Type,
+  controles nativos y localización conformes. Corregidos
+  los controles sin nombre VoiceOver (Toggle de negativas
+  con etiqueta vacía, Slider de desacondicionamiento y
+  papelera de Setup sin etiqueta) y los anillos de
+  Actividad marcados decorativos para VoiceOver, porque el
+  dato lo leen las leyendas. Solo iOS en develop.
+
 - **Margen del sistema y Dynamic Type en iOS según Apple
   Design/HIG**: fuera el `pageMargin` fijo de 16 pt (en un
   Pro Max el margen del sistema es el de anchos mayores);

@@ -249,7 +249,7 @@ struct AjustesView: View {
                         fieldLabel(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
                         Spacer()
                         TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
-                        Toggle("", isOn: $negatives)
+                        Toggle("Bloque de negativas", isOn: $negatives)
                             .labelsHidden()
                             .tint(.orange)
                     }
@@ -261,6 +261,7 @@ struct AjustesView: View {
                     HStack(spacing: 14) {
                         Slider(value: $decond, in: 9...14, step: 1)
                             .tint(.orange)
+                            .accessibilityLabel("Desacondicionamiento (días de regeneración)")
                         Text("\(Int(decond))")
                             .font(.title3.weight(.black)).foregroundStyle(Color.hstPrimary)
                     }

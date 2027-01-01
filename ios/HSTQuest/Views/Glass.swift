@@ -267,6 +267,7 @@ struct ActivityRingsView: View {
                     diameter: inner, lineWidth: lineWidth
                 )
             }
+            .accessibilityHidden(true)
             // Las leyendas van juntas a la izquierda, pegadas a
             // los anillos como en Mapa (captura de Stefano, 1 ene
             // 2027): empujarlas al borde derecho dejaba un hueco
@@ -304,6 +305,7 @@ struct ActivityRingsView: View {
         HStack(spacing: 8) {
             Circle().fill(color)
                 .frame(width: compact ? 11 : 10, height: compact ? 11 : 10)
+                .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
                     .font(compact ? .headline.weight(.black) : .subheadline.weight(.black))

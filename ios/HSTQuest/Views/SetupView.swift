@@ -86,7 +86,7 @@ struct SetupView: View {
                                     label(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
                                     Spacer()
                                     TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
-                                    Toggle("", isOn: $negatives).labelsHidden().tint(.orange)
+                                    Toggle("Bloque de negativas", isOn: $negatives).labelsHidden().tint(.orange)
                                 }
                                 Text(negatives
                                     ? "Al final del ciclo añades las semanas de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración."
@@ -97,6 +97,7 @@ struct SetupView: View {
                                 label(String(localized: "Desacondicionamiento (días de regeneración)", bundle: .hstLocalized, locale: .app))
                                 HStack(spacing: 14) {
                                     Slider(value: $decond, in: 9...14, step: 1).tint(.orange)
+                                        .accessibilityLabel("Desacondicionamiento (días de regeneración)")
                                     Text("\(Int(decond))")
                                         .font(.title3.weight(.black)).foregroundStyle(Color.hstPrimary)
                                 }
@@ -118,6 +119,7 @@ struct SetupView: View {
                                         Image(systemName: "trash")
                                     }
                                     .buttonStyle(.glass)
+                                    .accessibilityLabel("Quitar ejercicio")
                                 }
                                 Picker("Tren", selection: $draft.group) {
                                     Text("Tren Superior").tag("upper")
