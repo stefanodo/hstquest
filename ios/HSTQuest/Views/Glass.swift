@@ -88,8 +88,13 @@ struct AmbientBackground: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        ZStack {
-            LinearGradient(
+        // Los halos van en overlay: como hijos de un ZStack
+        // proponían 460 pt de ancho, ensanchaban el contenedor
+        // de cada pantalla y desplazaban el contenido 10 pt
+        // a la izquierda en un Pro Max de 440 pt (margen de
+        // 20 pt convertido en 10, capturas 1 ene 2027). En
+        // overlay no afectan al tamaño: manda el degradado.
+        LinearGradient(
                 colors: colorScheme == .dark
                     ? [
                         Color(red: 0.10, green: 0.05, blue: 0.04),
@@ -103,6 +108,8 @@ struct AmbientBackground: View {
                     ],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
+            .overlay {
+            ZStack {
             // Con «Reducir transparencia» el fondo se queda en el
             // degradado base, sin halos difuminados tras el cristal.
             if !reduceTransparency {
@@ -119,8 +126,10 @@ struct AmbientBackground: View {
                 .frame(width: 300).blur(radius: 90)
                 .offset(x: -170, y: 260)
             }
-        }
-        .ignoresSafeArea()
+            }
+            }
+            .clipped()
+            .ignoresSafeArea()
     }
 }
 
@@ -361,13 +370,12 @@ struct ActivityRingsView: View {
                     .font(compact ? .headline.weight(.black) : .subheadline.weight(.black))
                     .foregroundStyle(Color.hstPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .layoutPriority(1)
+                    .minimumScaleFactor(0.6)
                 Text(label)
                     .font(compact ? .subheadline : .caption)
                     .foregroundStyle(Color.hstPrimary(0.65))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.55)
             }
         }
     }

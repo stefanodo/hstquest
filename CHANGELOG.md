@@ -11,6 +11,17 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Margen iOS desplazado por el fondo ambiental**: tras el
+  pull, las capturas en Pro Max (440 pt) mostraron título
+  en x≈20,7 pt y tarjetas en x≈10 pt. Los halos de 460 pt
+  del fondo, como hijos de un ZStack, ensanchaban el
+  contenedor y lo centraban: (460-440)/2 = 10 pt de
+  desplazamiento. Ahora van en overlay con recorte, sin
+  proponer tamaño, y el margen de 20 pt es real. Chips de
+  series con altura proporcionada. Presets de descanso
+  (1/2/3/5 min, −30 s, +30 s) en píldora de una línea y
+  leyenda de Actividad en curso sin truncar.
+
 - **Margen iOS alineado con el título en Pro Max**: las
   capturas de Stefano mostraron el contenido pegado al
   borde con el título a 20 pt; `.scenePadding` es padding

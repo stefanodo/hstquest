@@ -379,25 +379,41 @@ struct MissionContentView: View {
                     }
                     .buttonStyle(.glass)
                 }
-            HStack(spacing: 8) {
+            // Presets en píldora y una línea: sin fijar la
+            // línea, «1 min» partía en dos y el cristal salía
+            // como círculo alto (captura de Stefano, 1 ene
+            // 2027), mientras «+30 s» iba en píldora.
+            HStack(spacing: 6) {
                 ForEach([60.0, 120.0, 180.0, 300.0], id: \.self) { seconds in
-                    Button("\(Int(seconds / 60)) min") {
+                    Button {
                         restDuration = seconds
                         restPausedLeft = nil
                         restEndsAt = Date().addingTimeInterval(seconds)
                         restNow = Date()
+                    } label: {
+                        presetLabel("\(Int(seconds / 60)) min")
                     }
                     .buttonStyle(.glass)
                     .tint(restDuration == seconds ? .orange : nil)
                 }
-                Button("−30 s") { adjustRest(-30) }.buttonStyle(.glass)
-                Button("+30 s") { adjustRest(30) }.buttonStyle(.glass)
+                Button { adjustRest(-30) } label: { presetLabel("−30 s") }
+                    .buttonStyle(.glass)
+                Button { adjustRest(30) } label: { presetLabel("+30 s") }
+                    .buttonStyle(.glass)
             }
             }
         }
         .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { now in
             if restEndsAt != nil { restNow = now }
         }
+    }
+
+    private func presetLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: 30)
     }
 
     private func adjustRest(_ delta: TimeInterval) {
@@ -665,7 +681,7 @@ struct SetToggleButton: View {
                     .contentTransition(.opacity)
             }
             .font(.footnote.weight(.bold))
-            .frame(maxWidth: .infinity, minHeight: 44) // área táctil HIG, sin padding extra que hinche el cristal
+            .frame(maxWidth: .infinity, minHeight: 30) // el cristal del botón añade su padding: total táctil ≥44 HIG sin óvalo hinchado
             .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: pending)
             .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: done)
         }
