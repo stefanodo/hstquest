@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.0] - 2027-01-01
+
 ### Añadido
 
 - **Switch kg/libras en Ajustes, web e iOS** (también en el setup):
@@ -23,21 +25,13 @@ correcciones, respectivamente.
   cálculos HST, redondeo de discos y Apple Health no cambian.
   Conversión 1 kg = 2,20462 lb; cargas mostradas a la media libra,
   campos editables con un decimal y entrada en lb guardada en kg
-  con dos decimales. Solo en develop.
-
+  con dos decimales.
 ### Corregido
 
-- **iOS: kilos Boost diez veces menores que en web**. En la
-  Sesión 2 (Bloque 1, Boost 20%) web mostraba escalera al
-  100,9% (40,5/70,5 kg) e iOS al 10,9% (4,5/7,5 kg). En
-  `HSTLogic.sessions` faltaban paréntesis: el redondeo a un
-  decimal dividía también el 100 inicial,
-  `(100 + incremento×10)/10`, en vez de
-  `((100 + incremento)×10)/10` como en web. Corregido con
-  test de paridad web/iOS de este caso exacto; la web ya era
-  correcta y el switch kg/libras no introdujo la divergencia.
-  Solo en develop.
-
+- **iOS: escalera Boost diez veces menor que en web**. La fórmula
+  Swift redondeaba sin paréntesis: Sesión 2 Boost +20% salía al
+  10,9% (7,5 kg con 15RM 70) en vez de al 100,9% de la web
+  (70,5 kg). Corregido el paréntesis; web era la correcta.
 - **Tests de develop en verde tras kg/libras**: conteo 437 en las
   aserciones, medallas envueltas en StoresProvider, lectura de
   archivos iOS y tipos API regenerados (`weightUnit` opcional).
@@ -54,8 +48,7 @@ correcciones, respectivamente.
   conservaban los textos viejos hasta relanzar. Ahora el idioma
   es observable en `AppState`, las vistas leen
   `app.locale`/`app.localizedBundle` y la raíz aplica el locale
-  al entorno: el cambio se refleja al instante. Solo en develop.
-
+  al entorno: el cambio se refleja al instante.
 ## [1.10.2] - 2027-01-01
 
 ### Corregido

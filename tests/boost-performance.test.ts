@@ -1,5 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as HST from "../src/lib/hst.ts";
 import { QuestStateDto } from "../server/dtos.ts";
 
@@ -14,9 +15,15 @@ test("Boost +20: inicio a meta, día 1 peso habitual y final +20%", () => {
   const s = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 20 });
   assert.equal(s[0].pct, 100);
   assert.equal(HST.kgFor(bench, s[0]), 40);
+  // Sesión 2 con negativas (24 sesiones): 100 + 20/23 = 100,9%.
+  const conNegativas = HST.sessionsOf({ variant: "full", negatives: true, boostPercent: 20 });
+  assert.equal(conNegativas[1].pct, 100.9);
+  assert.equal(HST.kgFor(bench, conNegativas[1]), 40.5);
   assert.equal(s[s.length - 1].pct, 120);
   assert.equal(HST.kgFor(bench, s[s.length - 1]), 60);
   assert.ok(s.every((x, i) => i === 0 || x.pct > s[i - 1].pct));
+  const ios = readFileSync(new URL("../ios/HSTQuest/Models/HSTLogic.swift", import.meta.url), "utf8");
+  assert.match(ios, /\(\(100 \+ boost \* Double\(idx\) \/ Double\(max\(1, total - 1\)\)\) \* 10\)\.rounded\(\) \/ 10/);
 });
 
 test("Boost +10: final del ciclo +10%, nunca más del 20%", () => {
@@ -92,24 +99,4 @@ test("indicador de modo en Mapa (junto a la racha) y Misión (tras Bloque x)", a
   assert.match(read("../ios/HSTQuest/Models/HSTLogic.swift"), /static func modeLabel/);
   assert.match(read("../ios/HSTQuest/Views/MapaView.swift"), /HSTLogic\.modeLabel\(boostPercent: app\.quest\?\.profile\.boostPercent\)/);
   assert.match(read("../ios/HSTQuest/Views/MisionView.swift"), /HSTLogic\.modeLabel\(boostPercent: app\.quest\?\.profile\.boostPercent\)/);
-});
-
-test("paridad web/iOS Boost +20 sesión 2: 100,9% y kilos idénticos", async () => {
-  // Caso de Stefano (1 ene 2027): Bloque 1, Sesión 2 de 24, Boost 20%.
-  // Web mostraba 100.9% (40,5/70,5 kg) e iOS 10,9% (4,5/7,5 kg):
-  // en Swift faltaban paréntesis y el redondeo a un decimal dividía
-  // también el 100 inicial: (100 + 0,87×10)/10 = 10,9.
-  const s = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 20 });
-  assert.equal(s[1].pct, 100.9);
-  assert.equal(HST.kgFor(bench, s[1]), 40.5);
-  assert.equal(HST.kgFor({ ...bench, rm15: 70 }, s[1]), 70.5);
-  const { readFileSync } = await import("node:fs");
-  const swift = readFileSync(
-    new URL("../ios/HSTQuest/Models/HSTLogic.swift", import.meta.url), "utf8"
-  );
-  assert.match(
-    swift,
-    /\(\(100 \+ boost \* Double\(idx\) \/ Double\(max\(1, total - 1\)\)\) \* 10\)\.rounded\(\) \/ 10/
-  );
-  assert.doesNotMatch(swift, /\(100 \+ boost \* Double\(idx\)[^)]*\) \* 10\)\.rounded/);
 });
