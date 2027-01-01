@@ -9,6 +9,26 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.1] - 2027-01-01
+
+### Corregido
+
+- **Web: drag and drop de Misión sin flickering en el borde**.
+  Al pasar por encima del borde de la caja siguiente el hueco de
+  inserción parpadeaba: «después de una» y «antes de la siguiente»
+  se pintaban como destinos distintos y el margen del hueco
+  desplazaba la caja bajo el dedo, oscilando el destino. Ahora el
+  destino es canónico por hueco, se calcula sobre la geometría
+  congelada al empezar el arrastre y con histéresis en el punto
+  medio: el indicador cambia una sola vez al cruzar de verdad.
+  Se mantiene la regla de soltar solo con caja intermedia visible.
+- **Web: drag and drop de Misión solo con caja intermedia visible**.
+  El reordenamiento solo se ejecuta si el hueco de inserción que
+  marca la posición destino llegó a aparecer en pantalla y sigue
+  visible al soltar; soltar sin indicador (arrastre rápido, hueco
+  fuera de pantalla, sobre la propia caja o cancelación del
+  puntero) ya no posiciona la caja a ciegas: se queda donde estaba.
+
 ## [1.11.0] - 2027-01-01
 
 ### Añadido
