@@ -27,6 +27,22 @@ export default defineConfig({
         main: resolve(root, "index.html"),
         en: resolve(root, "en.html"),
       },
+      output: {
+        /*
+         * Vendor en chunks propios cacheables: la landing no
+         * descarga el layout de la app ni el login (lazy por
+         * ruta), y React/MobX/i18n se cachean entre despliegues.
+         */
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router"],
+          "mobx-vendor": ["mobx", "mobx-react-lite"],
+          "i18n-vendor": [
+            "i18next",
+            "react-i18next",
+            "i18next-browser-languagedetector",
+          ],
+        },
+      },
     },
   },
 });

@@ -312,15 +312,14 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .landing{position:relative;left:50%;transform:translateX(-50%);width:min(1140px,calc(100vw - 32px));padding:6px 0 24px}
 .landing-nav{display:flex;align-items:center;gap:22px;padding:10px 2px 26px}
 .landing-brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.01em;font-size:19px}
-.landing-brand i{width:26px;height:26px;border-radius:8px;background:var(--bg2);border:1px solid var(--stroke);position:relative;flex:0 0 auto}
-.landing-brand i::after{content:"";position:absolute;inset:5px;border-radius:50%;border:4px solid transparent;border-top-color:var(--gold);border-right-color:var(--orange);transform:rotate(35deg)}
+.landing-brand img{width:26px;height:26px;border-radius:8px;flex:0 0 auto;display:block}
 .landing-nav nav{position:static;transform:none;width:auto;height:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;gap:20px;margin-left:auto}
 .landing-nav nav a{flex:none;color:var(--muted);text-decoration:none;font-weight:750;font-size:15px}
 .landing-nav nav a:hover{color:var(--text)}
 .landing-language{flex:0 0 auto;backdrop-filter:blur(18px) saturate(160%);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .landing-nav-cta{color:#231300;background:var(--grad);text-decoration:none;font-weight:850;border-radius:999px;padding:10px 18px;box-shadow:0 10px 24px rgba(255,122,0,.32)}
 .landing-hero{display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:center;padding:18px 0 54px}
-.landing-hero-copy{max-width:620px;animation:landing-rise .7s cubic-bezier(.2,.9,.25,1) both}
+.landing-hero-copy{max-width:620px}
 .landing-hero h1{font-size:clamp(52px,8.5vw,96px);line-height:.96;margin:0 0 18px}
 .landing-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .landing-pitch{font-size:19px;line-height:1.55;color:var(--text);max-width:540px}
@@ -331,6 +330,8 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .landing-cta-ghost{width:auto;text-decoration:none;padding:17px 26px}
 .landing-strip{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:0;padding:0;color:var(--faint);font-weight:750;font-size:14px}
 .landing-strip li::before{content:"— ";color:var(--amber-text)}
+.landing-seo{color:var(--muted);line-height:1.55;max-width:620px;margin:22px 0 0;font-size:15px}
+.landing-seo a{color:var(--amber-text);font-weight:800;text-decoration:none}
 .landing-phone{position:relative;justify-self:end;width:min(340px,86vw);transform:rotate(3deg);animation:landing-float 7s ease-in-out infinite}
 .landing-phone-screen{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--stroke);border-radius:42px;box-shadow:var(--shadow);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);padding:26px 22px 22px}
 .landing-phone-title{font-size:27px;font-weight:900;letter-spacing:-.02em;color:var(--text);margin:0 0 14px}
@@ -352,9 +353,9 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .landing-section{padding:34px 0}
 .landing-section h2{font-size:clamp(30px,4.6vw,46px);line-height:1.05;max-width:640px;margin:0 0 24px}
 .landing-blocks{display:grid;grid-template-columns:1.08fr .92fr 1fr;gap:16px}
-.landing-block{padding:24px;animation:landing-rise .7s cubic-bezier(.2,.9,.25,1) both}
-.landing-block:nth-child(2){margin-top:22px;animation-delay:.12s}
-.landing-block:nth-child(3){animation-delay:.24s}
+.landing-block{padding:24px}
+.landing-block:nth-child(2){margin-top:22px}
+
 .landing-block-n{display:block;font-size:34px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 10px}
 .landing-block h3{font-size:20px}
 .landing-compare{margin-top:26px}
@@ -403,24 +404,6 @@ nav button.on,nav a.on{background:var(--grad);color:#231300;box-shadow:0 8px 22p
 .language-selector button.on{background:var(--grad);color:#231300;box-shadow:0 6px 16px rgba(255,122,0,.35)}
 
 
-/* Página 404: el cero son los anillos 15 · 10 · 5 entre los dos
-   cuatros, con el mismo hueco a cada lado del círculo (un solo
-   gap de flex: el primer 4 queda tan espaciado como el segundo). */
-.notfound-language{margin-left:auto}
-.notfound-hero{padding:26px 0 54px;max-width:680px;animation:landing-rise .7s cubic-bezier(.2,.9,.25,1) both}
-.notfound-code{display:flex;align-items:center;gap:clamp(16px,4.5vw,30px);margin:10px 0 4px}
-.notfound-digit{font-size:clamp(96px,26vw,168px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--text)}
-.notfound-rings{width:clamp(104px,30vw,176px);height:auto;flex:0 0 auto;transform:rotate(-90deg)}
-.notfound-rings circle{fill:none;stroke-width:10;stroke-linecap:round}
-.notfound-ring-cycle{stroke:var(--orange)}
-.notfound-ring-week{stroke:var(--pink)}
-.notfound-ring-level{stroke:var(--teal)}
-.notfound-rings-caption{color:var(--faint);font-weight:800;letter-spacing:.22em;margin:6px 0 26px}
-.notfound-hero h1{font-size:clamp(42px,7.5vw,72px);line-height:1.02;margin:0 0 16px}
-.notfound-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.notfound-actions{align-items:center}
-.notfound-method{color:var(--text);font-weight:800;text-decoration:none;border-bottom:2px solid var(--amber);padding-bottom:3px}
-.notfound-method:hover{color:var(--amber-text)}
 /* Enlace de soporte: color propio según el modo (ámbar en oscuro,
    naranja oscuro en claro), nunca el azul/morado por defecto del
    navegador, que se perdía sobre ambos fondos. */
@@ -429,7 +412,6 @@ a.support-link:not(.no-dot)::before{content:"";width:7px;height:7px;border-radiu
 a.support-link:visited{color:var(--link)}
 a.support-link:hover{background:color-mix(in srgb,var(--link) 20%,transparent);border-color:color-mix(in srgb,var(--link) 70%,transparent)}
 a.support-link:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){.notfound-hero{animation:none}}
 
 /* Reordenar ejercicios en la sesión (v1.9.0): asa de arrastre
    grande para el dedo, sin scroll mientras se arrastra. */
@@ -465,8 +447,7 @@ html[data-theme="light"] .level-pill b,
 html[data-theme="light"] .xp-big,
 html[data-theme="light"] .landing-hero h1 em,
 html[data-theme="light"] .landing-block-n,
-html[data-theme="light"] .notfound-hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)}
-@media (prefers-color-scheme:light){ html:not([data-theme]) .level-pill b, html:not([data-theme]) .xp-big, html:not([data-theme]) .landing-hero h1 em, html:not([data-theme]) .landing-block-n, html:not([data-theme]) .notfound-hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)} }
+html[data-theme="light"] @media (prefers-color-scheme:light){ html:not([data-theme]) .level-pill b, html:not([data-theme]) .xp-big, html:not([data-theme]) .landing-hero h1 em, html:not([data-theme]) .landing-block-n{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber-text)} }
 
 /* Última actualización: Boost +10/+20 y Pro en la landing. */
 .landing-update{padding-top:10px}
@@ -475,3 +456,8 @@ html[data-theme="light"] .notfound-hero h1 em{background:none;-webkit-background
 .landing-update-tag{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-text);border:1px solid color-mix(in srgb,var(--amber-text) 45%,transparent);border-radius:999px;padding:5px 12px;margin:0 0 12px}
 .landing-update-note{margin:26px 0 0;font-weight:800;color:var(--amber-text)}
 @media (max-width:760px){.landing-update-cards .landing-update-card:nth-child(2){transform:none}}
+
+/* Enlaces sin subrayado: affordance por color, peso, hover y foco. */
+a{text-decoration:none}
+a:hover{color:var(--amber-text,var(--amber))}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}

@@ -49,6 +49,15 @@
           "value": "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
+    },
+    {
+      "source": "/(login|mapa|mision|heroe|ajustes|rutina/.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "outputDirectory": "dist",
@@ -62,6 +71,14 @@
       "destination": "/en/hst-method.html"
     },
     {
+      "source": "/culturismo-clasico-hst",
+      "destination": "/culturismo-clasico-hst.html"
+    },
+    {
+      "source": "/en/classic-bodybuilding-hst",
+      "destination": "/en/classic-bodybuilding-hst.html"
+    },
+    {
       "source": "/en",
       "destination": "/en.html"
     },
@@ -70,7 +87,51 @@
       "destination": "/en.html"
     },
     {
-      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|favicon-192\\.png|apple-touch-icon\\.png|metodo-hst\\.html|en\\.html|en/hst-method\\.html).*)",
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mapa",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mapa/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mision",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mision/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/heroe",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/heroe/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ajustes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ajustes/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/rutina/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/index.html",
       "destination": "/index.html"
     }
   ],

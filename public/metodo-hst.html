@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Método HST: Hypertrophy-Specific Training explicado | HST Quest</title>
-<meta name="description" content="Qué es el método HST de Bryan Haycock: cuerpo completo 3 veces por semana, bloques de 15, 10 y 5 repeticiones, carga progresiva y desacondicionamiento estratégico. Gratis en HST Quest, sin libreta.">
+<title>Método HST: entrenamiento de musculación e hipertrofia | HST Quest</title>
+<meta name="description" content="Método HST de Bryan Haycock: cuerpo completo 3 veces por semana, bloques 15/10/5 y carga progresiva. Boost +10 %/+20 % o Pro, gratis en HST Quest.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://hstquest.com/metodo-hst">
 <link rel="alternate" hreflang="es" href="https://hstquest.com/metodo-hst">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="HST Quest">
 <meta property="og:locale" content="es_ES">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Método HST: Hypertrophy-Specific Training explicado">
+<meta property="og:title" content="Método HST: entrenamiento de musculación e hipertrofia">
 <meta property="og:description" content="Bloques de 15, 10 y 5 repeticiones, kilos que suben sesión a sesión y regeneración estratégica. El método HST completo, gratis y sin libreta.">
 <meta property="og:url" content="https://hstquest.com/metodo-hst">
 <meta property="og:image" content="https://hstquest.com/api/og">
@@ -24,13 +24,15 @@
 <meta property="og:image:alt" content="HST Quest — HST sin la libreta. Tus kilos calculados, tu ciclo en el bolsillo. Gratis en hstquest.com">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://hstquest.com/api/og">
-<meta name="twitter:title" content="Método HST: Hypertrophy-Specific Training explicado">
+<meta name="twitter:title" content="Método HST: entrenamiento de musculación e hipertrofia">
 <meta name="twitter:description" content="Bloques de 15, 10 y 5 repeticiones, kilos que suben sesión a sesión y regeneración estratégica. Gratis en HST Quest.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"Método HST: Hypertrophy-Specific Training explicado","inLanguage":"es-ES","author":{"@type":"Organization","name":"HST Quest"},"publisher":{"@type":"Organization","name":"HST Quest","url":"https://hstquest.com/"},"mainEntityOfPage":"https://hstquest.com/metodo-hst","about":{"@type":"Thing","name":"Hypertrophy-Specific Training (HST)"}}
 </script>
 <meta name="theme-color" content="#0b0e1a">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <style>
 :root{--bg:#0b0e1a;--card:#161b30;--text:#f4f6ff;--muted:#a7aec7;--amber:#ffb020;--orange:#ff7a00;--stroke:rgba(255,255,255,.12);--grad:linear-gradient(100deg,#ffd23e,#ff7a00)}
@@ -38,7 +40,8 @@
 body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,122,0,.18),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
 main{width:min(1080px,calc(100vw - 36px));margin:0 auto;padding:22px 0 56px}
 nav{display:flex;align-items:center;gap:22px;padding:8px 0 34px}
-.brand{font-weight:900;font-size:19px;color:var(--text);text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{width:26px;height:26px;border-radius:8px;display:block}
 nav .sp{flex:1}
 nav a{color:var(--muted);text-decoration:none;font-weight:750}
 .cta{color:#231300!important;background:var(--grad);border-radius:999px;padding:11px 20px;font-weight:850;box-shadow:0 10px 24px rgba(255,122,0,.32)}
@@ -61,6 +64,11 @@ th{color:var(--amber);font-size:13px;letter-spacing:.1em;text-transform:uppercas
 td{color:var(--muted)}td:first-child{color:var(--text);font-weight:800}
 .faq details{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:16px 20px;margin:0 0 12px}
 .faq summary{font-weight:850;cursor:pointer}
+.editorial{display:block;margin-top:52px;background:var(--card);border:1px solid rgba(255,176,32,.45);border-radius:22px;padding:26px;text-decoration:none}
+.editorial .eyebrow{margin-bottom:8px}
+.editorial strong{display:block;color:var(--text);font-size:clamp(24px,4vw,34px);line-height:1.12;margin-bottom:8px}
+.editorial span{color:var(--muted)}
+.editorial b{color:var(--amber)}
 .final{margin-top:52px;max-width:680px}
 .final .cta{display:inline-block;margin-top:14px;padding:16px 30px;font-size:17px}
 footer{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;border-top:1px solid var(--stroke);margin-top:56px;padding-top:20px;color:var(--muted);font-size:14px;font-weight:700}
@@ -69,12 +77,15 @@ footer a{color:var(--muted)}
 .hero{animation:rise .7s cubic-bezier(.2,.9,.25,1) both}
 @media (max-width:820px){.grid{grid-template-columns:1fr}.card:nth-child(2){transform:none}nav a:not(.cta):not(.brand):not(.lang){display:none}}
 @media (prefers-reduced-motion:reduce){.hero{animation:none}}
+a{text-decoration:none}
+a:hover{color:var(--amber)}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
 </style>
 </head>
 <body>
 <main>
 <nav>
-  <a class="brand" href="/">HST Quest</a>
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26">HST Quest</a>
   <span class="sp"></span>
   <a href="/">La app</a>
   <a class="lang" href="/en/hst-method" hreflang="en" lang="en">English</a>
@@ -85,7 +96,7 @@ footer a{color:var(--muted)}
   <p class="eyebrow">Hypertrophy-Specific Training · Bryan Haycock</p>
   <h1>El método <em>HST</em>, explicado sin libreta.</h1>
   <p class="lede">El HST entrena el cuerpo completo <strong>tres veces por semana</strong> con pocas series por ejercicio y una regla implacable: <strong>la carga sube en cada sesión</strong>. Las repeticiones bajan en bloques de dos semanas —15, 10 y 5— hasta llegar a tu máximo, y el ciclo cierra con un descanso estratégico que resensibiliza el músculo.</p>
-  <p class="lede"><strong>Gratis en HST Quest:</strong> escribes tus máximos una vez y cada sesión amanece con los kilos exactos ya calculados.</p>
+  <p class="lede"><strong>Gratis en HST Quest:</strong> con Boost +10 % o +20 % solo añades tu 15RM habitual y la app calcula tu ciclo; con el método Pro personalizas tus 15RM, 10RM y 5RM. Cada sesión amanece con los kilos exactos ya calculados.</p>
 </section>
 
 <section class="grid" aria-label="Principios del método HST">
@@ -107,7 +118,7 @@ footer a{color:var(--muted)}
 </section>
 
 <h2>Cómo es un ciclo HST, semana a semana</h2>
-<p>Antes de empezar necesitas tus máximos de cada ejercicio: cuánto levantas a 15, a 10 y a 5 repeticiones (15RM, 10RM y 5RM). Cada bloque dura dos semanas y seis sesiones: la escalera sube del 70&nbsp;% al 100&nbsp;% del máximo del bloque.</p>
+<p>En el método Pro necesitas tus máximos de cada ejercicio: cuánto levantas a 15, a 10 y a 5 repeticiones (15RM, 10RM y 5RM), y la escalera clásica sube del 70&nbsp;% al 100&nbsp;% del máximo del bloque. Con Boost Performance solo introduces tu 15RM habitual: 10RM y 5RM se intuyen y la progresión va de tu peso actual al +10&nbsp;% o +20&nbsp;% al final del ciclo, realista y sin forzar. Cada bloque dura dos semanas y seis sesiones.</p>
 <table>
   <thead>
     <tr><th>Bloque</th><th>Semanas</th><th>Repeticiones</th><th>Meta de la sexta sesión</th></tr>
@@ -140,14 +151,44 @@ footer a{color:var(--muted)}
     <p>Tras semanas de carga creciente, el músculo se adapta y deja de responder a cargas submáximas. Descansar 9 a 14 días lo resensibiliza para que el siguiente ciclo vuelva a estimular con kilos menores.</p>
   </details>
   <details>
+    <summary>¿El HST sirve para ganar masa muscular?</summary>
+    <p>Es un método de entrenamiento de musculación pensado para la hipertrofia: cuerpo completo tres veces por semana, carga progresiva sesión a sesión y bloques de 15, 10 y 5 repeticiones. Como todo método de fitness, funciona si entrenas con constancia, comes y descansas en consecuencia.</p>
+  </details>
+  <details>
+    <summary>¿Qué diferencia hay entre Boost y el método Pro?</summary>
+    <p>Boost +10 % y Boost +20 % parten de tu peso actual: solo introduces tu 15RM habitual y la app calcula la progresión hasta esa meta. El método Pro es el HST clásico personalizable, con 15RM, 10RM y 5RM editables y la escalera del 70 % al 100 %.</p>
+  </details>
+  <details>
+    <summary>¿Es una rutina full body de 3 días?</summary>
+    <p>Sí: tres sesiones de cuerpo completo por semana, en días alternos, con descanso o cardio suave entre ellas. HST Quest bloquea la siguiente sesión hasta su día planeado y recalcula el calendario si entrenas tarde.</p>
+  </details>
+  <details>
+    <summary>¿Cuánta proteína necesito para la hipertrofia? ¿Y los suplementos?</summary>
+    <p>La base es entrenar, dormir y comer suficiente. Como referencia general, la literatura de nutrición deportiva sitúa la proteína en torno a 1,6–2,2&nbsp;g por kilo de peso al día para quien entrena fuerza, primero con comida; la proteína en polvo solo es comodidad si no llegas. Entre suplementos, la creatina monohidrato es el de mayor respaldo. Nada de esto sustituye el consejo de un profesional sanitario o de la nutrición, sobre todo con enfermedad renal o hepática.</p>
+  </details>
+  <details>
+    <summary>¿Qué implementos y ejercicios típicos de gimnasio encajan con HST?</summary>
+    <p>Los de siempre: pesas y mancuernas, barra, máquinas y poleas. Una selección típica por grupo muscular sería sentadilla o prensa para pierna, peso muerto rumano para cadena posterior, press de banca para pecho, remo y jalón o dominadas para espalda, press de hombro, curl de bíceps, extensión de tríceps y gemelo. En HST Quest los añades con tu 15RM habitual en Boost, o con tus máximos en Pro, y reordenas la sesión si una máquina está ocupada.</p>
+  </details>
+  <details>
+    <summary>¿El entrenamiento de fuerza ayuda frente a la sarcopenia?</summary>
+    <p>La sarcopenia es la pérdida de masa y fuerza muscular con la edad. No se combate «en poco tiempo» ni con atajos: el entrenamiento de fuerza progresivo, proteína suficiente, sueño y constancia son la base para mantener músculo y función. Un método como HST, con sesiones de cuerpo completo y kilos que suben poco a poco, encaja en ese enfoque; si hay fragilidad, caídas o enfermedad, consulta antes a un profesional sanitario.</p>
+  </details>
+  <details>
     <summary>¿HST Quest es gratis?</summary>
     <p>Sí: el método completo —bloques 15/10/5, negativas, regeneración, kilos calculados, misiones y medallas— es gratis para siempre. El plan Plus, opcional, guarda tu historia entre ciclos.</p>
   </details>
 </section>
 
+<a class="editorial" href="/culturismo-clasico-hst">
+  <p class="eyebrow">Lectura editorial</p>
+  <strong>Culturismo clásico frente a HST</strong>
+  <span>Arnold, Mr. Olympia y Arnold Classic: volumen semanal contra frecuencia, y por qué HST entrena el músculo tres veces por semana. <b>Leer el artículo →</b></span>
+</a>
+
 <section class="final">
   <h2>Tu próximo ciclo empieza sin libreta.</h2>
-  <p>Configura tus ejercicios y máximos una vez. HST Quest calcula cada sesión por ti, en la web y en iPhone con Apple Health.</p>
+  <p>Añade tus ejercicios con tu 15RM habitual en Boost, o personaliza tus máximos en Pro. HST Quest calcula cada sesión por ti, en la web y en iPhone con Apple Health.</p>
   <a class="cta" href="/">Entrar a entrenar gratis</a>
 </section>
 
@@ -155,6 +196,7 @@ footer a{color:var(--muted)}
   <span>HST Quest · Método HST de Bryan Haycock</span>
   <a href="/en/hst-method" hreflang="en" lang="en">Read in English</a>
   <a href="mailto:support@hstquest.com">Soporte: support@hstquest.com</a>
+  <a href="/culturismo-clasico-hst">Culturismo clásico frente a HST</a>
   <a href="/">Volver a la app</a>
 </footer>
 </main>

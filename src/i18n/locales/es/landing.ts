@@ -14,13 +14,13 @@ export const landing = {
     enter: "Entrar",
   },
   hero: {
-    eyebrow: "Método HST de Bryan Haycock",
+    eyebrow: "Método HST de Bryan Haycock · Musculación e hipertrofia",
     titleLine1: "HST sin",
     titleLine2Prefix: "la ",
     titleEmphasis: "libreta",
     titleSuffix: ".",
     pitch:
-      "Tus kilos calculados, tu ciclo en el bolsillo y nada más que abrir y entrenar. Sin hojas de papel, sin apuntes y sin aplicaciones engorrosas que piden más tiempo que la propia sesión.",
+      "Tu método de entrenamiento de musculación en el gimnasio, con los kilos calculados: tu ciclo en el bolsillo y nada más que abrir y entrenar. Sin hojas de papel, sin apuntes y sin aplicaciones engorrosas que piden más tiempo que la propia sesión.",
     freeStrong: "Gratis para entrenar.",
     freeRest: " El método completo, sin tarjeta y sin letra pequeña.",
     seeHow: "Ver cómo funciona",
@@ -29,6 +29,8 @@ export const landing = {
       "Bloques 15 · 10 · 5",
       "Regeneración respetada",
     ],
+    seo: "Con Boost +10 % y +20 % es tan solo añadir el peso que actualmente levantas, tu 15RM habitual, para conseguir ese boost que tanto buscas con una progresión realista y sin forzar. La app calcula tu ciclo sesión a sesión; el método Pro queda para personalizar los pesos con más experiencia. Cuerpo completo tres veces por semana, bloques de 15, 10 y 5 repeticiones, kilos calculados, misiones, medallas y Apple Health en iPhone. ",
+    seoLink: "Qué es el método HST",
   },
   update: {
     eyebrow: "Última actualización · Ya disponible",
@@ -81,7 +83,7 @@ export const landing = {
     blocks: [
       {
         title: "Kilos calculados",
-        text: "Escribes tus máximos 15RM, 10RM y 5RM una vez. Cada sesión amanece con los kilos exactos de la escalera, del 70 % al jefe RM. Ni calculadora ni apuntes a mano.",
+        text: "Con Boost solo escribes tu 15RM habitual; en Pro personalizas 15RM, 10RM y 5RM. Cada sesión amanece con los kilos exactos hasta el jefe RM. Ni calculadora ni apuntes a mano.",
       },
       {
         title: "Ciclo gamificado",
@@ -150,13 +152,4 @@ export const landing = {
     support: "Soporte",
   },
   loading: "Cargando tu aventura…",
-  notFound: {
-    eyebrow: "404 · Fuera del ciclo",
-    titleLine1: "Esta serie",
-    titleEmphasis: "no existe.",
-    body: "La página que buscas no está en tu ciclo. Vuelve a la misión y sigue entrenando.",
-    back: "Volver a entrenar",
-    method: "Ver el método HST",
-    support: "¿Necesitas ayuda? Escríbenos a",
-  },
 } as const;

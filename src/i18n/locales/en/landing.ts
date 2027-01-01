@@ -16,13 +16,13 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     enter: "Log in",
   },
   hero: {
-    eyebrow: "Bryan Haycock's HST method",
+    eyebrow: "Bryan Haycock's HST method · Muscle building and hypertrophy",
     titleLine1: "HST without",
     titleLine2Prefix: "the ",
     titleEmphasis: "notebook",
     titleSuffix: ".",
     pitch:
-      "Your weights calculated, your cycle in your pocket, and nothing left to do but open the app and train. No sheets of paper, no handwritten notes, and no cumbersome apps that take more time than the workout itself.",
+      "Your muscle-building gym training method with the weights calculated: your cycle in your pocket and nothing left to do but open the app and train. No sheets of paper, no handwritten notes, and no cumbersome apps that take more time than the workout itself.",
     freeStrong: "Free to train.",
     freeRest: " The full method, no card and no fine print.",
     seeHow: "See how it works",
@@ -31,6 +31,8 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
       "15 · 10 · 5 blocks",
       "Strategic deconditioning respected",
     ],
+    seo: "With Boost +10% and +20% you just add the weight you currently lift, your usual 15RM, to get that boost you are looking for with a realistic progression and without forcing it. The app calculates your cycle session by session; the Pro method stays for experienced users who customise their weights. Full body three times a week, 15, 10 and 5 rep blocks, calculated kilos, missions, medals and Apple Health on iPhone. ",
+    seoLink: "What the HST method is",
   },
   update: {
     eyebrow: "Latest update · Available now",
@@ -83,7 +85,7 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     blocks: [
       {
         title: "Calculated weights",
-        text: "Enter your 15RM, 10RM and 5RM maxes once. Every session starts with the exact weights for the ladder, from 70% up to the RM boss. No calculator, no handwritten notes.",
+        text: "With Boost you only enter your usual 15RM; in Pro you customise 15RM, 10RM and 5RM. Every session starts with the exact weights up to the RM boss. No calculator, no handwritten notes.",
       },
       {
         title: "Gamified cycle",
@@ -152,13 +154,4 @@ export const landing: Widen<typeof import("../es/landing").landing> = {
     support: "Support",
   },
   loading: "Loading your adventure…",
-  notFound: {
-    eyebrow: "404 · Off cycle",
-    titleLine1: "This set",
-    titleEmphasis: "doesn't exist.",
-    body: "The page you're looking for isn't in your cycle. Head back to the mission and keep training.",
-    back: "Back to training",
-    method: "See the HST method",
-    support: "Need help? Write to us at",
-  },
 };

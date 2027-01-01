@@ -171,17 +171,14 @@ test("icono iOS claro predeterminado y oscuro con el diseño anterior", () => {
   };
   assert.equal(icon.fill, undefined);
   assert.deepEqual(icon["fill-specializations"], [
-    {
-      value: {
-        "linear-gradient": [
-          "srgb:1.00000,0.94000,0.86000,1.00000",
-          "srgb:0.86000,0.94000,1.00000,1.00000",
-        ],
-      },
-    },
+    { value: { solid: "srgb:1.00000,1.00000,1.00000,1.00000" } },
     {
       appearance: "dark",
       value: { solid: "srgb:0.04314,0.05490,0.10196,1.00000" },
+    },
+    {
+      appearance: "tinted",
+      value: { solid: "srgb:0.00000,0.00000,0.00000,1.00000" },
     },
   ]);
   const layer = icon.groups[0].layers[0];
@@ -189,15 +186,20 @@ test("icono iOS claro predeterminado y oscuro con el diseño anterior", () => {
   assert.deepEqual(layer["image-name-specializations"], [
     { value: "ring-light.svg" },
     { appearance: "dark", value: "ring.svg" },
+    { appearance: "tinted", value: "logo-mono.svg" },
   ]);
-  // Anillo claro con paradas más profundas para contrastar sobre el
-  // fondo claro; el oscuro conserva el degradado original del favicon.
+  // Logo claro con montantes azul noche para contrastar sobre el
+  // fondo claro; el oscuro conserva la H crema. Chevrones ámbar
+  // planos en ambas, terminando en la medianía (x=320/704).
   const light = read("ios/HSTQuest/AppIcon.icon/Assets/ring-light.svg");
-  assert.match(light, /#f59e0b/);
-  assert.match(light, /#e85d04/);
+  assert.match(light, /#14182e/);
+  assert.match(light, /#ffd23e/);
+  assert.match(light, /#ff8a00/);
   const dark = read("ios/HSTQuest/AppIcon.icon/Assets/ring.svg");
-  assert.match(dark, /#ffd23e/);
-  assert.match(dark, /#ff7a00/);
+  assert.match(dark, /#fff4e0/);
+  assert.match(dark, /320,448 512,256 704,448/);
+  const tinted = read("ios/HSTQuest/AppIcon.icon/Assets/logo-mono.svg");
+  assert.match(tinted, /stroke-width="8"/);
   const script = read("scripts/generate-ios-assets.mjs");
   assert.match(script, /ring-light\.svg/);
   const readme = read("README.es.md");
@@ -775,7 +777,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /400 tests/);
+  assert.match(readme, /410 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

@@ -1,3 +1,4 @@
 # La app iOS no forma parte del despliegue web: Vercel solo compila dist/ + api/.
 ios/
 resources/
+brand/
