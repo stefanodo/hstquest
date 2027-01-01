@@ -29,14 +29,17 @@ extension Color {
     }
 }
 
-/// Margen lateral único de página: el mismo a izquierda y
-/// derecha en toda la app, alineado con donde empieza el
-/// título de navegación («Mapa», «Misión»…). En el iPhone de
-/// Stefano el título arranca a 20 pt del borde; tarjetas,
-/// títulos y contenido comparten esa línea y el margen
-/// derecho es el mismo espacio. Las hojas (detalle de
-/// sesión, celebración, medalla, recorte) usan el mismo
-/// margen, no uno propio.
+/// Margen lateral único de página: 20 pt a izquierda y
+/// derecha en toda la app. El título grande NO es el de
+/// navegación de SwiftUI: su inset lo decide el sistema y
+/// no coincidía con el contenido (tira de Mapa de Stefano,
+/// 1 ene 2027: el título arrancaba a la derecha de la
+/// tarjeta ACTIVIDAD pese a que el contenido ya iba a 20).
+/// El título es propio (`PageTitle`), dentro del mismo
+/// contenedor con este padding, así título, títulos de
+/// sección y borde izquierdo de las tarjetas comparten
+/// exactamente la misma x = 20 y el margen derecho es el
+/// mismo espacio.
 enum AppLayout {
     static let pageMargin: CGFloat = 20
 }
@@ -77,6 +80,22 @@ struct AmbientBackground: View {
                 .offset(x: -170, y: 260)
         }
         .ignoresSafeArea()
+    }
+}
+
+/// Título grande de página, propio y dentro del contenedor
+/// de la pantalla: arranca en la misma x que las tarjetas
+/// (AppLayout.pageMargin), cosa que el título de navegación
+/// de SwiftUI no garantizaba. La barra de navegación se
+/// oculta en las cuatro pestañas.
+struct PageTitle: View {
+    var text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 40, weight: .black))
+            .foregroundStyle(Color.hstPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

@@ -11,6 +11,19 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Título de página iOS en la misma línea que las
+  tarjetas**: el margen único de 20 pt no bastaba porque el
+  título grande era el de navegación de SwiftUI, con inset
+  del sistema fuera del padding de página; en la tira de
+  Mapa de Stefano el título arrancaba a la derecha de la
+  tarjeta ACTIVIDAD. Mapa, Misión y Héroe usan ahora un
+  título propio (`PageTitle`) dentro del mismo contenedor
+  y la barra de navegación se oculta en las cuatro
+  pestañas: título, títulos de sección y borde izquierdo
+  de las tarjetas comparten x = 20 pt y el margen derecho
+  es el mismo espacio. Solo iOS en develop, pendiente de
+  la prueba de Stefano en su iPhone.
+
 - **Margen lateral único en iOS alineado con el título**:
   toda la app comparte la línea donde empieza el título de
   la página («Mapa», «Misión»…) y ese mismo espacio queda

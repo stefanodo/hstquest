@@ -21,6 +21,7 @@ struct HeroeView: View {
                 AmbientBackground()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
+                        PageTitle(text: String(localized: "Héroe", bundle: .hstLocalized, locale: .app))
                         heroCard
                         levelCard
                         statsRow
@@ -34,6 +35,7 @@ struct HeroeView: View {
                                 }
                             }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, AppLayout.pageMargin)
                     .padding(.top, 20)
                     .padding(.bottom, 44)
@@ -51,7 +53,7 @@ struct HeroeView: View {
             )) { selection in
                 photoViewer(start: selection.index)
             }
-            .navigationTitle("Héroe")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

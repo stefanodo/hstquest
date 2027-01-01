@@ -64,12 +64,13 @@ struct AjustesView: View {
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, AppLayout.pageMargin)
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
             }
-            .navigationTitle("Ajustes")
+            .toolbar(.hidden, for: .navigationBar)
             .task { loadDraft() }
             // Diálogo de borrado en la raíz de la vista: lo abre
             // la sección de reinicios (abajo, sin fila agresiva en
