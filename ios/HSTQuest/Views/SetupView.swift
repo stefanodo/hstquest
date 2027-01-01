@@ -219,11 +219,12 @@ struct SetupView: View {
                 .pickerStyle(.segmented)
                 .onChange(of: app.weightUnit) { oldUnit, newUnit in
                     if oldUnit != newUnit {
+                        let locale = app.locale
                         drafts = drafts.map { draft in
                             var next = draft
                             for keyPath in [\Draft.rm15, \Draft.rm10, \Draft.rm5] {
                                 if let kg = oldUnit.parseKg(draft[keyPath: keyPath]), kg > 0 {
-                                    next[keyPath: keyPath] = newUnit.formatInput(kg: kg, locale: app.locale)
+                                    next[keyPath: keyPath] = newUnit.formatInput(kg: kg, locale: locale)
                                 }
                             }
                             return next
@@ -254,8 +255,11 @@ struct SetupView: View {
     }
 
     private func start() {
+        // Unidad capturada antes de la clausura de compactMap:
+        // no está aislada al actor principal.
+        let unit = app.weightUnit
         func kg(_ text: String) -> Double {
-            app.weightUnit.parseKg(text) ?? 0
+            unit.parseKg(text) ?? 0
         }
         let exercises = drafts.compactMap { draft -> Exercise? in
             let name = draft.name.trimmingCharacters(in: .whitespaces)

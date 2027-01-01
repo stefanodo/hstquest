@@ -406,7 +406,8 @@ struct HeroeView: View {
                 .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
                 .frame(maxWidth: .infinity).padding(.vertical, 22)
         } else {
-            let values = logs.map { app.weightUnit.displayValue(kg: $0.kg) }
+            let unit = app.weightUnit
+            let values = logs.map { unit.displayValue(kg: $0.kg) }
             let minValue = (values.min() ?? 0) - 0.5
             let maxValue = (values.max() ?? 1) + 0.5
             Chart {
@@ -414,7 +415,7 @@ struct HeroeView: View {
                     AreaMark(
                         x: .value("Registro", index),
                         yStart: .value("Base", minValue),
-                        yEnd: .value("Peso", chartAnimated ? app.weightUnit.displayValue(kg: log.kg) : minValue)
+                        yEnd: .value("Peso", chartAnimated ? unit.displayValue(kg: log.kg) : minValue)
                     )
                     .foregroundStyle(LinearGradient(
                         colors: [.teal.opacity(0.45), .blue.opacity(0.05)],
@@ -423,14 +424,14 @@ struct HeroeView: View {
                     .interpolationMethod(.catmullRom)
                     LineMark(
                         x: .value("Registro", index),
-                        y: .value("Peso", chartAnimated ? app.weightUnit.displayValue(kg: log.kg) : minValue)
+                        y: .value("Peso", chartAnimated ? unit.displayValue(kg: log.kg) : minValue)
                     )
                     .foregroundStyle(.teal)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                     .interpolationMethod(.catmullRom)
                     PointMark(
                         x: .value("Registro", index),
-                        y: .value("Peso", chartAnimated ? app.weightUnit.displayValue(kg: log.kg) : minValue)
+                        y: .value("Peso", chartAnimated ? unit.displayValue(kg: log.kg) : minValue)
                     )
                     .foregroundStyle(Color.hstPrimary)
                     .symbolSize(36)
