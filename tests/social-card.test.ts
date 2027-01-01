@@ -19,7 +19,7 @@ describe("tarjeta social de hstquest.com", () => {
     for (const page of ["index.html", "public/metodo-hst.html"]) {
       const html = read(page);
       expect(html).toContain(
-        'property="og:image" content="https://hstquest.com/api/og"',
+        'property="og:image" content="https://hstquest.com/og.png"',
       );
       expect(html).toContain('property="og:image:width" content="1200"');
       expect(html).toContain('property="og:image:height" content="630"');
@@ -27,14 +27,14 @@ describe("tarjeta social de hstquest.com", () => {
         'name="twitter:card" content="summary_large_image"',
       );
       expect(html).toContain(
-        'name="twitter:image" content="https://hstquest.com/api/og"',
+        'name="twitter:image" content="https://hstquest.com/og.png"',
       );
       expect(html).not.toContain("vercel.app");
     }
     const landing = read("index.html");
     expect(landing).toContain('rel="canonical" href="https://hstquest.com/"');
     expect(landing).toContain('property="og:url" content="https://hstquest.com/"');
-    expect(landing).toContain('"image":"https://hstquest.com/api/og"');
+    expect(landing).toContain('"image":"https://hstquest.com/og.png"');
   });
 
   test("el SVG de la tarjeta lleva el pitch y el dominio, sin vercel", () => {
@@ -46,7 +46,7 @@ describe("tarjeta social de hstquest.com", () => {
     // Sin <text>: Vercel no tiene fuentes y saldría en cajitas.
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
-    expect(OG_IMAGE_URL).toBe("https://hstquest.com/api/og");
+    expect(OG_IMAGE_URL).toBe("https://hstquest.com/og.png");
   });
 
   test("la tarjeta en inglés lleva su pitch y su URL", () => {
@@ -56,16 +56,39 @@ describe("tarjeta social de hstquest.com", () => {
     );
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
-    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/api/og?lang=en");
+    expect(OG_IMAGE_URL_EN).toBe("https://hstquest.com/og-en.png");
     const en = read("en.html");
     expect(en).toContain(
-      'name="twitter:image" content="https://hstquest.com/api/og?lang=en"'
+      'name="twitter:image" content="https://hstquest.com/og-en.png"'
     );
-    expect(en).toContain('"image":"https://hstquest.com/api/og?lang=en"');
+    expect(en).toContain('"image":"https://hstquest.com/og-en.png"');
     const methodEn = read("public/en/hst-method.html");
     expect(methodEn).toContain(
-      'property="og:image" content="https://hstquest.com/api/og?lang=en"'
+      'property="og:image" content="https://hstquest.com/og-en.png"'
     );
+  });
+
+
+  test("la imagen OG es PNG estático fuera de /api/ (robots bloquea /api/ y X salía sin preview)", () => {
+    const robots = read("public/robots.txt");
+    expect(robots).toContain("Disallow: /api/");
+    for (const page of [
+      "index.html",
+      "en.html",
+      "public/metodo-hst.html",
+      "public/en/hst-method.html",
+      "public/culturismo-clasico-hst.html",
+      "public/en/classic-bodybuilding-hst.html",
+    ]) {
+      const html = read(page);
+      expect(html).not.toContain("hstquest.com/api/og");
+      expect(html).toMatch(/og(-en)?\.png/);
+    }
+    const pkg = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.build).toContain("scripts/generate-og.ts");
+    expect(read(".gitignore")).toContain("public/og.png");
   });
 
   test("el endpoint sirve un PNG de verdad en cada idioma", async () => {

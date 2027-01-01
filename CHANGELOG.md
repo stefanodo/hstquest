@@ -9,6 +9,14 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Tarjeta preview en X sin imagen**: la imagen Open Graph vivía
+  en `/api/og` y `robots.txt` bloquea `/api/`, así que el robot
+  de X no podía leerla y la tarjeta salía gris con icono
+  genérico. Ahora es PNG estático 1200×630 en `/og.png` y
+  `/og-en.png`, fuera de `/api/`, en todas las páginas.
+
 ## [1.11.1] - 2027-01-01
 
 ### Corregido

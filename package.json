@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "tsx watch server/index.ts",
-    "build": "node scripts/generate-favicon.mjs && tsc -p tsconfig.json --noEmit && vite build",
+    "build": "tsx scripts/generate-og.ts && node scripts/generate-favicon.mjs && tsc -p tsconfig.json --noEmit && vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "start": "node dist-server/server/index.js",
     "preview": "vite preview",

@@ -1,8 +1,10 @@
 /*
  * Tarjeta social de HST Quest (Open Graph / Twitter): imagen
  * 1200×630 generada en el servidor desde este SVG con sharp,
- * servida en https://hstquest.com/api/og (español) y
- * https://hstquest.com/api/og?lang=en (inglés). Al compartir
+ * servida como PNG estático en https://hstquest.com/og.png
+ * (español) y https://hstquest.com/og-en.png (inglés), fuera de
+ * /api/ porque robots.txt bloquea /api/ y el robot de X no podía
+ * leer la imagen (tarjeta gris sin preview, 1 ene 2027). Al compartir
  * cada URL se ve la tarjeta en su idioma, con el pitch y el
  * dominio propio, sin rastro de vercel.app.
  *
@@ -11,8 +13,8 @@
  * cajitas. No volver a poner <text> aquí.
  */
 
-export const OG_IMAGE_URL = "https://hstquest.com/api/og";
-export const OG_IMAGE_URL_EN = "https://hstquest.com/api/og?lang=en";
+export const OG_IMAGE_URL = "https://hstquest.com/og.png";
+export const OG_IMAGE_URL_EN = "https://hstquest.com/og-en.png";
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
