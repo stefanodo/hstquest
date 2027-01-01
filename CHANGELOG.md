@@ -11,6 +11,12 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Email de la cuenta en iOS con fuente menor**: en la tarjeta
+  de cuenta el email partía en dos líneas con guion junto al
+  botón Salir. Pasa de `.subheadline` a `.caption` de tamaño
+  fijo, sin autoescalado, para que entre en una línea; un email
+  aún más largo puede partir en dos. Solo develop, pendiente
+  de la prueba de Stefano en su iPhone.
 - **Subtítulo de sesión en iOS sin traducir a inglés**: bajo
   «Session 2» salía «15 repeticiones por serie · escalera al
   10.9% de tu 15RM». Causa: `HSTLogic.fmt` devuelve texto, la

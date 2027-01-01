@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /414 tests/);
+  assert.match(readme, /415 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /414 tests/);
+  assert.match(readme, /415 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1125,7 +1125,7 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /414 tests/);
+  assert.match(readme, /415 tests/);
 });
 
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
@@ -1155,5 +1155,27 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
   const readme = read("README.es.md");
-  assert.match(readme, /414 tests/);
+  assert.match(readme, /415 tests/);
+});
+
+test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
+  // Captura de Stefano (1 ene 2027): el email de la tarjeta de
+  // cuenta partía en dos líneas con guion junto al botón Salir.
+  // Fuente fija menor (.subheadline -> .caption, sin
+  // minimumScaleFactor variable) para que entre en una línea;
+  // si un email es aún más largo, puede partir en dos.
+  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+  const card = ajustes.slice(
+    ajustes.indexOf("private var accountCard"),
+    ajustes.indexOf("private var accountDetail"),
+  );
+  assert.match(card, /Text\(accountDetail\)[\s\S]*?\.font\(\.caption\)/);
+  assert.doesNotMatch(card, /Text\(accountDetail\)[\s\S]*?\.font\(\.subheadline\)/);
+  assert.doesNotMatch(card, /minimumScaleFactor/);
+  assert.match(card, /\.lineLimit\(2\)/);
+  // Nombre y botón Salir intactos.
+  assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
+  assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
+  const readme = read("README.es.md");
+  assert.match(readme, /415 tests/);
 });

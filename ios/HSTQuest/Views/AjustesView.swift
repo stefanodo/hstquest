@@ -183,8 +183,13 @@ struct AjustesView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.user?.name ?? String(localized: "Sin sesión", bundle: .hstLocalized, locale: .app))
                         .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+                    // Email con fuente fija menor (.caption, sin
+                    // autoescalado): entra en una línea junto a
+                    // Salir y solo parte en dos si es aún más largo.
                     Text(accountDetail)
-                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
+                        .font(.caption).foregroundStyle(Color.hstPrimary(0.7))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer()
                 Button {
