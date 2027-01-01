@@ -103,11 +103,11 @@ describe("SEO en hstquest.com", () => {
     expect(en).toContain('property="og:url" content="https://hstquest.com/en"');
     expect(en).toContain('property="og:locale" content="en_US"');
     expect(en).toContain(
-      'property="og:image" content="https://hstquest.com/og-en.png"'
+      'property="og:image" content="https://hstquest.com/og-en-2027.png"'
     );
     expect(es).toContain('property="og:locale" content="es_ES"');
     expect(es).toContain(
-      'property="og:image" content="https://hstquest.com/og.png"'
+      'property="og:image" content="https://hstquest.com/og-2027.png"'
     );
   });
 
