@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -867,7 +867,7 @@ test("asa de arrastre del sistema en todas las hojas iOS", () => {
   // Espacios como en el ejemplo que Stefano confirmó: rayita
   // arriba, aire generoso antes del eyebrow y del título y
   // márgenes laterales amplios, sin texto explicativo en la hoja.
-  assert.match(mapa, /\.padding\(\.horizontal, AppLayout\.pageMargin\)\s*\.padding\(\.top, 24\)\s*\.padding\(\.bottom, 24\)/);
+  assert.match(mapa, /\.scenePadding\(\.horizontal\)\s*\.padding\(\.top, 24\)\s*\.padding\(\.bottom, 24\)/);
   assert.match(mapa, /Eyebrow\(text: String\(localized: "Bloque[^\n]*\n\s*\.padding\(\.top, 4\)/);
   assert.match(mapa, /\.font\(\.largeTitle\.weight\(\.black\)\)\.foregroundStyle\(Color\.hstPrimary\)\s*\.padding\(\.top, 6\)/);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1124,7 +1124,7 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
@@ -1154,7 +1154,7 @@ test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
   );
   assert.match(rings, /\.font\(compact \? \.subheadline : \.caption\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
@@ -1184,7 +1184,7 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
@@ -1206,7 +1206,7 @@ test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
   assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
   assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("asa de tres rayas iOS centrada en su franja", () => {
@@ -1216,7 +1216,7 @@ test("asa de tres rayas iOS centrada en su franja", () => {
   // divisor a las rayas y 32 de las rayas al borde derecho.
   // Ahora la franja mide 68 hasta el borde (48 de layout + 20
   // recuperados con padding negativo) y las rayas de 24 quedan
-  // centradas: 22 a cada lado. Área táctil 36x36 y gesto de
+  // centradas: 22 a cada lado. Área táctil 44x44 (HIG) y gesto de
   // arrastre intactos.
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   const handle = mision.slice(
@@ -1224,7 +1224,7 @@ test("asa de tres rayas iOS centrada en su franja", () => {
     mision.indexOf("private var header"),
   );
   assert.match(handle, /\.frame\(width: 24, height: 5\)/);
-  assert.match(handle, /\.frame\(width: 36, height: 36\)/);
+  assert.match(handle, /\.frame\(width: 44, height: 44\)/);
   assert.match(handle, /\.frame\(width: 68\)/);
   assert.match(handle, /\.padding\(\.trailing, -20\)/);
   assert.doesNotMatch(handle, /\.frame\(width: 48\)/);
@@ -1234,37 +1234,38 @@ test("asa de tres rayas iOS centrada en su franja", () => {
     /DragGesture\(minimumDistance: 8, coordinateSpace: \.named\("misionExercises"\)\)/,
   );
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("margen lateral único iOS alineado con el título", () => {
   // Stefano (1 ene 2027): toda la app alineada con donde
   // empieza el título de la página a la izquierda («Mapa»),
-  // y ese mismo espacio como margen derecho. Constante
-  // compartida AppLayout.pageMargin = 16 en las cuatro
+  // y ese mismo espacio como margen derecho. Margen del
+  // sistema con .scenePadding(.horizontal) en las cuatro
   // pestañas, setup, login y hojas; el detalle de sesión y
   // la celebración iban a 24 y quedan unificados. El
   // padding interno de GlassCard (20) no es margen de
   // página y no se toca (el asa de Misión depende de él).
   const glass = read("ios/HSTQuest/Views/Glass.swift");
-  assert.match(glass, /enum AppLayout/);
-  assert.match(glass, /static let pageMargin: CGFloat = 16/);
+  assert.doesNotMatch(glass, /pageMargin/);
+  assert.match(glass, /scenePadding\(\.horizontal\)/);
   for (const file of [
     "MapaView", "MisionView", "HeroeView", "AjustesView",
     "SetupView", "LoginView", "AvatarCropView", "MedalViews",
   ]) {
     const src = read(`ios/HSTQuest/Views/${file}.swift`);
-    assert.match(src, /\.padding\(\.horizontal, AppLayout\.pageMargin\)/, file);
+    assert.match(src, /\.scenePadding\(\.horizontal\)/, file);
+    assert.doesNotMatch(src, /pageMargin/, file);
     assert.doesNotMatch(src, /\.padding\(\.horizontal, 24\)/, file);
   }
   // Detalle de sesión y celebración también con el margen.
   const mapa = read("ios/HSTQuest/Views/MapaView.swift");
-  assert.equal(mapa.match(/AppLayout\.pageMargin/g)?.length, 2);
+  assert.equal(mapa.match(/\.scenePadding\(\.horizontal\)/g)?.length, 2);
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
-  assert.equal(mision.match(/AppLayout\.pageMargin/g)?.length, 2);
+  assert.equal(mision.match(/\.scenePadding\(\.horizontal\)/g)?.length, 2);
   assert.match(mision, /\.padding\(\.trailing, -20\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /419 tests/);
+  assert.match(readme, /420 tests/);
 });
 
 test("título nativo iOS fijo al scroll, contenido a su margen", () => {
@@ -1274,11 +1275,12 @@ test("título nativo iOS fijo al scroll, contenido a su margen", () => {
   // perdía el grande nativo que colapsa y queda fijo al
   // hacer scroll. Manda el patrón de Apple: navigationTitle
   // nativo en las cuatro pestañas, sin PageTitle ni barra
-  // oculta, y el contenido al margen del sistema en
-  // iPhone (16 pt), igual a izquierda y derecha.
+  // oculta, y el contenido al margen del sistema con
+  // scenePadding (16 compacto, 20 en Pro Max), sin
+  // números fijos propios.
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.doesNotMatch(glass, /struct PageTitle/);
-  assert.match(glass, /static let pageMargin: CGFloat = 16/);
+  assert.doesNotMatch(glass, /pageMargin/);
   for (const [file, title] of [
     ["MapaView", "Mapa"],
     ["MisionView", "Misión"],
@@ -1290,4 +1292,31 @@ test("título nativo iOS fijo al scroll, contenido a su margen", () => {
     assert.doesNotMatch(src, /PageTitle/, file);
     assert.doesNotMatch(src, /\.toolbar\(\.hidden, for: \.navigationBar\)/, file);
   }
+});
+
+test("Dynamic Type iOS: sin fuentes de tamaño fijo", () => {
+  // Stefano (1 ene 2027): «el tamaño de letra debe
+  // responder a la modificación de letra del móvil del
+  // usuario». Apple HIG/App Review: estilos semánticos o
+  // @ScaledMetric; nada de .system(size: <número>). Solo
+  // quedan tamaños proporcionales al gráfico (iniciales del
+  // avatar y número de la medalla), que escalan con su
+  // componente y no son texto de lectura.
+  for (const file of [
+    "Glass", "MapaView", "MisionView", "HeroeView",
+    "AjustesView", "SetupView", "LoginView", "MedalViews",
+    "AvatarCropView", "ProgressPhotoFlow", "ShareRoutineView",
+  ]) {
+    const src = read(`ios/HSTQuest/Views/${file}.swift`);
+    assert.doesNotMatch(src, /\.font\(\.system\(size: \d/, file);
+    assert.doesNotMatch(src, /dynamicTypeSize\(\.large\)/, file);
+  }
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /@ScaledMetric\(relativeTo: \.largeTitle\) private var displaySize: CGFloat = 44/);
+  assert.match(mision, /\.font\(\.largeTitle\.weight\(\.black\)\)/);
+  assert.match(mision, /minHeight: 44/);
+  const medal = read("ios/HSTQuest/Views/MedalViews.swift");
+  assert.match(medal, /\.font\(\.title\.weight\(\.black\)\)/);
+  const readme = read("README.es.md");
+  assert.match(readme, /420 tests/);
 });

@@ -29,20 +29,14 @@ extension Color {
     }
 }
 
-/// Margen lateral único de página, según Apple Design
-/// (HIG): el título grande es el nativo de navegación de
-/// SwiftUI, que colapsa y queda fijo al hacer scroll, y el
-/// contenido se alinea a su margen, no al revés. En iPhone
-/// el inset del título grande y el margen de contenido del
-/// sistema son 16 pt; tarjetas, títulos de sección y
-/// avatar comparten esa línea y el margen derecho es el
-/// mismo espacio. Constante única: si la captura de
-/// Stefano en su iPhone mostrara otro inset, se corrige
-/// aquí y vale para toda la app.
-enum AppLayout {
-    static let pageMargin: CGFloat = 16
-}
-
+/// Margen lateral de página: el del sistema, sin números
+/// propios. Apple Design (HIG): título grande nativo de
+/// navegación que colapsa y queda fijo al scroll, y el
+/// contenido con `.scenePadding(.horizontal)`, que usa los
+/// márgenes de layout de la escena (16 pt en iPhone
+/// compacto, 20 pt en anchos mayores como Pro Max). Así
+/// título y contenido comparten inset en cualquier iPhone
+/// y no nos despegamos del patrón de Apple.
 /// Piezas Liquid Glass del sistema (iOS 26): cristal real de Apple con
 /// `.glassEffect`, contenedores que fusionan formas y botones de cristal,
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.

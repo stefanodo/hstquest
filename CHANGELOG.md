@@ -11,6 +11,18 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Margen del sistema y Dynamic Type en iOS según Apple
+  Design/HIG**: fuera el `pageMargin` fijo de 16 pt (en un
+  Pro Max el margen del sistema es el de anchos mayores);
+  el contenido usa `.scenePadding(.horizontal)` en las
+  cuatro pestañas, setup, login y hojas, con el título
+  grande nativo que colapsa y queda fijo. Las fuentes de
+  tamaño fijo pasan a estilos semánticos o `@ScaledMetric`
+  para responder al tamaño de letra del usuario, y el asa
+  de arrastre y los chips de series suben al área táctil
+  mínima de 44 pt. Solo iOS en develop, pendiente de la
+  prueba de Stefano en su iPhone.
+
 - **Título nativo iOS según Apple Design**: el título
   propio alineaba las tarjetas a 20 pt pero se perdía el
   título grande de navegación que colapsa y queda fijo al

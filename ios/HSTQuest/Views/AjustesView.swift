@@ -5,6 +5,7 @@ import SwiftUI
 /// regeneración 9–14, apariencia Auto/Claro/Oscuro y ejercicios
 /// editables debajo, con Guardar cambios.
 struct AjustesView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
     /// Selector manual de idioma: "auto" sigue al iPhone, "es"/"en"
     /// fuerzan el suyo. ContentView lo aplica en la raíz al instante,
@@ -48,7 +49,7 @@ struct AjustesView: View {
                     LazyVStack(alignment: .leading, spacing: 16) {
                         Eyebrow(text: String(localized: "Ajustes", bundle: .hstLocalized, locale: .app))
                         Text("Tu ciclo")
-                            .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
+                            .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                         accountCard
                         languageCard
                         if app.quest != nil {
@@ -65,7 +66,7 @@ struct AjustesView: View {
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, AppLayout.pageMargin)
+                    .scenePadding(.horizontal)
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }

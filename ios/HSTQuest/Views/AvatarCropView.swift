@@ -49,7 +49,7 @@ struct AvatarCropView: View {
                         }
                         buttons
                     }
-                    .padding(.horizontal, AppLayout.pageMargin)
+                    .scenePadding(.horizontal)
                     .padding(.vertical, 20)
                 }
             }

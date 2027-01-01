@@ -418,7 +418,7 @@ struct MedalDetailView: View {
                     .font(.footnote).foregroundStyle(Color.hstPrimary(0.55))
                 Spacer()
                 }
-                .padding(.horizontal, AppLayout.pageMargin)
+                .scenePadding(.horizontal)
                 .padding(.vertical, 20)
             }
         }
@@ -448,7 +448,7 @@ struct MedalDetailView: View {
                 Text("HST QUEST")
                     .font(.caption.weight(.heavy)).tracking(5)
                 Text(medal.name)
-                    .font(.system(size: 28, weight: .black))
+                    .font(.title.weight(.black))
                     .multilineTextAlignment(.center)
                 Text(medalDateLabel(medal.earnedAt))
                     .font(.headline.weight(.bold))

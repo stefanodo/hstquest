@@ -4,6 +4,7 @@ import SwiftUI
 /// web: héroe, variante, negativas, regeneración y ejercicios con sus
 /// máximos, con ejemplo cargable.
 struct SetupView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
 
     struct Draft: Identifiable {
@@ -49,7 +50,7 @@ struct SetupView: View {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     Eyebrow(text: String(localized: "02 · Tu héroe y tu ciclo", bundle: .hstLocalized, locale: .app))
                     Text("Prepara la aventura.")
-                        .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
+                        .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                     Text("Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.")
                         .foregroundStyle(Color.hstPrimary(0.78))
                     GlassCard {
@@ -181,7 +182,7 @@ struct SetupView: View {
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
-                .padding(.horizontal, AppLayout.pageMargin)
+                .scenePadding(.horizontal)
                 .padding(.top, 20)
                 .padding(.bottom, 44)
             }

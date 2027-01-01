@@ -24,7 +24,7 @@ struct MisionView: View {
                         content
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, AppLayout.pageMargin)
+                    .scenePadding(.horizontal)
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -76,6 +76,8 @@ struct MissionCelebration: Identifiable {
 /// Sesión del día: escalera, progreso de series y ejercicios.
 struct MissionContentView: View {
     @Environment(AppState.self) private var app
+    // Titular de sesión: escala con Dynamic Type del usuario.
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 44
     var quest: QuestState
     var session: HSTLogic.Session
     var onComplete: (MissionCelebration) -> Void
@@ -207,7 +209,7 @@ struct MissionContentView: View {
     var body: some View {
         Eyebrow(text: String(localized: "Misión del día · Bloque \(session.block + 1) · \(HSTLogic.modeLabel(boostPercent: app.quest?.profile.boostPercent))", bundle: .hstLocalized, locale: .app))
         Text(title)
-            .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
+            .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
         Text(subtitle)
             .font(.body).foregroundStyle(Color.hstPrimary(0.78))
         VStack(alignment: .leading, spacing: 8) {
@@ -354,7 +356,7 @@ struct MissionContentView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow(text: String(localized: "Descanso entre series", bundle: .hstLocalized, locale: .app))
                 Text(restLeft <= 0 ? String(localized: "A por la siguiente", bundle: .hstLocalized, locale: .app) : restClock)
-                    .font(.system(size: 44, weight: .black)).foregroundStyle(Color.hstPrimary)
+                    .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                 GradientBar(fraction: min(1, max(0, (restDuration - restLeft) / restDuration)))
                 HStack(spacing: 10) {
                     if restLeft > 0 {
@@ -553,7 +555,7 @@ struct ExerciseMissionCard: View {
                     .frame(width: 24, height: 5)
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: 44, height: 44) // área táctil mínima HIG
         .contentShape(Rectangle())
         .gesture(
             // La posición del dedo en el espacio de la lista
@@ -600,7 +602,7 @@ struct ExerciseMissionCard: View {
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(kgText)
-                    .font(.system(size: 34, weight: .black)).foregroundStyle(Color.hstAccent)
+                    .font(.largeTitle.weight(.black)).foregroundStyle(Color.hstAccent)
                 Text("kg").font(.headline.weight(.bold))
                     .foregroundStyle(Color.hstAccent.opacity(0.8))
             }
@@ -660,7 +662,7 @@ struct SetToggleButton: View {
                     .contentTransition(.opacity)
             }
             .font(.footnote.weight(.bold))
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 44) // área táctil HIG
             .padding(.vertical, 6)
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: pending)
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: done)
@@ -759,6 +761,7 @@ struct RegenMissionView: View {
 
 /// Celebración al completar: XP, Apple Health y foto de progreso.
 struct CelebrationSheetView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 54
     @Environment(AppState.self) private var app
     var celebration: MissionCelebration
     var onClose: () -> Void
@@ -811,7 +814,7 @@ struct CelebrationSheetView: View {
                 VStack(spacing: 16) {
                     Eyebrow(text: "HST Quest")
                     Image(systemName: icon)
-                        .font(.system(size: 54)).foregroundStyle(Color.hstAccent)
+                        .font(.system(size: iconSize)).foregroundStyle(Color.hstAccent)
                     Text(title)
                         .font(.largeTitle.weight(.black))
                         .foregroundStyle(Color.hstPrimary)
@@ -833,7 +836,7 @@ struct CelebrationSheetView: View {
                     .buttonStyle(.glass)
                     .controlSize(.large)
                 }
-                .padding(.horizontal, AppLayout.pageMargin)
+                .scenePadding(.horizontal)
                 .padding(.vertical, 24)
             }
         }

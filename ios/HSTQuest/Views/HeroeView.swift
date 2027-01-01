@@ -6,6 +6,7 @@ import SwiftUI
 /// archivo fotográfico con la primera foto fija y peso corporal con
 /// curva, registro e historial, como en la web.
 struct HeroeView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
     @State private var weightText = ""
     @State private var photoItem: PhotosPickerItem?
@@ -35,7 +36,7 @@ struct HeroeView: View {
                             }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, AppLayout.pageMargin)
+                    .scenePadding(.horizontal)
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -312,7 +313,7 @@ struct HeroeView: View {
                     if let last = app.quest?.weightLogs.last {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(HSTLogic.fmt(last.kg, locale: .app))
-                                .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
+                                .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                             Text("kg").font(.headline.weight(.bold)).foregroundStyle(Color.hstAccent)
                             Spacer()
                             if let logs = app.quest?.weightLogs, logs.count > 1, let first = logs.first {
@@ -535,7 +536,7 @@ struct PhotoViewerView: View {
                         }
                     }
                 }
-                .padding(.horizontal, AppLayout.pageMargin)
+                .scenePadding(.horizontal)
                 .padding(.vertical, 20)
             }
         }
