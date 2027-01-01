@@ -41,6 +41,12 @@ const Shell = observer(function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quest.state?.theme]);
 
+  /* Igual la unidad de peso: la de la cuenta manda (kg si no hay). */
+  useEffect(() => {
+    if (quest.state?.weightUnit) ui.setWeightUnit(quest.state.weightUnit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quest.state?.weightUnit]);
+
   /*
    * Flujo exacto: al salir (o caducar la sesión) se vuelve a la
    * landing, no al login. Solo reacciona a la transición de dentro

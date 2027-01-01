@@ -264,16 +264,17 @@ private struct FacetsShape: Shape {
 }
 
 /// Fecha grabada en el reverso; sin inventar si no se conoce.
-func medalDateLabel(_ earnedAt: String?) -> String {
+func medalDateLabel(_ earnedAt: String?, locale: Locale, bundle: Bundle) -> String {
     guard let earnedAt else {
-        return String(localized: "Fecha no registrada", bundle: .hstLocalized, locale: .app)
+        return String(localized: "Fecha no registrada", bundle: bundle, locale: locale)
     }
-    return HSTLogic.formatCalendarDate(earnedAt, style: .longYear)
+    return HSTLogic.formatCalendarDate(earnedAt, locale: locale, style: .longYear)
 }
 
 /// Medalla en grande, girable con el dedo en 3D. Al dar la vuelta,
 /// reverso gris metálico con el nombre y la fecha grabados.
 struct MedalDetailView: View {
+    @Environment(AppState.self) private var app
     var medal: HSTLogic.Medal
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -456,7 +457,7 @@ struct MedalDetailView: View {
                 Text(medal.name)
                     .font(.title.weight(.black))
                     .multilineTextAlignment(.center)
-                Text(medalDateLabel(medal.earnedAt))
+                Text(medalDateLabel(medal.earnedAt, locale: app.locale, bundle: app.localizedBundle))
                     .font(.headline.weight(.bold))
             }
             .foregroundStyle(Color(red: 0.36, green: 0.39, blue: 0.45))

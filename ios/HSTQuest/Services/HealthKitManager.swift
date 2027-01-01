@@ -199,11 +199,11 @@ final class HealthKitManager {
             existingKg: latestWeightKg, existingDate: latestWeightDate,
             newKg: kg, now: date
         ) {
-            lastSuccessMessage = String(localized: "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar.", bundle: .hstLocalized, locale: .app)
+            lastSuccessMessage = String(localized: "Peso ya presente en Apple Health: \(Self.fmt(kg)) \(Self.unitSymbol), sin duplicar.", bundle: .hstLocalized, locale: .app)
             return .alreadyPresent
         }
         if await exists(syncID: Self.weightSyncID(kg: kg, date: date), type: bodyMassType) {
-            lastSuccessMessage = String(localized: "Peso ya presente en Apple Health: \(Self.fmt(kg)) kg, sin duplicar.", bundle: .hstLocalized, locale: .app)
+            lastSuccessMessage = String(localized: "Peso ya presente en Apple Health: \(Self.fmt(kg)) \(Self.unitSymbol), sin duplicar.", bundle: .hstLocalized, locale: .app)
             return .alreadyPresent
         }
         let sample = HKQuantitySample(
@@ -220,7 +220,7 @@ final class HealthKitManager {
             latestWeightKg = kg
             latestWeightDate = date
             statusMessage = nil
-            lastSuccessMessage = String(localized: "Peso guardado en Apple Health: \(Self.fmt(kg)) kg.", bundle: .hstLocalized, locale: .app)
+            lastSuccessMessage = String(localized: "Peso guardado en Apple Health: \(Self.fmt(kg)) \(Self.unitSymbol).", bundle: .hstLocalized, locale: .app)
             return .saved
         } catch {
             statusMessage = String(localized: "No se pudo guardar el peso en Salud: \(error.localizedDescription)", bundle: .hstLocalized, locale: .app)
@@ -307,9 +307,17 @@ final class HealthKitManager {
         return "hstquest-weight-\(day)-\(String(format: "%.1f", kg))"
     }
 
+    /// Unidad elegida en Ajustes (caché local); el guardado en
+    /// Salud sigue en kg, solo cambia el mensaje.
+    nonisolated static var unit: WeightUnit {
+        WeightUnit(rawValue: UserDefaults.standard.string(forKey: "hst-quest:weight-unit") ?? "kg") ?? .kg
+    }
+
+    nonisolated static var unitSymbol: String { unit.symbol }
+
     nonisolated static func fmt(_ kg: Double) -> String {
         let separator = AppLocale.code == "en" ? "." : ","
-        return String(format: "%.1f", kg)
+        return String(format: "%.1f", unit.displayValue(kg: kg))
             .replacingOccurrences(of: ".", with: separator)
     }
 

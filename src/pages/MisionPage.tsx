@@ -5,7 +5,7 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { fmt, kgFor, modeLabel, moveExercise, orderedExercises, reorderByInsertion, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { formatWeight, kgFor, modeLabel, moveExercise, orderedExercises, reorderByInsertion, sessionScheduleOf, xpForSession } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -220,7 +220,7 @@ export const MisionPage = observer(function MisionPage() {
                       })}
                     </p>
                   </div>
-                  <div className="kg num">{fmt(kgFor(e, current)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} <small>kg</small></div>
+                  <div className="kg num">{formatWeight(kgFor(e, current), ui.weightUnit, i18n.language)} <small>{ui.weightUnit}</small></div>
                 </div>
                 <div className="sets">
                   {Array.from({ length: e.sets }, (_, i) => {

@@ -9,7 +9,7 @@ import { NavigationMenu } from "../components/NavigationMenu";
 const ProgressPhotoButton = lazy(() =>
   import("../components/ProgressPhotos").then((m) => ({ default: m.ProgressPhotoButton }))
 );
-import { fmt, kgFor, orderedExercises } from "../lib/hst";
+import { formatWeight, kgFor, orderedExercises } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { SetupPage } from "../pages/SetupPage";
 import { useTranslation } from "react-i18next";
@@ -99,7 +99,7 @@ export const QuestLayout = observer(function QuestLayout() {
                     <span>
                       {e.name} <span className="small">· {e.sets}×{shownSheetSession.reps}</span>
                     </span>
-                    <b className="num">{fmt(kgFor(e, shownSheetSession)).replace(",", i18n.language?.startsWith("en") ? "." : ",")} kg</b>
+                    <b className="num">{formatWeight(kgFor(e, shownSheetSession), ui.weightUnit, i18n.language)} {ui.weightUnit}</b>
                   </div>
                 ))}
                 {/*

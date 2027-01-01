@@ -368,6 +368,11 @@ export interface paths {
                                 regenStart: string | null;
                                 /** @enum {string} */
                                 theme: "auto" | "light" | "dark";
+                                /**
+                                 * @default kg
+                                 * @enum {string}
+                                 */
+                                weightUnit: "kg" | "lb";
                                 /** Format: date-time */
                                 createdAt: string;
                                 /** @default {} */
@@ -460,6 +465,11 @@ export interface paths {
                         regenStart: string | null;
                         /** @enum {string} */
                         theme: "auto" | "light" | "dark";
+                        /**
+                         * @default kg
+                         * @enum {string}
+                         */
+                        weightUnit?: "kg" | "lb";
                         /** Format: date-time */
                         createdAt: string;
                         /** @default {} */
@@ -538,6 +548,11 @@ export interface paths {
                                 regenStart: string | null;
                                 /** @enum {string} */
                                 theme: "auto" | "light" | "dark";
+                                /**
+                                 * @default kg
+                                 * @enum {string}
+                                 */
+                                weightUnit: "kg" | "lb";
                                 /** Format: date-time */
                                 createdAt: string;
                                 /** @default {} */
@@ -1227,6 +1242,11 @@ export interface paths {
                     "application/json": {
                         heroName?: string;
                         startDate?: string;
+                        /**
+                         * @default kg
+                         * @enum {string}
+                         */
+                        weightUnit?: "kg" | "lb";
                         weights: {
                             rm15: number;
                             rm10: number;
@@ -1293,6 +1313,11 @@ export interface paths {
                                 regenStart: string | null;
                                 /** @enum {string} */
                                 theme: "auto" | "light" | "dark";
+                                /**
+                                 * @default kg
+                                 * @enum {string}
+                                 */
+                                weightUnit: "kg" | "lb";
                                 /** Format: date-time */
                                 createdAt: string;
                                 /** @default {} */
@@ -1456,6 +1481,11 @@ export interface components {
             regenStart: string | null;
             /** @enum {string} */
             theme: "auto" | "light" | "dark";
+            /**
+             * @default kg
+             * @enum {string}
+             */
+            weightUnit: "kg" | "lb";
             /** Format: date-time */
             createdAt: string;
             /** @default {} */
@@ -1512,6 +1542,11 @@ export interface components {
         ImportRoutine: {
             heroName?: string;
             startDate?: string;
+            /**
+             * @default kg
+             * @enum {string}
+             */
+            weightUnit: "kg" | "lb";
             weights: {
                 rm15: number;
                 rm10: number;

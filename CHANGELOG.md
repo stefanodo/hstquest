@@ -9,6 +9,46 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.0] - 2027-01-01
+
+### Añadido
+
+- **Switch kg/libras en Ajustes, web e iOS** (también en el setup):
+  kg por defecto e independiente del idioma — en inglés no se
+  fuerzan libras, manda el switch del usuario. La preferencia
+  (`weightUnit`) vive en el estado de la cuenta y se sincroniza
+  entre web e iOS, con caché local para el primer pintado. Todos
+  los pesos se muestran y se introducen en la unidad elegida
+  (máximos 15RM/10RM/5RM, cargas de sesión, peso corporal y
+  gráficas, detalle, medallas, rutina compartida) con la unidad
+  visible; por dentro los datos siguen en kg canónicos, así que
+  cálculos HST, redondeo de discos y Apple Health no cambian.
+  Conversión 1 kg = 2,20462 lb; cargas mostradas a la media libra,
+  campos editables con un decimal y entrada en lb guardada en kg
+  con dos decimales.
+### Corregido
+
+- **iOS: escalera Boost diez veces menor que en web**. La fórmula
+  Swift redondeaba sin paréntesis: Sesión 2 Boost +20% salía al
+  10,9% (7,5 kg con 15RM 70) en vez de al 100,9% de la web
+  (70,5 kg). Corregido el paréntesis; web era la correcta.
+- **Tests de develop en verde tras kg/libras**: conteo 437 en las
+  aserciones, medallas envueltas en StoresProvider, lectura de
+  archivos iOS y tipos API regenerados (`weightUnit` opcional).
+- **Web: el despliegue de develop del switch kg/libras fallaba**
+  en el build (`Medals.tsx`): la rejilla de medallas pedía la
+  descripción de Tonelaje sin la interpolación de cantidad y
+  unidad, y el `t()` tipado no compilaba, así que develop seguía
+  sirviendo la versión anterior sin el switch en Ajustes. La
+  rejilla ahora pasa `amount`/`unit` igual que el detalle.
+- **iOS: cambiar de idioma ya no exige reiniciar la app**. El
+  idioma se leía de forma estática (`@AppStorage` + lecturas
+  directas de UserDefaults), así que las pestañas ya creadas no
+  tenían ninguna dependencia que SwiftUI pudiera observar y
+  conservaban los textos viejos hasta relanzar. Ahora el idioma
+  es observable en `AppState`, las vistas leen
+  `app.locale`/`app.localizedBundle` y la raíz aplica el locale
+  al entorno: el cambio se refleja al instante.
 ## [1.10.2] - 2027-01-01
 
 ### Corregido

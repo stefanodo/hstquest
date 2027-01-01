@@ -140,6 +140,10 @@ struct QuestState: Codable, Equatable {
     var phase: String // "training" | "regen"
     var regenStart: String?
     var theme: String
+    /// Unidad de peso del switch de Ajustes ("kg" | "lb", kg por
+    /// defecto e independiente del idioma). Solo presentación y
+    /// entrada: los pesos guardados siguen en kg.
+    var weightUnit: String = "kg"
     var createdAt: String
     /// Registro permanente de medallas por id; vacío en estados
     /// anteriores a las medallas 3D.
@@ -147,14 +151,14 @@ struct QuestState: Codable, Equatable {
     var stats: QuestStats = QuestStats()
 
     private enum CodingKeys: String, CodingKey {
-        case profile, exercises, progress, xp, weightLogs, phase, regenStart, theme, createdAt
+        case profile, exercises, progress, xp, weightLogs, phase, regenStart, theme, weightUnit, createdAt
         case medals, stats
     }
 
     init(
         profile: Profile, exercises: [Exercise], progress: Progress,
         xp: Int, weightLogs: [WeightLog], phase: String,
-        regenStart: String?, theme: String, createdAt: String,
+        regenStart: String?, theme: String, weightUnit: String = "kg", createdAt: String,
         medals: [String: MedalRecord] = [:], stats: QuestStats = QuestStats()
     ) {
         self.profile = profile
@@ -165,6 +169,7 @@ struct QuestState: Codable, Equatable {
         self.phase = phase
         self.regenStart = regenStart
         self.theme = theme
+        self.weightUnit = weightUnit
         self.createdAt = createdAt
         self.medals = medals
         self.stats = stats
@@ -183,6 +188,8 @@ struct QuestState: Codable, Equatable {
         phase = try container.decode(String.self, forKey: .phase)
         regenStart = try container.decodeIfPresent(String.self, forKey: .regenStart)
         theme = try container.decode(String.self, forKey: .theme)
+        // Estados y servidores anteriores no traen la unidad: kg.
+        weightUnit = try container.decodeIfPresent(String.self, forKey: .weightUnit) ?? "kg"
         createdAt = try container.decode(String.self, forKey: .createdAt)
         medals = try container.decodeIfPresent(
             [String: MedalRecord].self, forKey: .medals
@@ -207,6 +214,7 @@ struct QuestState: Codable, Equatable {
         try container.encode(phase, forKey: .phase)
         try container.encode(regenStart, forKey: .regenStart)
         try container.encode(theme, forKey: .theme)
+        try container.encode(weightUnit, forKey: .weightUnit)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(medals, forKey: .medals)
         try container.encode(stats, forKey: .stats)

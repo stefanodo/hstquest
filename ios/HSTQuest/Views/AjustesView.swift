@@ -7,10 +7,6 @@ import SwiftUI
 struct AjustesView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
-    /// Selector manual de idioma: "auto" sigue al iPhone, "es"/"en"
-    /// fuerzan el suyo. ContentView lo aplica en la raíz al instante,
-    /// sin reiniciar; aquí solo se guarda la elección.
-    @AppStorage("hst.language") private var language = "auto"
 
     struct ExerciseDraft: Identifiable {
         var id: String
@@ -51,6 +47,7 @@ struct AjustesView: View {
                             .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                         accountCard
                         languageCard
+                        weightUnitCard
                         if app.quest != nil {
                             cycleForm
                             exercisesSection
@@ -96,7 +93,7 @@ struct AjustesView: View {
                 .disabled(
                     deletingAccount
                         || deleteWord.trimmingCharacters(in: .whitespaces)
-                            != String(localized: "BORRAR CUENTA", bundle: .hstLocalized, locale: .app)
+                            != String(localized: "BORRAR CUENTA", bundle: app.localizedBundle, locale: app.locale)
                 )
                 Button("Cancelar", role: .cancel) { deleteWord = "" }
             } message: {
@@ -119,13 +116,13 @@ struct AjustesView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 fieldLabel(String(
-                    localized: "Idioma", bundle: .hstLocalized, locale: .app
+                    localized: "Idioma", bundle: app.localizedBundle, locale: app.locale
                 ))
                 languageRow(
                     value: "auto",
                     title: String(
                         localized: "Automático",
-                        bundle: .hstLocalized, locale: .app
+                        bundle: app.localizedBundle, locale: app.locale
                     )
                 )
                 languageRow(value: "es", title: "Español")
@@ -136,15 +133,53 @@ struct AjustesView: View {
         }
     }
 
+    /// Switch kg/libras: kg por defecto, independiente del idioma.
+    /// Al cambiar, los borradores RM se repintan en la nueva unidad
+    /// desde su valor actual, sin perder ediciones sin guardar.
+    private var weightUnitCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                fieldLabel(String(
+                    localized: "Unidad de peso", bundle: app.localizedBundle, locale: app.locale
+                ))
+                Picker("Unidad de peso", selection: Binding(
+                    get: { app.weightUnit },
+                    set: { newUnit in
+                        let oldUnit = app.weightUnit
+                        if oldUnit != newUnit {
+                            drafts = drafts.map { draft in
+                                var next = draft
+                                next.rm15 = convertDraft(draft.rm15, from: oldUnit, to: newUnit)
+                                next.rm10 = convertDraft(draft.rm10, from: oldUnit, to: newUnit)
+                                next.rm5 = convertDraft(draft.rm5, from: oldUnit, to: newUnit)
+                                return next
+                            }
+                        }
+                        app.setWeightUnit(newUnit)
+                    }
+                )) {
+                    Text("kg").tag(WeightUnit.kg)
+                    Text("lb").tag(WeightUnit.lb)
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+    }
+
+    private func convertDraft(_ text: String, from old: WeightUnit, to new: WeightUnit) -> String {
+        guard let kg = old.parseKg(text), kg > 0 else { return text }
+        return new.formatInput(kg: kg, locale: app.locale)
+    }
+
     private func languageRow(value: String, title: String) -> some View {
         Button {
-            language = value
+            app.setLanguage(value)
         } label: {
             HStack {
                 Text(title)
                     .font(.headline).foregroundStyle(Color.hstPrimary)
                 Spacer()
-                if language == value {
+                if app.language == value {
                     Image(systemName: "checkmark")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(Color.hstAccent)
@@ -153,7 +188,7 @@ struct AjustesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(language == value ? .isSelected : [])
+        .accessibilityAddTraits(app.language == value ? .isSelected : [])
     }
 
     private func loadDraft() {
@@ -170,9 +205,9 @@ struct AjustesView: View {
         drafts = orderedExercises(quest.exercises).map {
             ExerciseDraft(
                 id: $0.id, name: $0.name, group: $0.group, sets: $0.sets,
-                rm15: HSTLogic.fmt($0.rm15, locale: .app),
-                rm10: HSTLogic.fmt($0.rm10, locale: .app),
-                rm5: HSTLogic.fmt($0.rm5, locale: .app)
+                rm15: app.weightUnit.formatInput(kg: $0.rm15, locale: app.locale),
+                rm10: app.weightUnit.formatInput(kg: $0.rm10, locale: app.locale),
+                rm5: app.weightUnit.formatInput(kg: $0.rm5, locale: app.locale)
             )
         }
     }
@@ -183,7 +218,7 @@ struct AjustesView: View {
             HStack(spacing: 14) {
                 AvatarView(user: app.user, url: app.avatarURL, size: 56)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(app.user?.name ?? String(localized: "Sin sesión", bundle: .hstLocalized, locale: .app))
+                    Text(app.user?.name ?? String(localized: "Sin sesión", bundle: app.localizedBundle, locale: app.locale))
                         .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
                     // Email con fuente fija menor (.caption, sin
                     // autoescalado): entra en una línea junto a
@@ -207,25 +242,25 @@ struct AjustesView: View {
     }
 
     private var accountDetail: String {
-        guard let user = app.user else { return String(localized: "Sin sesión", bundle: .hstLocalized, locale: .app) }
+        guard let user = app.user else { return String(localized: "Sin sesión", bundle: app.localizedBundle, locale: app.locale) }
         if user.provider == "google" {
-            return user.email ?? String(localized: "Cuenta de Google", bundle: .hstLocalized, locale: .app)
+            return user.email ?? String(localized: "Cuenta de Google", bundle: app.localizedBundle, locale: app.locale)
         }
-        return String(localized: "Cuenta demo (sin Google)", bundle: .hstLocalized, locale: .app)
+        return String(localized: "Cuenta demo (sin Google)", bundle: app.localizedBundle, locale: app.locale)
     }
 
     private var cycleForm: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel(String(localized: "Nombre del héroe", bundle: .hstLocalized, locale: .app))
+                    fieldLabel(String(localized: "Nombre del héroe", bundle: app.localizedBundle, locale: app.locale))
                     TextField("Tu nombre de héroe", text: $heroName)
                         .font(.headline).foregroundStyle(Color.hstPrimary)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .glassEffect(.regular, in: .rect(cornerRadius: 18))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel(String(localized: "Variante del ciclo", bundle: .hstLocalized, locale: .app))
+                    fieldLabel(String(localized: "Variante del ciclo", bundle: app.localizedBundle, locale: app.locale))
                     Picker("Variante del ciclo", selection: $variant) {
                         Text("Completo 15/10/5").tag("full")
                         Text("Corto 10/5").tag("short")
@@ -233,7 +268,7 @@ struct AjustesView: View {
                     .pickerStyle(.segmented)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel(String(localized: "Modo", bundle: .hstLocalized, locale: .app))
+                    fieldLabel(String(localized: "Modo", bundle: app.localizedBundle, locale: app.locale))
                     Picker("Modo", selection: $boostPercent) {
                         Text("Boost +10%").tag(10)
                         Text("Boost +20%").tag(20)
@@ -245,9 +280,9 @@ struct AjustesView: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        fieldLabel(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
+                        fieldLabel(String(localized: "Bloque de negativas", bundle: app.localizedBundle, locale: app.locale))
                         Spacer()
-                        TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
+                        TagPill(text: negatives ? String(localized: "Activado", bundle: app.localizedBundle, locale: app.locale) : String(localized: "Desactivado", bundle: app.localizedBundle, locale: app.locale))
                         Toggle("Bloque de negativas", isOn: $negatives)
                             .labelsHidden()
                             .tint(.orange)
@@ -256,7 +291,7 @@ struct AjustesView: View {
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel(String(localized: "Desacondicionamiento (días de regeneración)", bundle: .hstLocalized, locale: .app))
+                    fieldLabel(String(localized: "Desacondicionamiento (días de regeneración)", bundle: app.localizedBundle, locale: app.locale))
                     HStack(spacing: 14) {
                         Slider(value: $decond, in: 9...14, step: 1)
                             .tint(.orange)
@@ -268,7 +303,7 @@ struct AjustesView: View {
                         .font(.caption).foregroundStyle(Color.hstPrimary(0.62))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    fieldLabel(String(localized: "Apariencia", bundle: .hstLocalized, locale: .app))
+                    fieldLabel(String(localized: "Apariencia", bundle: app.localizedBundle, locale: app.locale))
                     Picker("Apariencia", selection: $theme) {
                         Text("Auto").tag("auto")
                         Text("Claro").tag("light")
@@ -289,11 +324,11 @@ struct AjustesView: View {
 
     private var negativesHelp: String {
         let weeks = variant == "full"
-            ? String(localized: "semanas 7–8", bundle: .hstLocalized, locale: .app)
-            : String(localized: "semanas 5–6", bundle: .hstLocalized, locale: .app)
+            ? String(localized: "semanas 7–8", bundle: app.localizedBundle, locale: app.locale)
+            : String(localized: "semanas 5–6", bundle: app.localizedBundle, locale: app.locale)
         return negatives
-            ? String(localized: "Al final del ciclo añades las \(weeks) de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración.", bundle: .hstLocalized, locale: .app)
-            : String(localized: "Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración. Actívalo para añadir las \(weeks) de excéntricas.", bundle: .hstLocalized, locale: .app)
+            ? String(localized: "Al final del ciclo añades las \(weeks) de 5 y negativas: excéntricas controladas tras el bloque de 5, antes de la regeneración.", bundle: app.localizedBundle, locale: app.locale)
+            : String(localized: "Sin bloque extra: el ciclo termina en el bloque de 5 y pasa a la regeneración. Actívalo para añadir las \(weeks) de excéntricas.", bundle: app.localizedBundle, locale: app.locale)
     }
 
     private func fieldLabel(_ text: String) -> some View {
@@ -302,7 +337,7 @@ struct AjustesView: View {
 
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHead(title: String(localized: "Ejercicios", bundle: .hstLocalized, locale: .app), tag: "\(drafts.count)")
+            SectionHead(title: String(localized: "Ejercicios", bundle: app.localizedBundle, locale: app.locale), tag: "\(drafts.count)")
             VStack(spacing: 10) {
                 ForEach($drafts) { $draft in
                     GlassCard {
@@ -341,10 +376,10 @@ struct AjustesView: View {
                                     rmField(label: "10RM", text: $draft.rm10)
                                     rmField(label: "5RM", text: $draft.rm5)
                                 } else {
-                                    let inferred = HSTLogic.inferredBoostRms(rm15: Double(draft.rm15.replacingOccurrences(of: ",", with: ".")) ?? 0)
-                                    rmField(label: "10RM · auto", text: .constant(inferred.rm10 > 0 ? HSTLogic.fmt(inferred.rm10, locale: .app) : ""))
+                                    let inferred = HSTLogic.inferredBoostRms(rm15: app.weightUnit.parseKg(draft.rm15) ?? 0)
+                                    rmField(label: "10RM · auto", text: .constant(inferred.rm10 > 0 ? app.weightUnit.formatInput(kg: inferred.rm10, locale: app.locale) : ""))
                                         .disabled(true)
-                                    rmField(label: "5RM · auto", text: .constant(inferred.rm5 > 0 ? HSTLogic.fmt(inferred.rm5, locale: .app) : ""))
+                                    rmField(label: "5RM · auto", text: .constant(inferred.rm5 > 0 ? app.weightUnit.formatInput(kg: inferred.rm5, locale: app.locale) : ""))
                                         .disabled(true)
                                 }
                             }
@@ -355,16 +390,16 @@ struct AjustesView: View {
             // Presets en el idioma elegido: al tocar uno, su nombre
             // queda guardado como dato del usuario en ese idioma.
             let presets = [
-                String(localized: "Sentadilla", bundle: .hstLocalized, locale: .app),
-                String(localized: "Press banca", bundle: .hstLocalized, locale: .app),
-                String(localized: "Peso muerto", bundle: .hstLocalized, locale: .app),
-                String(localized: "Remo con barra", bundle: .hstLocalized, locale: .app),
-                String(localized: "Press militar", bundle: .hstLocalized, locale: .app),
-                String(localized: "Dominadas", bundle: .hstLocalized, locale: .app),
-                String(localized: "Curl de bíceps", bundle: .hstLocalized, locale: .app),
-                String(localized: "Prensa de piernas", bundle: .hstLocalized, locale: .app),
-                String(localized: "Fondos en paralelas", bundle: .hstLocalized, locale: .app),
-                String(localized: "Gemelos de pie", bundle: .hstLocalized, locale: .app),
+                String(localized: "Sentadilla", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Press banca", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Peso muerto", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Remo con barra", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Press militar", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Dominadas", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Curl de bíceps", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Prensa de piernas", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Fondos en paralelas", bundle: app.localizedBundle, locale: app.locale),
+                String(localized: "Gemelos de pie", bundle: app.localizedBundle, locale: app.locale),
             ]
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -393,7 +428,7 @@ struct AjustesView: View {
                     .tint(.orange)
                 }
             }
-            Text("Los máximos suben solos al empezar el ciclo siguiente: +2,5 kg tren superior, +5 kg tren inferior.")
+            Text("Los máximos suben solos al empezar el ciclo siguiente: +\(app.weightUnit.format(kg: 2.5, locale: app.locale)) \(app.weightUnit.symbol) tren superior, +\(app.weightUnit.format(kg: 5, locale: app.locale)) \(app.weightUnit.symbol) tren inferior.")
                 .font(.footnote).foregroundStyle(Color.hstPrimary(0.58))
         }
     }
@@ -406,7 +441,7 @@ struct AjustesView: View {
                 .font(.headline.weight(.black)).foregroundStyle(Color.hstAccent)
                 .padding(.vertical, 10)
                 .glassEffect(.regular, in: .rect(cornerRadius: 16))
-            Text("\(label) kg").font(.caption2.weight(.heavy)).tracking(1)
+            Text("\(label) \(app.weightUnit.symbol)").font(.caption2.weight(.heavy)).tracking(1)
                 .foregroundStyle(Color.hstPrimary(0.55))
         }
         .frame(maxWidth: .infinity)
@@ -417,7 +452,7 @@ struct AjustesView: View {
             let exercises = drafts.compactMap { draft -> Exercise? in
                 let name = draft.name.trimmingCharacters(in: .whitespaces)
                 func kg(_ text: String) -> Double {
-                    Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0
+                    app.weightUnit.parseKg(text) ?? 0
                 }
                 let boost = boostPercent == 10 || boostPercent == 20
                 guard !name.isEmpty, kg(draft.rm15) > 0, boost || (kg(draft.rm10) > 0 && kg(draft.rm5) > 0)
@@ -431,7 +466,7 @@ struct AjustesView: View {
                 )
             }
             guard !exercises.isEmpty else {
-                app.errorMessage = String(localized: "Deja al menos un ejercicio con sus máximos 15RM, 10RM y 5RM.", bundle: .hstLocalized, locale: .app)
+                app.errorMessage = String(localized: "Deja al menos un ejercicio con sus máximos 15RM, 10RM y 5RM.", bundle: app.localizedBundle, locale: app.locale)
                 return
             }
             Task {
@@ -488,8 +523,8 @@ struct AjustesView: View {
 
     private var resetConfirmationTitle: String {
         resetConfirmation == .hard
-            ? String(localized: "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración, sesiones, XP, medallas, peso e historial y fotos de progreso. Volverás a la configuración inicial. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás.", bundle: .hstLocalized, locale: .app)
-            : String(localized: "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos, la apariencia y tu foto de perfil. Se borran sesiones, XP, nivel, medallas, racha, peso e historial y fotos de progreso. No hay vuelta atrás.", bundle: .hstLocalized, locale: .app)
+            ? String(localized: "¿Hard reset a día 0? Se borra todo: ejercicios, máximos, configuración, sesiones, XP, medallas, peso e historial y fotos de progreso. Volverás a la configuración inicial. Tu cuenta y tu foto de perfil se conservan. No hay vuelta atrás.", bundle: app.localizedBundle, locale: app.locale)
+            : String(localized: "¿Soft reset al bloque 1? Se conservan tu héroe, la configuración, tus ejercicios y máximos, la apariencia y tu foto de perfil. Se borran sesiones, XP, nivel, medallas, racha, peso e historial y fotos de progreso. No hay vuelta atrás.", bundle: app.localizedBundle, locale: app.locale)
     }
 
     private var softResetSection: some View {
@@ -577,10 +612,10 @@ struct AjustesView: View {
                             .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                     }
                     Spacer()
-                    TagPill(text: app.health.isConnected ? String(localized: "Conectado", bundle: .hstLocalized, locale: .app) : String(localized: "Sin conectar", bundle: .hstLocalized, locale: .app))
+                    TagPill(text: app.health.isConnected ? String(localized: "Conectado", bundle: app.localizedBundle, locale: app.locale) : String(localized: "Sin conectar", bundle: app.localizedBundle, locale: app.locale))
                 }
                 if app.health.isConnected, let kg = app.health.latestWeightKg {
-                    Text("Último peso en Salud: \(HSTLogic.fmt(kg, locale: .app)) kg. Al completar una sesión se guarda el entrenamiento en Salud.")
+                    Text("Último peso en Salud: \(app.weightUnit.format(kg: kg, locale: app.locale)) \(app.weightUnit.symbol). Al completar una sesión se guarda el entrenamiento en Salud.")
                         .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 }
                 if let success = app.health.lastSuccessMessage {

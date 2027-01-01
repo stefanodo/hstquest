@@ -45,10 +45,64 @@ final class AppState {
 
     private static let themeDefaultsKey = "hst-quest:theme"
 
+    /// Idioma elegido en Ajustes ("auto" | "es" | "en"), observable:
+    /// al cambiarlo, toda vista que lea `locale`/`localizedBundle`
+    /// se repinta al instante, sin cerrar y reabrir la app. Antes
+    /// solo vivía en @AppStorage/UserDefaults y las pestañas ya
+    /// creadas conservaban las cadenas viejas hasta el relanzamiento.
+    var language: String
+
+    /// Unidad de peso del switch de Ajustes, observable por la
+    /// misma razón: cambiarla repinta kilos de todas las pestañas
+    /// al instante. Kg por defecto, independiente del idioma; la
+    /// copia de la cuenta (quest.weightUnit) la sincroniza con web.
+    var weightUnit: WeightUnit
+
+    private static let weightUnitDefaultsKey = "hst-quest:weight-unit"
+
     init() {
         let stored = UserDefaults.standard.string(forKey: Self.themeDefaultsKey)
         themeOverride = ["auto", "light", "dark"].contains(stored ?? "")
             ? stored : nil
+        language = AppLocale.stored
+        weightUnit = WeightUnit(
+            rawValue: UserDefaults.standard.string(forKey: Self.weightUnitDefaultsKey) ?? "kg"
+        ) ?? .kg
+    }
+
+    /// Locale efectivo; leerlo en una vista registra la dependencia
+    /// observable con `language`.
+    var locale: Locale { AppLocale.locale(forStored: language) }
+
+    /// Bundle .lproj del idioma elegido, para String(localized:).
+    var localizedBundle: Bundle {
+        AppLocale.bundle(forLanguage: AppLocale.code(forStored: language))
+    }
+
+    func setLanguage(_ value: String) {
+        language = value
+        UserDefaults.standard.set(value, forKey: AppLocale.defaultsKey)
+    }
+
+    /// Switch kg/libras: al instante en toda la app, persistido en
+    /// local y sincronizado en la cuenta en silencio, como el tema.
+    func setWeightUnit(_ unit: WeightUnit) {
+        weightUnit = unit
+        UserDefaults.standard.set(unit.rawValue, forKey: Self.weightUnitDefaultsKey)
+        if var quest, quest.weightUnit != unit.rawValue {
+            quest.weightUnit = unit.rawValue
+            self.quest = quest
+            markLocalChange()
+            scheduleSave(silentOnFailure: true)
+        }
+    }
+
+    /// La unidad guardada en la cuenta manda al cargar (sincroniza
+    /// con web); sin aventura manda la preferencia local.
+    private func adoptWeightUnitFromQuest() {
+        guard let quest, let unit = WeightUnit(rawValue: quest.weightUnit) else { return }
+        weightUnit = unit
+        UserDefaults.standard.set(unit.rawValue, forKey: Self.weightUnitDefaultsKey)
     }
 
     var effectiveTheme: String { themeOverride ?? quest?.theme ?? "auto" }
@@ -86,7 +140,7 @@ final class AppState {
     let health = HealthKitManager()
 
     var sessions: [HSTLogic.Session] {
-        HSTLogic.sessions(profile: quest?.profile, locale: .app)
+        HSTLogic.sessions(profile: quest?.profile, locale: locale)
     }
     var currentSession: HSTLogic.Session? {
         guard let quest else { return nil }
@@ -108,7 +162,7 @@ final class AppState {
             profile: quest.profile, completed: quest.progress.completed, streak: streak,
             xp: quest.xp, photoCount: photos.count,
             tonnageKg: quest.stats.tonnageKg, earned: quest.medals,
-            locale: .app
+            locale: locale, weightUnit: weightUnit
         )
     }
 
@@ -155,6 +209,7 @@ final class AppState {
             user = try await userTask
             quest = try await questTask
             applyLocalThemeToQuest()
+            adoptWeightUnitFromQuest()
             photos = (await photosTask) ?? []
             backfillMedals()
             // Sin pedir permiso: solo lee si ya estaba conectado.
@@ -173,6 +228,7 @@ final class AppState {
         async let photosTask = try? await api.progressPhotos()
         quest = try await questTask
         applyLocalThemeToQuest()
+        adoptWeightUnitFromQuest()
         photos = (await photosTask) ?? []
         backfillMedals()
     }
@@ -439,6 +495,7 @@ final class AppState {
             progress: Progress(current: 0, completed: [:], checks: [:]),
             xp: 0, weightLogs: [], phase: "training", regenStart: nil,
             theme: effectiveTheme,
+            weightUnit: weightUnit.rawValue,
             createdAt: ISO8601DateFormatter().string(from: Date())
         )
         noticeMessage = String(

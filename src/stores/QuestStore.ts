@@ -17,6 +17,9 @@ import {
   streakWeeksFrom,
   tonnageForSession,
   xpForSession,
+  formatWeight,
+  BUMP_UPPER,
+  BUMP_LOWER,
   type Block,
   type Medal,
   type Session,
@@ -57,6 +60,7 @@ export function normalizeQuestState(state: QuestState): QuestState {
     // Migración del orden (v1.9.0): estados anteriores no traen
     // `order`; manda su posición en el array y queda reindexado.
     exercises: withExerciseOrder(orderedExercises(state.exercises)),
+    weightUnit: state.weightUnit ?? "kg",
     medals: state.medals ?? {},
     stats: state.stats ?? { tonnageKg: 0 },
     progress: { ...state.progress, checks: normalizeChecks(state.progress.checks) },
@@ -401,7 +405,13 @@ export class QuestStore {
         regenStart: null,
         progress: { current: 0, completed: {}, checks: {} },
       },
-      i18n.t("stores.nextCycle", { ns: "app", cycle: state.profile.cycle + 1 })
+      i18n.t("stores.nextCycle", {
+        ns: "app",
+        cycle: state.profile.cycle + 1,
+        upper: formatWeight(BUMP_UPPER, state.weightUnit ?? "kg", i18n.language),
+        lower: formatWeight(BUMP_LOWER, state.weightUnit ?? "kg", i18n.language),
+        unit: state.weightUnit ?? "kg",
+      })
     );
   }
 
@@ -434,5 +444,12 @@ export class QuestStore {
     const state = this.state;
     if (!state) return;
     this.apply({ ...toJS(state), theme });
+  }
+
+  /** Switch kg/libras: inmediato y sincronizado en la cuenta. */
+  setWeightUnit(weightUnit: QuestState["weightUnit"]): void {
+    const state = this.state;
+    if (!state || state.weightUnit === weightUnit) return;
+    this.apply({ ...toJS(state), weightUnit });
   }
 }
