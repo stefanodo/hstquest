@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.0] - 2027-01-01
+
+### Sincronizado
+
+- **v1.10.0**: versión y docs sincronizados con producción
+  (logo nuevo SVG y capa SEO/editorial están en producción;
+  no se arrastran funciones a esta rama). Plus simulado
+  intacto. Suite en **347 tests**.
+
 ## [1.9.3] - 2026-12-30
 
 ### Sincronizado
