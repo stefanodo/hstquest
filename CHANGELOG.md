@@ -27,6 +27,9 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Tests de develop en verde tras kg/libras**: conteo 437 en las
+  aserciones, medallas envueltas en StoresProvider, lectura de
+  archivos iOS y tipos API regenerados (`weightUnit` opcional).
 - **Web: el despliegue de develop del switch kg/libras fallaba**
   en el build (`Medals.tsx`): la rejilla de medallas pedía la
   descripción de Tonelaje sin la interpolación de cantidad y

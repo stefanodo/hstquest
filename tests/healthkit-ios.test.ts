@@ -53,7 +53,7 @@ test("peso: precarga desde Salud y escritura sin duplicados", () => {
   assert.match(health, /shouldWriteWeight/);
   const heroe = read("ios/HSTQuest/Views/HeroeView.swift");
   assert.match(heroe, /Último peso en Apple Health/);
-  assert.match(heroe, /weightText = HSTLogic\.fmt\(kg, locale: \.app\)/);
+  assert.match(heroe, /weightText = app\.weightUnit\.formatInput\(kg: kg, locale: app\.locale\)/);
   const app = read("ios/HSTQuest/AppState.swift");
   assert.match(app, /health\.saveWeight\(kg: kg\)/);
 });

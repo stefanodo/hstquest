@@ -81,7 +81,7 @@ describe("preferencia persistente y sincronizada", () => {
     const ui = new UiStore();
     expect(ui.weightUnit).toBe("kg");
     ui.setWeightUnit("lb");
-    expect(window.localStorage.getItem("hst-quest:weight-unit")).toBe("lb");
+    expect(window.localStorage.getItem("hst-quest:weight-unit")).toBe('"lb"');
     expect(new UiStore().weightUnit).toBe("lb");
   });
 
@@ -108,14 +108,14 @@ describe("preferencia persistente y sincronizada", () => {
 });
 
 describe("iOS: switch e idioma al instante", () => {
-  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const read = (path: string) => readFileSync(path, "utf8");
 
   test("idioma observable en AppState, sin AppStorage en la raíz", () => {
     const appState = read("ios/HSTQuest/AppState.swift");
-    expect(appState).toMatch(/var language: String = AppLocale\.stored/);
+    expect(appState).toMatch(/language = AppLocale\.stored/);
     expect(appState).toMatch(/func setLanguage/);
     const content = read("ios/HSTQuest/ContentView.swift");
-    expect(content).toMatch(/\\.environment\(\\\.locale, app\.locale\)/);
+    expect(content).toMatch(/\.environment\(\\\.locale, app\.locale\)/);
     expect(content).not.toMatch(/@AppStorage\("hst\.language"\)/);
     const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
     expect(ajustes).toMatch(/app\.setLanguage\(value\)/);

@@ -469,7 +469,7 @@ export interface paths {
                          * @default kg
                          * @enum {string}
                          */
-                        weightUnit: "kg" | "lb";
+                        weightUnit?: "kg" | "lb";
                         /** Format: date-time */
                         createdAt: string;
                         /** @default {} */
@@ -1246,7 +1246,7 @@ export interface paths {
                          * @default kg
                          * @enum {string}
                          */
-                        weightUnit: "kg" | "lb";
+                        weightUnit?: "kg" | "lb";
                         weights: {
                             rm15: number;
                             rm10: number;
