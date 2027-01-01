@@ -1,11 +1,11 @@
 import { observer } from "mobx-react-lite";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityRings } from "../components/ActivityWidget";
 import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { formatWeight, kgFor, modeLabel, moveExercise, orderedExercises, reorderByInsertion, sessionScheduleOf, xpForSession } from "../lib/hst";
+import { formatWeight, kgFor, modeLabel, moveExercise, orderedExercises, resolveInsertionDrop, sessionScheduleOf, type InsertionTarget, xpForSession } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -16,8 +16,10 @@ export const MisionPage = observer(function MisionPage() {
   const { t, i18n } = useTranslation("app");
   const { quest, ui } = useStores();
   const [dragId, setDragId] = useState<string | null>(null);
-  const [over, setOver] = useState<{ id: string; position: "before" | "after" } | null>(null);
-  const dragRef = useRef<{ id: string; over: { id: string; position: "before" | "after" } | null } | null>(null);
+  const [over, setOver] = useState<InsertionTarget | null>(null);
+  // shown: destino cuyo hueco de inserción ya apareció en pantalla.
+  // Sin shown no hay drop: nunca se posiciona a ciegas.
+  const dragRef = useRef<{ id: string; over: InsertionTarget | null; shown: InsertionTarget | null } | null>(null);
   const [restSignal, setRestSignal] = useState(0);
   const [restStopSignal, setRestStopSignal] = useState(0);
   const [restExerciseId, setRestExerciseId] = useState<string | null>(null);
@@ -25,6 +27,33 @@ export const MisionPage = observer(function MisionPage() {
   // ejercicio quedan bloqueados; al terminar o cancelar se
   // habilita solo la siguiente serie, secuencialmente.
   const [restBlocking, setRestBlocking] = useState(false);
+  // ¿Está el hueco de inserción de este destino pintado y dentro
+  // de la pantalla? La caja intermedia es el margen ámbar que
+  // abre .drop-before/.drop-after sobre la tarjeta destino.
+  const indicatorOnScreen = (target: InsertionTarget): boolean => {
+    const el = document.querySelector<HTMLElement>(`[data-exercise-card="${target.id}"]`);
+    if (!el || !el.classList.contains(`drop-${target.position}`)) return false;
+    const rect = el.getBoundingClientRect();
+    const gap =
+      target.position === "before"
+        ? { top: rect.top - 64, bottom: rect.top }
+        : { top: rect.bottom, bottom: rect.bottom + 80 };
+    return gap.bottom > 0 && gap.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+  };
+  // Marca el destino como mostrado solo tras pintarse en pantalla
+  // (siguiente frame con el hueco visible). Si se suelta antes,
+  // o el hueco queda fuera de pantalla, el drop no se ejecuta.
+  useEffect(() => {
+    if (!dragId || !over || over.id === dragId) return;
+    const raf = requestAnimationFrame(() => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== dragId) return;
+      if (drag.over?.id !== over.id || drag.over?.position !== over.position) return;
+      if (indicatorOnScreen(over)) drag.shown = over;
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragId, over]);
   const state = quest.state!;
   const sess = quest.sessions;
   const current = sess[state.progress.current];
@@ -95,20 +124,28 @@ export const MisionPage = observer(function MisionPage() {
      * puede volver a cambiar en el momento). Las series marcadas
      * van por id estable: no se pierde ninguna ni cambian kilos.
      */
-    const dropOn = (target: { id: string; position: "before" | "after" } | null) => {
+    const dropOn = (target: InsertionTarget | null) => {
       const drag = dragRef.current;
       dragRef.current = null;
       setDragId(null);
       setOver(null);
       if (!drag || !target) return;
-      quest.reorderExercises(
-        reorderByInsertion(exercises, drag.id, target.id, target.position).map((e) => e.id)
-      );
+      // Solo y únicamente si la caja intermedia apareció en
+      // pantalla para este destino y sigue visible al soltar.
+      const shown = drag.shown && indicatorOnScreen(target) ? drag.shown : null;
+      const next = resolveInsertionDrop(exercises, drag.id, target, shown);
+      if (!next) return;
+      quest.reorderExercises(next.map((e) => e.id));
+    };
+    const cancelDrag = () => {
+      dragRef.current = null;
+      setDragId(null);
+      setOver(null);
     };
     const onHandlePointerDown = (id: string) => (ev: React.PointerEvent<HTMLButtonElement>) => {
       ev.preventDefault();
       ev.currentTarget.setPointerCapture(ev.pointerId);
-      dragRef.current = { id, over: null };
+      dragRef.current = { id, over: null, shown: null };
       setDragId(id);
       setOver(null);
     };
@@ -132,19 +169,39 @@ export const MisionPage = observer(function MisionPage() {
             : ev.clientY > last.bottom
               ? { id: cards[cards.length - 1].dataset.exerciseCard!, position: "after" as const }
               : null;
-        if (edge && (dragRef.current.over?.id !== edge.id || dragRef.current.over?.position !== edge.position)) {
+        if (!edge) {
+          if (dragRef.current.over) {
+            dragRef.current.over = null;
+            dragRef.current.shown = null;
+            setOver(null);
+          }
+          return;
+        }
+        if (dragRef.current.over?.id !== edge.id || dragRef.current.over?.position !== edge.position) {
           dragRef.current.over = edge;
+          dragRef.current.shown = null;
           setOver(edge);
         }
         return;
       }
       // Hueco entre cajas: la mitad superior de la tarjeta
       // destino abre el hueco antes de ella; la inferior, después.
+      if (overId === dragRef.current.id) {
+        // Sobre la propia caja no aparece caja intermedia: sin
+        // indicador no hay destino válido.
+        if (dragRef.current.over) {
+          dragRef.current.over = null;
+          dragRef.current.shown = null;
+          setOver(null);
+        }
+        return;
+      }
       const rect = el.getBoundingClientRect();
       const position = ev.clientY < rect.top + rect.height / 2 ? "before" : "after";
       const next = { id: overId, position } as const;
       if (dragRef.current.over?.id !== next.id || dragRef.current.over?.position !== next.position) {
         dragRef.current.over = next;
+        dragRef.current.shown = null;
         setOver(next);
       }
     };
@@ -271,7 +328,7 @@ export const MisionPage = observer(function MisionPage() {
                   onPointerDown={onHandlePointerDown(e.id)}
                   onPointerMove={onHandlePointerMove}
                   onPointerUp={onHandlePointerUp}
-                  onPointerCancel={onHandlePointerUp}
+                  onPointerCancel={cancelDrag}
                   onKeyDown={onHandleKeyDown(e.id)}
                 >
                   <IconGrip />

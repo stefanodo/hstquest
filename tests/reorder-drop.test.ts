@@ -41,3 +41,30 @@ describe("inserción entre tarjetas, no intercambio", () => {
     expect(last.map((e) => e.order)).toEqual([0, 1, 2, 3]);
   });
 });
+
+import { resolveInsertionDrop } from "../src/lib/hst";
+
+describe("drop solo si la caja intermedia apareció en pantalla", () => {
+  test("soltar sin indicador mostrado no cambia nada", () => {
+    expect(resolveInsertionDrop(ex, "a", { id: "c", position: "after" }, null)).toBeNull();
+    expect(resolveInsertionDrop(ex, "a", null, null)).toBeNull();
+  });
+  test("indicador de otro destino no autoriza este drop", () => {
+    expect(
+      resolveInsertionDrop(ex, "a", { id: "c", position: "after" }, { id: "b", position: "after" })
+    ).toBeNull();
+    expect(
+      resolveInsertionDrop(ex, "a", { id: "c", position: "after" }, { id: "c", position: "before" })
+    ).toBeNull();
+  });
+  test("con indicador mostrado inserta en ese hueco", () => {
+    const target = { id: "c", position: "after" } as const;
+    expect(ids(resolveInsertionDrop(ex, "a", target, target)!)).toEqual(["b", "c", "a", "d"]);
+  });
+  test("con indicador al inicio y al final de la lista", () => {
+    const first = { id: "a", position: "before" } as const;
+    const last = { id: "d", position: "after" } as const;
+    expect(ids(resolveInsertionDrop(ex, "c", first, first)!)).toEqual(["c", "a", "b", "d"]);
+    expect(ids(resolveInsertionDrop(ex, "b", last, last)!)).toEqual(["a", "c", "d", "b"]);
+  });
+});

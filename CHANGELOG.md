@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Web: drag and drop de Misión solo con caja intermedia visible**.
+  El reordenamiento solo se ejecuta si el hueco de inserción que
+  marca la posición destino llegó a aparecer en pantalla y sigue
+  visible al soltar; soltar sin indicador (arrastre rápido, hueco
+  fuera de pantalla, sobre la propia caja o cancelación del
+  puntero) ya no posiciona la caja a ciegas: se queda donde estaba.
+
 ## [1.11.0] - 2027-01-01
 
 ### Añadido

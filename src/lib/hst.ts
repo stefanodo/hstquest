@@ -135,6 +135,29 @@ export function reorderByInsertion<T extends { id: string; order?: number }>(
   return withExerciseOrder(next);
 }
 
+export interface InsertionTarget {
+  id: string;
+  position: "before" | "after";
+}
+
+/**
+ * Resuelve el drop de Misión solo si la caja intermedia (hueco de
+ * inserción) llegó a aparecer en pantalla para ese destino exacto.
+ * Sin indicador mostrado no hay reordenamiento: soltar a ciegas por
+ * coordenadas devuelve null y la caja se queda donde estaba.
+ */
+export function resolveInsertionDrop<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  dragId: string,
+  target: InsertionTarget | null,
+  shownTarget: InsertionTarget | null
+): T[] | null {
+  if (!target || !shownTarget) return null;
+  if (target.id !== shownTarget.id || target.position !== shownTarget.position) return null;
+  if (target.id === dragId) return null;
+  return reorderByInsertion(exercises, dragId, target.id, target.position);
+}
+
 /** Mueve un ejercicio una posición arriba/abajo (teclado y accesibilidad). */
 export function moveExercise<T extends { id: string; order?: number }>(
   exercises: T[] | null | undefined,
