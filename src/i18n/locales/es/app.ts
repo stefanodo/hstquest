@@ -127,7 +127,7 @@ export const app = {
     loginToLoad: "Entra con Google para cargar esta rutina en tu cuenta.",
     loginButton: "Entrar y cargar la rutina",
     heroName: "Tu nombre de héroe",
-    weightsHelp: "Tus máximos en kg para cada ejercicio (puedes dejarlos a 0 y ajustarlos luego en Ajustes).",
+    weightsHelp: "Tus máximos en {{unit}} para cada ejercicio (puedes dejarlos a 0 y ajustarlos luego en Ajustes).",
     loadRoutine: "Cargar esta rutina",
     loadingRoutine: "Cargando tu rutina…",
     replaceWarning:
@@ -146,14 +146,14 @@ export const app = {
     bodyWeight: "Peso corporal",
     manual: "Manual",
     weightPlaceholder: "78,5",
-    weightAria: "Peso en kilos",
+    weightAria: "Peso en {{unit}}",
     register: "Registrar",
     exportCsv: "Exportar historial CSV",
     csvHeader: "fecha,peso_kg",
     healthNote:
       "Apple Health no se puede leer desde la web; la conexión con Health llegará con la versión nativa para App Store.",
-    weightExampleError: "Escribe tu peso en kilos, por ejemplo 78,5.",
-    weightSaved: "Peso registrado: {{weight}} kg.",
+    weightExampleError: "Escribe tu peso en {{unit}}, por ejemplo {{example}}.",
+    weightSaved: "Peso registrado: {{weight}} {{unit}}.",
     csvExported: "Historial de peso exportado en CSV.",
   },
   ajustes: {
@@ -210,12 +210,12 @@ export const app = {
     eyebrow: "02 · Tu héroe y tu ciclo",
     title: "Prepara la aventura.",
     intro:
-      "Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.",
-    addExerciseError: "Añade al menos un ejercicio con sus máximos 15RM, 10RM y 5RM en kg.",
+      "Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los pesos de cada sesión.",
+    addExerciseError: "Añade al menos un ejercicio con sus máximos 15RM, 10RM y 5RM en {{unit}}.",
     defaultHeroName: "Héroe",
     adventureCreated: "Aventura creada. Primera misión: sesión 1 al {{percent}}%.",
     startAdventure: "Empezar la aventura",
-    exampleLoaded: "Ejemplo cargado. Ajusta los kilos a tus máximos y empieza.",
+    exampleLoaded: "Ejemplo cargado. Ajusta los pesos a tus máximos y empieza.",
     tryExample: "Probar primero con el ejemplo",
     progressSavedDemo: "Tu progreso se guarda en el servidor, en tu cuenta demo.",
     progressSavedGoogle: "Tu progreso se guarda en el servidor, en tu cuenta de Google.",
@@ -252,6 +252,7 @@ export const app = {
     mode: "Modo",
     modeDevelopment: "Pro",
     modeHelp: "Boost Performance (por defecto): solo tu 15RM habitual, 10/5RM calculados, y llegas a +10% o +20% al final. Pro, para expertos: de la meta al inicio con 15/10/5RM personalizables.",
+    weightUnit: "Unidad de peso",
     appearance: "Apariencia",
     themeAuto: "Auto",
     themeLight: "Claro",
@@ -355,7 +356,7 @@ export const app = {
     },
     tonelaje: {
       name: "Tonelaje",
-      desc: "10.000 kg movidos",
+      desc: "{{amount}} {{unit}} movidos",
     },
     "archivo-vivo": {
       name: "Archivo vivo",
@@ -417,18 +418,18 @@ export const app = {
     eyebrow: "Fase de regeneración",
     title: "Desacondicionamiento",
     help:
-      "Descanso total: sin pesas. El músculo pierde resistencia al daño y vuelve sensible a cargas menores. Al reiniciar, +2,5 kg en tren superior y +5 kg en tren inferior.",
+      "Descanso total: sin pesas. El músculo pierde resistencia al daño y vuelve sensible a cargas menores. Al reiniciar, +{{upper}} {{unit}} en tren superior y +{{lower}} {{unit}} en tren inferior.",
     daysLeft: "días restantes",
     stillRegenerating: "Aún regenerando…",
     startCycle: "Empezar el ciclo {{cycle}}",
     confirmEarly:
-      "¿Terminar la regeneración antes de tiempo y empezar el ciclo {{cycle}} con +2,5/+5 kg?",
+      "¿Terminar la regeneración antes de tiempo y empezar el ciclo {{cycle}} con +{{upper}}/{{lower}} {{unit}}?",
     finishEarly: "Terminar la regeneración antes",
   },
   stores: {
     sessionExpired: "Tu sesión ha caducado. Entra otra vez.",
     saveError: "No se pudo guardar en el servidor",
-    nextCycle: "Ciclo {{cycle}} en marcha: máximos +2,5/+5 kg.",
+    nextCycle: "Ciclo {{cycle}} en marcha: máximos +{{upper}}/{{lower}} {{unit}}.",
     progressPhotosLoadError: "No se pudieron cargar las fotos de progreso",
     progressPhotosDeleteAllError:
       "El progreso se reinició, pero {{count}} foto(s) de progreso no se pudieron borrar. Repite el soft reset para terminar de borrarlas.",

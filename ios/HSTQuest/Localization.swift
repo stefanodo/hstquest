@@ -23,9 +23,9 @@ import Foundation
 /// que es el idioma de desarrollo.
 enum AppLocale {
     /// Clave del selector manual: "auto" | "es" | "en".
-    /// La escriben los `@AppStorage("hst.language")` de Ajustes y
-    /// ContentView; aquí se lee de UserDefaults para que también
-    /// funcione fuera de SwiftUI (AppState, modelos, servicios).
+    /// La escribe `AppState.setLanguage` (observable, para que el
+    /// cambio se refleje al instante sin reiniciar); aquí se lee de
+    /// UserDefaults para que también funcione fuera de SwiftUI.
     static let defaultsKey = "hst.language"
 
     static var stored: String {

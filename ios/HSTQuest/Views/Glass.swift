@@ -157,6 +157,7 @@ struct Eyebrow: View {
 /// propia, foto de Google e iniciales. La URL propia (/api/avatar) viaja
 /// con la sesión de URLSession compartida, igual que las fotos de progreso.
 struct AvatarView: View {
+    @Environment(AppState.self) private var app
     var user: User?
     var url: URL?
     var size: CGFloat = 56
@@ -175,7 +176,7 @@ struct AvatarView: View {
         .clipShape(.circle)
         .overlay(Circle().strokeBorder(Color.hstPrimary(0.35), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
-        .accessibilityLabel("Foto de perfil de \(user?.name ?? String(localized: "héroe", bundle: .hstLocalized, locale: .app))")
+        .accessibilityLabel("Foto de perfil de \(user?.name ?? String(localized: "héroe", bundle: app.localizedBundle, locale: app.locale))")
     }
 
     private var initials: some View {
@@ -281,6 +282,7 @@ struct ActivityRing: View {
 /// Se reutiliza en Mapa (grande, con gráfico) y en Misión
 /// (compacto, junto a las series que se están marcando).
 struct ActivityRingsView: View {
+    @Environment(AppState.self) private var app
     var quest: QuestState
     var compact: Bool = false
 
@@ -298,15 +300,15 @@ struct ActivityRingsView: View {
 
     private var cycleLabel: String {
         if activity.doneSets > 0 {
-            return String(localized: "sesiones del ciclo · \(activity.doneSets)/\(activity.totalSets) series", bundle: .hstLocalized, locale: .app)
+            return String(localized: "sesiones del ciclo · \(activity.doneSets)/\(activity.totalSets) series", bundle: app.localizedBundle, locale: app.locale)
         }
-        return String(localized: "sesiones del ciclo", bundle: .hstLocalized, locale: .app)
+        return String(localized: "sesiones del ciclo", bundle: app.localizedBundle, locale: app.locale)
     }
 
     private var weekLabel: String {
         activity.doneSets > 0
-            ? String(localized: "esta semana · en curso", bundle: .hstLocalized, locale: .app)
-            : String(localized: "esta semana", bundle: .hstLocalized, locale: .app)
+            ? String(localized: "esta semana · en curso", bundle: app.localizedBundle, locale: app.locale)
+            : String(localized: "esta semana", bundle: app.localizedBundle, locale: app.locale)
     }
 
     var body: some View {
@@ -345,7 +347,7 @@ struct ActivityRingsView: View {
                 )
                 legend(
                     color: Color(red: 0.18, green: 0.90, blue: 0.78),
-                    value: String(localized: "Nv \(activity.level)", bundle: .hstLocalized, locale: .app),
+                    value: String(localized: "Nv \(activity.level)", bundle: app.localizedBundle, locale: app.locale),
                     label: "\(activity.levelInto)/\(activity.levelNeed) XP"
                 )
             }

@@ -134,6 +134,8 @@ export const AjustesPage = observer(function AjustesPage() {
           setDraft={setDraft}
           theme={state.theme}
           setTheme={(t) => { ui.setTheme(t); quest.setTheme(t); }}
+          weightUnit={state.weightUnit ?? ui.weightUnit}
+          setWeightUnit={(u) => { ui.setWeightUnit(u); quest.setWeightUnit(u); }}
         />
         <div style={{ marginTop: 16 }}>
           <ShareRoutineCard />

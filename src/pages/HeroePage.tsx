@@ -5,7 +5,7 @@ import { HeroAvatar } from "../components/HeroAvatar";
 import { ProgressPhotosSection } from "../components/ProgressPhotos";
 import { MedalsGrid } from "../components/Medals";
 import { useToast } from "../components/Toasts";
-import { fmt } from "../lib/hst";
+import { formatWeight, formatWeightInput, kgToUnit, parseWeightInput } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -15,7 +15,7 @@ import { useStores } from "../stores/context";
 export const HeroePage = observer(function HeroePage() {
   const { t, i18n } = useTranslation("app");
   const { t: tc } = useTranslation("common");
-  const { quest } = useStores();
+  const { quest, ui } = useStores();
   const toast = useToast();
   const state = quest.state!;
   const lvl = quest.level;
@@ -25,10 +25,14 @@ export const HeroePage = observer(function HeroePage() {
   /* Peso tecleado: estado local efímero, se queda en useState. */
   const [weight, setWeight] = useState("");
   const addWeight = () => {
-    const v = parseFloat(weight.replace(",", "."));
-    if (!(v > 0)) return toast("err", t("heroe.weightExampleError"));
+    const v = parseWeightInput(weight, ui.weightUnit);
+    if (!(v > 0))
+      return toast("err", t("heroe.weightExampleError", {
+        unit: ui.weightUnit,
+        example: formatWeightInput(78.5, ui.weightUnit, i18n.language),
+      }));
     quest.addWeight(v);
-    toast("ok", t("heroe.weightSaved", { weight: fmt(v).replace(",", i18n.language?.startsWith("en") ? "." : ",") }));
+    toast("ok", t("heroe.weightSaved", { weight: formatWeight(v, ui.weightUnit, i18n.language), unit: ui.weightUnit }));
     setWeight("");
   };
   const exportCsv = () => {
@@ -72,14 +76,14 @@ export const HeroePage = observer(function HeroePage() {
           <span className="tag">{t("heroe.manual")}</span>
         </div>
         <section className="glass card">
-          <LineChart vals={state.weightLogs.map((w) => w.kg)} unit="kg" />
+          <LineChart vals={state.weightLogs.map((w) => kgToUnit(w.kg, ui.weightUnit))} unit={ui.weightUnit} />
           <div className="row" style={{ marginTop: 14 }}>
             <input
               type="text"
               inputMode="decimal"
               value={weight}
-              placeholder={t("heroe.weightPlaceholder")}
-              aria-label={t("heroe.weightAria")}
+              placeholder={formatWeightInput(78.5, ui.weightUnit, i18n.language)}
+              aria-label={t("heroe.weightAria", { unit: ui.weightUnit })}
               onChange={(e) => setWeight(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addWeight()}
             />
@@ -90,7 +94,7 @@ export const HeroePage = observer(function HeroePage() {
               <div style={{ marginTop: 10 }}>
                 {[...state.weightLogs].reverse().slice(0, 8).map((w, i) => (
                   <div key={i} className="wlog">
-                    <span className="num">{fmt(w.kg).replace(",", i18n.language?.startsWith("en") ? "." : ",")} kg</span>
+                    <span className="num">{formatWeight(w.kg, ui.weightUnit, i18n.language)} {ui.weightUnit}</span>
                     <span className="small">
                       {formatCalendarDate(w.date, i18n.language, "dayMonthYear")}
                     </span>

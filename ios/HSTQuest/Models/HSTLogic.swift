@@ -569,7 +569,8 @@ enum HSTLogic {
         profile: Profile, completed: [String: CompletedSession], streak: Int,
         xp: Int = 0, photoCount: Int = 0, tonnageKg: Double = 0,
         earned: [String: MedalRecord] = [:],
-        locale: Locale = Locale(identifier: "es_ES")
+        locale: Locale = Locale(identifier: "es_ES"),
+        weightUnit: WeightUnit = .kg
     ) -> [Medal] {
         let all = sessions(profile: profile)
         let done = completed.count
@@ -605,7 +606,7 @@ enum HSTLogic {
             ("negativas-superadas", String(localized: "Negativas superadas", bundle: .hstLocalized(for: locale), locale: locale),
              String(localized: "Cierra el bloque excéntrico", bundle: .hstLocalized(for: locale), locale: locale), negativesDone),
             ("tonelaje", String(localized: "Tonelaje", bundle: .hstLocalized(for: locale), locale: locale),
-             String(localized: "10.000 kg movidos", bundle: .hstLocalized(for: locale), locale: locale), tonnageKg >= tonnageMedalKg),
+             String(localized: "\(weightUnit.format(kg: tonnageMedalKg, locale: locale)) \(weightUnit.symbol) movidos", bundle: .hstLocalized(for: locale), locale: locale), tonnageKg >= tonnageMedalKg),
             ("archivo-vivo", String(localized: "Archivo vivo", bundle: .hstLocalized(for: locale), locale: locale),
              String(localized: "6 fotos de progreso", bundle: .hstLocalized(for: locale), locale: locale), photoCount >= photoMedalCount),
             ("nivel-10", String(localized: "Nivel 10", bundle: .hstLocalized(for: locale), locale: locale),

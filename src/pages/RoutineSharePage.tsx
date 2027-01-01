@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { useToast } from "../components/Toasts";
-import { firstSessionPercent, localDateKey } from "../lib/hst";
+import { firstSessionPercent, localDateKey, parseWeightInput } from "../lib/hst";
 import type { RoutineShare } from "../lib/types";
 import { api, ApiClientError } from "../services/api";
 import { useStores } from "../stores/context";
@@ -17,7 +17,7 @@ import { useStores } from "../stores/context";
 export const RoutineSharePage = observer(function RoutineSharePage() {
   const { t } = useTranslation("app");
   const { code = "" } = useParams();
-  const { auth, quest } = useStores();
+  const { auth, quest, ui } = useStores();
   const toast = useToast();
   const navigate = useNavigate();
   const [share, setShare] = useState<RoutineShare | null>(null);
@@ -78,10 +78,11 @@ export const RoutineSharePage = observer(function RoutineSharePage() {
       const { state } = await api.importRoutineShare(code, {
         heroName: heroName.trim() || undefined,
         startDate: localDateKey(new Date()),
+        weightUnit: ui.weightUnit,
         weights: weights.map((w) => ({
-          rm15: Number(w.rm15) || 0,
-          rm10: Number(w.rm10) || 0,
-          rm5: Number(w.rm5) || 0,
+          rm15: parseWeightInput(w.rm15, ui.weightUnit) || 0,
+          rm10: parseWeightInput(w.rm10, ui.weightUnit) || 0,
+          rm5: parseWeightInput(w.rm5, ui.weightUnit) || 0,
         })),
       });
       quest.apply(state);
@@ -123,9 +124,9 @@ export const RoutineSharePage = observer(function RoutineSharePage() {
               <div className="row" style={{ marginTop: 12 }}>
                 {(
                   [
-                    ["rm15", "15RM kg"],
-                    ["rm10", "10RM kg"],
-                    ["rm5", "5RM kg"],
+                    ["rm15", `15RM ${ui.weightUnit}`],
+                    ["rm10", `10RM ${ui.weightUnit}`],
+                    ["rm5", `5RM ${ui.weightUnit}`],
                   ] as const
                 ).map(([field, label]) => (
                   <div key={field}>
@@ -172,7 +173,7 @@ export const RoutineSharePage = observer(function RoutineSharePage() {
                 />
               </div>
             )}
-            <p className="small">{t("rutinaCompartida.weightsHelp")}</p>
+            <p className="small">{t("rutinaCompartida.weightsHelp", { unit: ui.weightUnit })}</p>
             {quest.state && <p className="small">{t("rutinaCompartida.replaceWarning")}</p>}
             <button type="button" className="btn" disabled={busy} onClick={() => void load()}>
               {busy ? t("rutinaCompartida.loadingRoutine") : t("rutinaCompartida.loadRoutine")}

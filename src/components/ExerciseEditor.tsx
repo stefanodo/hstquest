@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "../i18n";
-import { fmt, inferredBoostRms, type ExerciseDraft, type Group } from "../lib/hst";
+import { formatWeightInput, inferredBoostRms, parseWeightInput, type ExerciseDraft, type Group, type WeightUnit } from "../lib/hst";
 import { IconTrash } from "./Icons";
 
 /*
@@ -55,15 +56,62 @@ export function Seg<T extends string | number>({
   );
 }
 
+/*
+ * Campo de máximo: el borrador guarda kg canónicos y el texto se
+ * pinta en la unidad elegida. Texto local para teclear sin que la
+ * conversión reescriba a mitad; al cambiar de unidad se repinta
+ * desde el kg guardado, sin deriva en ejercicios no tocados.
+ */
+function RmInput({
+  kg,
+  unit,
+  readOnly,
+  onKg,
+}: {
+  kg: number;
+  unit: WeightUnit;
+  readOnly?: boolean;
+  onKg: (kg: number) => void;
+}) {
+  const { i18n } = useTranslation("app");
+  const [text, setText] = useState(() => formatWeightInput(kg, unit, i18n.language));
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setText(formatWeightInput(kg, unit, i18n.language));
+  }, [kg, unit, i18n.language]);
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={text}
+      placeholder="0"
+      readOnly={readOnly}
+      aria-readonly={readOnly || undefined}
+      onFocus={() => { focused.current = true; }}
+      onBlur={() => {
+        focused.current = false;
+        setText(formatWeightInput(kg, unit, i18n.language));
+      }}
+      onChange={(ev) => {
+        setText(ev.target.value);
+        const parsed = parseWeightInput(ev.target.value, unit);
+        onKg(Number.isNaN(parsed) ? 0 : parsed);
+      }}
+    />
+  );
+}
+
 export function ExerciseEditor({
   exercises,
   onChange,
   boost = false,
+  unit = "kg",
 }: {
   exercises: ExerciseDraft[];
   onChange: (ex: ExerciseDraft[]) => void;
   /** Boost Performance: solo 15RM editable; 10/5RM calculados. */
   boost?: boolean;
+  unit?: WeightUnit;
 }) {
   const { t } = useTranslation("app");
   const update = (i: number, patch: Partial<ExerciseDraft>) =>
@@ -113,28 +161,26 @@ export function ExerciseEditor({
               <div className="row">
                 {(
                   [
-                    ["rm15", "15RM kg"],
-                    ["rm10", "10RM kg"],
-                    ["rm5", "5RM kg"],
+                    ["rm15", `15RM ${unit}`],
+                    ["rm10", `10RM ${unit}`],
+                    ["rm5", `5RM ${unit}`],
                   ] as const
                 ).map(([field, label]) => {
                   const inferred = boost && field !== "rm15";
-                  const value = inferred
+                  const kg = inferred
                     ? +e.rm15 > 0
-                      ? fmt(inferredBoostRms(+e.rm15)[field])
-                      : ""
-                    : e[field];
+                      ? inferredBoostRms(+e.rm15)[field]
+                      : 0
+                    : +e[field] || 0;
                   return (
                     <div key={field}>
                       <label className="f">{label}{inferred ? " · auto" : ""}</label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={value}
-                        placeholder="0"
+                      <RmInput
+                        key={`${e.id ?? i}-${field}-${unit}`}
+                        kg={kg}
+                        unit={unit}
                         readOnly={inferred}
-                        aria-readonly={inferred || undefined}
-                        onChange={(ev) => update(i, { [field]: ev.target.value.replace(",", ".") })}
+                        onKg={(v) => update(i, { [field]: v })}
                       />
                     </div>
                   );

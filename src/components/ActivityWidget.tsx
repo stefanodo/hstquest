@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useIsMobile } from "../hooks/useMediaQuery";
 import { useStores } from "../stores/context";
 import type { ChartKind } from "../stores/UiStore";
-import { activityProgressOf, fmt, sessionsOf } from "../lib/hst";
+import { activityProgressOf, fmt, kgToUnit, sessionsOf } from "../lib/hst";
 import type { QuestState } from "../lib/types";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -128,7 +128,7 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
 
   let chartEl: React.ReactNode;
   if (chart === "peso") {
-    chartEl = <LineChart vals={state.weightLogs.map((w) => w.kg)} unit="kg" />;
+    chartEl = <LineChart vals={state.weightLogs.map((w) => kgToUnit(w.kg, ui.weightUnit))} unit={ui.weightUnit} />;
   } else {
     const cols: { v: number; lbl: string; dim: boolean }[] = [];
     if (chart === "semana") {

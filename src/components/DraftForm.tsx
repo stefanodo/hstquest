@@ -1,7 +1,7 @@
 import * as Slider from "@radix-ui/react-slider";
 import { ExerciseEditor, Seg } from "./ExerciseEditor";
 import { NegativesSwitch } from "./NegativesSwitch";
-import { clampDecond, type BoostPercent, type ExerciseDraft, type Variant } from "../lib/hst";
+import { clampDecond, type BoostPercent, type ExerciseDraft, type Variant, type WeightUnit } from "../lib/hst";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import type { QuestState } from "../lib/types";
@@ -26,11 +26,15 @@ export function DraftForm({
   setDraft,
   theme,
   setTheme,
+  weightUnit,
+  setWeightUnit,
 }: {
   draft: Draft;
   setDraft: (d: Draft) => void;
   theme?: QuestState["theme"];
   setTheme?: (t: QuestState["theme"]) => void;
+  weightUnit: WeightUnit;
+  setWeightUnit: (u: WeightUnit) => void;
 }) {
   const { t } = useTranslation("app");
   return (
@@ -90,6 +94,14 @@ export function DraftForm({
               <span className="small">{t("draft.decondHelp")}</span>
             </div>
           </div>
+          <div>
+            <label className="f">{t("draft.weightUnit")}</label>
+            <Seg<WeightUnit>
+              options={[["kg", "kg"], ["lb", "lb"]]}
+              value={weightUnit}
+              onChange={setWeightUnit}
+            />
+          </div>
           {theme && setTheme && (
             <div>
               <label className="f">{t("draft.appearance")}</label>
@@ -102,7 +114,7 @@ export function DraftForm({
           )}
         </div>
       </section>
-      <ExerciseEditor boost={draft.boostPercent !== 0} exercises={draft.exercises} onChange={(exercises) => setDraft({ ...draft, exercises })} />
+      <ExerciseEditor boost={draft.boostPercent !== 0} unit={weightUnit} exercises={draft.exercises} onChange={(exercises) => setDraft({ ...draft, exercises })} />
     </>
   );
 }

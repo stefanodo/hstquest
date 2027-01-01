@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import { MEDAL_HALF_THICKNESS, MedalsGrid, medalDateLabel } from "../src/components/Medals.js";
 import { medalsFor } from "../src/lib/hst.js";
+import { StoresProvider } from "../src/stores/context.js";
 
 /*
  * Tests de las medallas 3D: rejilla estilo Fitness con las doce,
@@ -28,7 +29,7 @@ afterEach(() => cleanup());
 
 describe("MedalsGrid", () => {
   test("pinta las doce: ganada tocable, resto solo contorno", () => {
-    const { container } = render(<MedalsGrid medals={medals()} />);
+    const { container } = render(<StoresProvider><StoresProvider><MedalsGrid medals={medals()} /></StoresProvider></StoresProvider>);
     expect(container.querySelectorAll(".medal")).toHaveLength(12);
     expect(container.querySelectorAll(".medal-badge.locked")).toHaveLength(11);
     expect(
@@ -41,7 +42,7 @@ describe("MedalsGrid", () => {
 
   test("al tocarla se abre en grande y el reverso graba nombre y fecha", async () => {
     const user = userEvent.setup();
-    render(<MedalsGrid medals={medals()} />);
+    render(<StoresProvider><StoresProvider><MedalsGrid medals={medals()} /></StoresProvider></StoresProvider>);
     await user.click(screen.getByRole("button", { name: /Primera misión, conseguida/ }));
     expect(screen.getByRole("dialog", { name: "Primera misión" })).toBeTruthy();
     expect(screen.getByTestId("medal-scene")).toBeTruthy();
@@ -61,7 +62,7 @@ describe("MedalsGrid", () => {
     const sinFecha = medalsFor(profile, {}, 0, {
       earned: { renacido: { earnedAt: null } },
     });
-    render(<MedalsGrid medals={sinFecha} />);
+    render(<StoresProvider><MedalsGrid medals={sinFecha} /></StoresProvider>);
     await user.click(screen.getByRole("button", { name: /Renacido, conseguida/ }));
     await user.click(screen.getByRole("button", { name: "Dar la vuelta" }));
     expect(document.querySelector(".medal-back")?.textContent).toContain(
@@ -90,7 +91,7 @@ describe("MedalsGrid", () => {
     const user = userEvent.setup();
     const { container } = render(
       <div className="fade-in">
-        <MedalsGrid medals={medals()} />
+        <StoresProvider><MedalsGrid medals={medals()} /></StoresProvider>
       </div>
     );
     await user.click(screen.getByRole("button", { name: /Primera misión, conseguida/ }));
@@ -127,7 +128,7 @@ describe("MedalsGrid", () => {
     const escudo = medalsFor(profile, {}, 0, {
       earned: { cazajefes: { earnedAt: "2026-12-21T10:00:00.000Z" } },
     });
-    render(<MedalsGrid medals={escudo} />);
+    render(<StoresProvider><MedalsGrid medals={escudo} /></StoresProvider>);
     await user.click(screen.getByRole("button", { name: /Cazajefes, conseguida/ }));
     const edges = document.querySelectorAll(".medal-edge");
     expect(edges.length).toBeGreaterThanOrEqual(9);

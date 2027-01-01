@@ -215,6 +215,54 @@ export function fmt(n: number): string {
   return (Math.round(n * 10) / 10).toString().replace(".", ",");
 }
 
+/*
+ * Unidad de peso elegida por el usuario con el switch de Ajustes
+ * (kg por defecto, independiente del idioma: en inglés NO se
+ * fuerzan libras). Internamente todo sigue en kg —cálculos HST,
+ * redondeo a discos de 0,5 kg, máximos guardados y peso corporal—;
+ * la conversión es solo de presentación y de entrada.
+ */
+export type WeightUnit = "kg" | "lb";
+/** 1 kg = 2,20462 lb. */
+export const LB_PER_KG = 2.20462;
+
+export function kgToUnit(kg: number, unit: WeightUnit): number {
+  return unit === "lb" ? kg * LB_PER_KG : kg;
+}
+
+export function unitToKg(value: number, unit: WeightUnit): number {
+  return unit === "lb" ? value / LB_PER_KG : value;
+}
+
+function decimalFor(text: string, language?: string | null): string {
+  return language?.startsWith("en") ? text.replace(",", ".") : text;
+}
+
+/**
+ * Peso listo para pintar (sin unidad): en libras redondeado a la
+ * media libra, como los discos; en kg, el formato de siempre.
+ */
+export function formatWeight(kg: number, unit: WeightUnit, language?: string | null): string {
+  const value = kgToUnit(kg, unit);
+  return decimalFor(fmt(unit === "lb" ? Math.round(value * 2) / 2 : value), language);
+}
+
+/** Peso para un campo editable: un decimal exacto, sin redondeo a discos. */
+export function formatWeightInput(kg: number, unit: WeightUnit, language?: string | null): string {
+  if (!kg) return "";
+  return decimalFor(fmt(kgToUnit(kg, unit)), language);
+}
+
+/**
+ * Texto tecleado en la unidad elegida -> kg canónicos (2 decimales,
+ * sin ruido de coma flotante en el estado). NaN si no es un número.
+ */
+export function parseWeightInput(text: string, unit: WeightUnit): number {
+  const value = parseFloat(String(text).replace(",", "."));
+  if (!Number.isFinite(value)) return NaN;
+  return Math.round(unitToKg(value, unit) * 100) / 100;
+}
+
 /** Bloques del ciclo según la variante; con negativas, bloque excéntrico final. */
 export function blocksOf(profile: Pick<Profile, "variant" | "negatives"> | null | undefined): Block[] {
   const reps = profile && profile.variant === "short" ? [10, 5] : [15, 10, 5];
@@ -638,6 +686,8 @@ export interface SoftResettableState {
   phase: "training" | "regen";
   regenStart: string | null;
   theme: "auto" | "light" | "dark";
+  /** Unidad de peso del switch de Ajustes; ausente en estados antiguos = kg. */
+  weightUnit?: WeightUnit;
   createdAt: string;
   /** Medallas ganadas (permanentes entre ciclos); opcionales en estados antiguos. */
   medals?: MedalRecord;

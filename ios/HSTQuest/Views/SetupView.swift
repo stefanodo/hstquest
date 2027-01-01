@@ -23,47 +23,52 @@ struct SetupView: View {
     @State private var decond = 12.0
     @State private var boostPercent = 10
     @State private var drafts: [Draft] = [
-        Draft(
-            name: String(localized: "Sentadilla", bundle: .hstLocalized, locale: .app), group: "lower",
-            sets: 2, rm15: "", rm10: "", rm5: ""
-        )
+        Draft(name: "", group: "lower", sets: 2, rm15: "", rm10: "", rm5: "")
     ]
     @State private var saving = false
 
-    /// Ejemplo en el idioma elegido, con su separador decimal: al
-    /// cargarlo, los nombres quedan como datos del usuario.
-    private static var example: [Draft] {
-        [
-            Draft(name: String(localized: "Sentadilla", bundle: .hstLocalized, locale: .app), group: "lower", sets: 2, rm15: "60", rm10: "75", rm5: "90"),
-            Draft(name: String(localized: "Press banca", bundle: .hstLocalized, locale: .app), group: "upper", sets: 2, rm15: "40", rm10: "50", rm5: HSTLogic.fmt(62.5, locale: .app)),
-            Draft(name: String(localized: "Remo con barra", bundle: .hstLocalized, locale: .app), group: "upper", sets: 2, rm15: "35", rm10: "45", rm5: "55"),
-            Draft(name: String(localized: "Press militar", bundle: .hstLocalized, locale: .app), group: "upper", sets: 2, rm15: "25", rm10: HSTLogic.fmt(32.5, locale: .app), rm5: "40"),
-            Draft(name: String(localized: "Peso muerto", bundle: .hstLocalized, locale: .app), group: "lower", sets: 1, rm15: "70", rm10: "90", rm5: "110"),
-            Draft(name: String(localized: "Curl de bíceps", bundle: .hstLocalized, locale: .app), group: "upper", sets: 1, rm15: "15", rm10: "20", rm5: "25"),
+    /// Ejemplo en el idioma y la unidad elegidos: los valores base
+    /// son kg canónicos y se pintan convertidos; al cargarlo, los
+    /// nombres quedan como datos del usuario.
+    private var example: [Draft] {
+        func draft(_ name: String, _ group: String, _ sets: Int, _ rm15: Double, _ rm10: Double, _ rm5: Double) -> Draft {
+            Draft(
+                name: name, group: group, sets: sets,
+                rm15: app.weightUnit.formatInput(kg: rm15, locale: app.locale),
+                rm10: app.weightUnit.formatInput(kg: rm10, locale: app.locale),
+                rm5: app.weightUnit.formatInput(kg: rm5, locale: app.locale)
+            )
+        }
+        return [
+            draft(String(localized: "Sentadilla", bundle: app.localizedBundle, locale: app.locale), "lower", 2, 60, 75, 90),
+            draft(String(localized: "Press banca", bundle: app.localizedBundle, locale: app.locale), "upper", 2, 40, 50, 62.5),
+            draft(String(localized: "Remo con barra", bundle: app.localizedBundle, locale: app.locale), "upper", 2, 35, 45, 55),
+            draft(String(localized: "Press militar", bundle: app.localizedBundle, locale: app.locale), "upper", 2, 25, 32.5, 40),
+            draft(String(localized: "Peso muerto", bundle: app.localizedBundle, locale: app.locale), "lower", 1, 70, 90, 110),
+            draft(String(localized: "Curl de bíceps", bundle: app.localizedBundle, locale: app.locale), "upper", 1, 15, 20, 25),
         ]
     }
-
     var body: some View {
         ZStack {
             AmbientBackground()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
-                    Eyebrow(text: String(localized: "02 · Tu héroe y tu ciclo", bundle: .hstLocalized, locale: .app))
+                    Eyebrow(text: String(localized: "02 · Tu héroe y tu ciclo", bundle: app.localizedBundle, locale: app.locale))
                     Text("Prepara la aventura.")
                         .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
-                    Text("Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los kilos de cada sesión.")
+                    Text("Configura tus ejercicios con sus máximos 15RM, 10RM y 5RM. La app calcula los pesos de cada sesión.")
                         .foregroundStyle(Color.hstPrimary(0.78))
                     GlassCard {
                         VStack(alignment: .leading, spacing: 18) {
                             VStack(alignment: .leading, spacing: 8) {
-                                label(String(localized: "Nombre del héroe", bundle: .hstLocalized, locale: .app))
+                                label(String(localized: "Nombre del héroe", bundle: app.localizedBundle, locale: app.locale))
                                 TextField("Tu nombre de héroe", text: $heroName)
                                     .font(.headline).foregroundStyle(Color.hstPrimary)
                                     .padding(.horizontal, 16).padding(.vertical, 12)
                                     .glassEffect(.regular, in: .rect(cornerRadius: 18))
                             }
                             VStack(alignment: .leading, spacing: 8) {
-                                label(String(localized: "Variante del ciclo", bundle: .hstLocalized, locale: .app))
+                                label(String(localized: "Variante del ciclo", bundle: app.localizedBundle, locale: app.locale))
                                 Picker("Variante del ciclo", selection: $variant) {
                                     Text("Completo 15/10/5").tag("full")
                                     Text("Corto 10/5").tag("short")
@@ -71,7 +76,7 @@ struct SetupView: View {
                                 .pickerStyle(.segmented)
                             }
                             VStack(alignment: .leading, spacing: 8) {
-                                label(String(localized: "Modo", bundle: .hstLocalized, locale: .app))
+                                label(String(localized: "Modo", bundle: app.localizedBundle, locale: app.locale))
                                 Picker("Modo", selection: $boostPercent) {
                                     Text("Boost +10%").tag(10)
                                     Text("Boost +20%").tag(20)
@@ -83,9 +88,9 @@ struct SetupView: View {
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
-                                    label(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
+                                    label(String(localized: "Bloque de negativas", bundle: app.localizedBundle, locale: app.locale))
                                     Spacer()
-                                    TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
+                                    TagPill(text: negatives ? String(localized: "Activado", bundle: app.localizedBundle, locale: app.locale) : String(localized: "Desactivado", bundle: app.localizedBundle, locale: app.locale))
                                     Toggle("Bloque de negativas", isOn: $negatives).labelsHidden().tint(.orange)
                                 }
                                 Text(negatives
@@ -94,7 +99,7 @@ struct SetupView: View {
                                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                             }
                             VStack(alignment: .leading, spacing: 8) {
-                                label(String(localized: "Desacondicionamiento (días de regeneración)", bundle: .hstLocalized, locale: .app))
+                                label(String(localized: "Desacondicionamiento (días de regeneración)", bundle: app.localizedBundle, locale: app.locale))
                                 HStack(spacing: 14) {
                                     Slider(value: $decond, in: 9...14, step: 1).tint(.orange)
                                         .accessibilityLabel("Desacondicionamiento (días de regeneración)")
@@ -106,7 +111,34 @@ struct SetupView: View {
                             }
                         }
                     }
-                    SectionHead(title: String(localized: "Ejercicios", bundle: .hstLocalized, locale: .app), tag: "\(drafts.count)")
+                    GlassCard {
+                        VStack(alignment: .leading, spacing: 8) {
+                            label(String(localized: "Unidad de peso", bundle: app.localizedBundle, locale: app.locale))
+                            Picker("Unidad de peso", selection: Binding(
+                                get: { app.weightUnit },
+                                set: { newUnit in
+                                    let oldUnit = app.weightUnit
+                                    if oldUnit != newUnit {
+                                        drafts = drafts.map { draft in
+                                            var next = draft
+                                            for keyPath in [\Draft.rm15, \Draft.rm10, \Draft.rm5] {
+                                                if let kg = oldUnit.parseKg(draft[keyPath: keyPath]), kg > 0 {
+                                                    next[keyPath: keyPath] = newUnit.formatInput(kg: kg, locale: app.locale)
+                                                }
+                                            }
+                                            return next
+                                        }
+                                    }
+                                    app.setWeightUnit(newUnit)
+                                }
+                            )) {
+                                Text("kg").tag(WeightUnit.kg)
+                                Text("lb").tag(WeightUnit.lb)
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                    }
+                    SectionHead(title: String(localized: "Ejercicios", bundle: app.localizedBundle, locale: app.locale), tag: "\(drafts.count)")
                     ForEach($drafts) { $draft in
                         GlassCard {
                             VStack(alignment: .leading, spacing: 12) {
@@ -133,15 +165,15 @@ struct SetupView: View {
                                 }
                                 .pickerStyle(.segmented)
                                 HStack(spacing: 10) {
-                                    rmField("15RM kg", $draft.rm15)
+                                    rmField("15RM \(app.weightUnit.symbol)", $draft.rm15)
                                     if boostPercent == 0 {
-                                        rmField("10RM kg", $draft.rm10)
-                                        rmField("5RM kg", $draft.rm5)
+                                        rmField("10RM \(app.weightUnit.symbol)", $draft.rm10)
+                                        rmField("5RM \(app.weightUnit.symbol)", $draft.rm5)
                                     } else {
-                                        let inferred = HSTLogic.inferredBoostRms(rm15: Double(draft.rm15.replacingOccurrences(of: ",", with: ".")) ?? 0)
-                                        rmField("10RM kg · auto", .constant(inferred.rm10 > 0 ? HSTLogic.fmt(inferred.rm10, locale: .app) : ""))
+                                        let inferred = HSTLogic.inferredBoostRms(rm15: app.weightUnit.parseKg(draft.rm15) ?? 0)
+                                        rmField("10RM \(app.weightUnit.symbol) · auto", .constant(inferred.rm10 > 0 ? app.weightUnit.formatInput(kg: inferred.rm10, locale: app.locale) : ""))
                                             .disabled(true)
-                                        rmField("5RM kg · auto", .constant(inferred.rm5 > 0 ? HSTLogic.fmt(inferred.rm5, locale: .app) : ""))
+                                        rmField("5RM \(app.weightUnit.symbol) · auto", .constant(inferred.rm5 > 0 ? app.weightUnit.formatInput(kg: inferred.rm5, locale: app.locale) : ""))
                                             .disabled(true)
                                     }
                                 }
@@ -170,8 +202,8 @@ struct SetupView: View {
                     .controlSize(.large)
                     .disabled(saving)
                     Button {
-                        drafts = Self.example
-                        if heroName.isEmpty { heroName = app.user?.name ?? String(localized: "Héroe", bundle: .hstLocalized, locale: .app) }
+                        drafts = example
+                        if heroName.isEmpty { heroName = app.user?.name ?? String(localized: "Héroe", bundle: app.localizedBundle, locale: app.locale) }
                     } label: {
                         Text("Probar primero con el ejemplo")
                             .font(.headline.weight(.bold))
@@ -189,7 +221,12 @@ struct SetupView: View {
                 .padding(.bottom, 44)
             }
         }
-        .onAppear { if heroName.isEmpty { heroName = app.user?.name ?? "" } }
+        .onAppear {
+            if heroName.isEmpty { heroName = app.user?.name ?? "" }
+            if drafts.count == 1, drafts[0].name.isEmpty {
+                drafts[0].name = String(localized: "Sentadilla", bundle: app.localizedBundle, locale: app.locale)
+            }
+        }
     }
 
     private func label(_ text: String) -> some View {
@@ -212,7 +249,7 @@ struct SetupView: View {
 
     private func start() {
         func kg(_ text: String) -> Double {
-            Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0
+            app.weightUnit.parseKg(text) ?? 0
         }
         let exercises = drafts.compactMap { draft -> Exercise? in
             let name = draft.name.trimmingCharacters(in: .whitespaces)
@@ -228,7 +265,7 @@ struct SetupView: View {
             )
         }
         guard !exercises.isEmpty else {
-            app.errorMessage = String(localized: "Añade al menos un ejercicio con sus máximos 15RM, 10RM y 5RM en kg.", bundle: .hstLocalized, locale: .app)
+            app.errorMessage = String(localized: "Añade al menos un ejercicio con sus máximos 15RM, 10RM y 5RM en \(app.weightUnit.symbol).", bundle: app.localizedBundle, locale: app.locale)
             return
         }
         Task {
