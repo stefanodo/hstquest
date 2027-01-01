@@ -107,9 +107,9 @@ input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
 .bar-legend .dot:first-child{margin-left:0}
 .bar-lbl{font-size:10px;color:var(--faint);font-weight:750;white-space:nowrap}
 .line-chart{width:100%;height:118px;display:block}
-.line-chart polyline{fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.line-chart .area{fill:rgba(255,176,32,.16);stroke:none}
-.line-chart circle{fill:var(--gold);stroke:var(--bg);stroke-width:2}
+.line-chart .line{fill:none;stroke:#14b8a6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.line-chart .area{fill:rgba(20,184,166,.18);stroke:none}
+.line-chart circle{fill:var(--text);stroke:var(--bg);stroke-width:2}
 /* Mapa */
 .block-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 12px}
 .block-head h2{margin:0} .block-head .tag{font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-text)}

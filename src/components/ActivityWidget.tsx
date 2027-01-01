@@ -49,12 +49,25 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
   min -= pad;
   max += pad;
   const pts = vals.map((v, i) => [8 + i * (284 / (vals.length - 1)), 104 - ((v - min) / (max - min)) * 92]);
-  const line = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  // Curva suave Catmull-Rom → Bézier, como la interpolación
+  // .catmullRom del WeightChartView de iOS: misma línea turquesa,
+  // área y puntos en Mapa y Héroe, web e iOS.
+  const line = pts.map((p, i) => {
+    if (i === 0) return `M ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const prev = pts[i - 1];
+    const before = pts[i - 2] ?? prev;
+    const after = pts[i + 1] ?? p;
+    const c1x = prev[0] + (p[0] - before[0]) / 6;
+    const c1y = prev[1] + (p[1] - before[1]) / 6;
+    const c2x = p[0] - (after[0] - prev[0]) / 6;
+    const c2y = p[1] - (after[1] - prev[1]) / 6;
+    return `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  }).join(" ");
   return (
     <>
       <svg className="line-chart" viewBox="0 0 300 118" preserveAspectRatio="none">
-        <polygon className="area" points={`8,112 ${line} 292,112`} />
-        <polyline points={line} />
+        <path className="area" d={`${line} L 292 112 L 8 112 Z`} />
+        <path className="line" d={line} />
         {pts.map((p, i) => (
           <circle key={i} cx={p[0]} cy={p[1]} r="4" />
         ))}

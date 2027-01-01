@@ -9,6 +9,27 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.9] - 2027-01-02
+
+### Corregido
+
+- **Peso de Mapa en iOS como curva, no barras en bloque**: la
+  pestaña Peso de Actividad pintaba dos bloques naranja/rosa,
+  mientras la web y Héroe ya mostraban la curva de línea/área.
+  Ahora Mapa y Héroe reutilizan el mismo `WeightChartView`
+  turquesa con puntos en iOS, con kg/lb e idiomas intactos.
+  Semana y Ciclo conservan sus barras y el resto de la tarjeta
+  no cambia. La web adopta la misma curva: `LineChart`
+  compartido por Mapa y Héroe pasa de línea ámbar recta a
+  curva suave Catmull-Rom turquesa con área y puntos, como iOS.
+- **Animación iOS de vuelta, sin avisos de cristal**: entrada
+  suave de página en las cuatro pestañas, anillos que aparecen
+  con escala/fundido y números con transición, gráficos
+  Semana/Ciclo/Peso que crecen con spring acotado a las marcas,
+  cambio de pestaña de gráfico con fundido y pulso en la sesión
+  actual, como la web. Todo respeta Reduce Motion y no anima
+  layout ni el fondo tras Liquid Glass.
+
 ## [1.11.8] - 2027-01-02
 
 ### Corregido
