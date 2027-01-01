@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Corregido
+
+- **Chips de series en iOS a una sola línea**: la fuente del chip
+  baja de `.subheadline` a `.footnote` y el título queda fijado
+  con `lineLimit(1)` y escala mínima 0,8, para que «Serie 2» y
+  «Serie 3» dejen de partir en dos líneas y los tres chips midan
+  lo mismo. Solo develop, pendiente de la prueba de Stefano en
+  su iPhone.
+
 ## [1.10.1] - 2027-01-01
 
 ### Corregido

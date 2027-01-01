@@ -560,11 +560,15 @@ struct SetToggleButton: View {
                         .transition(.scale.combined(with: .opacity))
                 }
                 Text(title)
+                    // Una sola línea siempre: con .subheadline
+                    // «Serie 2» partía en dos y el chip crecía.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .contentTransition(.opacity)
             }
-            .font(.subheadline.weight(.bold))
+            .font(.footnote.weight(.bold))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            .padding(.vertical, 6)
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: pending)
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: done)
         }
