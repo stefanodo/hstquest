@@ -135,6 +135,83 @@ export function reorderByInsertion<T extends { id: string; order?: number }>(
   return withExerciseOrder(next);
 }
 
+export interface InsertionTarget {
+  id: string;
+  position: "before" | "after";
+}
+
+export interface DragCardRect {
+  id: string;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Destino de inserción sin flickering en el borde entre cajas.
+ *
+ * Dos causas del parpadeo: «después de B» y «antes de C» son el
+ * mismo hueco pero se pintaban con clases distintas al cruzar el
+ * borde, y el margen que abre el hueco desplaza la caja bajo el
+ * dedo, con lo que el punto medio se mueve y el destino oscila.
+ *
+ * Aquí el destino es canónico por hueco (siempre «antes de la
+ * siguiente», salvo el final), se calcula sobre la geometría
+ * congelada al empezar el arrastre (el llamador pasa rects que no
+ * se mueven con el indicador) y con histéresis: para cambiar de
+ * hueco hay que cruzar el punto medio por más de `hysteresis` px,
+ * así el temblor del dedo en el borde no repinta la lista.
+ * Los huecos que dejan la caja donde estaba devuelven null.
+ */
+export function dragTargetAt(
+  cards: DragCardRect[],
+  dragId: string,
+  y: number,
+  prev: InsertionTarget | null,
+  hysteresis = 14
+): InsertionTarget | null {
+  const from = cards.findIndex((c) => c.id === dragId);
+  if (from < 0 || !cards.length) return null;
+  const midpoints = cards.map((c) => (c.top + c.bottom) / 2);
+  const slotOf = (t: InsertionTarget | null): number | null => {
+    if (!t) return null;
+    const i = cards.findIndex((c) => c.id === t.id);
+    return i < 0 ? null : t.position === "before" ? i : i + 1;
+  };
+  // Dentro de la zona muerta de un punto medio se conserva el
+  // destino anterior (o ninguno): nada de aparecer/desaparecer.
+  if (midpoints.some((m) => Math.abs(y - m) <= hysteresis)) return prev;
+  let slot = midpoints.filter((m) => y > m).length;
+  const prevSlot = slotOf(prev);
+  if (prevSlot !== null && slot !== prevSlot) {
+    // Zona muerta en el borde: el cambio solo se confirma al
+    // cruzar de verdad el punto medio que separa ambos huecos.
+    if (slot > prevSlot && y <= midpoints[prevSlot] + hysteresis) slot = prevSlot;
+    if (slot < prevSlot && y >= midpoints[prevSlot - 1] - hysteresis) slot = prevSlot;
+  }
+  if (slot === from || slot === from + 1) return null;
+  return slot >= cards.length
+    ? { id: cards[cards.length - 1].id, position: "after" }
+    : { id: cards[slot].id, position: "before" };
+}
+
+/**
+ * Resuelve el drop de Misión solo si la caja intermedia (hueco de
+ * inserción) llegó a aparecer en pantalla para ese destino exacto.
+ * Sin indicador mostrado no hay reordenamiento: soltar a ciegas por
+ * coordenadas devuelve null y la caja se queda donde estaba.
+ */
+export function resolveInsertionDrop<T extends { id: string; order?: number }>(
+  exercises: T[] | null | undefined,
+  dragId: string,
+  target: InsertionTarget | null,
+  shownTarget: InsertionTarget | null
+): T[] | null {
+  if (!target || !shownTarget) return null;
+  if (target.id !== shownTarget.id || target.position !== shownTarget.position) return null;
+  if (target.id === dragId) return null;
+  return reorderByInsertion(exercises, dragId, target.id, target.position);
+}
+
 /** Mueve un ejercicio una posición arriba/abajo (teclado y accesibilidad). */
 export function moveExercise<T extends { id: string; order?: number }>(
   exercises: T[] | null | undefined,
