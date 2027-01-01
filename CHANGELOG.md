@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.1] - 2027-01-01
+
+### Sincronizado
+
+- **v1.10.1**: versión y docs sincronizados con producción
+  (logo nuevo SVG, capa SEO/editorial y hotfix del literal
+  Swift de MapaView están en producción;
+  no se arrastran funciones a esta rama). Plus simulado
+  intacto. Suite en **347 tests**.
+
 ## [1.9.3] - 2026-12-30
 
 ### Sincronizado
