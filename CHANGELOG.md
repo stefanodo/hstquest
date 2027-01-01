@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.6] - 2027-01-01
+
+### Sincronizado
+
+- **v1.11.5/v1.11.6**: versión y docs sincronizados con
+  producción (correcciones iOS weightUnit/Charts y consola
+  visitante no se arrastran a esta rama: su base es anterior a
+  Boost/calendario). Plus simulado intacto. Suite en
+  **347 tests**.
+
 ## [1.11.4] - 2027-01-01
 
 ### Sincronizado
