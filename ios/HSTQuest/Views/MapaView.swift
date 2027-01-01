@@ -290,7 +290,10 @@ struct MapaView: View {
     }
 
     private func restRow(weekend: Bool, date: String, endDate: String) -> some View {
-        HStack(spacing: 14) {
+        let detail = weekend
+            ? String(localized: "Cardio, estiramientos, ejercicio suave o descanso", bundle: .hstLocalized, locale: .app)
+            : String(localized: "Día libre · Cardio, estiramientos, ejercicio suave o descanso", bundle: .hstLocalized, locale: .app)
+        return HStack(spacing: 14) {
             Image(systemName: weekend ? "sun.max" : "moon.zzz")
                 .font(.headline.weight(.bold))
                 .foregroundStyle(weekend ? Color.hstAccent : Color.teal)
@@ -301,9 +304,7 @@ struct MapaView: View {
                     ? String(localized: "Fin de semana", bundle: .hstLocalized, locale: .app)
                     : String(localized: "Descanso", bundle: .hstLocalized, locale: .app))
                     .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
-                Text("\(fmtRange(date, endDate)) · \(weekend
-                    ? String(localized: "Cardio, estiramientos, ejercicio suave o descanso", bundle: .hstLocalized, locale: .app)
-                    : String(localized: "Día libre · Cardio, estiramientos, ejercicio suave o descanso", bundle: .hstLocalized, locale: .app))")
+                Text("\(fmtRange(date, endDate)) · \(detail)")
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.68))
             }
             Spacer()
