@@ -9,6 +9,15 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.2] - 2027-01-01
+
+### Sincronizado
+
+- **v1.11.2**: versión y docs sincronizados con producción
+  (tarjeta OG final ES/EN no se arrastra a esta rama: su base
+  es anterior a Boost/calendario). Plus simulado intacto.
+  Suite en **347 tests**.
+
 ## [1.11.1] - 2027-01-01
 
 ### Sincronizado
