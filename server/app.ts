@@ -6,6 +6,7 @@ import {
   clearSessionCookie,
   googleClientId,
   googleIosClientId,
+  optionalAuth,
   requireAuth,
   setSessionCookie,
   verifyGoogleCredential,
@@ -230,9 +231,13 @@ export function createApp(
 
   api.get(
     "/auth/me",
-    requireAuth,
+    optionalAuth,
     wrap(async (req, res) => {
-      const s = req.session!;
+      // Visitante sin sesión: 200 con user null, sin datos. El
+      // 401 en cada visita pintaba un error rojo en consola; las
+      // rutas con datos siguen exigiendo sesión con requireAuth.
+      if (!req.session) { res.json({ user: null }); return; }
+      const s = req.session;
       const user =
         (await repo.getUser(s.sub)) ??
         ({

@@ -111,11 +111,12 @@ registry.registerPath({
   method: "get",
   path: "/api/auth/me",
   tags: ["Auth"],
-  summary: "Usuario de la sesión actual",
-  security: secured,
+  summary: "Usuario de la sesión actual (null si es visitante)",
   responses: {
-    200: { description: "Usuario actual", ...json(z.object({ user: UserDto })) },
-    401: errors[401],
+    200: {
+      description: "Usuario actual o null sin sesión",
+      ...json(z.object({ user: UserDto.nullable() })),
+    },
   },
 });
 
@@ -382,7 +383,7 @@ export function openApiDocument(): Record<string, unknown> {
     openapi: "3.0.3",
     info: {
       title: "HST Quest API",
-      version: "1.11.5",
+      version: "1.11.6",
       contact: { name: "HST Quest Support", email: "support@hstquest.com" },
       description:
         "Backend de HST Quest: autenticación con Google, estado de la quest por cuenta, DTOs validados con Zod y errores uniformes { error: { code, message } }.",

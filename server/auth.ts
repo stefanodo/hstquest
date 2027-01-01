@@ -118,6 +118,16 @@ declare global {
   }
 }
 
+/** Sesión opcional: adjunta la sesión si es válida, sin 401. Para
+ *  /api/auth/me, donde «sin sesión» es un estado normal del
+ *  visitante y no un error rojo en la consola del navegador. */
+export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {
+  const token = readCookie(req);
+  const session = token ? verifySession(token) : null;
+  if (session) req.session = session;
+  next();
+}
+
 /** Middleware de rutas securizadas: sin sesión válida, 401 uniforme. */
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
   const token = readCookie(req);
