@@ -46,6 +46,8 @@ describe("tarjeta social de hstquest.com", () => {
     // Sin <text>: Vercel no tiene fuentes y saldría en cajitas.
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
+    // Puntos clave + QR a hstquest.com en la tarjeta.
+    expect(svg).toContain('x="1012" y="452"');
     expect(OG_IMAGE_URL).toBe("https://hstquest.com/og.png");
   });
 
