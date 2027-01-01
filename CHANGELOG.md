@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.2] - 2027-01-01
+
 ### Corregido
 
 - **Margen iOS desplazado por el fondo ambiental**: tras el
