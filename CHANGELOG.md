@@ -9,6 +9,18 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.3] - 2027-01-01
+
+### Corregido
+
+- **Tarjeta preview en X seguía gris por caché**: X había
+  cacheado la tarjeta de hstquest.com y /en de antes del arreglo
+  y al republicar servía la genérica, aunque las meta y el PNG
+  ya respondían bien a Twitterbot. Las imágenes OG pasan a
+  nombres versionados nuevos (`/og-2027.png` y
+  `/og-en-2027.png`) en todas las páginas para forzar que X
+  las lea de nuevo.
+
 ## [1.11.2] - 2027-01-01
 
 ### Corregido
