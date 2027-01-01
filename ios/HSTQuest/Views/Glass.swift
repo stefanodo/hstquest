@@ -243,7 +243,7 @@ struct ActivityRingsView: View {
     }
 
     var body: some View {
-        HStack(spacing: compact ? 24 : 20) {
+        HStack(spacing: 20) {
             ZStack {
                 ActivityRing(
                     fraction: activity.cycleFraction, color: .orange,
@@ -259,13 +259,11 @@ struct ActivityRingsView: View {
                     diameter: inner, lineWidth: lineWidth
                 )
             }
-            // En compacto el hueco va entre anillos y leyendas,
-            // para que estas lleguen al borde derecho de la caja
-            // en vez de dejar el vacío a la derecha. La grande
-            // de Mapa conserva su distribución de siempre.
-            if compact {
-                Spacer(minLength: 12)
-            }
+            // Las leyendas van juntas a la izquierda, pegadas a
+            // los anillos como en Mapa (captura de Stefano, 1 ene
+            // 2027): empujarlas al borde derecho dejaba un hueco
+            // raro entre círculo y texto. El vacío de la derecha
+            // se compensa con anillos y texto mayores.
             VStack(alignment: .leading, spacing: compact ? 16 : 14) {
                 legend(
                     color: .orange,
@@ -283,9 +281,7 @@ struct ActivityRingsView: View {
                     label: "\(activity.levelInto)/\(activity.levelNeed) XP"
                 )
             }
-            if !compact {
-                Spacer()
-            }
+            Spacer()
         }
     }
 
@@ -302,13 +298,13 @@ struct ActivityRingsView: View {
                 .frame(width: compact ? 11 : 10, height: compact ? 11 : 10)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
-                    .font(.subheadline.weight(.black))
+                    .font(compact ? .headline.weight(.black) : .subheadline.weight(.black))
                     .foregroundStyle(Color.hstPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .layoutPriority(1)
                 Text(label)
-                    .font(compact ? .footnote : .caption)
+                    .font(compact ? .subheadline : .caption)
                     .foregroundStyle(Color.hstPrimary(0.65))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)

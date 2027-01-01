@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Leyendas de Actividad compacta en iOS a la izquierda**:
+  tras empujarlas al borde derecho quedaba un hueco raro entre
+  el círculo y el texto. Las tres leyendas vuelven junto a los
+  anillos, con la misma separación que en Mapa (20) y el
+  `Spacer` al final, y el texto sube un paso (valor
+  `.subheadline`→`.headline`, etiqueta
+  `.footnote`→`.subheadline`) en una sola línea. Anillos
+  grandes y variante de Mapa intactos. Solo develop,
+  pendiente de la prueba de Stefano en su iPhone.
 - **Asa de tres rayas en iOS centrada en su franja**: en la
   tarjeta de ejercicio de Misión había 12 pt del divisor a las
   rayas y 32 pt de las rayas al borde derecho, porque la

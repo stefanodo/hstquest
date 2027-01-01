@@ -1113,9 +1113,8 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   assert.doesNotMatch(rings, /VStack\(alignment: \.leading, spacing: 0\)/);
   assert.match(
     rings,
-    /\.font\(\.subheadline\.weight\(\.black\)\)/,
+    /\.font\(compact \? \.headline\.weight\(\.black\) : \.subheadline\.weight\(\.black\)\)/,
   );
-  assert.doesNotMatch(rings, /\.headline\.weight\(\.black\)/);
   assert.equal((rings.match(/\.lineLimit\(1\)/g) ?? []).length, 2);
   assert.equal((rings.match(/\.minimumScaleFactor\(0\.75\)/g) ?? []).length, 2);
   // Las dos pantallas usan el mismo componente: Mapa grande y
@@ -1128,13 +1127,15 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   assert.match(readme, /417 tests/);
 });
 
-test("Actividad compacta iOS: sin vacío a la derecha de la caja", () => {
-  // Captura de Stefano (1 ene 2027) en Misión: con anillos de
-  // 96 y leyendas pequeñas, media caja quedaba vacía a la
-  // derecha. La variante compacta agranda anillos (120/90/60,
-  // trazo 12) y fuentes de leyenda, separa más las leyendas y
-  // pone el hueco entre anillos y leyendas para que estas
-  // lleguen al borde derecho. La grande de Mapa no cambia.
+test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
+  // Capturas de Stefano (1 ene 2027) en Misión: primero media
+  // caja vacía a la derecha; al empujar las leyendas al borde
+  // derecho quedó un hueco raro entre círculo y texto. Las
+  // tres leyendas van juntas a la izquierda, pegadas a los
+  // anillos como en Mapa (misma separación 20, Spacer al
+  // final), con anillos grandes (120/90/60, trazo 12) y el
+  // texto un paso mayor (valor .headline, etiqueta
+  // .subheadline) en una sola línea. La grande no cambia.
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   const rings = glass.slice(
     glass.indexOf("struct ActivityRingsView"),
@@ -1144,11 +1145,14 @@ test("Actividad compacta iOS: sin vacío a la derecha de la caja", () => {
   assert.match(rings, /compact \? 90 : 96/);
   assert.match(rings, /compact \? 12 : 13/);
   assert.doesNotMatch(rings, /compact \? 96/);
-  assert.match(rings, /HStack\(spacing: compact \? 24 : 20\)/);
-  assert.match(rings, /if compact \{\s*Spacer\(minLength: 12\)/);
-  assert.match(rings, /if !compact \{\s*Spacer\(\)/);
+  assert.match(rings, /HStack\(spacing: 20\)/);
+  assert.doesNotMatch(rings, /Spacer\(minLength: 12\)/);
   assert.match(rings, /spacing: compact \? 16 : 14/);
-  assert.match(rings, /\.font\(compact \? \.footnote : \.caption\)/);
+  assert.match(
+    rings,
+    /\.font\(compact \? \.headline\.weight\(\.black\) : \.subheadline\.weight\(\.black\)\)/,
+  );
+  assert.match(rings, /\.font\(compact \? \.subheadline : \.caption\)/);
   const readme = read("README.es.md");
   assert.match(readme, /417 tests/);
 });
