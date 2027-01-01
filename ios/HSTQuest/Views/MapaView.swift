@@ -201,10 +201,9 @@ struct MapaView: View {
             }
         }
         .frame(height: 118)
-        .onAppear {
-            withAnimation(AppMotion.spring(response: 0.9, dampingFraction: 0.85, reduceMotion: reduceMotion)) { chartAnimated = true }
-        }
-        .animation(AppMotion.spring(response: 0.7, dampingFraction: 0.85, reduceMotion: reduceMotion), value: chart)
+        // Sin animación de entrada: crecer las barras dentro de
+        // la tarjeta de cristal actualizaba el cristal por frame.
+        .onAppear { chartAnimated = true }
         .accessibilityLabel("Gráfico de actividad")
     }
 
@@ -265,8 +264,11 @@ struct MapaView: View {
                 title: String(localized: "Bloque \(block + 1)", bundle: app.localizedBundle, locale: app.locale),
                 tag: "\(sessions.first?.label ?? "") · \(doneInBlock)/6"
             )
-            GlassEffectContainer(spacing: 10) {
-                VStack(spacing: 10) {
+            // Sin GlassEffectContainer en la lista larga: el
+            // contenedor fusiona/morfea cristales cercanos y en
+            // una lista con scroll recalculaba cada fila por
+            // frame. Cada fila conserva su glassEffect propio.
+            VStack(spacing: 10) {
                     ForEach(HSTLogic.mapPath(profile: quest.profile, startDate: HSTLogic.cycleStartDate(quest: quest), completed: quest.progress.completed, locale: app.locale).filter { $0.block == block }) { item in
                         switch item {
                         case .session(let session, let date):
@@ -281,7 +283,6 @@ struct MapaView: View {
                             restRow(weekend: weekend, date: date, endDate: endDate)
                         }
                     }
-                }
             }
         }
     }

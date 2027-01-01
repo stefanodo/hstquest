@@ -9,6 +9,26 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.7] - 2027-01-01
+
+### Corregido
+
+- **Consola Xcode: «Invalid frame dimension» y glassEffect por
+  frame**: persistían tras v1.11.6. Causas: los marcos de
+  tarjeta de Misión se escribían en `@State` desde
+  `onGeometryChange`, invalidando toda la pantalla al hacer
+  scroll; la animación de guardado iba sobre todo el TabView;
+  el asa de arrastre usaba padding negativo; `GradientBar`
+  escalaba un `ProgressView` y el cronómetro de descanso lo
+  animaba con spring 4 veces por segundo; Mapa envolvía la
+  lista larga en un `GlassEffectContainer`; y los gráficos
+  crecían con spring dentro de tarjetas de cristal. Ahora los
+  marcos viven en una caja no observable, la animación va
+  acotada al overlay, sin padding negativo ni scaleEffect,
+  barra de descanso sin animación, lista sin contenedor
+  fusionador y gráficos sin animación de entrada. Liquid
+  Glass y diseño intactos.
+
 ## [1.11.6] - 2027-01-01
 
 ### Corregido

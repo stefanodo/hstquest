@@ -114,16 +114,16 @@ struct AmbientBackground: View {
             // degradado base, sin halos difuminados tras el cristal.
             if !reduceTransparency {
             Circle().fill(Color.orange.opacity(colorScheme == .dark ? 0.42 : 0.30))
-                .frame(width: 460).blur(radius: 90)
+                .frame(width: 460, height: 460).blur(radius: 90)
                 .offset(x: -150, y: -280)
             Circle().fill(Color.pink.opacity(colorScheme == .dark ? 0.32 : 0.22))
-                .frame(width: 400).blur(radius: 90)
+                .frame(width: 400, height: 400).blur(radius: 90)
                 .offset(x: 170, y: -130)
             Circle().fill(Color.blue.opacity(colorScheme == .dark ? 0.36 : 0.20))
-                .frame(width: 460).blur(radius: 100)
+                .frame(width: 460, height: 460).blur(radius: 100)
                 .offset(x: 30, y: 340)
             Circle().fill(Color.teal.opacity(colorScheme == .dark ? 0.20 : 0.16))
-                .frame(width: 300).blur(radius: 90)
+                .frame(width: 300, height: 300).blur(radius: 90)
                 .offset(x: -170, y: 260)
             }
             }
@@ -134,10 +134,16 @@ struct AmbientBackground: View {
 }
 
 struct GlassCard<Content: View>: View {
+    // Padding de contenido configurable: la tarjeta de ejercicio
+    // deja el borde derecho a cero para que la franja de arrastre
+    // llegue al borde sin padding negativo (un padding negativo
+    // propone tamaños inválidos al cristal y ensucia la consola
+    // con «Invalid frame dimension», 1 ene 2027).
+    var contentPadding: EdgeInsets = EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20)
     @ViewBuilder var content: Content
     var body: some View {
         content
-            .padding(20)
+            .padding(contentPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .glassEffect(.regular, in: .rect(cornerRadius: 26))
     }
@@ -222,14 +228,24 @@ struct SectionHead: View {
 struct GradientBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var fraction: Double
+    // El cronómetro de descanso actualiza la fracción 4 veces por
+    // segundo: animarla con spring solapa animaciones dentro de
+    // la tarjeta de cristal y repite «glassEffect() tried to
+    // update multiple times per frame». Ahí va sin animación.
+    var animated: Bool = true
+    private var clamped: Double {
+        fraction.isFinite ? min(1, max(0, fraction)) : 0
+    }
     var body: some View {
-        ProgressView(value: min(1, max(0, fraction)), total: 1)
+        // Sin scaleEffect vertical: escalar un ProgressView lineal
+        // dentro de cristal fuerza frames intermedios inválidos.
+        // La altura nativa del componente manda.
+        ProgressView(value: clamped, total: 1)
             .progressViewStyle(.linear)
             .tint(.orange)
-            .scaleEffect(x: 1, y: 2.2, anchor: .center)
             .frame(height: 10)
-            .animation(AppMotion.spring(response: 0.7, dampingFraction: 0.85, reduceMotion: reduceMotion), value: fraction)
-            .accessibilityValue("\(Int(min(1, max(0, fraction)) * 100))%")
+            .animation(animated ? AppMotion.spring(response: 0.7, dampingFraction: 0.85, reduceMotion: reduceMotion) : nil, value: clamped)
+            .accessibilityValue("\(Int(clamped * 100))%")
     }
 }
 
@@ -267,7 +283,7 @@ struct ActivityRing: View {
             // animan los cambios de fracción ya en pantalla (cada
             // «Hecha» en Misión).
             Circle()
-                .trim(from: 0, to: min(1, max(0, fraction)))
+                .trim(from: 0, to: fraction.isFinite ? min(1, max(0, fraction)) : 0)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }

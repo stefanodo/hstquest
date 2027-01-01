@@ -96,7 +96,12 @@ struct MissionContentView: View {
     /// cambia al soltar, por inserción, nunca por intercambio.
     @State private var dragExerciseId: String?
     @State private var dropGap: Int?
-    @State private var cardFrames: [String: CGRect] = [:]
+    // Marcos de tarjeta en una caja NO observable: onGeometryChange
+    // dispara al hacer scroll y escribirlos en @State invalidaba
+    // toda la misión en cada frame, recalculando cada cristal
+    // («glassEffect() tried to update multiple times per frame»).
+    // Solo se leen al arrastrar; no deben repintar nada.
+    @State private var frameStore = CardFrameStore()
     @State private var dragStartFrames: [String: CGRect] = [:]
 
     private var ordered: [Exercise] {
@@ -109,7 +114,7 @@ struct MissionContentView: View {
     /// marcos capturados al empezar el arrastre para que el
     /// propio indicador no desplace el cálculo.
     private func updateDropGap(fingerY: CGFloat) {
-        let frames = dragStartFrames.isEmpty ? cardFrames : dragStartFrames
+        let frames = dragStartFrames.isEmpty ? frameStore.frames : dragStartFrames
         var gap = 0
         for exercise in ordered {
             if let frame = frames[exercise.id], fingerY > frame.midY {
@@ -117,7 +122,10 @@ struct MissionContentView: View {
             }
         }
         if gap != dropGap {
-            withAnimation(AppMotion.spring(response: 0.35, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+            // Sin spring de layout: animar la inserción del
+            // indicador desplaza todas las tarjetas de cristal
+            // bajo él frame a frame. Solo fundido del indicador.
+            withAnimation(AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.15)) {
                 dropGap = gap
             }
         }
@@ -126,7 +134,7 @@ struct MissionContentView: View {
     private func dragChanged(id: String, fingerY: CGFloat) {
         if dragExerciseId != id {
             dragExerciseId = id
-            dragStartFrames = cardFrames
+            dragStartFrames = frameStore.frames
         }
         updateDropGap(fingerY: fingerY)
     }
@@ -135,7 +143,7 @@ struct MissionContentView: View {
         if let gap = dropGap {
             app.insertExercise(id: id, gap: gap)
         }
-        withAnimation(AppMotion.spring(response: 0.35, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+        withAnimation(AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.15)) {
             dragExerciseId = nil
             dropGap = nil
         }
@@ -275,7 +283,7 @@ struct MissionContentView: View {
             , onReset: {
                 // Reset al estado 0: cronómetro fuera y secuencial
                 // desbloqueado desde la Serie 1.
-                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+                withAnimation(AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.2)) {
                     if restExerciseId == exercise.id {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -285,7 +293,7 @@ struct MissionContentView: View {
             }, onSetUndone: {
                 // Deshacer la última marcada: descanso fuera, sin
                 // tocar el resto del comportamiento del cronómetro.
-                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+                withAnimation(AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.2)) {
                     if restExerciseId == exercise.id {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -295,7 +303,7 @@ struct MissionContentView: View {
             }) { exerciseComplete in
                 // Descanso solo entre series del ejercicio activo:
                 // tras la última serie se detiene y se oculta.
-                withAnimation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion)) {
+                withAnimation(AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.2)) {
                     if exerciseComplete {
                         restExerciseId = nil
                         restPausedLeft = nil
@@ -311,7 +319,7 @@ struct MissionContentView: View {
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .named("misionExercises"))
             } action: { frame in
-                cardFrames[exercise.id] = frame
+                frameStore.frames[exercise.id] = frame
             }
         }
             if dragExerciseId != nil, dropGap == ordered.count {
@@ -361,7 +369,7 @@ struct MissionContentView: View {
                 Eyebrow(text: String(localized: "Descanso entre series", bundle: app.localizedBundle, locale: app.locale))
                 Text(restLeft <= 0 ? String(localized: "A por la siguiente", bundle: app.localizedBundle, locale: app.locale) : restClock)
                     .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
-                GradientBar(fraction: min(1, max(0, (restDuration - restLeft) / restDuration)))
+                GradientBar(fraction: restDuration > 0 ? min(1, max(0, (restDuration - restLeft) / restDuration)) : 0, animated: false)
                 HStack(spacing: 10) {
                     if restLeft > 0 {
                         Button(restPausedLeft == nil ? "Pausar" : "Seguir") {
@@ -439,6 +447,12 @@ struct MissionContentView: View {
     }
 }
 
+/// Caja de marcos de tarjeta sin observación: escribir aquí no
+/// invalida ninguna vista (ver MissionContentView.frameStore).
+final class CardFrameStore {
+    var frames: [String: CGRect] = [:]
+}
+
 /// Tarjeta de un ejercicio con sus kilos y botones de serie.
 struct ExerciseMissionCard: View {
     @Environment(AppState.self) private var app
@@ -475,7 +489,7 @@ struct ExerciseMissionCard: View {
     }
 
     var body: some View {
-        GlassCard {
+        GlassCard(contentPadding: EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 0)) {
             HStack(spacing: 16) {
               VStack(alignment: .leading, spacing: 14) {
                 header
@@ -596,17 +610,14 @@ struct ExerciseMissionCard: View {
         .accessibilityAction(named: Text("Bajar ejercicio")) {
             app.moveExercise(id: exercise.id, delta: 1)
         }
-        // Franja de 68 hasta el borde derecho de la caja: 48 de
-        // layout más los 20 de padding de GlassCard, que el
-        // padding negativo recupera. Las rayas (24) quedan
-        // centradas en la franja: 22 del divisor a las rayas y
-        // 22 de las rayas al borde derecho, el mismo aire a
-        // ambos lados. Antes la franja medía 48 y el padding de
-        // la caja dejaba 12 a la izquierda y 32 a la derecha.
+        // Franja de 68 hasta el borde derecho de la caja (la
+        // tarjeta deja su padding derecho a cero): las rayas
+        // (24) quedan centradas, 22 del divisor a las rayas y
+        // 22 de las rayas al borde. Sin padding negativo: este
+        // proponía tamaños inválidos al cristal de la tarjeta
+        // («Invalid frame dimension», consola Xcode 1 ene 2027).
         .frame(width: 68)
         .frame(maxHeight: .infinity)
-        .padding(.vertical, -20)
-        .padding(.trailing, -20)
         .overlay(alignment: .leading) { Divider() }
     }
 
@@ -671,11 +682,10 @@ struct SetToggleButton: View {
                     ProgressView()
                         .controlSize(.small)
                         .tint(.orange)
-                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
+                        .transition(.opacity)
                 } else {
                     Image(systemName: icon)
-                        .symbolEffect(.bounce, value: reduceMotion ? false : done)
-                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
+                        .transition(.opacity)
                 }
                 Text(title)
                     // Una sola línea siempre: con .subheadline

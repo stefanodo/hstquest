@@ -28,23 +28,24 @@ struct ContentView: View {
                 }
                 .tint(.orange)
                 .overlay(alignment: .bottom) {
-                    // Solo fundido: desplazar una vista con
-                    // glassEffect desde el borde la hace nacer con
-                    // altura cero y el cristal se actualiza varias
-                    // veces por frame (avisos en consola de Xcode,
-                    // 1 ene 2027). La animación va acotada a este
-                    // overlay, no a todo el TabView.
-                    if app.isSaving {
-                        SavingPill()
-                            .allowsHitTesting(false)
-                            .padding(.bottom, 72)
-                            .transition(.opacity)
+                    // Solo fundido y animación acotada al overlay:
+                    // poner .animation sobre el TabView animaba
+                    // todo su subárbol al guardar y cada cristal
+                    // de las cuatro pestañas se actualizaba varias
+                    // veces por frame (consola Xcode, 1 ene 2027).
+                    Group {
+                        if app.isSaving {
+                            SavingPill()
+                                .allowsHitTesting(false)
+                                .padding(.bottom, 72)
+                                .transition(.opacity)
+                        }
                     }
+                    .animation(
+                        AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.25),
+                        value: app.isSaving
+                    )
                 }
-                .animation(
-                    AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.25),
-                    value: app.isSaving
-                )
             }
         }
         // Auto (nil) sigue el modo claro/oscuro del iPhone; Claro y
