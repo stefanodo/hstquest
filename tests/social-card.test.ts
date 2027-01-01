@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { createHash } from "node:crypto";
 import handler from "../api/og";
 import { OG_IMAGE_URL, OG_IMAGE_URL_EN, ogCardSvg } from "../server/og-card";
+import { OG_PNG_EN_BASE64, OG_PNG_ES_BASE64 } from "../server/og-images";
 
 /*
  * Tarjeta social al compartir hstquest.com: imagen Open Graph
@@ -91,6 +93,16 @@ describe("tarjeta social de hstquest.com", () => {
     };
     expect(pkg.scripts.build).toContain("scripts/generate-og.ts");
     expect(read(".gitignore")).toContain("public/og.png");
+    // PNG exactos aprobados por Stefano (logo oficial sin recrear,
+    // fondo monocromático oficial, anillos casi completos en curva): hash fijado.
+    const sha = (b64: string) =>
+      createHash("sha256").update(Buffer.from(b64, "base64")).digest("hex");
+    expect(sha(OG_PNG_ES_BASE64)).toBe(
+      "2179d723de18179fecd0bc251aee671cc7e0627b9be9e58ca8cfa5d9299353cb",
+    );
+    expect(sha(OG_PNG_EN_BASE64)).toBe(
+      "58b2c445ee75b781e419d33827831fa59635107a3546706099b5f268e33fa85c",
+    );
   });
 
   test("el endpoint sirve un PNG de verdad en cada idioma", async () => {

@@ -9,13 +9,21 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.2] - 2027-01-01
+
 ### Corregido
 
 - **Tarjeta preview en X sin imagen**: la imagen Open Graph vivía
   en `/api/og` y `robots.txt` bloquea `/api/`, así que el robot
   de X no podía leerla y la tarjeta salía gris con icono
   genérico. Ahora es PNG estático 1200×630 en `/og.png` y
-  `/og-en.png`, fuera de `/api/`, en todas las páginas.
+  `/og-en.png`, fuera de `/api/`, en todas las páginas. La
+  tarjeta aprobada por Stefano: «Adiós, libreta. Haz un Boost
+  a tus entrenos con el método HST. Tus kilos, calculados»,
+  puntos clave (ciclo 24 sesiones, 15·10·5 RM, kg/lb, ES/EN),
+  anillos casi completos, logo oficial sin recrear y fondo
+  monocromático oficial con transparencia. ES en hstquest.com
+  (`/og.png`) y EN en hstquest.com/en (`/og-en.png`).
 
 ## [1.11.1] - 2027-01-01
 
