@@ -241,34 +241,34 @@
         }
       }
     },
-    "%lld repeticiones por serie · escalera al %lld%% de tu %lldRM": {
+    "%lld repeticiones por serie · escalera al %@%% de tu %lldRM": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld reps per set · ladder at %lld%% of your %lldRM"
+            "value": "%lld reps per set · ladder at %@%% of your %lldRM"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld repeticiones por serie · escalera al %lld%% de tu %lldRM"
+            "value": "%lld repeticiones por serie · escalera al %@%% de tu %lldRM"
           }
         }
       }
     },
-    "%lld repeticiones · escalera al %lld%%%@": {
+    "%@ · %lld repeticiones · escalera al %@%%%@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld reps · ladder at %lld%%%@"
+            "value": "%@ · %lld reps · ladder at %@%%%@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld repeticiones · escalera al %lld%%%@"
+            "value": "%@ · %lld repeticiones · escalera al %@%%%@"
           }
         }
       }
@@ -4209,18 +4209,18 @@
         }
       }
     },
-    "Sesión %lld de 6, %lld%%%@%@": {
+    "Sesión %lld de 6, %@%%%@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Session %lld of 6, %lld%%%@%@"
+            "value": "Session %lld of 6, %@%%%@%@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sesión %lld de 6, %lld%%%@%@"
+            "value": "Sesión %lld de 6, %@%%%@%@"
           }
         }
       }
@@ -5784,6 +5784,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Misión del día · Bloque %lld · %@"
+          }
+        }
+      }
+    },
+    "Modo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo"
+          }
+        }
+      }
+    },
+    "Boost Performance (por defecto): solo tu 15RM habitual, 10/5RM calculados. Pro, para expertos: meta al inicio con 15/10/5RM personalizables.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boost Performance (default): just your usual 15RM, 10/5RM calculated for you. Pro, for experts: goal first with customisable 15/10/5RM."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boost Performance (por defecto): solo tu 15RM habitual, 10/5RM calculados. Pro, para expertos: meta al inicio con 15/10/5RM personalizables."
+          }
+        }
+      }
+    },
+    "Escanea el QR para cargar mi rutina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the QR code to load my routine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea el QR para cargar mi rutina"
+          }
+        }
+      }
+    },
+    "Compartir enlace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share link"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir enlace"
+          }
+        }
+      }
+    },
+    "Arrastrar ejercicio para reordenar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag exercise to reorder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastrar ejercicio para reordenar"
+          }
+        }
+      }
+    },
+    "Mover foto a la izquierda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move photo left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover foto a la izquierda"
+          }
+        }
+      }
+    },
+    "Mover foto a la derecha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move photo right"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover foto a la derecha"
+          }
+        }
+      }
+    },
+    "Mover foto hacia arriba": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move photo up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover foto hacia arriba"
+          }
+        }
+      }
+    },
+    "Mover foto hacia abajo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move photo down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover foto hacia abajo"
           }
         }
       }

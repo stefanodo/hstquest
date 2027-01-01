@@ -276,6 +276,7 @@ func medalDateLabel(_ earnedAt: String?) -> String {
 struct MedalDetailView: View {
     var medal: HSTLogic.Medal
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var angle: Double = 0
     @State private var dragStartAngle: Double?
 
@@ -363,7 +364,7 @@ struct MedalDetailView: View {
                 HStack {
                     Spacer()
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.headline.weight(.bold)).padding(8)
+                        Image(systemName: "xmark").font(.headline.weight(.bold)).frame(width: 44, height: 44) // área táctil HIG
                     }
                     .buttonStyle(.glass)
                     .accessibilityLabel("Cerrar")
@@ -393,18 +394,23 @@ struct MedalDetailView: View {
                         }
                         .onEnded { _ in
                             dragStartAngle = nil
-                            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+                            withAnimation(AppMotion.spring(response: 0.55, dampingFraction: 0.82, reduceMotion: reduceMotion)) {
                                 angle = (angle / 180).rounded() * 180
                             }
                         }
                 )
                 .accessibilityLabel("Medalla \(medal.name). Arrastra para girarla")
+                .accessibilityAction(named: Text(showingBack ? "Ver el anverso" : "Dar la vuelta")) {
+                    withAnimation(AppMotion.spring(response: 0.65, dampingFraction: 0.82, reduceMotion: reduceMotion)) {
+                        angle = (angle / 180).rounded() * 180 + 180
+                    }
+                }
                 Text(medal.name)
                     .font(.title.weight(.black)).foregroundStyle(Color.hstPrimary)
                 Text(medal.desc)
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.72))
                 Button {
-                    withAnimation(.spring(response: 0.65, dampingFraction: 0.82)) {
+                    withAnimation(AppMotion.spring(response: 0.65, dampingFraction: 0.82, reduceMotion: reduceMotion)) {
                         angle = (angle / 180).rounded() * 180 + 180
                     }
                 } label: {
@@ -418,7 +424,8 @@ struct MedalDetailView: View {
                     .font(.footnote).foregroundStyle(Color.hstPrimary(0.55))
                 Spacer()
                 }
-                .padding(20)
+                .pageMargin()
+                .padding(.vertical, 20)
             }
         }
         .presentationDragIndicator(.visible)
@@ -447,7 +454,7 @@ struct MedalDetailView: View {
                 Text("HST QUEST")
                     .font(.caption.weight(.heavy)).tracking(5)
                 Text(medal.name)
-                    .font(.system(size: 28, weight: .black))
+                    .font(.title.weight(.black))
                     .multilineTextAlignment(.center)
                 Text(medalDateLabel(medal.earnedAt))
                     .font(.headline.weight(.bold))

@@ -6,7 +6,9 @@ import SwiftUI
 /// archivo fotográfico con la primera foto fija y peso corporal con
 /// curva, registro e historial, como en la web.
 struct HeroeView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var weightText = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var cropImage: AvatarCropImage?
@@ -34,8 +36,10 @@ struct HeroeView: View {
                                 }
                             }
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .pageMargin()
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .sheet(item: $cropImage) { crop in
@@ -310,7 +314,7 @@ struct HeroeView: View {
                     if let last = app.quest?.weightLogs.last {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(HSTLogic.fmt(last.kg, locale: .app))
-                                .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
+                                .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                             Text("kg").font(.headline.weight(.bold)).foregroundStyle(Color.hstAccent)
                             Spacer()
                             if let logs = app.quest?.weightLogs, logs.count > 1, let first = logs.first {
@@ -429,7 +433,7 @@ struct HeroeView: View {
             .chartYAxis(.hidden)
             .frame(height: 96)
             .onAppear {
-                withAnimation(.spring(response: 0.9, dampingFraction: 0.85)) { chartAnimated = true }
+                withAnimation(AppMotion.spring(response: 0.9, dampingFraction: 0.85, reduceMotion: reduceMotion)) { chartAnimated = true }
             }
             .accessibilityLabel("Curva de peso corporal")
         }
@@ -478,7 +482,7 @@ struct PhotoViewerView: View {
                             dismiss()
                         } label: {
                             Image(systemName: "xmark").font(.headline.weight(.bold))
-                                .padding(8)
+                                .frame(width: 44, height: 44) // área táctil HIG
                         }
                         .buttonStyle(.glass)
                         .accessibilityLabel("Cerrar visor")
@@ -533,7 +537,8 @@ struct PhotoViewerView: View {
                         }
                     }
                 }
-                .padding(20)
+                .pageMargin()
+                .padding(.vertical, 20)
             }
         }
     }

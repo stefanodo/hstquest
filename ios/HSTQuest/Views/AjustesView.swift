@@ -5,6 +5,7 @@ import SwiftUI
 /// regeneración 9–14, apariencia Auto/Claro/Oscuro y ejercicios
 /// editables debajo, con Guardar cambios.
 struct AjustesView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 40
     @Environment(AppState.self) private var app
     /// Selector manual de idioma: "auto" sigue al iPhone, "es"/"en"
     /// fuerzan el suyo. ContentView lo aplica en la raíz al instante,
@@ -46,9 +47,8 @@ struct AjustesView: View {
                 AmbientBackground()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        Eyebrow(text: String(localized: "Ajustes", bundle: .hstLocalized, locale: .app))
                         Text("Tu ciclo")
-                            .font(.system(size: 40, weight: .black)).foregroundStyle(Color.hstPrimary)
+                            .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                         accountCard
                         languageCard
                         if app.quest != nil {
@@ -64,8 +64,10 @@ struct AjustesView: View {
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .pageMargin()
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .navigationTitle("Ajustes")
@@ -183,14 +185,19 @@ struct AjustesView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.user?.name ?? String(localized: "Sin sesión", bundle: .hstLocalized, locale: .app))
                         .font(.headline.weight(.bold)).foregroundStyle(Color.hstPrimary)
+                    // Email con fuente fija menor (.caption, sin
+                    // autoescalado): entra en una línea junto a
+                    // Salir y solo parte en dos si es aún más largo.
                     Text(accountDetail)
-                        .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
+                        .font(.caption).foregroundStyle(Color.hstPrimary(0.7))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer()
                 Button {
                     Task { await app.logout() }
                 } label: {
-                    Text("Salir").font(.subheadline.weight(.bold))
+                    Text("Salir").font(.subheadline.weight(.bold)).foregroundStyle(Color.hstAccent)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                 }
                 .buttonStyle(.glass)
@@ -241,7 +248,7 @@ struct AjustesView: View {
                         fieldLabel(String(localized: "Bloque de negativas", bundle: .hstLocalized, locale: .app))
                         Spacer()
                         TagPill(text: negatives ? String(localized: "Activado", bundle: .hstLocalized, locale: .app) : String(localized: "Desactivado", bundle: .hstLocalized, locale: .app))
-                        Toggle("", isOn: $negatives)
+                        Toggle("Bloque de negativas", isOn: $negatives)
                             .labelsHidden()
                             .tint(.orange)
                     }
@@ -253,6 +260,7 @@ struct AjustesView: View {
                     HStack(spacing: 14) {
                         Slider(value: $decond, in: 9...14, step: 1)
                             .tint(.orange)
+                            .accessibilityLabel("Desacondicionamiento (días de regeneración)")
                         Text("\(Int(decond))")
                             .font(.title3.weight(.black)).foregroundStyle(Color.hstPrimary)
                     }
@@ -305,7 +313,7 @@ struct AjustesView: View {
                                 Button(role: .destructive) {
                                     drafts.removeAll { $0.id == draft.id }
                                 } label: {
-                                    Image(systemName: "trash")
+                                    Image(systemName: "trash").frame(width: 44, height: 44) // área táctil HIG
                                 }
                                 .buttonStyle(.glass)
                                 .accessibilityLabel("Quitar ejercicio")
