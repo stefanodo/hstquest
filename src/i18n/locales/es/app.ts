@@ -239,6 +239,9 @@ export const app = {
     chartCycle: "Ciclo",
     chartWeight: "Peso",
     weekdayInitials: "DLMXJVS",
+    legendSession: "Sesión",
+    legendRest: "Descanso",
+    legendWeekend: "Fin de semana",
   },
   draft: {
     heroName: "Nombre del héroe",

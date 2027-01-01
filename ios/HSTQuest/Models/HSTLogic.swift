@@ -438,6 +438,41 @@ enum HSTLogic {
         return streak
     }
 
+    /// Columnas del gráfico «Semana»: últimos 7 días locales, hoy
+    /// incluido, sesiones completadas por día y fracción en curso
+    /// sumada a hoy. Espejo web: weekChartValues.
+    static func weekChartValues(
+        completed: [String: CompletedSession],
+        currentFraction: Double,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [(dateKey: String, weekday: Int, value: Double, kind: String, barValue: Double)] {
+        var counts: [String: Int] = [:]
+        for entry in completed.values {
+            if let key = completedDateKey(entry, calendar: calendar) {
+                counts[key, default: 0] += 1
+            }
+        }
+        return (0..<7).map { i in
+            let day = calendar.date(byAdding: .day, value: i - 6, to: now) ?? now
+            let key = localDateKey(day, calendar: calendar)
+            let weekday = calendar.component(.weekday, from: day) // 1 = domingo
+            let value = Double(counts[key] ?? 0) + (i == 6 ? currentFraction : 0)
+            // Calendario HST lun/mié/vie: mar/jue descanso, sáb/dom
+            // fin de semana; la sesión completada manda.
+            let kind = value > 0 ? "session"
+                : (weekday == 1 || weekday == 7) ? "weekend"
+                : (weekday == 3 || weekday == 5) ? "rest" : "pending"
+            return (
+                dateKey: key,
+                weekday: weekday,
+                value: value,
+                kind: kind,
+                barValue: kind == "session" ? value : kind == "pending" ? 0 : 0.35
+            )
+        }
+    }
+
     static func sessionsThisWeek(completed: [String: CompletedSession], now: Date = Date()) -> Int {
         let monday = weekStart(now)
         return completed.values.filter { entry in

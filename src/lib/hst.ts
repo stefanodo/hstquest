@@ -699,6 +699,34 @@ export function weekKey(date: string | number | Date): string {
   return x.getFullYear() + "-" + month + "-" + dayOfMonth;
 }
 
+/** Columnas del gráfico «Semana»: últimos 7 días locales, hoy
+ * incluido, con las sesiones completadas de cada día y la fracción
+ * de la sesión en curso sumada a hoy. Claves locales (nunca UTC):
+ * de madrugada, `toISOString()` desplaza el día y la barra cae
+ * bajo la inicial equivocada. Espejo iOS: weekChartValues. */
+export function weekChartValues(
+  completed: CompletedMap | null | undefined,
+  currentFraction: number,
+  now: Date = new Date()
+): { dateKey: string; weekday: number; value: number; kind: "session" | "rest" | "weekend" | "pending"; barValue: number }[] {
+  const counts = new Map<string, number>();
+  for (const entry of Object.values(completed || {})) {
+    const key = completedDateKeyOf(entry);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(now);
+    day.setDate(day.getDate() - (6 - i));
+    const dateKey = localDateKey(day);
+    const weekday = day.getDay();
+    const value = (counts.get(dateKey) || 0) + (i === 6 ? currentFraction : 0);
+    // Calendario HST lun/mié/vie: mar/jue descanso, sáb/dom fin
+    // de semana. Una sesión completada manda sobre el calendario.
+    const kind = value > 0 ? "session" : weekday === 0 || weekday === 6 ? "weekend" : weekday === 2 || weekday === 4 ? "rest" : "pending";
+    return { dateKey, weekday, value, kind, barValue: kind === "session" ? value : kind === "pending" ? 0 : 0.35 };
+  });
+}
+
 /** Racha de semanas seguidas con al menos una sesión completada. */
 export function streakWeeksFrom(completed: CompletedMap | null | undefined, now?: number | Date): number {
   const weeks = new Set(Object.values(completed || {}).map((c) => weekKey(c.date)));
