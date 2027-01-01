@@ -21,7 +21,9 @@ correcciones, respectivamente.
   tarjeta aprobada por Stefano: «Adiós, libreta. Haz un Boost
   a tus entrenos con el método HST. Tus kilos, calculados»,
   puntos clave (ciclo 24 sesiones, 15·10·5 RM, kg/lb, ES/EN),
-  anillos casi completos y logo oficial sin recrear.
+  anillos casi completos, logo oficial sin recrear y fondo
+  monocromático oficial con transparencia. ES en hstquest.com
+  (`/og.png`) y EN en hstquest.com/en (`/og-en.png`).
 
 ## [1.11.1] - 2027-01-01
 

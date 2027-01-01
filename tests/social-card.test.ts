@@ -94,14 +94,14 @@ describe("tarjeta social de hstquest.com", () => {
     expect(pkg.scripts.build).toContain("scripts/generate-og.ts");
     expect(read(".gitignore")).toContain("public/og.png");
     // PNG exactos aprobados por Stefano (logo oficial sin recrear,
-    // anillos casi completos terminando en curva): hash fijado.
+    // fondo monocromático oficial, anillos casi completos en curva): hash fijado.
     const sha = (b64: string) =>
       createHash("sha256").update(Buffer.from(b64, "base64")).digest("hex");
     expect(sha(OG_PNG_ES_BASE64)).toBe(
-      "96402998bb2df180f815fd372e9eaf497f56494b49d37e511372366e8fe91fe1",
+      "2179d723de18179fecd0bc251aee671cc7e0627b9be9e58ca8cfa5d9299353cb",
     );
     expect(sha(OG_PNG_EN_BASE64)).toBe(
-      "9d5d2dbd7c143f12809c1dd34307b9065c420437238af4fd6ea5eb88e6ebef98",
+      "58b2c445ee75b781e419d33827831fa59635107a3546706099b5f268e33fa85c",
     );
   });
 
