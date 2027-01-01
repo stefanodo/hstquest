@@ -256,7 +256,7 @@ struct ActivityRingsView: View {
                     diameter: inner, lineWidth: lineWidth
                 )
             }
-            VStack(alignment: .leading, spacing: compact ? 7 : 12) {
+            VStack(alignment: .leading, spacing: compact ? 10 : 14) {
                 legend(
                     color: .orange,
                     value: "\(activity.completed)/\(activity.totalSessions)",
@@ -278,13 +278,27 @@ struct ActivityRingsView: View {
     }
 
     private func legend(color: Color, value: String, label: String) -> some View {
+        // Valor y etiqueta en una sola línea («1/24 sesiones del
+        // ciclo»), como pidió Stefano con captura el 1 ene 2027:
+        // antes el valor iba encima de la etiqueta y la leyenda
+        // ocupaba dos líneas en Mapa y en Misión. La fuente del
+        // valor baja un paso y ambas partes quedan fijadas a una
+        // línea con escala mínima, para que entre también la
+        // variante «en curso» con series y en EN.
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 10, height: 10)
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
-                    .font(compact ? .subheadline.weight(.black) : .headline.weight(.black))
+                    .font(compact ? .footnote.weight(.black) : .subheadline.weight(.black))
                     .foregroundStyle(Color.hstPrimary)
-                Text(label).font(.caption).foregroundStyle(Color.hstPrimary(0.65))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(Color.hstPrimary(0.65))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
         }
     }

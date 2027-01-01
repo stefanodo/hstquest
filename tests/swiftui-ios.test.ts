@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /412 tests/);
+  assert.match(readme, /413 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,5 +1092,38 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /412 tests/);
+  assert.match(readme, /413 tests/);
+});
+
+test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
+  // Capturas de Stefano (1 ene 2027) en Mapa y Misión: cada
+  // leyenda de los anillos iba en dos líneas («1/24» encima de
+  // «sesiones del ciclo», «1/3» / «esta semana», «Nv 1» /
+  // «100/300 XP»). Valor y etiqueta van ahora en la misma línea
+  // en el componente compartido ActivityRingsView, con la fuente
+  // del valor un paso menor y ambas partes fijadas a una línea
+  // con escala mínima, para que entre también la variante
+  // «en curso» y el texto en EN.
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  const rings = glass.slice(
+    glass.indexOf("struct ActivityRingsView"),
+    glass.indexOf("struct SavingPill"),
+  );
+  assert.match(rings, /HStack\(alignment: \.firstTextBaseline, spacing: 5\)/);
+  assert.doesNotMatch(rings, /VStack\(alignment: \.leading, spacing: 0\)/);
+  assert.match(
+    rings,
+    /\.font\(compact \? \.footnote\.weight\(\.black\) : \.subheadline\.weight\(\.black\)\)/,
+  );
+  assert.doesNotMatch(rings, /\.headline\.weight\(\.black\)/);
+  assert.equal((rings.match(/\.lineLimit\(1\)/g) ?? []).length, 2);
+  assert.equal((rings.match(/\.minimumScaleFactor\(0\.75\)/g) ?? []).length, 2);
+  // Las dos pantallas usan el mismo componente: Mapa grande y
+  // Misión compacto, así que el arreglo vale para ambas.
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.match(mapa, /ActivityRingsView\(quest: quest\)/);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
+  const readme = read("README.es.md");
+  assert.match(readme, /413 tests/);
 });

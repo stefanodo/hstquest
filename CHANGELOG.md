@@ -11,6 +11,13 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Leyendas de Actividad en iOS a una sola línea**: valor y
+  etiqueta de cada anillo («1/24 sesiones del ciclo»,
+  «1/3 esta semana», «Nv 1 100/300 XP») van ahora en la misma
+  línea en Mapa y en Misión, con la fuente del valor un paso
+  menor y ambas partes fijadas con `lineLimit(1)` y escala
+  mínima 0,75. Solo develop, pendiente de la prueba de
+  Stefano en su iPhone.
 - **Chips de series en iOS a una sola línea**: la fuente del chip
   baja de `.subheadline` a `.footnote` y el título queda fijado
   con `lineLimit(1)` y escala mínima 0,8, para que «Serie 2» y
