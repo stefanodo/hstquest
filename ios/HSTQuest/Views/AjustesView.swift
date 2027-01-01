@@ -137,31 +137,33 @@ struct AjustesView: View {
     /// Al cambiar, los borradores RM se repintan en la nueva unidad
     /// desde su valor actual, sin perder ediciones sin guardar.
     private var weightUnitCard: some View {
-        GlassCard {
+        // @Bindable (patrón Apple para Observation): el Picker enlaza
+        // directo con la propiedad observable. Un Binding(get:set:)
+        // a mano no compila: sus clausuras no están aisladas al
+        // actor principal y no pueden leer `app.weightUnit`.
+        @Bindable var app = app
+        return GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 fieldLabel(String(
                     localized: "Unidad de peso", bundle: app.localizedBundle, locale: app.locale
                 ))
-                Picker("Unidad de peso", selection: Binding(
-                    get: { app.weightUnit },
-                    set: { newUnit in
-                        let oldUnit = app.weightUnit
-                        if oldUnit != newUnit {
-                            drafts = drafts.map { draft in
-                                var next = draft
-                                next.rm15 = convertDraft(draft.rm15, from: oldUnit, to: newUnit)
-                                next.rm10 = convertDraft(draft.rm10, from: oldUnit, to: newUnit)
-                                next.rm5 = convertDraft(draft.rm5, from: oldUnit, to: newUnit)
-                                return next
-                            }
-                        }
-                        app.setWeightUnit(newUnit)
-                    }
-                )) {
+                Picker("Unidad de peso", selection: $app.weightUnit) {
                     Text("kg").tag(WeightUnit.kg)
                     Text("lb").tag(WeightUnit.lb)
                 }
                 .pickerStyle(.segmented)
+                .onChange(of: app.weightUnit) { oldUnit, newUnit in
+                    if oldUnit != newUnit {
+                        drafts = drafts.map { draft in
+                            var next = draft
+                            next.rm15 = convertDraft(draft.rm15, from: oldUnit, to: newUnit)
+                            next.rm10 = convertDraft(draft.rm10, from: oldUnit, to: newUnit)
+                            next.rm5 = convertDraft(draft.rm5, from: oldUnit, to: newUnit)
+                            return next
+                        }
+                    }
+                    app.setWeightUnit(newUnit)
+                }
             }
         }
     }

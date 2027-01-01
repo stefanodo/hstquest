@@ -28,15 +28,21 @@ struct ContentView: View {
                 }
                 .tint(.orange)
                 .overlay(alignment: .bottom) {
+                    // Solo fundido: desplazar una vista con
+                    // glassEffect desde el borde la hace nacer con
+                    // altura cero y el cristal se actualiza varias
+                    // veces por frame (avisos en consola de Xcode,
+                    // 1 ene 2027). La animación va acotada a este
+                    // overlay, no a todo el TabView.
                     if app.isSaving {
                         SavingPill()
                             .allowsHitTesting(false)
                             .padding(.bottom, 72)
-                            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                            .transition(.opacity)
                     }
                 }
                 .animation(
-                    AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion),
+                    AppMotion.fade(reduceMotion: reduceMotion) ?? .easeInOut(duration: 0.25),
                     value: app.isSaving
                 )
             }
