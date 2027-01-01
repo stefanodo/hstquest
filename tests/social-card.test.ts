@@ -41,7 +41,7 @@ describe("tarjeta social de hstquest.com", () => {
     const svg = ogCardSvg();
     expect(svg).toContain('width="1200"');
     expect(svg).toContain('height="630"');
-    expect(svg).toContain("<title>HST Quest — HST sin la libreta.");
+    expect(svg).toContain("<title>HST Quest — Adiós a tu libreta.");
     expect(svg).toContain("GRATIS · hstquest.com</title>");
     // Sin <text>: Vercel no tiene fuentes y saldría en cajitas.
     expect(svg).not.toContain("<text");
@@ -54,7 +54,7 @@ describe("tarjeta social de hstquest.com", () => {
   test("la tarjeta en inglés lleva su pitch y su URL", () => {
     const svg = ogCardSvg("en");
     expect(svg).toContain(
-      "<title>HST Quest — HST without the notebook. FREE · hstquest.com</title>"
+      "<title>HST Quest — Say goodbye to your notebook. FREE · hstquest.com</title>"
     );
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("vercel");
