@@ -9,6 +9,18 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.2] - 2027-01-01
+
+### Corregido
+
+- **Tarjeta preview en X sin imagen**: la imagen Open Graph vivía
+  en `/api/og` y `robots.txt` bloquea `/api/`, así que el robot
+  de X no podía leerla y la tarjeta salía gris con icono
+  genérico. Ahora es PNG estático 1200×630 en `/og.png` y
+  `/og-en.png`, fuera de `/api/`, en todas las páginas. La
+  tarjeta se rediseña con puntos clave (kilos calculados,
+  ciclo 15·10·5, kg/lb, ES/EN) y QR a hstquest.com.
+
 ## [1.11.1] - 2027-01-01
 
 ### Corregido
