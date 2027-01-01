@@ -4,7 +4,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.11.5** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.11.6** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -624,7 +624,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.11.5`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.11.6`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 

@@ -168,10 +168,13 @@ struct MapaView: View {
         let maxValue = max(values.max() ?? 1, minValue + 0.001)
         return Chart {
             ForEach(values.indices, id: \.self) { index in
+                // Ancho explícito: sin él, Charts avisa en consola
+                // «Falling back to a fixed dimension size for a mark».
                 BarMark(
                     x: .value("Posición", index),
                     yStart: .value("Base", minValue),
-                    yEnd: .value("Valor", chartAnimated ? max(values[index], minValue) : minValue)
+                    yEnd: .value("Valor", chartAnimated ? max(values[index], minValue) : minValue),
+                    width: .ratio(0.62)
                 )
                 .foregroundStyle(
                     values[index] > minValue

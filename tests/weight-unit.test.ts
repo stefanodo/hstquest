@@ -182,6 +182,10 @@ describe("iOS: switch e idioma al instante", () => {
     expect(ajustes).not.toMatch(/func kg\(_ text: String\) -> Double \{\n\s+app\.weightUnit/);
     const setup = read("ios/HSTQuest/Views/SetupView.swift");
     expect(setup).toMatch(/let unit = app\.weightUnit\n        func kg/);
+    // Consola Xcode: BarMark sin ancho avisa «Falling back to a
+    // fixed dimension size for a mark»; ancho explícito en Mapa.
+    const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+    expect(mapa).toMatch(/BarMark\([\s\S]*?width: \.ratio\(0\.62\)/);
   });
 
   test("la rejilla de medallas interpola cantidad y unidad (build web)", () => {
