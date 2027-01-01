@@ -257,11 +257,11 @@ export function ogCardSvg(lang: OgLanguage = "es"): string {
   <rect width="1200" height="630" fill="url(#glow2)"/>
   <g fill="none" stroke-linecap="round" transform="rotate(-90 930 300)">
     <circle cx="930" cy="300" r="196" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
-    <circle cx="930" cy="300" r="196" stroke="url(#brand)" stroke-width="34" stroke-dasharray="1010 1232"/>
+    <circle cx="930" cy="300" r="196" stroke="url(#brand)" stroke-width="34" stroke-dasharray="1130 1232"/>
     <circle cx="930" cy="300" r="146" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
-    <circle cx="930" cy="300" r="146" stroke="#ff5c8a" stroke-width="34" stroke-dasharray="640 918"/>
+    <circle cx="930" cy="300" r="146" stroke="#ff5c8a" stroke-width="34" stroke-dasharray="810 918"/>
     <circle cx="930" cy="300" r="96" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
-    <circle cx="930" cy="300" r="96" stroke="#35d0ba" stroke-width="34" stroke-dasharray="470 604"/>
+    <circle cx="930" cy="300" r="96" stroke="#35d0ba" stroke-width="34" stroke-dasharray="545 604"/>
   </g>
   <rect x="72" y="86" width="54" height="54" rx="15" fill="#0b0e1a"/>
   <g transform="translate(72 86) scale(0.052734375)">
