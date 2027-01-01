@@ -154,11 +154,15 @@ struct AjustesView: View {
                 .pickerStyle(.segmented)
                 .onChange(of: app.weightUnit) { oldUnit, newUnit in
                     if oldUnit != newUnit {
+                        // Locale capturado antes de la clausura de
+                        // map: no está aislada al actor principal y
+                        // no puede leer `app.locale`.
+                        let locale = app.locale
                         drafts = drafts.map { draft in
                             var next = draft
-                            next.rm15 = convertDraft(draft.rm15, from: oldUnit, to: newUnit)
-                            next.rm10 = convertDraft(draft.rm10, from: oldUnit, to: newUnit)
-                            next.rm5 = convertDraft(draft.rm5, from: oldUnit, to: newUnit)
+                            next.rm15 = convertDraft(draft.rm15, from: oldUnit, to: newUnit, locale: locale)
+                            next.rm10 = convertDraft(draft.rm10, from: oldUnit, to: newUnit, locale: locale)
+                            next.rm5 = convertDraft(draft.rm5, from: oldUnit, to: newUnit, locale: locale)
                             return next
                         }
                     }
@@ -168,9 +172,9 @@ struct AjustesView: View {
         }
     }
 
-    private func convertDraft(_ text: String, from old: WeightUnit, to new: WeightUnit) -> String {
+    private func convertDraft(_ text: String, from old: WeightUnit, to new: WeightUnit, locale: Locale) -> String {
         guard let kg = old.parseKg(text), kg > 0 else { return text }
-        return new.formatInput(kg: kg, locale: app.locale)
+        return new.formatInput(kg: kg, locale: locale)
     }
 
     private func languageRow(value: String, title: String) -> some View {
@@ -204,12 +208,17 @@ struct AjustesView: View {
         // La apariencia efectiva: la preferencia local de este
         // iPhone manda sobre la copia de la cuenta.
         theme = app.effectiveTheme
+        // Unidad y locale capturados antes de la clausura de map:
+        // no está aislada al actor principal y no puede leer
+        // propiedades de AppState.
+        let unit = app.weightUnit
+        let locale = app.locale
         drafts = orderedExercises(quest.exercises).map {
             ExerciseDraft(
                 id: $0.id, name: $0.name, group: $0.group, sets: $0.sets,
-                rm15: app.weightUnit.formatInput(kg: $0.rm15, locale: app.locale),
-                rm10: app.weightUnit.formatInput(kg: $0.rm10, locale: app.locale),
-                rm5: app.weightUnit.formatInput(kg: $0.rm5, locale: app.locale)
+                rm15: unit.formatInput(kg: $0.rm15, locale: locale),
+                rm10: unit.formatInput(kg: $0.rm10, locale: locale),
+                rm5: unit.formatInput(kg: $0.rm5, locale: locale)
             )
         }
     }
@@ -451,10 +460,14 @@ struct AjustesView: View {
 
     private var saveButton: some View {
         Button {
+            // Unidad capturada antes de la clausura de compactMap:
+            // no está aislada al actor principal y la función
+            // anidada no puede leer `app.weightUnit`.
+            let unit = app.weightUnit
             let exercises = drafts.compactMap { draft -> Exercise? in
                 let name = draft.name.trimmingCharacters(in: .whitespaces)
                 func kg(_ text: String) -> Double {
-                    app.weightUnit.parseKg(text) ?? 0
+                    unit.parseKg(text) ?? 0
                 }
                 let boost = boostPercent == 10 || boostPercent == 20
                 guard !name.isEmpty, kg(draft.rm15) > 0, boost || (kg(draft.rm10) > 0 && kg(draft.rm5) > 0)
