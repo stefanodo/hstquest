@@ -1,5 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as HST from "../src/lib/hst.ts";
 import { QuestStateDto } from "../server/dtos.ts";
 
@@ -14,9 +15,15 @@ test("Boost +20: inicio a meta, día 1 peso habitual y final +20%", () => {
   const s = HST.sessionsOf({ variant: "full", negatives: false, boostPercent: 20 });
   assert.equal(s[0].pct, 100);
   assert.equal(HST.kgFor(bench, s[0]), 40);
+  // Sesión 2 con negativas (24 sesiones): 100 + 20/23 = 100,9%.
+  const conNegativas = HST.sessionsOf({ variant: "full", negatives: true, boostPercent: 20 });
+  assert.equal(conNegativas[1].pct, 100.9);
+  assert.equal(HST.kgFor(bench, conNegativas[1]), 40.5);
   assert.equal(s[s.length - 1].pct, 120);
   assert.equal(HST.kgFor(bench, s[s.length - 1]), 60);
   assert.ok(s.every((x, i) => i === 0 || x.pct > s[i - 1].pct));
+  const ios = readFileSync(new URL("../ios/HSTQuest/Models/HSTLogic.swift", import.meta.url), "utf8");
+  assert.match(ios, /\(\(100 \+ boost \* Double\(idx\) \/ Double\(max\(1, total - 1\)\)\) \* 10\)\.rounded\(\) \/ 10/);
 });
 
 test("Boost +10: final del ciclo +10%, nunca más del 20%", () => {

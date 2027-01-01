@@ -28,6 +28,10 @@ correcciones, respectivamente.
   con dos decimales.
 ### Corregido
 
+- **iOS: escalera Boost diez veces menor que en web**. La fórmula
+  Swift redondeaba sin paréntesis: Sesión 2 Boost +20% salía al
+  10,9% (7,5 kg con 15RM 70) en vez de al 100,9% de la web
+  (70,5 kg). Corregido el paréntesis; web era la correcta.
 - **Tests de develop en verde tras kg/libras**: conteo 437 en las
   aserciones, medallas envueltas en StoresProvider, lectura de
   archivos iOS y tipos API regenerados (`weightUnit` opcional).
