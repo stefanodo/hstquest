@@ -255,13 +255,13 @@ export function ogCardSvg(lang: OgLanguage = "es"): string {
   <rect width="1200" height="630" fill="#0b0e1a"/>
   <rect width="1200" height="630" fill="url(#glow)"/>
   <rect width="1200" height="630" fill="url(#glow2)"/>
-  <g fill="none" stroke-linecap="round" transform="rotate(-90 930 300)">
+  <g fill="none">
     <circle cx="930" cy="300" r="196" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
-    <circle cx="930" cy="300" r="196" stroke="url(#brand)" stroke-width="34" stroke-dasharray="1130 1232"/>
     <circle cx="930" cy="300" r="146" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
-    <circle cx="930" cy="300" r="146" stroke="#ff5c8a" stroke-width="34" stroke-dasharray="810 918"/>
     <circle cx="930" cy="300" r="96" stroke="#ffffff" stroke-opacity="0.10" stroke-width="34"/>
-    <circle cx="930" cy="300" r="96" stroke="#35d0ba" stroke-width="34" stroke-dasharray="545 604"/>
+    <path d="M930.0 87.0 A213 213 0 1 1 827.4 113.3 Q853.6 119.5 843.8 143.1 A179 179 0 1 0 930.0 121.0 Q910.0 105.0 930.0 87.0 Z" fill="url(#brand)"/>
+    <path d="M930.0 137.0 A163 163 0 1 1 818.4 181.2 Q845.5 180.9 841.7 206.0 A129 129 0 1 0 930.0 171.0 Q910.1 155.4 930.0 137.0 Z" fill="#ff5c8a"/>
+    <path d="M930.0 187.0 A113 113 0 1 1 863.6 208.6 Q890.9 212.3 883.6 236.1 A79 79 0 1 0 930.0 221.0 Q910.1 206.1 930.0 187.0 Z" fill="#35d0ba"/>
   </g>
   <rect x="72" y="86" width="54" height="54" rx="15" fill="#0b0e1a"/>
   <g transform="translate(72 86) scale(0.052734375)">
