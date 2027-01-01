@@ -16,7 +16,17 @@ extension Color {
     }
 
     static func hstPrimary(_ opacity: Double) -> Color {
-        hstPrimary.opacity(opacity)
+        // Con «Aumentar contraste» el texto secundario sube de
+        // opacidad para no quedarse lavado sobre el cristal.
+        Color(UIColor { traits in
+            let base: UIColor = traits.userInterfaceStyle == .dark
+                ? .white
+                : UIColor(red: 0.07, green: 0.09, blue: 0.17, alpha: 1)
+            let alpha = traits.accessibilityContrast == .high
+                ? min(1, opacity + 0.3)
+                : opacity
+            return base.withAlphaComponent(alpha)
+        })
     }
 
     /// Naranja de marca legible en ambos modos.
@@ -59,6 +69,7 @@ enum AppMotion {
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.
 struct AmbientBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         ZStack {
@@ -76,6 +87,9 @@ struct AmbientBackground: View {
                     ],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
+            // Con «Reducir transparencia» el fondo se queda en el
+            // degradado base, sin halos difuminados tras el cristal.
+            if !reduceTransparency {
             Circle().fill(Color.orange.opacity(colorScheme == .dark ? 0.42 : 0.30))
                 .frame(width: 460).blur(radius: 90)
                 .offset(x: -150, y: -280)
@@ -88,6 +102,7 @@ struct AmbientBackground: View {
             Circle().fill(Color.teal.opacity(colorScheme == .dark ? 0.20 : 0.16))
                 .frame(width: 300).blur(radius: 90)
                 .offset(x: -170, y: 260)
+            }
         }
         .ignoresSafeArea()
     }

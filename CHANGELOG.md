@@ -11,6 +11,17 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Reauditoría iOS punto por punto según Apple
+  Design/SwiftUI** (diseño y componentes incluidos):
+  la píldora «Guardando…» ya respeta Reducir
+  movimiento, los botones de cerrar y papelera llegan
+  al área táctil HIG de 44 pt, la medalla y el recorte
+  de foto tienen acciones VoiceOver equivalentes a sus
+  gestos, el texto secundario sube de opacidad con
+  Aumentar contraste y el fondo ambiental se simplifica
+  con Reducir transparencia. Solo iOS en develop.
+
+
 - **Reducir movimiento en iOS según Apple Design/HIG**:
   con «Reducir movimiento» activado en el iPhone, los
   springs de anillos/XP, gráficos, hueco del

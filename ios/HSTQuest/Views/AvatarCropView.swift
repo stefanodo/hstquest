@@ -84,6 +84,18 @@ struct AvatarCropView: View {
             .gesture(dragGesture(frame: frame))
             .simultaneousGesture(pinchGesture(frame: frame))
             .accessibilityLabel("Vista previa del recorte cuadrado")
+            .accessibilityAction(named: Text("Mover foto a la izquierda")) {
+                offset = clamped(CGSize(width: offset.width - 24, height: offset.height), zoom: zoom, frame: lastFrame)
+            }
+            .accessibilityAction(named: Text("Mover foto a la derecha")) {
+                offset = clamped(CGSize(width: offset.width + 24, height: offset.height), zoom: zoom, frame: lastFrame)
+            }
+            .accessibilityAction(named: Text("Mover foto hacia arriba")) {
+                offset = clamped(CGSize(width: offset.width, height: offset.height - 24), zoom: zoom, frame: lastFrame)
+            }
+            .accessibilityAction(named: Text("Mover foto hacia abajo")) {
+                offset = clamped(CGSize(width: offset.width, height: offset.height + 24), zoom: zoom, frame: lastFrame)
+            }
         }
         .aspectRatio(1, contentMode: .fit)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in

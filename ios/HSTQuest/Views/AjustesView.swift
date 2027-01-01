@@ -314,7 +314,7 @@ struct AjustesView: View {
                                 Button(role: .destructive) {
                                     drafts.removeAll { $0.id == draft.id }
                                 } label: {
-                                    Image(systemName: "trash")
+                                    Image(systemName: "trash").frame(width: 44, height: 44) // área táctil HIG
                                 }
                                 .buttonStyle(.glass)
                                 .accessibilityLabel("Quitar ejercicio")

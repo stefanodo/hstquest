@@ -482,7 +482,7 @@ struct PhotoViewerView: View {
                             dismiss()
                         } label: {
                             Image(systemName: "xmark").font(.headline.weight(.bold))
-                                .padding(8)
+                                .frame(width: 44, height: 44) // área táctil HIG
                         }
                         .buttonStyle(.glass)
                         .accessibilityLabel("Cerrar visor")
