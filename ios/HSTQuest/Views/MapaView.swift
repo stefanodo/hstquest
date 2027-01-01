@@ -18,7 +18,6 @@ struct MapaView: View {
                 AmbientBackground()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        PageTitle(text: String(localized: "Mapa", bundle: .hstLocalized, locale: .app))
                         header
                         if let quest = app.quest {
                             activityCard(quest: quest)
@@ -44,7 +43,7 @@ struct MapaView: View {
             .sheet(item: $selectedSession) { session in
                 sessionDetail(session: session)
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("Mapa")
         }
     }
 

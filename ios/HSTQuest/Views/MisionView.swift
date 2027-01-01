@@ -21,7 +21,6 @@ struct MisionView: View {
                 AmbientBackground()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        PageTitle(text: String(localized: "Misión", bundle: .hstLocalized, locale: .app))
                         content
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,7 +34,7 @@ struct MisionView: View {
                     celebration = nil
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("Misión")
         }
     }
 

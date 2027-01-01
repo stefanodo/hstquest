@@ -11,6 +11,16 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Título nativo iOS según Apple Design**: el título
+  propio alineaba las tarjetas a 20 pt pero se perdía el
+  título grande de navegación que colapsa y queda fijo al
+  hacer scroll. Stefano decidió seguir lo que manda Apple
+  Design con SwiftUI: vuelve el `navigationTitle` nativo en
+  Mapa, Misión, Héroe y Ajustes, fuera `PageTitle` y la
+  barra oculta, y el contenido se alinea al margen del
+  sistema en iPhone (`AppLayout.pageMargin` 20→16 pt),
+  igual a izquierda y derecha. Solo iOS en develop,
+  pendiente de la prueba de Stefano en su iPhone.
 - **Título de página iOS en la misma línea que las
   tarjetas**: el margen único de 20 pt no bastaba porque el
   título grande era el de navegación de SwiftUI, con inset

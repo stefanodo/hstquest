@@ -70,7 +70,7 @@ struct AjustesView: View {
                     .padding(.bottom, 44)
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("Ajustes")
             .task { loadDraft() }
             // Diálogo de borrado en la raíz de la vista: lo abre
             // la sección de reinicios (abajo, sin fila agresiva en

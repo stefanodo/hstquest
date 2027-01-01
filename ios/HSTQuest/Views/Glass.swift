@@ -29,19 +29,18 @@ extension Color {
     }
 }
 
-/// Margen lateral único de página: 20 pt a izquierda y
-/// derecha en toda la app. El título grande NO es el de
-/// navegación de SwiftUI: su inset lo decide el sistema y
-/// no coincidía con el contenido (tira de Mapa de Stefano,
-/// 1 ene 2027: el título arrancaba a la derecha de la
-/// tarjeta ACTIVIDAD pese a que el contenido ya iba a 20).
-/// El título es propio (`PageTitle`), dentro del mismo
-/// contenedor con este padding, así título, títulos de
-/// sección y borde izquierdo de las tarjetas comparten
-/// exactamente la misma x = 20 y el margen derecho es el
-/// mismo espacio.
+/// Margen lateral único de página, según Apple Design
+/// (HIG): el título grande es el nativo de navegación de
+/// SwiftUI, que colapsa y queda fijo al hacer scroll, y el
+/// contenido se alinea a su margen, no al revés. En iPhone
+/// el inset del título grande y el margen de contenido del
+/// sistema son 16 pt; tarjetas, títulos de sección y
+/// avatar comparten esa línea y el margen derecho es el
+/// mismo espacio. Constante única: si la captura de
+/// Stefano en su iPhone mostrara otro inset, se corrige
+/// aquí y vale para toda la app.
 enum AppLayout {
-    static let pageMargin: CGFloat = 20
+    static let pageMargin: CGFloat = 16
 }
 
 /// Piezas Liquid Glass del sistema (iOS 26): cristal real de Apple con
@@ -80,22 +79,6 @@ struct AmbientBackground: View {
                 .offset(x: -170, y: 260)
         }
         .ignoresSafeArea()
-    }
-}
-
-/// Título grande de página, propio y dentro del contenedor
-/// de la pantalla: arranca en la misma x que las tarjetas
-/// (AppLayout.pageMargin), cosa que el título de navegación
-/// de SwiftUI no garantizaba. La barra de navegación se
-/// oculta en las cuatro pestañas.
-struct PageTitle: View {
-    var text: String
-    var body: some View {
-        Text(text)
-            .font(.system(size: 40, weight: .black))
-            .foregroundStyle(Color.hstPrimary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
     }
 }
 

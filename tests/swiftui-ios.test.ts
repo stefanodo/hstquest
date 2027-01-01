@@ -1241,14 +1241,14 @@ test("margen lateral único iOS alineado con el título", () => {
   // Stefano (1 ene 2027): toda la app alineada con donde
   // empieza el título de la página a la izquierda («Mapa»),
   // y ese mismo espacio como margen derecho. Constante
-  // compartida AppLayout.pageMargin = 20 en las cuatro
+  // compartida AppLayout.pageMargin = 16 en las cuatro
   // pestañas, setup, login y hojas; el detalle de sesión y
   // la celebración iban a 24 y quedan unificados. El
   // padding interno de GlassCard (20) no es margen de
   // página y no se toca (el asa de Misión depende de él).
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /enum AppLayout/);
-  assert.match(glass, /static let pageMargin: CGFloat = 20/);
+  assert.match(glass, /static let pageMargin: CGFloat = 16/);
   for (const file of [
     "MapaView", "MisionView", "HeroeView", "AjustesView",
     "SetupView", "LoginView", "AvatarCropView", "MedalViews",
@@ -1267,28 +1267,27 @@ test("margen lateral único iOS alineado con el título", () => {
   assert.match(readme, /419 tests/);
 });
 
-test("título de página iOS propio en la misma x que las tarjetas", () => {
-  // Stefano (1 ene 2027, tira del borde izquierdo de Mapa):
-  // «No has hecho los márgenes». El contenido ya iba a 20,
-  // pero el título grande era el de navegación de SwiftUI,
-  // con inset del sistema fuera del padding de página, y no
-  // compartía línea con tarjetas ni secciones. Ahora el
-  // título es propio (PageTitle) dentro del mismo
-  // contenedor: título, SectionHead y tarjetas arrancan en
-  // x = AppLayout.pageMargin y el margen derecho es 20.
+test("título nativo iOS fijo al scroll, contenido a su margen", () => {
+  // Stefano (1 ene 2027): «Vuelve al título nativo y
+  // alinea a su margen» y «Sigue lo que manda Apple Design
+  // con Swift UI». El título propio alineaba a 20 pero se
+  // perdía el grande nativo que colapsa y queda fijo al
+  // hacer scroll. Manda el patrón de Apple: navigationTitle
+  // nativo en las cuatro pestañas, sin PageTitle ni barra
+  // oculta, y el contenido al margen del sistema en
+  // iPhone (16 pt), igual a izquierda y derecha.
   const glass = read("ios/HSTQuest/Views/Glass.swift");
-  assert.match(glass, /struct PageTitle: View/);
+  assert.doesNotMatch(glass, /struct PageTitle/);
+  assert.match(glass, /static let pageMargin: CGFloat = 16/);
   for (const [file, title] of [
     ["MapaView", "Mapa"],
     ["MisionView", "Misión"],
     ["HeroeView", "Héroe"],
+    ["AjustesView", "Ajustes"],
   ] as const) {
     const src = read(`ios/HSTQuest/Views/${file}.swift`);
-    assert.match(src, new RegExp(`PageTitle\\(text: String\\(localized: "${title}"`), file);
-    assert.doesNotMatch(src, /\.navigationTitle\(/, file);
-    assert.match(src, /\.toolbar\(\.hidden, for: \.navigationBar\)/, file);
+    assert.match(src, new RegExp(`\\.navigationTitle\\("${title}"\\)`), file);
+    assert.doesNotMatch(src, /PageTitle/, file);
+    assert.doesNotMatch(src, /\.toolbar\(\.hidden, for: \.navigationBar\)/, file);
   }
-  const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
-  assert.doesNotMatch(ajustes, /\.navigationTitle\(/);
-  assert.match(ajustes, /\.toolbar\(\.hidden, for: \.navigationBar\)/);
 });
