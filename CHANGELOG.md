@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.1] - 2027-01-01
+
+### Sincronizado
+
+- **v1.11.1**: versión y docs sincronizados con producción
+  (drag and drop web solo con caja intermedia visible y sin
+  flickering en el borde no se arrastra a esta rama: su base es
+  anterior a Boost/calendario). Plus simulado intacto.
+  Suite en **347 tests**.
+
 ## [1.11.0] - 2027-01-01
 
 ### Sincronizado
