@@ -27,6 +27,17 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **iOS: kilos Boost diez veces menores que en web**. En la
+  Sesión 2 (Bloque 1, Boost 20%) web mostraba escalera al
+  100,9% (40,5/70,5 kg) e iOS al 10,9% (4,5/7,5 kg). En
+  `HSTLogic.sessions` faltaban paréntesis: el redondeo a un
+  decimal dividía también el 100 inicial,
+  `(100 + incremento×10)/10`, en vez de
+  `((100 + incremento)×10)/10` como en web. Corregido con
+  test de paridad web/iOS de este caso exacto; la web ya era
+  correcta y el switch kg/libras no introdujo la divergencia.
+  Solo en develop.
+
 - **Tests de develop en verde tras kg/libras**: conteo 437 en las
   aserciones, medallas envueltas en StoresProvider, lectura de
   archivos iOS y tipos API regenerados (`weightUnit` opcional).

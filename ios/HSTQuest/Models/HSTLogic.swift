@@ -93,7 +93,7 @@ enum HSTLogic {
                 // Desarrollo: meta→inicio (70→100). Boost: inicio→meta,
                 // 100% habitual día 1 a +10/+20% al final del ciclo.
                 let pct = boost > 0
-                    ? (100 + boost * Double(idx) / Double(max(1, total - 1)) * 10).rounded() / 10
+                    ? ((100 + boost * Double(idx) / Double(max(1, total - 1))) * 10).rounded() / 10
                     : Double(ladder[step])
                 out.append(Session(
                     idx: idx, block: blockIndex, reps: block.reps,
