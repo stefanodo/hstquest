@@ -4,7 +4,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.9.3** · [Live demo](https://hstquest.com) ·
+**Current version: v1.10.0** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -600,7 +600,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.9.3`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.10.0`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -673,7 +673,7 @@ customisable, routine sharing gains a QR beside the link, Done sets
 undo in reverse order (3→2→1), and the Map shows the real
 Monday/Wednesday/Friday calendar with rest days, weekends, sessions
 locked until their planned day and recalculation after a late
-completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. **v1.9.2** (30 December 2026) is the one-off hard reset with a verified prior backup, so everyone chooses Boost +10 %, Boost +20 % or Pro from a clean setup. **v1.9.3** (30 December 2026) announces Boost and Pro on the ES/EN landing — just add the weight you currently lift for that boost you are looking for, with a realistic progression and without forcing it, while Pro stays for experienced users who customise their weights — and fixes Mission drag and drop as insertion between cards, with the highlighted gap also at the start and end of the list. Full
+completion. **v1.9.1** (30 December 2026) darkens the accent text tone in light mode only (eyebrows and labels reach AA contrast); dark mode unchanged. **v1.9.2** (30 December 2026) is the one-off hard reset with a verified prior backup, so everyone chooses Boost +10 %, Boost +20 % or Pro from a clean setup. **v1.9.3** (30 December 2026) announces Boost and Pro on the ES/EN landing — just add the weight you currently lift for that boost you are looking for, with a realistic progression and without forcing it, while Pro stays for experienced users who customise their weights — and fixes Mission drag and drop as insertion between cards, with the highlighted gap also at the start and end of the list. **v1.10.0** (1 January 2027) brings the new vector logo — a cream H with two flat amber chevrons ending at the midpoint of the uprights on night blue, as an adventure arrow — as a single SVG source for favicon, headers, manifest, OG card, email and the iOS icon in light, dark and tinted variants, with the four brand variants versioned in `brand/`; plus the widened SEO layer: prerendered ES/EN landing with no visible flash, a single real 404 (English under `/en/*`, Spanish elsewhere), method pages with Boost vs Pro and FAQs, and a separate classic-bodybuilding editorial page (ES/EN) linked from the method and the sitemap, with links styled without underlines. Full
 history in
 [CHANGELOG.md](CHANGELOG.md), in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.

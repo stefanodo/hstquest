@@ -31,7 +31,7 @@ describe("versión del release (SemVer, única fuente de verdad)", () => {
 
   test("CHANGELOG documenta esta versión con su fecha", () => {
     const changelog = read("CHANGELOG.md");
-    expect(changelog).toContain(`## [${pkg.version}] - 2026-12-30`);
+    expect(changelog).toContain(`## [${pkg.version}] - 2027-01-01`);
   });
 
   test("CHANGELOG mantiene [Unreleased] sobre la versión publicada", () => {

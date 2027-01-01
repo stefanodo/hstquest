@@ -4,7 +4,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.9.3** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.10.0** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -615,7 +615,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.9.3`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.10.0`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -689,7 +689,7 @@ para expertos con todos los campos personalizables, compartir rutina
 gana un QR junto al enlace, las Hecha se deshacen en orden inverso
 (3→2→1) y el Mapa muestra el calendario real de lunes, miércoles y
 viernes con descansos, fin de semana, sesión bloqueada hasta su día
-planeado y recálculo al terminar tarde. La **v1.9.1** (30 de diciembre de 2026) oscurece el tono de texto acento solo en modo claro (eyebrow y etiquetas con contraste AA); modo oscuro sin cambios. La **v1.9.2** (30 de diciembre de 2026) es el hard reset único con copia previa verificada, para que cada usuario escoja Boost +10 %, Boost +20 % o Pro desde una configuración limpia. La **v1.9.3** (30 de diciembre de 2026) anuncia Boost y Pro en la landing ES/EN —solo añadir el peso que actualmente levantas para conseguir ese boost que tanto buscas, con una progresión realista y sin forzar, manteniendo Pro para personalizar los pesos con más experiencia— y corrige el drag and drop en Misión como inserción entre cajas, con el hueco resaltado también al inicio y al final de la lista. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
+planeado y recálculo al terminar tarde. La **v1.9.1** (30 de diciembre de 2026) oscurece el tono de texto acento solo en modo claro (eyebrow y etiquetas con contraste AA); modo oscuro sin cambios. La **v1.9.2** (30 de diciembre de 2026) es el hard reset único con copia previa verificada, para que cada usuario escoja Boost +10 %, Boost +20 % o Pro desde una configuración limpia. La **v1.9.3** (30 de diciembre de 2026) anuncia Boost y Pro en la landing ES/EN —solo añadir el peso que actualmente levantas para conseguir ese boost que tanto buscas, con una progresión realista y sin forzar, manteniendo Pro para personalizar los pesos con más experiencia— y corrige el drag and drop en Misión como inserción entre cajas, con el hueco resaltado también al inicio y al final de la lista. La **v1.10.0** (1 de enero de 2027) trae el logo nuevo vectorial —H crema con dos chevrones ámbar planos que terminan en la medianía de los montantes sobre azul noche, como flecha de aventura— como fuente SVG única para favicon, cabeceras, manifest, tarjeta OG, correo e icono iOS en variantes light, dark y tinted, con las cuatro variaciones de marca versionadas en `brand/`; y la capa SEO ampliada: landing ES/EN prerenderizada sin flash visible, una sola 404 real (inglés bajo `/en/*`, español en el resto), método con Boost frente a Pro y preguntas frecuentes, y página editorial de culturismo clásico (ES/EN) enlazada desde el método y el sitemap, con enlaces sin subrayado. Historial completo en [CHANGELOG.md](CHANGELOG.md), con formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Flujo de ramas y contribución
