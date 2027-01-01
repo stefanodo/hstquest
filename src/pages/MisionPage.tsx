@@ -5,7 +5,7 @@ import { IconGrip, IconMision } from "../components/Icons";
 import { RegenCard } from "../components/RegenCard";
 import { ShareRoutineCard } from "../components/ShareRoutine";
 import { RestTimer } from "../components/RestTimer";
-import { formatWeight, kgFor, modeLabel, moveExercise, orderedExercises, resolveInsertionDrop, sessionScheduleOf, type InsertionTarget, xpForSession } from "../lib/hst";
+import { dragTargetAt, formatWeight, kgFor, modeLabel, moveExercise, orderedExercises, resolveInsertionDrop, sessionScheduleOf, type DragCardRect, type InsertionTarget, xpForSession } from "../lib/hst";
 import { formatCalendarDate } from "../lib/dates";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -19,7 +19,17 @@ export const MisionPage = observer(function MisionPage() {
   const [over, setOver] = useState<InsertionTarget | null>(null);
   // shown: destino cuyo hueco de inserción ya apareció en pantalla.
   // Sin shown no hay drop: nunca se posiciona a ciegas.
-  const dragRef = useRef<{ id: string; over: InsertionTarget | null; shown: InsertionTarget | null } | null>(null);
+  // cards/scrollY: geometría congelada al empezar el arrastre.
+  // El hueco de inserción abre margen y desplaza las cajas; si el
+  // destino se calculara sobre las cajas ya desplazadas, el borde
+  // se movería bajo el dedo y el indicador parpadearía.
+  const dragRef = useRef<{
+    id: string;
+    over: InsertionTarget | null;
+    shown: InsertionTarget | null;
+    cards: DragCardRect[];
+    scrollY: number;
+  } | null>(null);
   const [restSignal, setRestSignal] = useState(0);
   const [restStopSignal, setRestStopSignal] = useState(0);
   const [restExerciseId, setRestExerciseId] = useState<string | null>(null);
@@ -145,63 +155,26 @@ export const MisionPage = observer(function MisionPage() {
     const onHandlePointerDown = (id: string) => (ev: React.PointerEvent<HTMLButtonElement>) => {
       ev.preventDefault();
       ev.currentTarget.setPointerCapture(ev.pointerId);
-      dragRef.current = { id, over: null, shown: null };
+      const cards = [...document.querySelectorAll<HTMLElement>("[data-exercise-card]")].map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { id: el.dataset.exerciseCard!, top: rect.top, bottom: rect.bottom };
+      });
+      dragRef.current = { id, over: null, shown: null, cards, scrollY: window.scrollY };
       setDragId(id);
       setOver(null);
     };
     const onHandlePointerMove = (ev: React.PointerEvent<HTMLButtonElement>) => {
-      if (!dragRef.current) return;
-      const el = document
-        .elementFromPoint(ev.clientX, ev.clientY)
-        ?.closest<HTMLElement>("[data-exercise-card]");
-      const overId = el?.dataset.exerciseCard ?? null;
-      if (!el || !overId) {
-        // Bordes de la lista: por encima de la primera caja el
-        // hueco resaltado es el inicio; por debajo de la última,
-        // el final. Al soltar queda primera o última.
-        const cards = [...document.querySelectorAll<HTMLElement>("[data-exercise-card]")];
-        if (!cards.length) return;
-        const first = cards[0].getBoundingClientRect();
-        const last = cards[cards.length - 1].getBoundingClientRect();
-        const edge =
-          ev.clientY < first.top
-            ? { id: cards[0].dataset.exerciseCard!, position: "before" as const }
-            : ev.clientY > last.bottom
-              ? { id: cards[cards.length - 1].dataset.exerciseCard!, position: "after" as const }
-              : null;
-        if (!edge) {
-          if (dragRef.current.over) {
-            dragRef.current.over = null;
-            dragRef.current.shown = null;
-            setOver(null);
-          }
-          return;
-        }
-        if (dragRef.current.over?.id !== edge.id || dragRef.current.over?.position !== edge.position) {
-          dragRef.current.over = edge;
-          dragRef.current.shown = null;
-          setOver(edge);
-        }
-        return;
-      }
-      // Hueco entre cajas: la mitad superior de la tarjeta
-      // destino abre el hueco antes de ella; la inferior, después.
-      if (overId === dragRef.current.id) {
-        // Sobre la propia caja no aparece caja intermedia: sin
-        // indicador no hay destino válido.
-        if (dragRef.current.over) {
-          dragRef.current.over = null;
-          dragRef.current.shown = null;
-          setOver(null);
-        }
-        return;
-      }
-      const rect = el.getBoundingClientRect();
-      const position = ev.clientY < rect.top + rect.height / 2 ? "before" : "after";
-      const next = { id: overId, position } as const;
-      if (dragRef.current.over?.id !== next.id || dragRef.current.over?.position !== next.position) {
-        dragRef.current.over = next;
-        dragRef.current.shown = null;
+      const drag = dragRef.current;
+      if (!drag) return;
+      // Destino sobre la geometría congelada (corregida solo por
+      // scroll), canónico por hueco y con histéresis en el borde:
+      // cruzar entre dos cajas no cambia el indicador ni parpadea.
+      const dy = drag.scrollY - window.scrollY;
+      const cards = drag.cards.map((c) => ({ ...c, top: c.top + dy, bottom: c.bottom + dy }));
+      const next = dragTargetAt(cards, drag.id, ev.clientY, drag.over);
+      if (drag.over?.id !== next?.id || drag.over?.position !== next?.position) {
+        drag.over = next;
+        drag.shown = null;
         setOver(next);
       }
     };
