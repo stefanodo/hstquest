@@ -9,6 +9,8 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.4] - 2027-01-01
+
 ### Corregido
 
 - **Error de compilación iOS en el switch kg/libras**: Xcode
