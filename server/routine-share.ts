@@ -135,6 +135,7 @@ export function importRoutineState(
     phase: "training",
     regenStart: null,
     theme: existing?.theme ?? "auto",
+    weightUnit: existing?.weightUnit ?? dto.weightUnit ?? "kg",
     createdAt: existing?.createdAt ?? now.toISOString(),
     medals: existing?.medals ?? {},
     stats: existing?.stats ?? { tonnageKg: 0 },

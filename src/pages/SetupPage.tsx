@@ -44,7 +44,7 @@ const blankDraft = (name: string, firstExercise: string): Draft => ({
  */
 export const SetupPage = observer(function SetupPage() {
   const { t } = useTranslation("app");
-  const { auth, quest } = useStores();
+  const { auth, quest, ui } = useStores();
   const toast = useToast();
   const user = auth.user!;
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -55,14 +55,14 @@ export const SetupPage = observer(function SetupPage() {
       <p className="eyebrow">{t("setup.eyebrow")}</p>
       <h1>{t("setup.title")}</h1>
       <p>{t("setup.intro")}</p>
-      <DraftForm draft={d} setDraft={setDraft} />
+      <DraftForm draft={d} setDraft={setDraft} weightUnit={ui.weightUnit} setWeightUnit={ui.setWeightUnit} />
       <div className="stack" style={{ marginTop: 18 }}>
         <button
           type="button"
           className="btn"
           onClick={() => {
             const ex = normalizeExercises(d.exercises, uid, d.boostPercent);
-            if (!ex.length) return toast("err", t("setup.addExerciseError"));
+            if (!ex.length) return toast("err", t("setup.addExerciseError", { unit: ui.weightUnit }));
             quest.apply(
               {
                 profile: { name: d.name.trim() || t("setup.defaultHeroName"), variant: d.variant, negatives: d.negatives, decond: d.decond, cycle: 1, boostPercent: d.boostPercent, cycleStartDate: localDateKey(new Date()) },
@@ -73,6 +73,7 @@ export const SetupPage = observer(function SetupPage() {
                 phase: "training",
                 regenStart: null,
                 theme: "auto",
+                weightUnit: ui.weightUnit,
                 createdAt: new Date().toISOString(),
                 medals: {},
                 stats: { tonnageKg: 0 },

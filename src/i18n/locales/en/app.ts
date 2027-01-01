@@ -125,7 +125,7 @@ export const app: Widen<typeof import("../es/app").app> = {
     loginToLoad: "Sign in with Google to load this routine into your account.",
     loginButton: "Sign in and load the routine",
     heroName: "Your hero name",
-    weightsHelp: "Your maxes in kg for each exercise (you can leave them at 0 and adjust them later in Settings).",
+    weightsHelp: "Your maxes in {{unit}} for each exercise (you can leave them at 0 and adjust them later in Settings).",
     loadRoutine: "Load this routine",
     loadingRoutine: "Loading your routine…",
     replaceWarning:
@@ -144,14 +144,14 @@ export const app: Widen<typeof import("../es/app").app> = {
     bodyWeight: "Body weight",
     manual: "Manual",
     weightPlaceholder: "78.5",
-    weightAria: "Weight in kilos",
+    weightAria: "Weight in {{unit}}",
     register: "Log",
     exportCsv: "Export CSV history",
     csvHeader: "date,weight_kg",
     healthNote:
       "Apple Health can't be read from the web; the Health connection will arrive with the native App Store version.",
-    weightExampleError: "Enter your weight in kilos, for example 78.5.",
-    weightSaved: "Weight logged: {{weight}} kg.",
+    weightExampleError: "Enter your weight in {{unit}}, for example {{example}}.",
+    weightSaved: "Weight logged: {{weight}} {{unit}}.",
     csvExported: "Weight history exported as CSV.",
   },
   ajustes: {
@@ -208,12 +208,12 @@ export const app: Widen<typeof import("../es/app").app> = {
     eyebrow: "02 · Your hero and your cycle",
     title: "Prepare the adventure.",
     intro:
-      "Set up your exercises with their 15RM, 10RM and 5RM maxes. The app calculates the kilos for each session.",
-    addExerciseError: "Add at least one exercise with its 15RM, 10RM and 5RM maxes in kg.",
+      "Set up your exercises with their 15RM, 10RM and 5RM maxes. The app calculates the weights for each session.",
+    addExerciseError: "Add at least one exercise with its 15RM, 10RM and 5RM maxes in {{unit}}.",
     defaultHeroName: "Hero",
     adventureCreated: "Adventure created. First mission: session 1 at {{percent}}%.",
     startAdventure: "Start the adventure",
-    exampleLoaded: "Example loaded. Adjust the kilos to your maxes and start.",
+    exampleLoaded: "Example loaded. Adjust the weights to your maxes and start.",
     tryExample: "Try the example first",
     progressSavedDemo: "Your progress is saved on the server, in your demo account.",
     progressSavedGoogle: "Your progress is saved on the server, in your Google account.",
@@ -250,6 +250,7 @@ export const app: Widen<typeof import("../es/app").app> = {
     mode: "Mode",
     modeDevelopment: "Pro",
     modeHelp: "Boost Performance (default): just your usual 15RM, 10/5RM calculated, reaching +10% or +20% at the end. Pro, for experts: goal-to-start with customizable 15/10/5RM.",
+    weightUnit: "Weight unit",
     appearance: "Appearance",
     themeAuto: "Auto",
     themeLight: "Light",
@@ -353,7 +354,7 @@ export const app: Widen<typeof import("../es/app").app> = {
     },
     tonelaje: {
       name: "Tonnage",
-      desc: "10,000 kg moved",
+      desc: "{{amount}} {{unit}} moved",
     },
     "archivo-vivo": {
       name: "Living archive",
@@ -415,18 +416,18 @@ export const app: Widen<typeof import("../es/app").app> = {
     eyebrow: "Deconditioning phase",
     title: "Strategic deconditioning",
     help:
-      "Total rest: no weights. The muscle loses resistance to damage and becomes sensitive to lighter loads again. When you restart, +2.5 kg upper body and +5 kg lower body.",
+      "Total rest: no weights. The muscle loses resistance to damage and becomes sensitive to lighter loads again. When you restart, +{{upper}} {{unit}} upper body and +{{lower}} {{unit}} lower body.",
     daysLeft: "days left",
     stillRegenerating: "Still regenerating…",
     startCycle: "Start cycle {{cycle}}",
     confirmEarly:
-      "End deconditioning early and start cycle {{cycle}} with +2.5/+5 kg?",
+      "End deconditioning early and start cycle {{cycle}} with +{{upper}}/{{lower}} {{unit}}?",
     finishEarly: "End deconditioning early",
   },
   stores: {
     sessionExpired: "Your session has expired. Log in again.",
     saveError: "Could not save to the server",
-    nextCycle: "Cycle {{cycle}} under way: maxes +2.5/+5 kg.",
+    nextCycle: "Cycle {{cycle}} under way: maxes +{{upper}}/{{lower}} {{unit}}.",
     progressPhotosLoadError: "Progress photos could not be loaded",
     progressPhotosDeleteAllError:
       "Progress was reset, but {{count}} progress photo(s) could not be deleted. Repeat the soft reset to finish deleting them.",

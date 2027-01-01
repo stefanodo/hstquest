@@ -9,6 +9,33 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Switch kg/libras en Ajustes, web e iOS** (también en el setup):
+  kg por defecto e independiente del idioma — en inglés no se
+  fuerzan libras, manda el switch del usuario. La preferencia
+  (`weightUnit`) vive en el estado de la cuenta y se sincroniza
+  entre web e iOS, con caché local para el primer pintado. Todos
+  los pesos se muestran y se introducen en la unidad elegida
+  (máximos 15RM/10RM/5RM, cargas de sesión, peso corporal y
+  gráficas, detalle, medallas, rutina compartida) con la unidad
+  visible; por dentro los datos siguen en kg canónicos, así que
+  cálculos HST, redondeo de discos y Apple Health no cambian.
+  Conversión 1 kg = 2,20462 lb; cargas mostradas a la media libra,
+  campos editables con un decimal y entrada en lb guardada en kg
+  con dos decimales. Solo en develop.
+
+### Corregido
+
+- **iOS: cambiar de idioma ya no exige reiniciar la app**. El
+  idioma se leía de forma estática (`@AppStorage` + lecturas
+  directas de UserDefaults), así que las pestañas ya creadas no
+  tenían ninguna dependencia que SwiftUI pudiera observar y
+  conservaban los textos viejos hasta relanzar. Ahora el idioma
+  es observable en `AppState`, las vistas leen
+  `app.locale`/`app.localizedBundle` y la raíz aplica el locale
+  al entorno: el cambio se refleja al instante. Solo en develop.
+
 ## [1.10.2] - 2027-01-01
 
 ### Corregido

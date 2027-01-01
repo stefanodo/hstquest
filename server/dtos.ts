@@ -67,6 +67,11 @@ export const QuestStateDto = z.object({
   phase: z.enum(["training", "regen"]),
   regenStart: z.iso.datetime().nullable(),
   theme: z.enum(["auto", "light", "dark"]),
+  // Unidad de peso del switch de Ajustes (kg por defecto,
+  // independiente del idioma). Solo presentación/entrada: los
+  // pesos guardados siguen en kg. Defecto para estados y
+  // clientes anteriores, como medals/stats.
+  weightUnit: z.enum(["kg", "lb"]).default("kg"),
   createdAt: z.iso.datetime(),
   // Medallas ganadas con su fecha (null = ganada antes de que
   // existiera el registro; nunca se inventa la fecha). Opcional
@@ -204,6 +209,9 @@ export const ImportRoutineDto = z.object({
   // Fecha local del receptor al cargar la rutina: su ciclo
   // empieza ese día en su zona horaria, no en la del servidor.
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  // Unidad elegida por quien recibe (los pesos de abajo ya viajan
+  // convertidos a kg canónicos); se guarda en su estado.
+  weightUnit: z.enum(["kg", "lb"]).default("kg"),
   weights: z
     .array(
       z.object({

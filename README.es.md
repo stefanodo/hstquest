@@ -16,7 +16,7 @@ fase de regeneración obligatoria.
 
 Proyecto full-stack de principio a fin —frontend React, backend Express con
 contrato OpenAPI, autenticación real con Google, persistencia en la nube,
-Docker, despliegue continuo y una suite de 426 tests con umbrales de
+Docker, despliegue continuo y una suite de 436 tests con umbrales de
 cobertura— construido como producto real en producción y escaparate técnico.
 
 ## Tabla de contenidos
@@ -123,6 +123,15 @@ sueltas:
   (`src/i18n/locales/{es,en}`); iOS, String Catalogs nativos. La
   estructura está lista para añadir italiano después. Las versiones de
   web e iOS van siempre sincronizadas, vigilado por un test.
+- **Unidad de peso kg/libras**: switch en Ajustes (web e iOS, también
+  en el setup) con kg por defecto e independiente del idioma: en
+  inglés no se fuerzan libras, manda el switch. La preferencia viaja
+  en el estado de la cuenta y se sincroniza entre web e iOS. Por
+  dentro todo sigue en kg canónicos (cálculos HST, redondeo de
+  discos y Apple Health intactos); la conversión es solo de
+  presentación y entrada (1 kg = 2,20462 lb, cargas a la media
+  libra). En iOS, cambiar de idioma en Ajustes se refleja al
+  instante, sin cerrar y reabrir la app.
 - **Configuración del héroe y del ciclo**: ejercicios con sus máximos
   15RM/10RM/5RM, variante completa o corta, negativas sí/no, días de
   regeneración y series por ejercicio, con un ejemplo incluido para empezar.
@@ -223,7 +232,7 @@ sueltas:
 | Auth | Google Identity Services + verificación del ID token contra el JWKS de Google; sesión JWT HS256 en cookie `httpOnly` |
 | Fotos | Recorte/compresión en el navegador; validación por **magic bytes** y re-codificación a WebP sin EXIF con **sharp** (héroe 512×512; progreso encajada en 1080×1440 sin recortar) |
 | Persistencia | **Vercel Blob** privado en producción; archivo JSON en Docker; memoria en local. Repositorio intercambiable |
-| Tests | **Vitest** + Testing Library + cobertura v8: 426 tests, umbrales ≥ 80 % |
+| Tests | **Vitest** + Testing Library + cobertura v8: 436 tests, umbrales ≥ 80 % |
 | Despliegue | Vercel (frontend estático + funciones serverless) con despliegue continuo desde GitHub; imagen **Docker** única para local u otro host |
 
 ### Traducciones: tecnología i18n y control
@@ -517,7 +526,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 | `npm run build:server` | Compila el backend a `dist-server/` |
 | `npm start` | Sirve backend + frontend compilado (Docker/local) |
 | `npm run preview` | Previsualiza el build del frontend |
-| `npm test` | Suite completa de Vitest (426 tests) |
+| `npm test` | Suite completa de Vitest (436 tests) |
 | `npm run coverage` | Suite con cobertura v8 y umbrales ≥ 80 % |
 | `npm run generate:api` | Regenera `openapi.json` y los tipos del frontend desde los DTOs |
 | `npm run ios:assets` | Regenera las capas SVG del icono iOS (clara y oscura) desde `resources/icon.svg` |
@@ -526,7 +535,7 @@ nunca en el repositorio. Plantilla en `.env.example`.
 ## Tests y cobertura
 
 ```bash
-npm test           # 426 tests
+npm test           # 436 tests
 npm run coverage   # cobertura medida con umbrales que hacen fallar la suite
 ```
 
@@ -748,7 +757,7 @@ server/               Backend Express + TypeScript
 api/*.ts              Entradas serverless de Vercel (una por ruta, mismo Express): auth, state,
                       account, avatar, progress-photos, og, medal, docs, health, cron/backup
 public/               Landing y método estáticos por idioma, robots.txt, sitemap.xml
-tests/                426 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
+tests/                436 tests: lógica, API, repositorio, stores, hooks, rutas, componentes,
                       foto del héroe, fotos de progreso, login Google, .gitignore y versión
 scripts/              write-openapi.ts (codegen) + generate-ios-assets.mjs (icono iOS) + generate-favicon.mjs (favicon PNG)
 ios/                  App iOS SwiftUI nativa (Xcode); fuera del despliegue web (.vercelignore)
