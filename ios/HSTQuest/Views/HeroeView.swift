@@ -441,9 +441,8 @@ struct HeroeView: View {
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
             .frame(height: 96)
-            .onAppear {
-                withAnimation(AppMotion.spring(response: 0.9, dampingFraction: 0.85, reduceMotion: reduceMotion)) { chartAnimated = true }
-            }
+            // Sin animación de entrada dentro del cristal.
+            .onAppear { chartAnimated = true }
             .accessibilityLabel("Curva de peso corporal")
         }
     }
