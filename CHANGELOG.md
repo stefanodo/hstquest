@@ -9,6 +9,16 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.0] - 2027-01-01
+
+### Sincronizado
+
+- **v1.11.0**: versión y docs sincronizados con producción
+  (switch kg/libras, idioma iOS instantáneo y escalera Boost
+  no se arrastran a esta rama: su base es anterior y aplicarlos
+  dejaría referencias a código inexistente aquí). Plus
+  simulado intacto. Suite en **347 tests**.
+
 ## [1.10.2] - 2027-01-01
 
 ### Sincronizado
