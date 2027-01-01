@@ -181,8 +181,9 @@ struct SetupView: View {
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
-                .padding(20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, AppLayout.pageMargin)
+                .padding(.top, 20)
+                .padding(.bottom, 44)
             }
         }
         .onAppear { if heroName.isEmpty { heroName = app.user?.name ?? "" } }

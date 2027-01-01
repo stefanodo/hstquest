@@ -34,8 +34,9 @@ struct HeroeView: View {
                                 }
                             }
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .padding(.horizontal, AppLayout.pageMargin)
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .sheet(item: $cropImage) { crop in
@@ -533,7 +534,8 @@ struct PhotoViewerView: View {
                         }
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, AppLayout.pageMargin)
+                .padding(.vertical, 20)
             }
         }
     }

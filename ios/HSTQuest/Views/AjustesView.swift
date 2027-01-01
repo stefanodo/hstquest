@@ -64,8 +64,9 @@ struct AjustesView: View {
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .padding(.horizontal, AppLayout.pageMargin)
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .navigationTitle("Ajustes")

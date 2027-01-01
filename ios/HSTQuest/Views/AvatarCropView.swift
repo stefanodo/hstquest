@@ -49,7 +49,8 @@ struct AvatarCropView: View {
                         }
                         buttons
                     }
-                    .padding(20)
+                    .padding(.horizontal, AppLayout.pageMargin)
+                    .padding(.vertical, 20)
                 }
             }
             .navigationTitle("Encuadra tu foto")

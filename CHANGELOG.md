@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Margen lateral único en iOS alineado con el título**:
+  toda la app comparte la línea donde empieza el título de
+  la página («Mapa», «Misión»…) y ese mismo espacio queda
+  como margen derecho. Constante compartida
+  `AppLayout.pageMargin` (20 pt) en Mapa, Misión, Héroe,
+  Ajustes, setup, login y hojas; el detalle de sesión y la
+  celebración iban a 24 pt y quedan unificados a 20. El
+  padding interno de las tarjetas no cambia. Solo develop,
+  pendiente de la prueba de Stefano en su iPhone.
 - **Leyendas de Actividad compacta en iOS a la izquierda**:
   tras empujarlas al borde derecho quedaba un hueco raro entre
   el círculo y el texto. Las tres leyendas vuelven junto a los

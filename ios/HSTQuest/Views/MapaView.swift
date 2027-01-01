@@ -34,8 +34,9 @@ struct MapaView: View {
                             }
                         }
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .padding(.horizontal, AppLayout.pageMargin)
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .sheet(item: $selectedSession) { session in
@@ -423,7 +424,7 @@ struct MapaView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, AppLayout.pageMargin)
                 .padding(.top, 24)
                 .padding(.bottom, 24)
             }

@@ -418,7 +418,8 @@ struct MedalDetailView: View {
                     .font(.footnote).foregroundStyle(Color.hstPrimary(0.55))
                 Spacer()
                 }
-                .padding(20)
+                .padding(.horizontal, AppLayout.pageMargin)
+                .padding(.vertical, 20)
             }
         }
         .presentationDragIndicator(.visible)

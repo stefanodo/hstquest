@@ -23,8 +23,9 @@ struct MisionView: View {
                     LazyVStack(alignment: .leading, spacing: 16) {
                         content
                     }
-                    .padding(20)
-                    .padding(.bottom, 24)
+                    .padding(.horizontal, AppLayout.pageMargin)
+                    .padding(.top, 20)
+                    .padding(.bottom, 44)
                 }
             }
             .sheet(item: $celebration) { item in
@@ -831,7 +832,8 @@ struct CelebrationSheetView: View {
                     .buttonStyle(.glass)
                     .controlSize(.large)
                 }
-                .padding(24)
+                .padding(.horizontal, AppLayout.pageMargin)
+                .padding(.vertical, 24)
             }
         }
         .presentationDetents([.medium, .large])

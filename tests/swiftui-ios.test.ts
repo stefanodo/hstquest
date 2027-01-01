@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1124,7 +1124,7 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
 });
 
 test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
@@ -1154,7 +1154,7 @@ test("Actividad compacta iOS: leyendas a la izquierda, texto mayor", () => {
   );
   assert.match(rings, /\.font\(compact \? \.subheadline : \.caption\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
 });
 
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
@@ -1184,7 +1184,7 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
   const readme = read("README.es.md");
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
 });
 
 test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
@@ -1206,7 +1206,7 @@ test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
   assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
   assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
 });
 
 test("asa de tres rayas iOS centrada en su franja", () => {
@@ -1234,5 +1234,35 @@ test("asa de tres rayas iOS centrada en su franja", () => {
     /DragGesture\(minimumDistance: 8, coordinateSpace: \.named\("misionExercises"\)\)/,
   );
   const readme = read("README.es.md");
-  assert.match(readme, /417 tests/);
+  assert.match(readme, /418 tests/);
+});
+
+test("margen lateral único iOS alineado con el título", () => {
+  // Stefano (1 ene 2027): toda la app alineada con donde
+  // empieza el título de la página a la izquierda («Mapa»),
+  // y ese mismo espacio como margen derecho. Constante
+  // compartida AppLayout.pageMargin = 20 en las cuatro
+  // pestañas, setup, login y hojas; el detalle de sesión y
+  // la celebración iban a 24 y quedan unificados. El
+  // padding interno de GlassCard (20) no es margen de
+  // página y no se toca (el asa de Misión depende de él).
+  const glass = read("ios/HSTQuest/Views/Glass.swift");
+  assert.match(glass, /enum AppLayout/);
+  assert.match(glass, /static let pageMargin: CGFloat = 20/);
+  for (const file of [
+    "MapaView", "MisionView", "HeroeView", "AjustesView",
+    "SetupView", "LoginView", "AvatarCropView", "MedalViews",
+  ]) {
+    const src = read(`ios/HSTQuest/Views/${file}.swift`);
+    assert.match(src, /\.padding\(\.horizontal, AppLayout\.pageMargin\)/, file);
+    assert.doesNotMatch(src, /\.padding\(\.horizontal, 24\)/, file);
+  }
+  // Detalle de sesión y celebración también con el margen.
+  const mapa = read("ios/HSTQuest/Views/MapaView.swift");
+  assert.equal(mapa.match(/AppLayout\.pageMargin/g)?.length, 2);
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.equal(mision.match(/AppLayout\.pageMargin/g)?.length, 2);
+  assert.match(mision, /\.padding\(\.trailing, -20\)/);
+  const readme = read("README.es.md");
+  assert.match(readme, /418 tests/);
 });

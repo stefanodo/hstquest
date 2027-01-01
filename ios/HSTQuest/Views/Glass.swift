@@ -32,6 +32,18 @@ extension Color {
 /// Piezas Liquid Glass del sistema (iOS 26): cristal real de Apple con
 /// `.glassEffect`, contenedores que fusionan formas y botones de cristal,
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.
+/// Margen lateral único de página: el mismo a izquierda y
+/// derecha en toda la app, alineado con donde empieza el
+/// título de navegación («Mapa», «Misión»…). En el iPhone de
+/// Stefano el título arranca a 20 pt del borde; tarjetas,
+/// títulos y contenido comparten esa línea y el margen
+/// derecho es el mismo espacio. Las hojas (detalle de
+/// sesión, celebración, medalla, recorte) usan el mismo
+/// margen, no uno propio.
+enum AppLayout {
+    static let pageMargin: CGFloat = 20
+}
+
 struct AmbientBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 
