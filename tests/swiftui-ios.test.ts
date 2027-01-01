@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /413 tests/);
+  assert.match(readme, /414 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /413 tests/);
+  assert.match(readme, /414 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1125,5 +1125,34 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /413 tests/);
+  assert.match(readme, /414 tests/);
+});
+
+test("drag and drop iOS: hueco resaltado entre cajas e inserción al soltar", () => {
+  // Stefano (1 ene 2027): en iOS no aparecía el posicionamiento
+  // entre cajas como en web; la tarjeta saltaba de posición cada
+  // 56 pt sin indicador. Ahora el asa alimenta la posición del
+  // dedo, un hueco ámbar marca entre qué dos cajas caerá
+  // (también inicio y final) y el orden solo cambia al soltar,
+  // por inserción, nunca por intercambio.
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  assert.match(mision, /@State private var dropGap: Int\?/);
+  assert.match(mision, /dropGap == index/);
+  assert.match(mision, /dropGap == ordered\.count/);
+  assert.match(mision, /private var insertionIndicator/);
+  assert.match(mision, /Capsule\(\)\s*\.fill\(Color\.hstAccent\)/);
+  assert.match(mision, /fingerY > frame\.midY/);
+  assert.match(mision, /coordinateSpace: \.named\("misionExercises"\)/);
+  assert.match(mision, /\.coordinateSpace\(name: "misionExercises"\)/);
+  assert.match(mision, /app\.insertExercise\(id: id, gap: gap\)/);
+  assert.match(mision, /\.opacity\(isDragging \? 0\.55 : 1\)/);
+  // Nada de mover a saltos durante el gesto.
+  assert.doesNotMatch(mision, /dragSteps/);
+  assert.doesNotMatch(mision, /translation\.height \/ 56/);
+  const appState = read("ios/HSTQuest/AppState.swift");
+  assert.match(appState, /func insertExercise\(id: String, gap: Int\)/);
+  assert.match(appState, /exercises\.insert\(item, at: target\)/);
+  assert.match(appState, /if target > from \{ target -= 1 \}/);
+  const readme = read("README.es.md");
+  assert.match(readme, /414 tests/);
 });

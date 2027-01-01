@@ -85,6 +85,69 @@ struct MissionContentView: View {
     /// Descanso elegido (3 min por defecto), ajustable al vuelo y
     /// guardado como preferencia en este iPhone.
     @AppStorage("hst-quest:rest-seconds") private var restDuration: Double = 180
+    /// Arrastre para reordenar, como en web: la tarjeta agarrada
+    /// se atenúa y un hueco resaltado marca entre qué dos cajas
+    /// caerá al soltar (también inicio y final). El orden solo
+    /// cambia al soltar, por inserción, nunca por intercambio.
+    @State private var dragExerciseId: String?
+    @State private var dropGap: Int?
+    @State private var cardFrames: [String: CGRect] = [:]
+    @State private var dragStartFrames: [String: CGRect] = [:]
+
+    private var ordered: [Exercise] {
+        orderedExercises(quest.exercises)
+    }
+
+    /// Hueco destino según la posición del dedo: la mitad
+    /// superior de cada caja abre el hueco antes de ella y la
+    /// inferior después, igual que web. Se calcula sobre los
+    /// marcos capturados al empezar el arrastre para que el
+    /// propio indicador no desplace el cálculo.
+    private func updateDropGap(fingerY: CGFloat) {
+        let frames = dragStartFrames.isEmpty ? cardFrames : dragStartFrames
+        var gap = 0
+        for exercise in ordered {
+            if let frame = frames[exercise.id], fingerY > frame.midY {
+                gap += 1
+            }
+        }
+        if gap != dropGap {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                dropGap = gap
+            }
+        }
+    }
+
+    private func dragChanged(id: String, fingerY: CGFloat) {
+        if dragExerciseId != id {
+            dragExerciseId = id
+            dragStartFrames = cardFrames
+        }
+        updateDropGap(fingerY: fingerY)
+    }
+
+    private func dragEnded(id: String) {
+        if let gap = dropGap {
+            app.insertExercise(id: id, gap: gap)
+        }
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            dragExerciseId = nil
+            dropGap = nil
+        }
+        dragStartFrames = [:]
+    }
+
+    /// Línea ámbar en el hueco abierto entre las dos cajas
+    /// destino, espejo del `drop-before`/`drop-after` de web.
+    private var insertionIndicator: some View {
+        Capsule()
+            .fill(Color.hstAccent)
+            .frame(height: 4)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 22)
+            .transition(.opacity)
+            .accessibilityHidden(true)
+    }
 
     private var checks: [String: [Bool]] {
         quest.progress.checks[String(session.idx)] ?? [:]
@@ -171,7 +234,11 @@ struct MissionContentView: View {
                 ActivityRingsView(quest: quest, compact: true)
             }
         }
-        ForEach(orderedExercises(quest.exercises)) { exercise in
+        VStack(alignment: .leading, spacing: 16) {
+        ForEach(Array(ordered.enumerated()), id: \.element.id) { index, exercise in
+            if dragExerciseId != nil, dropGap == index {
+                insertionIndicator
+            }
             // Descanso justo encima del ejercicio activo, entre el
             // anterior y este, visible sin scroll al principio.
             if restExerciseId == exercise.id, restEndsAt != nil || restPausedLeft != nil {
@@ -190,6 +257,13 @@ struct MissionContentView: View {
                 restBlocking: restExerciseId == exercise.id
                     && (restPausedLeft != nil || restLeft > 0),
                 sessionLocked: sessionLocked
+            , isDragging: dragExerciseId == exercise.id
+            , onDragChanged: { fingerY in
+                dragChanged(id: exercise.id, fingerY: fingerY)
+            }
+            , onDragEnded: {
+                dragEnded(id: exercise.id)
+            }
             , onReset: {
                 // Reset al estado 0: cronómetro fuera y secuencial
                 // desbloqueado desde la Serie 1.
@@ -226,7 +300,18 @@ struct MissionContentView: View {
                     }
                 }
             }
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .named("misionExercises"))
+            } action: { frame in
+                cardFrames[exercise.id] = frame
+            }
         }
+            if dragExerciseId != nil, dropGap == ordered.count {
+                insertionIndicator
+            }
+        }
+        .coordinateSpace(name: "misionExercises")
+        .sensoryFeedback(.selection, trigger: dropGap)
         Text("Si una máquina está ocupada, arrastra el ejercicio desde las tres rayas y sigue con otro: no pierdes series y el orden queda para el próximo día.")
             .font(.footnote).foregroundStyle(Color.hstPrimary(0.6))
             .frame(maxWidth: .infinity)
@@ -338,10 +423,12 @@ struct ExerciseMissionCard: View {
     var checks: [Bool]
     var restBlocking: Bool = false
     var sessionLocked: Bool = false
+    var isDragging: Bool = false
+    var onDragChanged: (CGFloat) -> Void = { _ in }
+    var onDragEnded: () -> Void = {}
     var onReset: () -> Void = {}
     var onSetUndone: () -> Void = {}
     var onSetCompleted: (Bool) -> Void = { _ in }
-    @State private var dragSteps = 0
 
     private var groupText: String {
         let group: String = exercise.group == "upper"
@@ -423,6 +510,10 @@ struct ExerciseMissionCard: View {
               dragHandle
             }
         }
+        // Como el `.dragging` de web: la caja agarrada se atenúa
+        // mientras el hueco resaltado marca dónde caerá.
+        .opacity(isDragging ? 0.55 : 1)
+        .scaleEffect(isDragging ? 0.98 : 1)
     }
 
     /// Secuencial en ambos sentidos: marcar solo la primera
@@ -456,29 +547,21 @@ struct ExerciseMissionCard: View {
         VStack(spacing: 7) {
             ForEach(0..<3, id: \.self) { _ in
                 Capsule()
-                    .fill(Color.hstPrimary(0.22))
+                    .fill(isDragging ? Color.hstAccent : Color.hstPrimary(0.22))
                     .frame(width: 24, height: 5)
             }
         }
         .frame(width: 36, height: 36)
         .contentShape(Rectangle())
         .gesture(
-            DragGesture(minimumDistance: 24)
+            // La posición del dedo en el espacio de la lista
+            // alimenta el hueco resaltado entre cajas; el orden
+            // no cambia hasta soltar, igual que en web.
+            DragGesture(minimumDistance: 8, coordinateSpace: .named("misionExercises"))
                 .onChanged { value in
-                    // Cada tramo de arrastre mueve una posición:
-                    // se puede bajar o subir varias tarjetas en un
-                    // solo gesto, no solo un paso.
-                    let steps = Int(value.translation.height / 56)
-                    while dragSteps < steps {
-                        dragSteps += 1
-                        app.moveExercise(id: exercise.id, delta: 1)
-                    }
-                    while dragSteps > steps {
-                        dragSteps -= 1
-                        app.moveExercise(id: exercise.id, delta: -1)
-                    }
+                    onDragChanged(value.location.y)
                 }
-                .onEnded { _ in dragSteps = 0 }
+                .onEnded { _ in onDragEnded() }
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Arrastrar ejercicio para reordenar"))
