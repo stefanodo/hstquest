@@ -9,6 +9,18 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.5] - 2027-01-01
+
+### Corregido
+
+- **Error de compilación iOS restante en Ajustes**: tras la release anterior,
+  Xcode seguía rechazando `app.weightUnit.parseKg` dentro de la
+  función anidada del `compactMap` de guardar, porque esa
+  clausura no está aislada al actor principal. La unidad (y el
+  locale/sesiones donde hacía falta) se captura antes de la
+  clausura en Ajustes, Setup, Héroe y Mapa, con test que barre
+  todo iOS buscando el patrón.
+
 ## [1.11.4] - 2027-01-01
 
 ### Corregido

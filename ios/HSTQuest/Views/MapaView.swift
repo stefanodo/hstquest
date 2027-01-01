@@ -94,8 +94,9 @@ struct MapaView: View {
                     .font(.subheadline).foregroundStyle(Color.hstPrimary(0.7))
                     .frame(maxWidth: .infinity).padding(.vertical, 26)
             } else {
+                let unit = app.weightUnit
                 bars(
-                    values: quest.weightLogs.suffix(14).map { app.weightUnit.displayValue(kg: $0.kg) },
+                    values: quest.weightLogs.suffix(14).map { log in unit.displayValue(kg: log.kg) },
                     labels: quest.weightLogs.suffix(14).map { _ in "" },
                     normalizeFromMin: true
                 )
@@ -106,7 +107,7 @@ struct MapaView: View {
         } else if chart == "ciclo" {
             bars(
                 values: cycleValues(quest: quest),
-                labels: app.sessions.map { $0.isBoss ? "RM" : "\($0.step + 1)" },
+                labels: app.sessions.map { session in session.isBoss ? "RM" : "\(session.step + 1)" },
                 normalizeFromMin: false
             )
         } else {
@@ -144,7 +145,8 @@ struct MapaView: View {
     /// su fracción de series, para que se mueva con cada «Hecha».
     private func cycleValues(quest: QuestState) -> [Double] {
         let activity = HSTLogic.activityProgress(quest: quest)
-        return app.sessions.map { session in
+        let sessions = app.sessions
+        return sessions.map { session in
             if quest.progress.completed[String(session.idx)] != nil { return 1 }
             return session.idx == activity.currentIdx ? activity.currentFraction : 0
         }

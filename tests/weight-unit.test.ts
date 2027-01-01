@@ -163,6 +163,27 @@ describe("iOS: switch e idioma al instante", () => {
     expect(mision).not.toMatch(/\.move\(edge: \.top\)/);
   });
 
+  test("ninguna clausura no aislada lee AppState (build Xcode)", () => {
+    // Tras v1.11.4 Xcode seguía fallando en saveButton: la
+    // función anidada dentro de compactMap leía app.weightUnit.
+    // map/compactMap no están aislados al actor principal: el
+    // valor se captura antes de la clausura en todo iOS.
+    const views = ["AjustesView", "SetupView", "HeroeView", "MapaView", "MisionView"];
+    for (const view of views) {
+      const source = read(`ios/HSTQuest/Views/${view}.swift`);
+      for (const line of source.split("\n")) {
+        if (/\.(map|compactMap)\s*\{/.test(line)) {
+          expect(line).not.toMatch(/\{[^}]*\bapp\.(weightUnit|language|locale|localizedBundle|sessions|quest|user)\b/);
+        }
+      }
+    }
+    const ajustes = read("ios/HSTQuest/Views/AjustesView.swift");
+    expect(ajustes).toMatch(/let unit = app\.weightUnit\n            let exercises = drafts\.compactMap/);
+    expect(ajustes).not.toMatch(/func kg\(_ text: String\) -> Double \{\n\s+app\.weightUnit/);
+    const setup = read("ios/HSTQuest/Views/SetupView.swift");
+    expect(setup).toMatch(/let unit = app\.weightUnit\n        func kg/);
+  });
+
   test("la rejilla de medallas interpola cantidad y unidad (build web)", () => {
     // Sin opciones, el t() tipado de la descripción de Tonelaje no
     // compila y el despliegue de develop falla: la rejilla debe
