@@ -36,7 +36,7 @@ struct MapaView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .scenePadding(.horizontal)
+                    .pageMargin()
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -426,7 +426,7 @@ struct MapaView: View {
                         }
                     }
                 }
-                .scenePadding(.horizontal)
+                .pageMargin()
                 .padding(.top, 24)
                 .padding(.bottom, 24)
             }

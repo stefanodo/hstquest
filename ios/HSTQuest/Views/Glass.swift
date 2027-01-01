@@ -56,14 +56,30 @@ enum AppMotion {
     }
 }
 
-/// Margen lateral de página: el del sistema, sin números
-/// propios. Apple Design (HIG): título grande nativo de
-/// navegación que colapsa y queda fijo al scroll, y el
-/// contenido con `.scenePadding(.horizontal)`, que usa los
-/// márgenes de layout de la escena (16 pt en iPhone
-/// compacto, 20 pt en anchos mayores como Pro Max). Así
-/// título y contenido comparten inset en cualquier iPhone
-/// y no nos despegamos del patrón de Apple.
+/// Margen lateral de página alineado con el título grande
+/// nativo. Ojo: `.scenePadding(.horizontal)` NO sirve en
+/// iPhone: es el padding de la escena/ventana y dentro de
+/// un ScrollView a pantalla completa da casi cero, así que
+/// el contenido quedaba pegado al borde mientras el título
+/// arrancaba a 20 pt (capturas de Stefano, iPhone 17 Pro
+/// Max, 1 ene 2027). El margen del sistema en iPhone va
+/// de 16 a 20 pt según el ancho (20 en Pro Max/Plus, 16 en
+/// compactos) y SwiftUI no lo expone como valor en iOS 26,
+/// así que se aplica ese mismo margen según el ancho de
+/// la ventana: contenido y título comparten x y el margen
+/// derecho es el mismo.
+struct PageMargin: ViewModifier {
+    func body(content: Content) -> some View {
+        let width = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first?.screen.bounds.width ?? 393
+        return content.padding(.horizontal, width >= 414 ? 20 : 16)
+    }
+}
+
+extension View {
+    func pageMargin() -> some View { modifier(PageMargin()) }
+}
 /// Piezas Liquid Glass del sistema (iOS 26): cristal real de Apple con
 /// `.glassEffect`, contenedores que fusionan formas y botones de cristal,
 /// sobre el fondo ambiental de la marca. Nada de cristal imitado a mano.

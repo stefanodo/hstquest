@@ -424,7 +424,7 @@ struct MedalDetailView: View {
                     .font(.footnote).foregroundStyle(Color.hstPrimary(0.55))
                 Spacer()
                 }
-                .scenePadding(.horizontal)
+                .pageMargin()
                 .padding(.vertical, 20)
             }
         }

@@ -47,7 +47,6 @@ struct AjustesView: View {
                 AmbientBackground()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        Eyebrow(text: String(localized: "Ajustes", bundle: .hstLocalized, locale: .app))
                         Text("Tu ciclo")
                             .font(.system(size: displaySize, weight: .black)).foregroundStyle(Color.hstPrimary)
                         accountCard
@@ -66,7 +65,7 @@ struct AjustesView: View {
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .scenePadding(.horizontal)
+                    .pageMargin()
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -198,7 +197,7 @@ struct AjustesView: View {
                 Button {
                     Task { await app.logout() }
                 } label: {
-                    Text("Salir").font(.subheadline.weight(.bold))
+                    Text("Salir").font(.subheadline.weight(.bold)).foregroundStyle(Color.hstAccent)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                 }
                 .buttonStyle(.glass)

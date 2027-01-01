@@ -11,6 +11,17 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Margen iOS alineado con el título en Pro Max**: las
+  capturas de Stefano mostraron el contenido pegado al
+  borde con el título a 20 pt; `.scenePadding` es padding
+  de escena y en un ScrollView iPhone da casi cero. Nuevo
+  `pageMargin()` con el margen del sistema según ancho
+  (20 pt en Pro Max/Plus, 16 en compactos) en las cuatro
+  pestañas, setup, login y hojas. Chips de series sin el
+  padding que los hinchaba, fuera la cabecera duplicada
+  «AJUSTES» y «Salir» con el naranja de contraste AA.
+  Solo iOS en develop.
+
 - **Reauditoría iOS punto por punto según Apple
   Design/SwiftUI** (diseño y componentes incluidos):
   la píldora «Guardando…» ya respeta Reducir

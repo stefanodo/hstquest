@@ -184,7 +184,7 @@ struct SetupView: View {
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
-                .scenePadding(.horizontal)
+                .pageMargin()
                 .padding(.top, 20)
                 .padding(.bottom, 44)
             }

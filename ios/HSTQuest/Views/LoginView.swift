@@ -64,7 +64,7 @@ struct LoginView: View {
                         .font(.caption).foregroundStyle(Color.hstPrimary(0.55))
                         .frame(maxWidth: .infinity)
                 }
-                .scenePadding(.horizontal)
+                .pageMargin()
                 .padding(.vertical, 20)
             }
         }

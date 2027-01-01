@@ -24,7 +24,7 @@ struct MisionView: View {
                         content
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .scenePadding(.horizontal)
+                    .pageMargin()
                     .padding(.top, 20)
                     .padding(.bottom, 44)
                 }
@@ -665,8 +665,7 @@ struct SetToggleButton: View {
                     .contentTransition(.opacity)
             }
             .font(.footnote.weight(.bold))
-            .frame(maxWidth: .infinity, minHeight: 44) // área táctil HIG
-            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 44) // área táctil HIG, sin padding extra que hinche el cristal
             .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: pending)
             .animation(AppMotion.spring(response: 0.45, dampingFraction: 0.85, reduceMotion: reduceMotion), value: done)
         }
@@ -839,7 +838,7 @@ struct CelebrationSheetView: View {
                     .buttonStyle(.glass)
                     .controlSize(.large)
                 }
-                .scenePadding(.horizontal)
+                .pageMargin()
                 .padding(.vertical, 24)
             }
         }
