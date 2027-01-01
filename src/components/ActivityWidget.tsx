@@ -67,7 +67,7 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
     <>
       <svg className="line-chart" viewBox="0 0 300 118" preserveAspectRatio="none">
         <path className="area" d={`${line} L 292 112 L 8 112 Z`} />
-        <path className="line" d={line} />
+        <path className="line" d={line} pathLength={1} />
         {pts.map((p, i) => (
           <circle key={i} cx={p[0]} cy={p[1]} r="4" />
         ))}
@@ -131,10 +131,14 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
   const { ui } = useStores();
   const chart = ui.chart;
   const [animate, setAnimate] = useState(false);
+  // Reanima en cada cambio de vista (Semana/Ciclo/Peso), no solo
+  // al cargar: las barras vuelven a 4px y crecen con la
+  // transición CSS, igual que la curva de Peso al remontarse.
   useEffect(() => {
+    setAnimate(false);
     const t = setTimeout(() => setAnimate(true), 60);
     return () => clearTimeout(t);
-  }, []);
+  }, [chart]);
 
   const sess = sessionsOf(state.profile);
   const activity = activityProgressOf(state);
@@ -194,7 +198,7 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
           value={chart}
           onChange={(c) => ui.setChart(c)}
         />
-        {chartEl}
+        <div key={chart} className="chart-view">{chartEl}</div>
       </div>
     </section>
   );

@@ -8,7 +8,6 @@ struct MapaView: View {
     @Environment(AppState.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chart = "semana"
-    @State private var chartAnimated = false
     @State private var selectedSession: HSTLogic.Session?
     @State private var sessionDetent: PresentationDetent = .large
     @State private var confirmEarlyCycle = false
@@ -107,7 +106,7 @@ struct MapaView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         } else if chart == "ciclo" {
-            bars(
+            BarsChartView(
                 values: cycleValues(quest: quest),
                 labels: app.sessions.map { session in session.isBoss ? "RM" : "\(session.step + 1)" }
             )
@@ -122,7 +121,7 @@ struct MapaView: View {
             // dentro se interpreta como vista «()» y Xcode falla con
             // «Type '()' cannot conform to 'View'».
             let letters = weekdayLetters()
-            bars(
+            BarsChartView(
                 values: week.map { $0.barValue },
                 labels: week.map { letters[$0.weekday - 1] },
                 kinds: week.map { $0.kind }
@@ -162,7 +161,27 @@ struct MapaView: View {
     /// animación, ejes y accesibilidad de Apple en vez de rectángulos
     /// dibujados a mano. Solo para Semana y Ciclo; Peso usa la curva
     /// compartida con Héroe.
-    private func barStyle(index: Int, values: [Double], minValue: Double, kinds: [String]) -> AnyShapeStyle {
+    private func legendDot(color: Color, text: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text)
+        }
+        .padding(.leading, 10)
+    }
+}
+
+/// Barras Semana/Ciclo con estado de animación propio: como el
+/// padre recrea la vista con .id(chart) al cambiar de pestaña,
+/// cada gráfico nace sin animar y crece de nuevo, igual que Peso.
+/// Antes el flag vivía en MapaView y solo animaba al cargar.
+private struct BarsChartView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var chartAnimated = false
+    let values: [Double]
+    let labels: [String]
+    var kinds: [String] = []
+
+    private func barStyle(index: Int, minValue: Double) -> AnyShapeStyle {
         let kind = kinds.indices.contains(index) ? kinds[index] : "session"
         switch kind {
         case "rest":
@@ -176,15 +195,8 @@ struct MapaView: View {
         }
     }
 
-    private func legendDot(color: Color, text: LocalizedStringKey) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(text)
-        }
-        .padding(.leading, 10)
-    }
 
-    private func bars(values: [Double], labels: [String], kinds: [String] = []) -> some View {
+    var body: some View {
         let minValue = 0.0
         let maxValue = max(values.max() ?? 1, minValue + 0.001)
         return Chart {
@@ -201,7 +213,7 @@ struct MapaView: View {
                     yEnd: .value("Valor", chartAnimated ? max(values[index], minValue) : minValue),
                     width: .ratio(0.62)
                 )
-                .foregroundStyle(barStyle(index: index, values: values, minValue: minValue, kinds: kinds))
+                .foregroundStyle(barStyle(index: index, minValue: minValue))
                 .cornerRadius(6)
             }
         }
@@ -224,14 +236,15 @@ struct MapaView: View {
         // de la tarjeta de cristal no se anima.
         .animation(AppMotion.chart(reduceMotion: reduceMotion), value: chartAnimated)
         .onAppear {
-            guard !chartAnimated else { return }
             withAnimation(AppMotion.chart(reduceMotion: reduceMotion)) {
                 chartAnimated = true
             }
         }
         .accessibilityLabel("Gráfico de actividad")
     }
+}
 
+extension MapaView {
     private func regenCard(quest: QuestState) -> some View {
         let status = HSTLogic.regenStatus(regenStart: quest.regenStart, decond: quest.profile.decond)
         return GlassCard {
