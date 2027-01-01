@@ -18,8 +18,10 @@ correcciones, respectivamente.
   de X no podía leerla y la tarjeta salía gris con icono
   genérico. Ahora es PNG estático 1200×630 en `/og.png` y
   `/og-en.png`, fuera de `/api/`, en todas las páginas. La
-  tarjeta se rediseña con puntos clave (kilos calculados,
-  ciclo 15·10·5, kg/lb, ES/EN) y QR a hstquest.com.
+  tarjeta aprobada por Stefano: «Adiós, libreta. Haz un Boost
+  a tus entrenos con el método HST. Tus kilos, calculados»,
+  puntos clave (ciclo 24 sesiones, 15·10·5 RM, kg/lb, ES/EN),
+  anillos casi completos y logo oficial sin recrear.
 
 ## [1.11.1] - 2027-01-01
 
