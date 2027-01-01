@@ -10,6 +10,35 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const exists = (path: string) => existsSync(new URL(`../${path}`, import.meta.url));
 
+test("ningún literal de string Swift queda partido entre líneas sin cerrar", () => {
+  // Regresión v1.10.1: MapaView partía un Text("\\(…) · \\(weekend
+  // ? … : …)") en tres líneas y Xcode daba «Unterminated string
+  // literal» en cascada. Swift solo permite saltos dentro de
+  // literales multilínea con triple comilla.
+  const swiftFiles: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true })) {
+      const path = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith(".swift")) swiftFiles.push(path);
+    }
+  };
+  walk("ios");
+  assert.ok(swiftFiles.length > 0);
+  for (const file of swiftFiles) {
+    let inMultiline = false;
+    read(file).split("\n").forEach((line, index) => {
+      if (line.includes('\"\"\"')) {
+        inMultiline = !inMultiline;
+        return;
+      }
+      if (inMultiline) return;
+      const quotes = line.split('"').length - 1 - (line.split('\\"').length - 1);
+      assert.equal(quotes % 2, 0, `${file}:${index + 1} literal sin cerrar: ${line.trim()}`);
+    });
+  }
+});
+
 test("no queda Capacitor: ni dependencias ni configuración", () => {
   const pkg = JSON.parse(read("package.json")) as {
     dependencies: Record<string, string>;
@@ -777,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /410 tests/);
+  assert.match(readme, /411 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);

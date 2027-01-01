@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HST Quest API",
-    "version": "1.10.0",
+    "version": "1.10.1",
     "contact": {
       "name": "HST Quest Support",
       "email": "support@hstquest.com"

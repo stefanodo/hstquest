@@ -9,6 +9,19 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.10.1] - 2027-01-01
+
+### Corregido
+
+- **iOS no compilaba por un literal de string partido entre
+  líneas** en `MapaView.swift` (fila de descanso/fin de semana):
+  Swift daba «Unterminated string literal» y errores en cascada
+  («Missing argument for parameter 'verbatim'»). El texto de
+  detalle se calcula antes en una constante y la interpolación
+  queda en una sola línea, con test de regresión que barre
+  todos los `.swift` buscando literales sin cerrar. La web no
+  cambia; solo sube la versión sincronizada.
+
 ## [1.10.0] - 2027-01-01
 
 ### Añadido
