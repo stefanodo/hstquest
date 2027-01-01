@@ -58,6 +58,13 @@ test("sin sesión, /api/state devuelve 401 con error uniforme", async () => {
   assert.equal(typeof body.error.message, "string");
 });
 
+test("visitante: /api/auth/me responde 200 con user null, sin 401 en consola", async () => {
+  const res = await fetch(`${base}/api/auth/me`);
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.user, null);
+});
+
 test("sesión firmada: /api/auth/me devuelve el usuario", async () => {
   const cookie = sessionCookieFor("Stefano Test");
   const res = await fetch(`${base}/api/auth/me`, { headers: { cookie } });
