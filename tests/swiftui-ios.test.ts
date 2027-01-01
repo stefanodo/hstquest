@@ -1128,31 +1128,32 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   assert.match(readme, /414 tests/);
 });
 
-test("drag and drop iOS: hueco resaltado entre cajas e inserción al soltar", () => {
-  // Stefano (1 ene 2027): en iOS no aparecía el posicionamiento
-  // entre cajas como en web; la tarjeta saltaba de posición cada
-  // 56 pt sin indicador. Ahora el asa alimenta la posición del
-  // dedo, un hueco ámbar marca entre qué dos cajas caerá
-  // (también inicio y final) y el orden solo cambia al soltar,
-  // por inserción, nunca por intercambio.
-  const mision = read("ios/HSTQuest/Views/MisionView.swift");
-  assert.match(mision, /@State private var dropGap: Int\?/);
-  assert.match(mision, /dropGap == index/);
-  assert.match(mision, /dropGap == ordered\.count/);
-  assert.match(mision, /private var insertionIndicator/);
-  assert.match(mision, /Capsule\(\)\s*\.fill\(Color\.hstAccent\)/);
-  assert.match(mision, /fingerY > frame\.midY/);
-  assert.match(mision, /coordinateSpace: \.named\("misionExercises"\)/);
-  assert.match(mision, /\.coordinateSpace\(name: "misionExercises"\)/);
-  assert.match(mision, /app\.insertExercise\(id: id, gap: gap\)/);
-  assert.match(mision, /\.opacity\(isDragging \? 0\.55 : 1\)/);
-  // Nada de mover a saltos durante el gesto.
-  assert.doesNotMatch(mision, /dragSteps/);
-  assert.doesNotMatch(mision, /translation\.height \/ 56/);
-  const appState = read("ios/HSTQuest/AppState.swift");
-  assert.match(appState, /func insertExercise\(id: String, gap: Int\)/);
-  assert.match(appState, /exercises\.insert\(item, at: target\)/);
-  assert.match(appState, /if target > from \{ target -= 1 \}/);
+test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
+  // Captura de Stefano (1 ene 2027): en inglés, bajo «Session 2»
+  // el subtítulo seguía en español. Causa: HSTLogic.fmt devuelve
+  // String, así que la clave en tiempo de ejecución lleva %@ para
+  // el porcentaje, pero el catálogo tenía %lld y nunca casaba.
+  const catalog = read("ios/HSTQuest/Localizable.xcstrings");
+  assert.match(
+    catalog,
+    /"%lld repeticiones por serie · escalera al %@%% de tu %lldRM"/,
+  );
+  assert.match(
+    catalog,
+    /"%lld reps per set · ladder at %@%% of your %lldRM"/,
+  );
+  assert.doesNotMatch(catalog, /escalera al %lld%%/);
+  assert.match(catalog, /"%@ · %lld reps · ladder at %@%%%@"/);
+  assert.match(catalog, /"Session %lld of 6, %@%%%@%@"/);
+  // Barrido: textos visibles que faltaban en el catálogo.
+  for (const en of [
+    '"Mode"',
+    '"Scan the QR code to load my routine"',
+    '"Share link"',
+    '"Drag exercise to reorder"',
+  ]) {
+    assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
+  }
   const readme = read("README.es.md");
   assert.match(readme, /414 tests/);
 });

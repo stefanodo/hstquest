@@ -63,4 +63,17 @@ struct LocalizationTests {
         )
         #expect(medals[0].name == "First mission")
     }
+
+    @Test func subtituloSesionInterpolaPorcentajeComoTexto() {
+        // HSTLogic.fmt devuelve String: la clave lleva %@ para el
+        // porcentaje. Con %lld en el catálogo nunca casaba y el
+        // subtítulo salía en español en modo EN.
+        let pct = HSTLogic.fmt(10.9, locale: Locale(identifier: "en_US"))
+        let english = String(
+            localized: "\(15) repeticiones por serie · escalera al \(pct)% de tu \(15)RM",
+            bundle: AppLocale.bundle(forLanguage: "en"),
+            locale: Locale(identifier: "en_US")
+        )
+        #expect(english == "15 reps per set · ladder at 10.9% of your 15RM")
+    }
 }

@@ -11,15 +11,16 @@ correcciones, respectivamente.
 
 ### Corregido
 
-- **Drag and drop en iOS con hueco resaltado entre cajas**:
-  arrastrar desde las tres rayas ya no mueve la tarjeta a
-  saltos sin indicador; como en web, la caja agarrada se
-  atenúa y una línea ámbar en el hueco abierto marca entre
-  qué dos cajas caerá al soltar, también al inicio y al
-  final de la lista. El orden solo cambia al soltar, por
-  inserción (`insertExercise`), nunca por intercambio. Solo
-  develop, pendiente de la prueba de Stefano en su iPhone.
-
+- **Subtítulo de sesión en iOS sin traducir a inglés**: bajo
+  «Session 2» salía «15 repeticiones por serie · escalera al
+  10.9% de tu 15RM». Causa: `HSTLogic.fmt` devuelve texto, la
+  clave en tiempo de ejecución lleva `%@` para el porcentaje y
+  el catálogo tenía `%lld`, así que nunca casaba. Corregidas
+  esa clave y las dos hermanas (detalle de sesión en Mapa y
+  etiqueta de accesibilidad), y añadidas al catálogo las que
+  faltaban («Modo», descripción Boost/Pro, «Escanea el QR…»,
+  «Compartir enlace», «Arrastrar ejercicio para reordenar»).
+  Solo develop, pendiente de la prueba de Stefano en inglés.
 - **Leyendas de Actividad en iOS a una sola línea**: valor y
   etiqueta de cada anillo («1/24 sesiones del ciclo»,
   «1/3 esta semana», «Nv 1 100/300 XP») van ahora en la misma
