@@ -11,6 +11,15 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Asa de tres rayas en iOS centrada en su franja**: en la
+  tarjeta de ejercicio de Misión había 12 pt del divisor a las
+  rayas y 32 pt de las rayas al borde derecho, porque la
+  franja medía 48 y el padding de la caja sumaba 20 a la
+  derecha. La franja pasa a 68 hasta el borde (48 de layout
+  más los 20 recuperados con padding negativo) y las rayas
+  quedan centradas con 22 pt a cada lado, con el área táctil
+  36×36 y el arrastre intactos. Solo develop, pendiente de la
+  prueba de Stefano en su iPhone.
 - **Email de la cuenta en iOS con fuente menor**: en la tarjeta
   de cuenta el email partía en dos líneas con guion junto al
   botón Salir. Pasa de `.subheadline` a `.caption` de tamaño

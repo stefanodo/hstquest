@@ -806,7 +806,7 @@ test("marcado fiable: la confirmación vieja no desmarca y la espera vive en el 
   const readme = read("README.es.md");
   assert.match(readme, /Marcado fiable: tocar «Hecha» marca la serie al instante/);
   assert.match(readme, /un solo PUT viaja\s*en vuelo/);
-  assert.match(readme, /416 tests/);
+  assert.match(readme, /417 tests/);
   const glass = read("ios/HSTQuest/Views/Glass.swift");
   assert.match(glass, /struct SavingPill: View/);
   assert.match(glass, /Text\("Guardando…"\)/);
@@ -1092,7 +1092,7 @@ test("chips de series iOS: fuente menor y «Serie N» en una línea", () => {
   assert.match(chip, /Text\(title\)[\s\S]*?\.lineLimit\(1\)/);
   assert.match(chip, /\.minimumScaleFactor\(0\.8\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /416 tests/);
+  assert.match(readme, /417 tests/);
 });
 
 test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
@@ -1125,7 +1125,7 @@ test("leyendas de Actividad iOS: valor y etiqueta en una línea", () => {
   const mision = read("ios/HSTQuest/Views/MisionView.swift");
   assert.match(mision, /ActivityRingsView\(quest: quest, compact: true\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /416 tests/);
+  assert.match(readme, /417 tests/);
 });
 
 test("Actividad compacta iOS: sin vacío a la derecha de la caja", () => {
@@ -1150,7 +1150,7 @@ test("Actividad compacta iOS: sin vacío a la derecha de la caja", () => {
   assert.match(rings, /spacing: compact \? 16 : 14/);
   assert.match(rings, /\.font\(compact \? \.footnote : \.caption\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /416 tests/);
+  assert.match(readme, /417 tests/);
 });
 
 test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
@@ -1180,7 +1180,7 @@ test("iOS EN: subtítulo de sesión y claves sin traducir", () => {
     assert.ok(catalog.includes(en), `falta ${en} en el catálogo`);
   }
   const readme = read("README.es.md");
-  assert.match(readme, /416 tests/);
+  assert.match(readme, /417 tests/);
 });
 
 test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
@@ -1202,5 +1202,33 @@ test("email de la cuenta iOS: fuente fija menor, sin cortarse", () => {
   assert.match(card, /\.font\(\.headline\.weight\(\.bold\)\)/);
   assert.match(card, /Text\("Salir"\)\.font\(\.subheadline\.weight\(\.bold\)\)/);
   const readme = read("README.es.md");
-  assert.match(readme, /416 tests/);
+  assert.match(readme, /417 tests/);
+});
+
+test("asa de tres rayas iOS centrada en su franja", () => {
+  // Captura de Stefano (1 ene 2027) en Misión: las tres rayas
+  // no tenían el mismo aire a izquierda y derecha. La franja
+  // medía 48 y el padding de GlassCard (20) dejaba 12 del
+  // divisor a las rayas y 32 de las rayas al borde derecho.
+  // Ahora la franja mide 68 hasta el borde (48 de layout + 20
+  // recuperados con padding negativo) y las rayas de 24 quedan
+  // centradas: 22 a cada lado. Área táctil 36x36 y gesto de
+  // arrastre intactos.
+  const mision = read("ios/HSTQuest/Views/MisionView.swift");
+  const handle = mision.slice(
+    mision.indexOf("private var dragHandle"),
+    mision.indexOf("private var header"),
+  );
+  assert.match(handle, /\.frame\(width: 24, height: 5\)/);
+  assert.match(handle, /\.frame\(width: 36, height: 36\)/);
+  assert.match(handle, /\.frame\(width: 68\)/);
+  assert.match(handle, /\.padding\(\.trailing, -20\)/);
+  assert.doesNotMatch(handle, /\.frame\(width: 48\)/);
+  assert.match(handle, /\.overlay\(alignment: \.leading\) \{ Divider\(\) \}/);
+  assert.match(
+    handle,
+    /DragGesture\(minimumDistance: 8, coordinateSpace: \.named\("misionExercises"\)\)/,
+  );
+  const readme = read("README.es.md");
+  assert.match(readme, /417 tests/);
 });

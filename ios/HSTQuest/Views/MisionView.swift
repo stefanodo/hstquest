@@ -571,9 +571,17 @@ struct ExerciseMissionCard: View {
         .accessibilityAction(named: Text("Bajar ejercicio")) {
             app.moveExercise(id: exercise.id, delta: 1)
         }
-        .frame(width: 48)
+        // Franja de 68 hasta el borde derecho de la caja: 48 de
+        // layout más los 20 de padding de GlassCard, que el
+        // padding negativo recupera. Las rayas (24) quedan
+        // centradas en la franja: 22 del divisor a las rayas y
+        // 22 de las rayas al borde derecho, el mismo aire a
+        // ambos lados. Antes la franja medía 48 y el padding de
+        // la caja dejaba 12 a la izquierda y 32 a la derecha.
+        .frame(width: 68)
         .frame(maxHeight: .infinity)
         .padding(.vertical, -20)
+        .padding(.trailing, -20)
         .overlay(alignment: .leading) { Divider() }
     }
 
