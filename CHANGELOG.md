@@ -27,6 +27,12 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Web: el despliegue de develop del switch kg/libras fallaba**
+  en el build (`Medals.tsx`): la rejilla de medallas pedía la
+  descripción de Tonelaje sin la interpolación de cantidad y
+  unidad, y el `t()` tipado no compilaba, así que develop seguía
+  sirviendo la versión anterior sin el switch en Ajustes. La
+  rejilla ahora pasa `amount`/`unit` igual que el detalle.
 - **iOS: cambiar de idioma ya no exige reiniciar la app**. El
   idioma se leía de forma estática (`@AppStorage` + lecturas
   directas de UserDefaults), así que las pestañas ya creadas no

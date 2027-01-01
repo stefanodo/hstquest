@@ -427,14 +427,20 @@ export function MedalDetail({ medal, onClose }: { medal: Medal; onClose: () => v
 
 /** Rejilla de medallas estilo Fitness: tres por fila. */
 export function MedalsGrid({ medals }: { medals: Medal[] }) {
-  const { t } = useTranslation("app");
+  const { t, i18n } = useTranslation("app");
+  const { ui } = useStores();
   const [selected, setSelected] = useState<Medal | null>(null);
   return (
     <>
       <div className="medals">
         {medals.map((m) => {
           const name = t(`medals.${m.id}.name`);
-          const desc = t(`medals.${m.id}.desc`);
+          // Tonelaje interpola cantidad y unidad; sin opciones el
+          // t() tipado no compila y la descripción saldría cruda.
+          const desc = t(`medals.${m.id}.desc`, {
+            amount: formatWeight(10000, ui.weightUnit, i18n.language),
+            unit: ui.weightUnit,
+          });
           return m.got ? (
             <button
               key={m.id}

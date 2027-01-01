@@ -141,6 +141,16 @@ describe("iOS: switch e idioma al instante", () => {
     expect(appState).toMatch(/adoptWeightUnitFromQuest/);
   });
 
+  test("la rejilla de medallas interpola cantidad y unidad (build web)", () => {
+    // Sin opciones, el t() tipado de la descripción de Tonelaje no
+    // compila y el despliegue de develop falla: la rejilla debe
+    // pasar amount/unit igual que el detalle de medalla.
+    const medals = read("src/components/Medals.tsx");
+    const grid = medals.slice(medals.indexOf("export function MedalsGrid"));
+    expect(grid).toMatch(/amount: formatWeight\(10000, ui\.weightUnit/);
+    expect(grid).toMatch(/unit: ui\.weightUnit/);
+  });
+
   test("catálogo iOS con la unidad de peso en ES/EN", () => {
     const catalog = read("ios/HSTQuest/Localizable.xcstrings");
     expect(catalog).toContain('"Unidad de peso"');
