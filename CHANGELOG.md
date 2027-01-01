@@ -13,6 +13,10 @@ correcciones, respectivamente.
 
 ### Corregido
 
+- **Consola del visitante sin error rojo**: `/api/auth/me` sin
+  sesión responde 200 con `user: null` en vez de 401 (las rutas
+  con datos siguen exigiendo sesión), y las páginas declaran
+  `mobile-web-app-capable` además de la meta de Apple.
 - **Aviso de Charts en consola**: las barras de Mapa no declaraban
   ancho y Swift Charts avisaba «Falling back to a fixed dimension
   size for a mark». Ahora `BarMark` lleva `width: .ratio(0.62)`.

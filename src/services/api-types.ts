@@ -205,7 +205,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Usuario de la sesión actual */
+        /** Usuario de la sesión actual (null si es visitante) */
         get: {
             parameters: {
                 query?: never;
@@ -215,24 +215,15 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Usuario actual */
+                /** @description Usuario actual o null sin sesión */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
-                            user: components["schemas"]["User"];
+                            user: components["schemas"]["User"] & unknown;
                         };
-                    };
-                };
-                /** @description Sin sesión o sesión caducada */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
                     };
                 };
             };

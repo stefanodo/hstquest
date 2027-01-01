@@ -95,8 +95,12 @@ struct APIClient {
     }
 
     func me() async throws -> User {
-        let res: UserResponse = try await request("api/auth/me")
-        return res.user
+        // Sin sesión la API responde 200 con user null (visitante
+        // sin error en consola web); aquí sigue siendo «sin sesión».
+        struct MeResponse: Decodable { var user: User? }
+        let res: MeResponse = try await request("api/auth/me")
+        guard let user = res.user else { throw APIError.http(401, "Sin sesión") }
+        return user
     }
 
     /// Envía el ID token de Google (web o app iOS) al mismo endpoint

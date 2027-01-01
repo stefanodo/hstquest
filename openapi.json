@@ -822,37 +822,29 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Usuario de la sesión actual",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
+        "summary": "Usuario de la sesión actual (null si es visitante)",
         "responses": {
           "200": {
-            "description": "Usuario actual",
+            "description": "Usuario actual o null sin sesión",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "user": {
-                      "$ref": "#/components/schemas/User"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/User"
+                        },
+                        {
+                          "nullable": true
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "user"
                   ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin sesión o sesión caducada",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

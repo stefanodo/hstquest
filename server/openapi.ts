@@ -111,11 +111,12 @@ registry.registerPath({
   method: "get",
   path: "/api/auth/me",
   tags: ["Auth"],
-  summary: "Usuario de la sesión actual",
-  security: secured,
+  summary: "Usuario de la sesión actual (null si es visitante)",
   responses: {
-    200: { description: "Usuario actual", ...json(z.object({ user: UserDto })) },
-    401: errors[401],
+    200: {
+      description: "Usuario actual o null sin sesión",
+      ...json(z.object({ user: UserDto.nullable() })),
+    },
   },
 });
 
