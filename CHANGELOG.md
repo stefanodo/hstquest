@@ -9,6 +9,30 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.11] - 2027-01-02
+
+### Cambiado
+
+- **Logo nuevo «gym clásico de Atenas»**: dos columnas
+  griegas crema con capitel, basa y estrías mínimas como montantes
+  de la H, y los chevrones ámbar juntos tocándose, delgados y un
+  poco por encima del medio, como una sola flecha. Sustituye a la H
+  crema anterior en todas las superficies: SVG maestro
+  único (`public/logo.svg` = `resources/icon.svg` =
+  `brand/hst-quest-logo-oscuro.svg`), variaciones de marca
+  oscuro/blanco/mono en `brand/` con su README de geometría,
+  favicon SVG y PNG 192 y apple-touch 180 generados en el build,
+  manifest, cabeceras de landing/método/editorial/404, splash,
+  logo del correo de baja, tarjeta OG ES/EN (mismo diseño aprobado
+  el 1 de enero, anillos casi completos en curva, con el motivo
+  monocromático nuevo atenuado detrás) y capas del icono iOS
+  light/dark/tinted regeneradas con `npm run ios:assets` (el
+  cristal lo sigue aplicando el sistema; el tintado separa por
+  luminancia: columnas blancas, chevrones en grises más oscuros).
+  Versión 1.11.11 sincronizada en web, OpenAPI e iOS. Stefano lo
+  aprobó en el Preview de develop el 2 de enero de 2027 y esta
+  versión lo lleva a producción.
+
 ## [1.11.10] - 2027-01-02
 
 ### Corregido

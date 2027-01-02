@@ -1,6 +1,6 @@
 /*
  * Genera los PNG que la plataforma exige desde el SVG maestro
- * public/logo.svg (la H crema con dos chevrones ámbar; copias
+ * public/logo.svg (columnas griegas crema con chevrones ámbar juntos; copias
  * idénticas en resources/icon.svg y brand/): favicon-192.png para
  * Google Search, que solo muestra favicon en resultados si es un
  * fichero rastreable en formato raster admitido (PNG/ICO/JPEG...;

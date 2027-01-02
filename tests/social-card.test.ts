@@ -93,15 +93,16 @@ describe("tarjeta social de hstquest.com", () => {
     };
     expect(pkg.scripts.build).toContain("scripts/generate-og.ts");
     expect(read(".gitignore")).toContain("public/og-2027.png");
-    // PNG exactos aprobados por Stefano (logo oficial sin recrear,
-    // fondo monocromático oficial, anillos casi completos en curva): hash fijado.
+    // PNG con el logo nuevo de columnas (2 ene 2027, develop) sobre
+    // el diseño aprobado el 1 ene (anillos casi completos en curva,
+    // motivo monocromático nuevo detrás): hash fijado.
     const sha = (b64: string) =>
       createHash("sha256").update(Buffer.from(b64, "base64")).digest("hex");
     expect(sha(OG_PNG_ES_BASE64)).toBe(
-      "2179d723de18179fecd0bc251aee671cc7e0627b9be9e58ca8cfa5d9299353cb",
+      "ce4f8e6453a13d804c8027364af7966a5bdfa1877be01827674d2effacf394fb",
     );
     expect(sha(OG_PNG_EN_BASE64)).toBe(
-      "58b2c445ee75b781e419d33827831fa59635107a3546706099b5f268e33fa85c",
+      "9980a06f89d4a9fe4976bebcbbc6f509f7bb293e6afd7411376a1a99c5c0ebea",
     );
   });
 

@@ -1,6 +1,6 @@
 /*
  * Regenera las capas del icono iOS (AppIcon.icon, Icon Composer) desde
- * resources/icon.svg: la H crema con dos chevrones ámbar, sin el fondo,
+ * resources/icon.svg: las columnas griegas crema con chevrones ámbar juntos, sin el fondo,
  * porque el fondo lo pone icon.json como fill-specializations (claro
  * blanco predeterminado, oscuro azul noche y tintado monocromo) y el sistema aplica el Liquid
  * Glass sobre la capa. La variante clara lleva los montantes en azul
@@ -24,12 +24,13 @@ const logoLight = logo.replaceAll("#fff4e0", "#14182e");
 
 await writeFile(`${layerDir}/ring.svg`, logo);
 await writeFile(`${layerDir}/ring-light.svg`, logoLight);
-// Tintado: monocromo blanco con stroke negro de 8 en los chevrones,
-// para que el sistema lo tiña sin fundirlos con la H.
+// Tintado: monocromo por luminancia — columnas blancas y chevrones
+// en grises más oscuros (#bdbdbd/#8a8a8a) para que el sistema los
+// tiña sin fundirlos entre sí ni con las columnas.
 const logoTinted = logo
   .replaceAll("#fff4e0", "#ffffff")
-  .replaceAll('fill="#ffd23e"', 'fill="#ffffff" stroke="#000000" stroke-width="8" stroke-linejoin="miter"')
-  .replaceAll('fill="#ff8a00"', 'fill="#ffffff" stroke="#000000" stroke-width="8" stroke-linejoin="miter"');
+  .replaceAll('fill="#ffd23e"', 'fill="#bdbdbd"')
+  .replaceAll('fill="#ff8a00"', 'fill="#8a8a8a"');
 await writeFile(`${layerDir}/logo-mono.svg`, logoTinted);
 
 console.log("Capas del icono iOS regeneradas desde resources/icon.svg");

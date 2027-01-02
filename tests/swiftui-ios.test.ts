@@ -217,18 +217,19 @@ test("icono iOS claro predeterminado y oscuro con el diseño anterior", () => {
     { appearance: "dark", value: "ring.svg" },
     { appearance: "tinted", value: "logo-mono.svg" },
   ]);
-  // Logo claro con montantes azul noche para contrastar sobre el
-  // fondo claro; el oscuro conserva la H crema. Chevrones ámbar
-  // planos en ambas, terminando en la medianía (x=320/704).
+  // Logo claro con columnas azul noche para contrastar sobre el
+  // fondo claro; el oscuro conserva las columnas crema. Chevrones
+  // ámbar juntos en ambas, hasta el centro del fuste (x=312/712).
   const light = read("ios/HSTQuest/AppIcon.icon/Assets/ring-light.svg");
   assert.match(light, /#14182e/);
   assert.match(light, /#ffd23e/);
   assert.match(light, /#ff8a00/);
   const dark = read("ios/HSTQuest/AppIcon.icon/Assets/ring.svg");
   assert.match(dark, /#fff4e0/);
-  assert.match(dark, /320,448 512,256 704,448/);
+  assert.match(dark, /312,512 512,312 712,512/);
   const tinted = read("ios/HSTQuest/AppIcon.icon/Assets/logo-mono.svg");
-  assert.match(tinted, /stroke-width="8"/);
+  assert.match(tinted, /#bdbdbd/);
+  assert.match(tinted, /#8a8a8a/);
   const script = read("scripts/generate-ios-assets.mjs");
   assert.match(script, /ring-light\.svg/);
   const readme = read("README.es.md");
