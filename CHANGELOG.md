@@ -13,10 +13,11 @@ correcciones, respectivamente.
 
 ### Sincronizado
 
-- **v1.11.11**: versión y docs sincronizados con develop (nuevo
-  logo «gym clásico de Atenas» en develop pendiente de aprobación
-  de Stefano; no se arrastra a esta rama, cuya base es anterior
-  a Boost/calendario). Plus simulado intacto, sin cobros.
+- **v1.11.11**: versión y docs sincronizados con producción
+  (nuevo logo «gym clásico de Atenas», aprobado por Stefano en
+  develop y en producción; no se arrastra a esta rama, cuya base
+  es anterior a Boost/calendario). Plus simulado intacto, sin
+  cobros.
 
 ## [1.11.10] - 2027-01-02
 
