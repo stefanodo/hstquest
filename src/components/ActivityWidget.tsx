@@ -130,13 +130,16 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
   const { t } = useTranslation("app");
   const { ui } = useStores();
   const chart = ui.chart;
-  const [animate, setAnimate] = useState(false);
-  // Reanima en cada cambio de vista (Semana/Ciclo/Peso), no solo
-  // al cargar: las barras vuelven a 4px y crecen con la
-  // transición CSS, igual que la curva de Peso al remontarse.
+  // Reanima en cada cambio de vista (Semana/Ciclo/Peso) con la
+  // misma velocidad que al cargar la página y que la curva de
+  // Peso (.9s): el estado guarda qué gráfico ya animó, así al
+  // cambiar las barras nacen a 4px y crecen enteras. Reiniciar
+  // un booleano tras montar las dejaba a media altura y la
+  // animación se veía más rápida al hacer clic.
+  const [animatedChart, setAnimatedChart] = useState<string | null>(null);
+  const animate = animatedChart === chart;
   useEffect(() => {
-    setAnimate(false);
-    const t = setTimeout(() => setAnimate(true), 60);
+    const t = setTimeout(() => setAnimatedChart(chart), 60);
     return () => clearTimeout(t);
   }, [chart]);
 

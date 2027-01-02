@@ -21,7 +21,8 @@ describe("gráficos Semana/Ciclo reaniman al cambiar de vista", () => {
 
   test("web: el efecto de animación depende de chart y reinicia", () => {
     const widget = read("src/components/ActivityWidget.tsx");
-    expect(widget).toContain("setAnimate(false);");
+    expect(widget).toContain("animatedChart === chart");
+    expect(widget).not.toContain("setAnimate(false)");
     expect(widget).toContain("}, [chart]);");
     const css = read("src/styles.css");
     expect(css).toMatch(/prefers-reduced-motion:reduce\)\{\.bar\{transition:none\}\}/);
