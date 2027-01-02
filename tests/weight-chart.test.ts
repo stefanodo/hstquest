@@ -38,7 +38,7 @@ describe("gráfico de Peso: curva compartida Mapa/Héroe", () => {
     expect(widget).toContain(`<LineChart vals={${line}} unit={ui.weightUnit} />`);
     expect(heroe).toContain(`<LineChart vals={${line}} unit={ui.weightUnit} />`);
     expect(widget).toContain("Catmull-Rom");
-    expect(widget).toContain('<path className="line" d={line} />');
+    expect(widget).toContain('<path className="line" d={line} pathLength={1} />');
     expect(widget).toContain('<path className="area"');
     const css = read("src/styles.css");
     expect(css).toContain(".line-chart .line{fill:none;stroke:#14b8a6");

@@ -67,7 +67,7 @@ export function LineChart({ vals, unit }: { vals: number[]; unit: string }) {
     <>
       <svg className="line-chart" viewBox="0 0 300 118" preserveAspectRatio="none">
         <path className="area" d={`${line} L 292 112 L 8 112 Z`} />
-        <path className="line" d={line} />
+        <path className="line" d={line} pathLength={1} />
         {pts.map((p, i) => (
           <circle key={i} cx={p[0]} cy={p[1]} r="4" />
         ))}
@@ -130,11 +130,18 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
   const { t } = useTranslation("app");
   const { ui } = useStores();
   const chart = ui.chart;
-  const [animate, setAnimate] = useState(false);
+  // Reanima en cada cambio de vista (Semana/Ciclo/Peso) con la
+  // misma velocidad que al cargar la página y que la curva de
+  // Peso (.9s): el estado guarda qué gráfico ya animó, así al
+  // cambiar las barras nacen a 4px y crecen enteras. Reiniciar
+  // un booleano tras montar las dejaba a media altura y la
+  // animación se veía más rápida al hacer clic.
+  const [animatedChart, setAnimatedChart] = useState<string | null>(null);
+  const animate = animatedChart === chart;
   useEffect(() => {
-    const t = setTimeout(() => setAnimate(true), 60);
+    const t = setTimeout(() => setAnimatedChart(chart), 60);
     return () => clearTimeout(t);
-  }, []);
+  }, [chart]);
 
   const sess = sessionsOf(state.profile);
   const activity = activityProgressOf(state);
@@ -194,7 +201,7 @@ export const ActivityWidget = observer(function ActivityWidget({ state }: { stat
           value={chart}
           onChange={(c) => ui.setChart(c)}
         />
-        {chartEl}
+        <div key={chart} className="chart-view">{chartEl}</div>
       </div>
     </section>
   );

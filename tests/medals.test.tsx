@@ -141,7 +141,10 @@ describe("MedalsGrid", () => {
     expect(back.querySelector("svg path")).toBeTruthy();
     expect(edges[0].querySelector("svg path")).toBeTruthy();
     // Canto liso: nada de estrías de moneda.
-    const css = readFileSync("src/styles.css", "utf8");
+    // Solo reglas de medalla: el stroke-dasharray de la curva de
+    // Peso (line-draw) no es estría de moneda.
+    const css = readFileSync("src/styles.css", "utf8")
+      .split("\n").filter((l) => l.includes("medal")).join("\n");
     const tsx = readFileSync("src/components/Medals.tsx", "utf8");
     expect(css + tsx).not.toMatch(/repeating-conic|stroke-dasharray|strokeDasharray/);
   });
