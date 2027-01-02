@@ -9,11 +9,19 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
-## [1.11.9] - 2027-01-02
+## [1.11.10] - 2027-01-02
 
 ### Sincronizado
 
-- **v1.11.9**: versión y docs sincronizados con producción
+- **v1.11.10**: versión y docs sincronizados con producción
+  (reanimación Semana/Ciclo/Peso no se arrastra a esta rama:
+  su base es anterior a Boost/calendario). Plus simulado intacto.
+
+## [1.11.10] - 2027-01-02
+
+### Sincronizado
+
+- **v1.11.10**: versión y docs sincronizados con producción
   (curva de Peso Mapa/Héroe y animación iOS no se arrastran
   a esta rama: su base es anterior a Boost/calendario). Plus
   simulado intacto.
