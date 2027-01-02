@@ -9,6 +9,20 @@ correcciones, respectivamente.
 
 ## [Unreleased]
 
+## [1.11.10] - 2027-01-02
+
+### Corregido
+
+- **Semana y Ciclo reaniman al cambiar de vista**: en iOS las
+  barras solo crecían al cargar Mapa, porque el flag de
+  animación vivía en `MapaView`; Peso sí repetía al recrearse
+  su vista. Ahora `BarsChartView` tiene estado propio y el
+  `.id(chart)` del padre lo recrea en cada cambio
+  Semana/Ciclo/Peso. La web tenía el mismo patrón de una sola
+  vez: el efecto de `ActivityWidget` ahora depende de `chart`,
+  reinicia las barras, la curva de Peso se dibuja al remontar
+  con `key={chart}` y todo respeta `prefers-reduced-motion`.
+
 ## [1.11.9] - 2027-01-02
 
 ### Corregido
