@@ -4,7 +4,7 @@
 
 **Language:** **English** · [Español](README.es.md)
 
-**Current version: v1.11.10** · [Live demo](https://hstquest.com) ·
+**Current version: v1.11.11** · [Live demo](https://hstquest.com) ·
 [API and Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -609,7 +609,7 @@ survives cold starts and redeploys.
 [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version
 lives in `package.json` as the single source of truth; the build injects it
 into the frontend (Vite `define`) and the Settings page shows it
-(`HST Quest v1.11.10`). The OpenAPI version matches the release, and a test
+(`HST Quest v1.11.11`). The OpenAPI version matches the release, and a test
 watches that `package.json`, Settings, OpenAPI, README and CHANGELOG do not
 drift apart.
 
@@ -799,12 +799,16 @@ and Docker does not include `ios/` either (`.dockerignore`).
   changed; it must be confirmed before that moment. With a free account on
   your own iPhone it can still be adjusted.
 - **Icon** Liquid Glass from Icon Composer (`ios/HSTQuest/AppIcon.icon`,
-  `icon.json` + SVG layers of the logo: a cream H with two flat amber
-  chevrons ending at the midpoint of each upright), versioned in the
-  repo: cloning and running needs nothing generated. It follows the iPhone's system mode: the light variant is the
-  default (white background and navy uprights for contrast), the dark
-  one keeps the cream H on ink blue, and the tinted one is monochrome
-  with an 8-unit stroke around the chevrons. In `icon.json` they are `fill-specializations` and
+  `icon.json` + SVG layers of the logo: cream Greek columns with
+  minimal fluting and two flat amber chevrons separated by a gap, thin and
+  slightly above the middle — the "classic Athens gym" logo approved
+  on 2 January 2027, first in develop for approval before
+  production), versioned in the repo: cloning and running needs
+  nothing generated. It follows the iPhone's system mode: the light
+  variant is the default (white background and navy columns for
+  contrast), the dark one keeps the cream columns on ink blue, and
+  the tinted one is monochrome by luminance (white columns, darker
+  grey chevrons). In `icon.json` they are `fill-specializations` and
   `image-name-specializations` with no flat key, because the flat key would
   shadow the specializations. `npm run ios:assets` only regenerates the
   layers if `resources/icon.svg` changes.

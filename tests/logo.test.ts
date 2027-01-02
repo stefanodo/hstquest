@@ -5,9 +5,10 @@ import { describe, expect, test } from "vitest";
 import { ogCardSvg } from "../server/og-card";
 
 /*
- * Logo HST Quest (1 ene 2027): H crema con dos chevrones ámbar que
- * terminan en la medianía de los montantes, geometría de módulo 64
- * en lienzo 1024. SVG vectorial como fuente única para que no se
+ * Logo HST Quest «gym clásico de Atenas» (2 ene 2027, en develop
+ * para aprobación de Stefano): columnas griegas crema con estrías
+ * mínimas y chevrones ámbar juntos, delgados, sobre el medio, en
+ * lienzo 1024. SVG vectorial como fuente única para que no se
  * pixele; PNG solo donde la plataforma lo exige (favicon de Google,
  * apple-touch-icon, OG y correo), generado desde el SVG.
  */
@@ -32,9 +33,12 @@ describe("logo HST Quest en SVG", () => {
     for (const color of ["#fff4e0", "#ffd23e", "#ff8a00", "#0b0e1a"]) {
       expect(svg).toContain(color);
     }
-    // Chevrones hasta la medianía de los montantes (x=320 y x=704).
-    expect(svg).toContain("320,448 512,256 704,448");
-    expect(svg).toContain("320,640 512,448 704,640");
+    // Chevrones juntos hasta el centro del fuste (x=312 y x=712).
+    expect(svg).toContain("312,512 512,312 712,512");
+    expect(svg).toContain("312,576 512,376 712,576");
+    // Columnas con capitel/basa y estrías mínimas.
+    expect(svg).toContain('M216 192 h192 v36 H216 Z');
+    expect(svg).toContain('x1="312" y1="300"');
     expect(svg).not.toContain("<text");
     expect(svg).not.toContain("href=");
     expect(svg).not.toContain("@import");
@@ -47,7 +51,7 @@ describe("logo HST Quest en SVG", () => {
     for (const color of ["#fff4e0", "#ffd23e", "#ff8a00", "#0b0e1a"]) {
       expect(brand).toContain(color);
     }
-    expect(brand).toContain("320,448 512,256 704,448");
+    expect(brand).toContain("312,512 512,312 712,512");
   });
 
   test("brand/ guarda las cuatro variaciones y su README", () => {
@@ -59,11 +63,12 @@ describe("logo HST Quest en SVG", () => {
       "brand/hst-quest-logo-mono-blanco.svg",
     ]) {
       const svg = read(mono);
-      // Stroke 8 en los chevrones para separarlos de la H.
-      expect(svg.match(/stroke-width="8"/g)).toHaveLength(2);
+      // Separación por luminancia: chevrones en dos grises.
+      expect(svg).toContain("#8a8a8a");
+      expect(svg).not.toContain("#ffd23e");
     }
     const readme = read("brand/README.md");
-    for (const text of ["Módulo 64", "x=320", "x=704", "#fff4e0", "#ffd23e", "#ff8a00", "#0b0e1a", "stroke de 8"]) {
+    for (const text of ["columnas griegas", "x=312", "x=712", "#fff4e0", "#ffd23e", "#ff8a00", "#0b0e1a", "luminancia"]) {
       expect(readme).toContain(text);
     }
     // Los maestros de marca no se sirven en la web.
@@ -110,7 +115,7 @@ describe("logo HST Quest en SVG", () => {
     expect(og).toContain('fill="#ff8a00"');
     expect(og).not.toContain('dasharray="76 30"');
     const email = read("server/email.ts");
-    expect(email).toContain("320,448 512,256 704,448");
+    expect(email).toContain("312,512 512,312 712,512");
     expect(email).not.toContain('dasharray="1500 600"');
   });
 });
