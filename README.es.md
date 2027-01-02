@@ -4,7 +4,7 @@
 
 **Idioma:** [English](README.md) · **Español**
 
-**Versión actual: v1.11.10** · [Demo en vivo](https://hstquest.com) ·
+**Versión actual: v1.11.11** · [Demo en vivo](https://hstquest.com) ·
 [API y Swagger](https://hstquest.com/api/docs) ·
 [Changelog](CHANGELOG.md)
 
@@ -624,7 +624,7 @@ los datos viven en **Vercel Blob** (store privado `hst-quest-data`, región
 [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
 La versión vive en `package.json` como única fuente de verdad; el build la
 inyecta en el frontend (`define` de Vite) y la página de Ajustes la muestra
-(`HST Quest v1.11.10`). La versión de la API OpenAPI coincide con la del
+(`HST Quest v1.11.11`). La versión de la API OpenAPI coincide con la del
 release, y un test vigila que `package.json`, Ajustes, OpenAPI, README y
 CHANGELOG no se desincronicen.
 
@@ -819,12 +819,16 @@ Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
   momento. Con cuenta gratuita en un iPhone propio todavía se puede
   ajustar.
 - **Icono** Liquid Glass de Icon Composer (`ios/HSTQuest/AppIcon.icon`,
-  `icon.json` + capas SVG del logo: H crema con dos chevrones ámbar
-  planos que terminan en la medianía de los montantes), versionado en
-  el repo: clonar y ejecutar no necesita generar nada. Sigue el modo del sistema del iPhone: la variante clara es la
-  predeterminada (fondo blanco y montantes azul noche para
-  contrastar), la oscura conserva la H crema sobre azul noche y la
-  tintada es monocroma con stroke de 8 en los chevrones. En
+  `icon.json` + capas SVG del logo: columnas griegas crema con
+  estrías mínimas y dos chevrones ámbar planos juntos tocándose,
+  delgados y un poco por encima del medio — el logo «gym clásico de
+  Atenas» aprobado el 2 de enero de 2027 en develop y llevado a
+  producción), versionado en el repo: clonar y
+  ejecutar no necesita generar nada. Sigue el modo del sistema del
+  iPhone: la variante clara es la predeterminada (fondo blanco y
+  columnas azul noche para contrastar), la oscura conserva las
+  columnas crema sobre azul noche y la tintada es monocroma por
+  luminancia (columnas blancas, chevrones en grises más oscuros). En
   `icon.json` son `fill-specializations` e
   `image-name-specializations` sin clave plana, porque la plana
   sombrearía a las especializaciones. `npm run ios:assets` solo
