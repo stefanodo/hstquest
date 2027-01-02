@@ -800,9 +800,9 @@ and Docker does not include `ios/` either (`.dockerignore`).
   your own iPhone it can still be adjusted.
 - **Icon** Liquid Glass from Icon Composer (`ios/HSTQuest/AppIcon.icon`,
   `icon.json` + SVG layers of the logo: cream Greek columns with
-  minimal fluting and two flat amber chevrons separated by a gap, thin and
+  minimal fluting and two flat amber chevrons touching each other, thin and
   slightly above the middle — the "classic Athens gym" logo approved
-  on 2 January 2027, first in develop for approval before
+  on 2 January 2027, approved in develop and shipped to
   production), versioned in the repo: cloning and running needs
   nothing generated. It follows the iPhone's system mode: the light
   variant is the default (white background and navy columns for

@@ -13,12 +13,11 @@ correcciones, respectivamente.
 
 ### Cambiado
 
-- **Logo nuevo «gym clásico de Atenas» (en develop, pendiente de
-  aprobación de Stefano antes de producción)**: dos columnas
+- **Logo nuevo «gym clásico de Atenas»**: dos columnas
   griegas crema con capitel, basa y estrías mínimas como montantes
   de la H, y los chevrones ámbar juntos tocándose, delgados y un
   poco por encima del medio, como una sola flecha. Sustituye a la H
-  crema anterior en todas las superficies de develop: SVG maestro
+  crema anterior en todas las superficies: SVG maestro
   único (`public/logo.svg` = `resources/icon.svg` =
   `brand/hst-quest-logo-oscuro.svg`), variaciones de marca
   oscuro/blanco/mono en `brand/` con su README de geometría,
@@ -30,10 +29,9 @@ correcciones, respectivamente.
   light/dark/tinted regeneradas con `npm run ios:assets` (el
   cristal lo sigue aplicando el sistema; el tintado separa por
   luminancia: columnas blancas, chevrones en grises más oscuros).
-  Versión 1.11.11 sincronizada en web, OpenAPI e iOS. Producción,
-  main y servicios externos (GitHub social, avatar de Vercel,
-  Google OAuth, Website Launches) no se tocan hasta su aprobación
-  en el Preview de develop.
+  Versión 1.11.11 sincronizada en web, OpenAPI e iOS. Stefano lo
+  aprobó en el Preview de develop el 2 de enero de 2027 y esta
+  versión lo lleva a producción.
 
 ## [1.11.10] - 2027-01-02
 

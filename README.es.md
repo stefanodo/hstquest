@@ -822,8 +822,8 @@ Sin conflicto con Vercel, verificado por test: `.vercelignore` excluye
   `icon.json` + capas SVG del logo: columnas griegas crema con
   estrías mínimas y dos chevrones ámbar planos juntos tocándose,
   delgados y un poco por encima del medio — el logo «gym clásico de
-  Atenas» aprobado el 2 de enero de 2027, primero en develop para
-  aprobarlo antes de producción), versionado en el repo: clonar y
+  Atenas» aprobado el 2 de enero de 2027 en develop y llevado a
+  producción), versionado en el repo: clonar y
   ejecutar no necesita generar nada. Sigue el modo del sistema del
   iPhone: la variante clara es la predeterminada (fondo blanco y
   columnas azul noche para contrastar), la oscura conserva las
